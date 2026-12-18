@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>第 3 章 · 非线性方程求根 · 互动手算教程</title>
+<link rel="stylesheet" href="shared/theme.css" />
+<style>
+  .data-table.compact td { min-width: 78px; height: 30px; font-size: 12px; padding: 0 6px; }
+</style>
+</head>
+<body>
+<script src="shared/engine.js"></script>
+<script>
+const $ = (sel, root = document) => root.querySelector(sel);
+
+/* =====================================================================
+   Problem 1: P115 #4 3x² − eˣ = 0 三实根与压缩迭代
+   ===================================================================== */
+const P4_ITER = [
+  ["0","-0.500000","0.500000","3.500000"],
+  ["1","-0.449641","0.741332","3.604138"],
+  ["2","-0.461106 ★","0.836407","3.662778"],
+  ["3","—","0.877128","3.695056"],
+  ["4","—","0.895169","3.712604"],
+  ["5","—","0.903281 ★","3.722079"],
+  ["6","—","—","3.727177"],
+  ["7","—","—","3.729915 ★"]
+];
+
+function p4BuildStage(eng, upTo = 0) {
+  eng.visualStage.innerHTML = "";
+  const plot = eng.createPlot({ width: 410, height: 225, xMin: -1.2, xMax: 4.2, yMin: -2, yMax: 52, title: "y = 3x²（蓝）与 y = eˣ（橙）的 3 个交点" });
+  plot.addCurve(x => 3 * x * x, "#38bdf8", 2.2);
+  plot.addCurve(x => Math.exp(x), "#f59e0b", 2.2);
+  plot.addDot(-0.459, 3 * 0.459 * 0.459, "#34d399", 4.5, "α₋", -10);
+  plot.addDot(0.910, 3 * 0.910 * 0.910, "#34d399", 4.5, "α₊", 15);
+  plot.addDot(3.733, 3 * 3.733 * 3.733, "#34d399", 4.5, "α₃", -10);
+  eng.visualStage.appendChild(plot.el);
+
+  const tblWrap = document.createElement("div");
+  tblWrap.innerHTML = `
+    <div class="mat-title" style="text-align:center;margin-bottom:5px;">三根迭代记录（★ 为 B_k ≤ 10⁻² 停止步）</div>
+    <table class="data-table compact">
+      <thead><tr><th>k</th><th>x_{k,-}</th><th>x_{k,+}</th><th>x_{k,3}</th></tr></thead>
+      <tbody>
+        ${P4_ITER.map((r, k) => `
+          <tr><th>${r[0]}</th>${[1,2,3].map(c => `<td id="p4t-${k}-${c}" class="mono ${k > upTo ? "empty" : ""}">${k <= upTo ? r[c] : "·"}</td>`).join("")}</tr>
+        `).join("")}
+      </tbody>
+    </table>
+  `;
+  eng.visualStage.appendChild(tblWrap);
+  return plot;
+}
+
+const PROB_P4 = {
+  id: "p115-4",
+  examTip: `<ul><li><strong>压缩映射判据</strong>：把方程变形为 <code>x = φ(x)</code>，要求在有根区间上 <strong>|φ'(x)| ≤ L &lt; 1</strong>。</li><li><strong>后验误差界</strong>：<code>|xₖ − x*| ≤ L/(1−L) · |xₖ − xₖ₋₁|</code>。</li><li><span class="tip-warn">防坑</span>：不同根要用不同变形（正大根用 <code>ln(3x²)</code>，近零两根用 <code>±√(eˣ/3)</code>），否则会发散！</li></ul>`,
+  tabLabel: "P115 #4 三实根压缩迭代",
+  title: "P115 第 4 题 · 3x² − eˣ = 0 根分布与 3 个压缩迭代",
+  intro: `解方程 3x² − eˣ = 0 先画图数清有几个根，再为每个根构造满足 <span class="c-amber">|φ'(x)| ≤ q &lt; 1</span> 的压缩迭代，用后验误差界 <span class="c-emerald">B_k = q/(1−q)·|x_k−x_{k-1}| ≤ 10⁻²</span> 控制停机！`,
+  initStage(eng) { p4BuildStage(eng, 0); },
+  scenes: [
+    {
+      title: "1. 确定 3 个实根区间",
+      phase: "根分布分析",
+      setup(eng) { p4BuildStage(eng, 0); },
+      async run(eng, token) {
+        eng.narrate(`看图一眼明白：x ≤ 0 时 f'(x) = 6x − eˣ &lt; 0 严格递减，恰有 1 个负根 <span class="c-emerald">α₋ ∈ (−1, 0)</span>；x &gt; 0 时等价于 x − 2ln x − ln 3 = 0，先减后增恰有 2 个正根 <span class="c-emerald">α₊ ∈ (0, 1)</span> 和 <span class="c-emerald">α₃ ∈ (3, 4)</span>！`);
+        eng.setTheatre("端点变号定位三个根区间", `
+          <span class="math-token t-sky">f(−1)&gt;0&gt;f(0) ⇒ α₋∈(−1,0)</span>
+          <span class="math-token t-amber">f(0)&lt;0&lt;f(1) ⇒ α₊∈(0,1)</span>
+          <span class="math-token t-emerald">f(3)&gt;0&gt;f(4) ⇒ α₃∈(3,4)</span>
+        `, `<span class="micro-badge">考场要点</span> 写清单调性（证明唯一性）+ 端点异号（确定位置）`);
+        await eng.sleep(1500, token);
+      }
+    },
+    {
+      title: "2. 构造 3 个压缩迭代格式",
+      phase: "压缩映射检验",
+      setup(eng) { p4BuildStage(eng, 0); },
+      async run(eng, token) {
+        eng.narrate(`关键防错：不能一套公式通吃 3 个根！必须在各自区间内满足<span class="c-amber">自映射</span>且<span class="c-emerald">导数绝对值 q &lt; 1</span>。`);
+        eng.setTheatre("三个区间的压缩迭代格式与压缩常数 q", `
+          <span class="math-token t-sky">[−1,0]: φ = −e^{x/2}/√3 (q = 1/(2√3) ≈ 0.289)</span>
+          <span class="math-token t-amber">[0,1]: φ = +e^{x/2}/√3 (q = √e/(2√3) ≈ 0.476)</span>
+          <span class="math-token t-emerald">[3,4]: φ = ln(3x²) (q = 2/3 ≈ 0.667)</span>
+        `, `<span class="micro-badge mint">自映射全部成立</span> 像区间均落在原区间内，且 q &lt; 1 保证任意初值收敛`);
+        await eng.pauseQuiz(token);
+        await eng.sleep(1200, token);
+      }
+    },
+    {
+      title: "3. 逐次迭代与后验误差界停机",
+      phase: "数值迭代",
+      setup(eng) { p4BuildStage(eng, 0); },
+      async run(eng, token) {
+        eng.narrate(`从初值 −0.5, 0.5, 3.5 出发迭代，每步检查 <span class="c-amber">B_k = [q/(1−q)] · |x_k − x_{k-1}| ≤ 10⁻²</span>！q 越小收敛越快：负根 2 步就达标，α₊ 需 5 步，α₃ 需 7 步。`);
+        for (let k = 1; k <= 7; k++) {
+          for (let c = 1; c <= 3; c++) {
+            const td = $(`#p4t-${k}-${c}`);
+            const val = P4_ITER[k][c];
+            td.textContent = val;
+            td.className = "mono " + (val.includes("★") ? "hl-emerald" : val === "—" ? "dim" : "hl-sky");
+          }
+          await eng.sleep(360, token);
+        }
+        eng.setTheatre("最终近似根（误差界均 < 10⁻²）", `
+          <span class="math-token t-emerald">α₋ ≈ −0.461106 (B₂=0.00465)</span>
+          <span class="math-token t-emerald">α₊ ≈ 0.903281 (B₅=0.00737)</span>
+          <span class="math-token t-emerald">α₃ ≈ 3.729915 (B₇=0.00547)</span>
+        `);
+      }
+    }
+  ]
+};
+
+/* =====================================================================
+   Problem 2: P115 #6 全局压缩映射与蛛网图
+   ===================================================================== */
+const P6_XS = [3.0, 3.3400050023, 3.3464128266, 3.3472682830, 3.3473845166];
+const P6_ROWS = [
+  ["0","3.0000000000","—","—"],
+  ["1","3.3400050023","3.4001×10⁻¹","6.8001×10⁻¹"],
+  ["2","3.3464128266","6.4078×10⁻³","1.2816×10⁻²"],
+  ["3","3.3472682830","8.5546×10⁻⁴","1.7109×10⁻³ (>10⁻³)"],
+  ["4","3.3473845166","1.1623×10⁻⁴","2.3247×10⁻⁴ (<10⁻³ ✓)"]
+];
+
+let p6Plot = null;
+function p6BuildStage(eng, upTo = 0) {
+  eng.visualStage.innerHTML = "";
+  p6Plot = eng.createPlot({ width: 390, height: 225, xMin: 2.9, xMax: 3.6, yMin: 2.9, yMax: 3.6, title: "蛛网图：y = x（虚线）与 φ(x) = 4 + (2/3)cos x" });
+  p6Plot.addCurve(x => x, "rgba(148,163,184,0.5)", 1.6, "5 4", 100, 2.2, 5.2, false);
+  p6Plot.addCurve(x => 4 + (2/3) * Math.cos(x), "#38bdf8", 2.4);
+  p6Plot.addDot(3.347403, 3.347403, "#34d399", 4.5, "α", -10);
+  eng.visualStage.appendChild(p6Plot.el);
+
+  const tbl = document.createElement("div");
+  tbl.innerHTML = `
+    <div class="mat-title" style="text-align:center;margin-bottom:5px;">后验误差界 B_k = [q/(1−q)]|Δx| = 2|x_k − x_{k-1}|</div>
+    <table class="data-table compact">
+      <thead><tr><th>k</th><th>x_k</th><th>|x_k−x_{k-1}|</th><th>误差上界 B_k</th></tr></thead>
+      <tbody>
+        ${P6_ROWS.map((r,k) => `
+          <tr><th>${r[0]}</th>${[1,2,3].map(c => `<td id="p6t-${k}-${c}" class="mono ${k > upTo ? "empty" : ""}">${k <= upTo ? r[c] : "·"}</td>`).join("")}</tr>
+        `).join("")}
+      </tbody>
+    </table>
+  `;
+  eng.visualStage.appendChild(tbl);
+}
+
+const PROB_P6 = {
+  id: "p115-6",
+  examTip: `<ul><li>全局压缩证明：<code>|φ'(x)| = |(−2/3)sin x| ≤ 2/3 &lt; 1</code> 对所有实数成立 ⇒ <strong>唯一不动点且任意初值收敛</strong>。</li><li>误差放大系数 <code>L/(1−L) = (2/3)/(1/3) = 2</code>，即 <code>|xₖ − x*| ≤ 2|xₖ − xₖ₋₁|</code>。</li><li><span class="tip-warn">防坑</span>：计算 <code>cos x</code> 时计算器必须处于<strong>弧度制（RAD）</strong>！</li></ul>`,
+  tabLabel: "P115 #6 全局压缩与蛛网图",
+  title: "P115 第 6 题 · x_{k+1} = 4 + (2/3)cos x_k 全局压缩与蛛网图",
+  intro: `不动点迭代的几何灵魂就是<span class="c-amber">蛛网图</span>：从 x_k 竖直撞向曲线 y = φ(x)，再水平撞向直线 y = x 得到 x_{k+1}！因为 |φ'(x)| ≤ 2/3 &lt; 1，无论从哪里出发都必然被吸向唯一交点。`,
+  initStage(eng) { p6BuildStage(eng, 0); },
+  scenes: [
+    {
+      title: "1. 证明全局压缩映射",
+      phase: "理论证明",
+      setup(eng) { p6BuildStage(eng, 0); },
+      async run(eng, token) {
+        eng.narrate(`对任意实数 x，求导得 <span class="c-amber">|φ'(x)| = (2/3)|sin x| ≤ 2/3 &lt; 1</span>。由中值定理，φ 在整个 ℝ 上是压缩映射（q = 2/3），必有唯一不动点！`);
+        eng.setTheatre("全局压缩证明（考试标准 3 步）", `
+          <span class="math-token t-sky">|φ'(x)| = (2/3)|sin x| ≤ 2/3</span>
+          <span class="op-sym">⇒</span>
+          <span class="math-token t-amber">|φ(u)−φ(v)| ≤ (2/3)|u−v|</span>
+          <span class="op-sym">⇒</span>
+          <span class="math-token t-emerald">B_k = (2/3)/(1−2/3)|Δx| = 2|x_k − x_{k-1}|</span>
+        `, `<span class="micro-badge rose">易错提醒</span> 切忌把 |x_k − x_{k-1}| 直接当误差！必须乘上 q/(1−q) = 2！`);
+        await eng.sleep(1400, token);
+      }
+    },
+    {
+      title: "2. 蛛网图动画与前 4 步迭代",
+      phase: "蛛网收敛演示",
+      setup(eng) { p6BuildStage(eng, 0); },
+      async run(eng, token) {
+        eng.narrate(`从 <span class="c-amber">x₀ = 3</span> 出发：竖直上曲线得 φ(x₀) = 3.3400，水平碰 y = x 得 x₁……观察第 3 步 B₃ = 1.71×10⁻³ 仍大于 10⁻³，必须算到第 4 步！`);
+        p6Plot.addDot(3.0, 3.0, "#f59e0b", 4, "x₀", 14);
+        for (let k = 1; k <= 4; k++) {
+          const xPrev = P6_XS[k-1], xCur = P6_XS[k];
+          p6Plot.addLine(xPrev, xPrev, xPrev, xCur, "#f59e0b", 1.8);
+          await eng.sleep(320, token);
+          p6Plot.addLine(xPrev, xCur, xCur, xCur, "#fb7185", 1.8);
+          p6Plot.addDot(xCur, xCur, k === 4 ? "#34d399" : "#f59e0b", 3.8);
+          for (let c = 1; c <= 3; c++) {
+            const td = $(`#p6t-${k}-${c}`);
+            td.textContent = P6_ROWS[k][c];
+            td.className = "mono " + (k === 4 ? "hl-emerald" : k === 3 && c === 3 ? "hl-rose" : "hl-sky");
+          }
+          eng.setTheatre(`第 ${k} 步迭代`, `<span class="math-token t-sky">x_${k} = 4 + (2/3)cos(${xPrev.toFixed(4)}) = ${xCur.toFixed(6)}</span><span class="op-sym">，</span><span class="math-token ${k===4?"t-emerald":"t-amber"}">B_${k} = ${P6_ROWS[k][3]}</span>`);
+          if (k === 1) await eng.pauseQuiz(token);
+          await eng.sleep(580, token);
+        }
+        eng.setHint(`<span class="micro-badge mint">全部通关！</span> α ≈ x₄ = 3.3473845166，误差界 2.325×10⁻⁴ &lt; 10⁻³`);
+      }
+    }
+  ]
+};
+
+/* =====================================================================
+   Problem 3: P115 #8(1) Newton 法求根
+   ===================================================================== */
+const f8 = x => x*x*x - 15*x*x + 319;
+const df8 = x => 3*x*x - 30*x;
+
+const P8_ROWS = [
+  ["0","5.0000000000","69.000","9.583×10⁻¹"],
+  ["1","5.9200000000","0.77869","1.082×10⁻²"],
+  ["2","5.9307463346","3.200×10⁻⁴","4.444×10⁻⁶ (<10⁻⁴ ✓)"]
+];
+
+let p8Plot = null;
+function p8BuildStage(eng, upTo = 0) {
+  eng.visualStage.innerHTML = "";
+  p8Plot = eng.createPlot({ width: 410, height: 225, xMin: 4.8, xMax: 10.4, yMin: -200, yMax: 90, title: "f(x) = x³ − 15x² + 319 在 [5, 10] 上的图像" });
+  p8Plot.addCurve(f8, "#38bdf8", 2.3);
+  p8Plot.addDot(5.9307, 0, "#34d399", 4.5, "α", -10);
+  eng.visualStage.appendChild(p8Plot.el);
+
+  const tbl = document.createElement("div");
+  tbl.innerHTML = `
+    <div class="mat-title" style="text-align:center;margin-bottom:5px;">Newton 迭代与误差界 |f(x_k)| / 72</div>
+    <table class="data-table compact">
+      <thead><tr><th>k</th><th>x_k</th><th>f(x_k)</th><th>|f(x_k)| / 72</th></tr></thead>
+      <tbody>
+        ${P8_ROWS.map((r,k)=>`<tr><th>${r[0]}</th>${[1,2,3].map(c=>`<td id="p8t-${k}-${c}" class="mono ${k>upTo?"empty":""}">${k<=upTo?r[c]:"·"}</td>`).join("")}</tr>`).join("")}
+      </tbody>
+    </table>
+  `;
+  eng.visualStage.appendChild(tbl);
+}
+
+const PROB_NEWTON = {
+  id: "p115-8",
+  examTip: `<ul><li><strong>Newton 迭代</strong>：<code>xₖ₊₁ = xₖ − f(xₖ)/f'(xₖ)</code>，单根处平方收敛。</li><li>本题在 <code>[5, 6]</code> 上 <code>|f'(x)| ≥ 72</code>，故误差界 <code>|xₖ − x*| ≤ |f(xₖ)| / 72</code>。</li><li><span class="tip-warn">防坑</span>：<strong>绝不能选 x₀ = 10</strong>，因为 <code>f'(10) = 0</code> 导致分母为 0（水平切线）！</li></ul>`,
+  tabLabel: "P115 #8(1) Newton 法",
+  title: "P115 第 8 题(1) · Newton 切线法求根与误差界",
+  intro: `Newton 法的几何直觉极简：<span class="c-amber">在当前点画一条切线，切线和 x 轴的交点就是下一个近似根</span>！收敛极快（二阶收敛），本题只需 2 步精度就破 10⁻⁴！`,
+  initStage(eng) { p8BuildStage(eng, 0); },
+  scenes: [
+    {
+      title: "1. 避开 f'(10) = 0 陷阱，选 x₀ = 5",
+      phase: "初值与导数下界",
+      setup(eng) { p8BuildStage(eng, 0); },
+      async run(eng, token) {
+        eng.narrate(`注意看右端点 <span class="c-rose">x = 10</span>：那里切线是平的（f'(10) = 0），切线永远交不到 x 轴！而在 [5, 6] 上 f(5)=69 &gt; 0 &gt; f(6)=−5，且 <span class="c-emerald">|f'(x)| = 3x(10−x) ≥ 72</span>！`);
+        p8Plot.addLine(9.1, f8(10), 10.3, f8(10), "#fb7185", 2, "4 3");
+        p8Plot.addDot(10, f8(10), "#fb7185", 4.5, "f'(10)=0 禁区", -10);
+        p8Plot.addDot(5, f8(5), "#f59e0b", 4.5, "x₀=5", -10);
+        eng.setTheatre("Newton 公式与可计算误差界", `
+          <span class="math-token t-sky">x_{k+1} = x_k − (x_k³−15x_k²+319)/(3x_k²−30x_k)</span>
+          <span class="op-sym">，</span>
+          <span class="math-token t-emerald">|x_k − α| ≤ |f(x_k)| / 72</span>
+        `, `<span class="micro-badge">中值定理</span> |f(x_k)−0| = |f'(ξ)|·|x_k−α| ≥ 72|x_k−α|`);
+        await eng.sleep(1300, token);
+      }
+    },
+    {
+      title: "2. 切线落点动画：2 步直达 10⁻⁶",
+      phase: "切线迭代",
+      setup(eng) { p8BuildStage(eng, 0); p8Plot.addDot(5, f8(5), "#f59e0b", 4.5, "x₀=5", -10); },
+      async run(eng, token) {
+        eng.narrate(`从 (5, 69) 画切线（斜率 f'(5) = −75），直接落到 <span class="c-amber">x₁ = 5 − 69/(−75) = 5.92</span>！`);
+        p8Plot.addLine(5, f8(5), 5.92, 0, "#f59e0b", 2.2);
+        p8Plot.addDot(5.92, 0, "#f59e0b", 4.2, "x₁=5.92", 14);
+        eng.setTheatre("第 1 步切线落点", `
+          <span class="math-token t-plain">x₁ = 5 −</span>
+          <span class="frac"><span class="math-token t-sky">69</span><span class="frac-bar"></span><span class="math-token t-amber">−75</span></span>
+          <span class="op-sym">=</span>
+          <span id="n1t" class="math-token t-emerald">5.92</span>
+        `);
+        await eng.pauseQuiz(token);
+        for (let c=1; c<=3; c++) { const td = $(`#p8t-1-${c}`); td.textContent = P8_ROWS[1][c]; td.className = "mono hl-sky"; }
+        await eng.sleep(750, token);
+
+        eng.narrate(`再算第 2 步：<span class="c-emerald">x₂ = 5.92 − 0.778688 / (−72.4608) ≈ 5.9307463346</span>，误差界暴跌至 <span class="c-emerald">4.44×10⁻⁶ &lt; 10⁻⁴</span>，完工！`);
+        p8Plot.addDot(5.930746, 0, "#34d399", 5, "x₂", -12);
+        eng.setTheatre("第 2 步切线落点 → 达标停机", `
+          <span class="math-token t-plain">x₂ = 5.92 −</span>
+          <span class="frac"><span class="math-token t-sky">0.778688</span><span class="frac-bar"></span><span class="math-token t-amber">−72.4608</span></span>
+          <span class="op-sym">≈</span>
+          <span class="math-token t-emerald">5.9307463346</span>
+        `, `<span class="micro-badge mint">误差界 4.444×10⁻⁶ &lt; 10⁻⁴</span> 仅 2 步即收工！`);
+        for (let c=1; c<=3; c++) { const td = $(`#p8t-2-${c}`); td.textContent = P8_ROWS[2][c]; td.className = "mono hl-emerald"; }
+        await eng.sleep(900, token);
+      }
+    }
+  ]
+};
+
+/* =====================================================================
+   Problem 4: P115 #9 割线法求根
+   ===================================================================== */
+const P9_ROWS = [
+  ["0","5.0000000000","69.000","9.583×10⁻¹"],
+  ["1","6.0000000000","-5.000","6.944×10⁻²"],
+  ["2","5.9324324324","-0.12175","1.691×10⁻³"],
+  ["3","5.9307461358","3.344×10⁻⁴","4.644×10⁻⁶ (<10⁻⁴ ✓)"]
+];
+
+let p9Plot = null;
+function p9BuildStage(eng, upTo = 1) {
+  eng.visualStage.innerHTML = "";
+  p9Plot = eng.createPlot({ width: 400, height: 225, xMin: 4.9, xMax: 6.15, yMin: -14, yMax: 76, title: "割线法：用最近两点的连线代替切线" });
+  p9Plot.addCurve(f8, "#38bdf8", 2.3);
+  p9Plot.addDot(5, f8(5), "#f59e0b", 4.5, "(5, 69)", -9);
+  p9Plot.addDot(6, f8(6), "#fb7185", 4.5, "(6, -5)", 14);
+  eng.visualStage.appendChild(p9Plot.el);
+
+  const tbl = document.createElement("div");
+  tbl.innerHTML = `
+    <div class="mat-title" style="text-align:center;margin-bottom:5px;">割线法迭代记录（沿用 |f(x_k)|/72 误差界）</div>
+    <table class="data-table compact">
+      <thead><tr><th>k</th><th>x_k</th><th>f(x_k)</th><th>|f(x_k)| / 72</th></tr></thead>
+      <tbody>
+        ${P9_ROWS.map((r,k)=>`<tr><th>${r[0]}</th>${[1,2,3].map(c=>`<td id="p9t-${k}-${c}" class="mono ${k>upTo?"empty":""}">${k<=upTo?r[c]:"·"}</td>`).join("")}</tr>`).join("")}
+      </tbody>
+    </table>
+  `;
+  eng.visualStage.appendChild(tbl);
+}
+
+const PROB_SECANT = {
+  id: "p115-9",
+  examTip: `<ul><li><strong>割线法公式</strong>：<code>xₖ₊₁ = xₖ − f(xₖ)·(xₖ − xₖ₋₁)/(f(xₖ) − f(xₖ₋₁))</code>，免求导数。</li><li>收敛阶为黄金分割比 <strong>p ≈ 1.618</strong>，介于线性与平方收敛之间。</li><li><span class="tip-warn">防坑</span>：需要<strong>两个初值</strong> <code>x₀, x₁</code>，且分母差值越接近根越容易出现有效数字相消。</li></ul>`,
+  tabLabel: "P115 #9 割线法",
+  title: "P115 第 9 题 · 割线法求根（免求导版 Newton）",
+  intro: `割线法不需要算导数 f'(x)！直接拿<span class="c-amber">最近两个点连一条割线</span>，割线与 x 轴的交点就是新近似值，收敛阶约 1.618！`,
+  initStage(eng) { p9BuildStage(eng, 1); },
+  scenes: [
+    {
+      title: "1. 首条割线：(5, 69) 连 (6, −5) → x₂",
+      phase: "第 1 个新值 x₂",
+      setup(eng) { p9BuildStage(eng, 1); },
+      async run(eng, token) {
+        eng.narrate(`把 <span class="c-amber">(5, 69)</span> 和 <span class="c-rose">(6, −5)</span> 连成一条割线，它与 x 轴的交点就是 <span class="c-sky">x₂ = 6 − 5/74 ≈ 5.9324324324</span>！`);
+        p9Plot.addLine(5, f8(5), 6, f8(6), "#f59e0b", 2.2);
+        p9Plot.addDot(5.932432, 0, "#38bdf8", 4.5, "x₂", -11);
+        eng.setTheatre("割线公式计算 x₂", `
+          <span class="math-token t-plain">x₂ = 6 −</span>
+          <span class="frac"><span class="math-token t-rose">(−5)(6 − 5)</span><span class="frac-bar"></span><span class="math-token t-amber">−5 − 69</span></span>
+          <span class="op-sym">=</span>
+          <span class="math-token t-sky">6 − 5/74 ≈ 5.9324324324</span>
+        `, `<span class="micro-badge">误差界检查</span> |f(x₂)|/72 ≈ 1.691×10⁻³ &gt; 10⁻⁴，继续算 x₃`);
+        await eng.pauseQuiz(token);
+        for (let c=1; c<=3; c++) { const td = $(`#p9t-2-${c}`); td.textContent = P9_ROWS[2][c]; td.className = "mono hl-sky"; }
+        await eng.sleep(700, token);
+      }
+    },
+    {
+      title: "2. 第 2 条割线：x₁ 与 x₂ → x₃ 达标",
+      phase: "第 2 个新值 x₃",
+      setup(eng) { p9BuildStage(eng, 2); p9Plot.addLine(5, f8(5), 6, f8(6), "rgba(245,158,11,0.35)", 1.5, "", false); p9Plot.addDot(5.932432, 0, "#38bdf8", 4.2); },
+      async run(eng, token) {
+        eng.narrate(`丢掉最老的 x₀ = 5，用最新的 <span class="c-rose">x₁ = 6</span> 和 <span class="c-sky">x₂ = 5.932432</span> 再连割线，立刻落到 <span class="c-emerald">x₃ = 5.9307461358</span>！`);
+        p9Plot.addDot(5.930746, 0, "#34d399", 5, "x₃ ✓", 14);
+        eng.setTheatre("计算 x₃ 并核验误差界", `
+          <span class="math-token t-emerald">x₃ ≈ 5.9307461358</span>
+          <span class="op-sym">，</span>
+          <span class="math-token t-emerald">|f(x₃)| / 72 ≈ 4.644×10⁻⁶ &lt; 10⁻⁴ ✓</span>
+        `, `<span class="micro-badge mint">全部通关！</span> 全程都在 [5,6] 内，导数下界 72 依然有效`);
+        for (let c=1; c<=3; c++) { const td = $(`#p9t-3-${c}`); td.textContent = P9_ROWS[3][c]; td.className = "mono hl-emerald"; }
+        await eng.sleep(900, token);
+      }
+    }
+  ]
+};
+
+/* =====================================================================
+   Problem 5: P116 #11(1)(2) 二重根普通 Newton vs 修正 Newton
+   ===================================================================== */
+const P11_ROWS = [
+  ["0","1.2000000000","2.00×10⁻¹","1.2000000000","2.00×10⁻¹"],
+  ["1","1.1030303030","1.03×10⁻¹","1.0060606061","6.06×10⁻³"],
+  ["2","1.0523564172","5.24×10⁻²","1.0000061033","6.10×10⁻⁶"],
+  ["3","1.0264008141","2.64×10⁻²","1.0000000000","6.21×10⁻¹²"]
+];
+
+function p11BuildStage(eng, upTo = 0) {
+  eng.visualStage.innerHTML = "";
+  const plot = eng.createPlot({ width: 320, height: 210, xMin: 0.75, xMax: 1.28, yMin: -0.02, yMax: 0.24, title: "f(x) = (x−1)²(x+2) 在 x*=1 处相切" });
+  plot.addCurve(x => (x-1)*(x-1)*(x+2), "#38bdf8", 2.3);
+  plot.addDot(1, 0, "#34d399", 5, "二重根 x*=1", -12);
+  plot.addDot(1.2, 0.04*3.2, "#f59e0b", 4, "x₀=1.2", -10);
+  eng.visualStage.appendChild(plot.el);
+
+  const tbl = document.createElement("div");
+  tbl.innerHTML = `
+    <div class="mat-title" style="text-align:center;margin-bottom:5px;">普通 Newton（线性）vs 修正 Newton（二阶）</div>
+    <table class="data-table compact">
+      <thead><tr><th>k</th><th>普通 x_k</th><th>普通误差</th><th>修正 x_k</th><th>修正误差</th></tr></thead>
+      <tbody>
+        ${P11_ROWS.map((r,k)=>`<tr><th>${r[0]}</th>${[1,2,3,4].map(c=>`<td id="p11t-${k}-${c}" class="mono ${k>upTo?"empty":""}">${k<=upTo?r[c]:"·"}</td>`).join("")}</tr>`).join("")}
+      </tbody>
+    </table>
+  `;
+  eng.visualStage.appendChild(tbl);
+}
+
+const PROB_MULT = {
+  id: "p116-11",
+  examTip: `<ul><li><strong>重根诊断</strong>：若 <code>f(α) = f'(α) = 0</code>（m 重根），普通 Newton 退化为<strong>线性收敛</strong>，渐近常数 <code>(m−1)/m</code>（二重根为 1/2）。</li><li><strong>修正 Newton（已知重数 m）</strong>：<code>xₖ₊₁ = xₖ − m · f(xₖ)/f'(xₖ)</code>，恢复<strong>平方收敛</strong>！</li><li><span class="tip-warn">防坑</span>：若不知重数 m，也可用 <code>u(x) = f(x)/f'(x)</code> 做普通 Newton。</li></ul>`,
+  tabLabel: "P116 #11 二重根 Newton 对比",
+  title: "P116 第 11 题(1)(2) · 二重根普通 Newton vs 修正 Newton",
+  intro: `遇到重根时普通 Newton 会“降速”成蜗牛般的<span class="c-rose">线性收敛</span>；只要在步长前乘上重数 <span class="c-emerald">m = 2</span>，立刻恢复闪电般的<span class="c-emerald">二阶收敛</span>！`,
+  initStage(eng) { p11BuildStage(eng, 0); },
+  scenes: [
+    {
+      title: "1. 识别重数 m = 2 与化简两套公式",
+      phase: "重根分析",
+      setup(eng) { p11BuildStage(eng, 0); },
+      async run(eng, token) {
+        eng.narrate(`因式分解 <span class="c-sky">f(x) = (x−1)²(x+2)</span>，满足 f(1) = f'(1) = 0 而 f''(1) = 6 ≠ 0，所以 x* = 1 是<span class="c-amber">二重根 (m = 2)</span>！`);
+        eng.setTheatre("化简后的两套迭代公式", `
+          <span class="math-token t-rose">普通: x_{k+1} = 2(x_k²+x_k+1) / [3(x_k+1)]</span>
+          <span class="math-token t-emerald">修正(×2): x_{k+1} = (x_k²−x_k+4) / [3(x_k+1)]</span>
+        `, `<span class="micro-badge">误差递推对比</span> 普通 e_{k+1}/e_k → 1/2（线性）；修正 e_{k+1}/e_k² → 1/6（二阶！）`);
+        await eng.sleep(1300, token);
+      }
+    },
+    {
+      title: "2. 前 3 步速度碾压对比动画",
+      phase: "收敛速度对比",
+      setup(eng) { p11BuildStage(eng, 0); },
+      async run(eng, token) {
+        eng.narrate(`同从 <span class="c-amber">x₀ = 1.2</span> 出发算 3 步：普通法误差每次才砍一半，修正法 3 步就把误差干到 <span class="c-emerald">6.21×10⁻¹²</span>！`);
+        for (let k = 1; k <= 3; k++) {
+          for (let c = 1; c <= 4; c++) {
+            const td = $(`#p11t-${k}-${c}`);
+            td.textContent = P11_ROWS[k][c];
+            td.className = "mono " + (c <= 2 ? "hl-rose" : "hl-emerald");
+          }
+          await eng.sleep(620, token);
+        }
+        eng.setTheatre("第 3 步误差对比（相差 9 个数量级！）", `
+          <div class="bar-compare mono">
+            <div class="bar-row show rose"><span>普通 Newton</span><div class="bar-track"><div class="bar-fill" style="width:88%;"></div></div><span>2.64×10⁻² (线性)</span></div>
+            <div class="bar-row show emerald"><span>修正 Newton</span><div class="bar-track"><div class="bar-fill" style="width:4%;"></div></div><span>6.21×10⁻¹² (二阶!)</span></div>
+          </div>
+        `, `<span class="micro-badge mint">全部通关！</span> 已知 m 重根，把 f/f' 改成 m·f/f' 即可恢复二阶收敛`);
+      }
+    }
+  ]
+};
+
+new LessonEngine({
+  chapterId: "ch3",
+  chapterTitle: "第 3 章 · 非线性方程求根",
+  chapterSub: "书面作业 3 · 共 5 题",
+  nextChapter: { label: "第 4 章 · 特征值与 QR", href: "ch4_特征值与QR.html" },
+  problems: [PROB_P4, PROB_P6, PROB_NEWTON, PROB_SECANT, PROB_MULT]
+});
+</script>
+</body>
+</html>

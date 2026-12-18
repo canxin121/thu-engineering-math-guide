@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>第 8 章 · 常微分方程与考前高频专题 · 互动手算教程</title>
+<link rel="stylesheet" href="shared/theme.css" />
+<style>
+  .data-table.compact td, .data-table.compact th { min-width: 64px; height: 29px; font-size: 12px; padding: 0 7px; }
+  .side-col { display: flex; flex-direction: column; gap: 10px; align-items: center; }
+</style>
+</head>
+<body>
+<script src="shared/engine.js"></script>
+<script>
+const $ = (sel, root = document) => root.querySelector(sel);
+const SVG_NS = "http://www.w3.org/2000/svg";
+
+/* =====================================================================
+   Problem 1: 课件例 1.8 数值稳定性（正向爆炸 vs 反向稳定）& 有效数字
+   ===================================================================== */
+function stabStage(eng, { mode = "init" } = {}) {
+  eng.visualStage.innerHTML = "";
+  const fwdRows = [
+    ["I₀", "0.18232156", "0.18232156", "≤ 5×10⁻⁹"],
+    ["I₁", "0.08839220", "0.08839222", "放大 5 倍"],
+    ["I₅", "0.02845833", "0.02846835", "放大 5⁵ 倍"],
+    ["I₁₀", "0.04667659", "0.01536753", "已严重失真"],
+    ["I₁₄", "19.57937718", "0.01121503", "彻底爆炸！"]
+  ];
+  const tbl = document.createElement("div");
+  tbl.innerHTML = `
+    <div class="mat-title" style="text-align:center;margin-bottom:5px;">Iₙ = ∫₀¹ xⁿ/(x+5) dx：正向递推 vs 反向递推（8 位小数初值）</div>
+    <table class="data-table compact">
+      <thead><tr><th>n</th><th>正向 Iₙ = 1/n − 5Iₙ₋₁</th><th>反向 Iₙ₋₁ = (1/n − Iₙ)/5</th><th>误差传播</th></tr></thead>
+      <tbody>
+        ${fwdRows.map((r, i) => `
+          <tr>
+            <th>${r[0]}</th>
+            <td id="st-f${i}" class="mono ${mode==="fwd"||mode==="bwd" ? (i>=3?"hl-rose":"hl-amber") : "empty"}">${mode==="fwd"||mode==="bwd" ? r[1] : "·"}</td>
+            <td id="st-b${i}" class="mono ${mode==="bwd" ? "hl-emerald" : "empty"}">${mode==="bwd" ? r[2] : "·"}</td>
+            <td class="mono">${mode==="bwd" ? (i===0?"误差 × 1/5ⁿ 归零 ✓":r[3]) : (mode==="fwd" ? r[3] : "·")}</td>
+          </tr>
+        `).join("")}
+      </tbody>
+    </table>
+  `;
+  eng.visualStage.appendChild(tbl);
+
+  const dock = document.createElement("div");
+  dock.className = "side-dock";
+  dock.style.minWidth = "220px";
+  dock.innerHTML = `
+    <div class="dock-label">第 1 章必背公式（误差与稳定性）</div>
+    <div class="dock-slot sky mono filled"><span class="k">n 位有效数字</span><span class="v">|x−x*| ≤ ½×10^{m−n+1}</span></div>
+    <div class="dock-slot amber mono ${mode==="fwd"||mode==="bwd"?"filled":""}"><span class="k">正向误差放大</span><span class="v">εₙ = (−5)ⁿ ε₀（发散）</span></div>
+    <div class="dock-slot emerald mono ${mode==="bwd"?"filled":""}"><span class="k">反向误差衰减</span><span class="v">εₖ = (−1/5)ⁿ⁻ᵏ εₙ（稳定）</span></div>
+  `;
+  eng.visualStage.appendChild(dock);
+}
+
+const PROB_STAB = {
+  id: "ch1-stab",
+  examTip: `<ul><li><strong>有效数字判定</strong>：若 <code>|x − x*| ≤ ½×10^{m−n+1}</code>（<code>x = ±0.a₁a₂…×10^{m+1}</code>），则 <code>x*</code> 有 <strong>n 位有效数字</strong>，相对误差限 <code>εᵣ ≤ 1/(2a₁)×10^{-(n-1)}</code>。</li><li><strong>数值稳定性核心判断</strong>：看舍入误差的传播因子 <code>|q|</code>！<code>|q| &gt; 1</code>（如正向 ×5）必不稳定；倒推改写为 <code>|q| &lt; 1</code>（反向 ×1/5）即数值稳定。</li><li><span class="tip-warn">防坑</span>：四大避免误差原则——避免相近数相减、避免大数吃小数、避免小除数、秦九韶减少乘法次数。</li></ul>`,
+  tabLabel: "例1.8 数值稳定性与误差",
+  title: "课件例 1.8 · 正向递推爆炸 vs 反向递推稳定（第 1 章引论）",
+  intro: `明明是数学上完全等价的递推式 <span class="c-sky">Iₙ + 5Iₙ₋₁ = 1/n</span>，为什么正向算到 I₁₄ 会炸成 <span class="c-rose">19.58</span>，而反向从随便估的 I₁₈ = 0 倒推却能精确到 <span class="c-emerald">8 位小数</span>？`,
+  initStage(eng) { stabStage(eng); },
+  scenes: [
+    {
+      title: "1. 正向递推 Iₙ = 1/n − 5Iₙ₋₁：误差每步放大 5 倍",
+      phase: "正向失稳",
+      setup(eng) { stabStage(eng, { mode: "init" }); },
+      async run(eng, token) {
+        eng.narrate(`初值 <span class="c-sky">I₀ = ln(6/5) ≈ 0.18232156</span> 只有不到 5×10⁻⁹ 的微小舍入误差，但正向每步都要乘 <span class="c-rose">−5</span>，14 步后放大 5¹⁴ ≈ 6.1×10⁹ 倍，结果彻底炸裂！`);
+        eng.setTheatre("正向误差传播：εₙ = (−5)ⁿ ε₀", `
+          <span class="math-token t-sky">|ε₀| ≤ 5×10⁻⁹</span>
+          <span class="op-sym">× 5¹⁴ ⇒</span>
+          <span class="math-token t-rose">I₁₄ 算成 19.58（真值仅 0.0112！）</span>
+        `);
+        await eng.sleep(550, token);
+        stabStage(eng, { mode: "fwd" });
+        await eng.sleep(700, token);
+      }
+    },
+    {
+      title: "2. 反向递推 Iₙ₋₁ = (1/n − Iₙ)/5：误差每步缩小为 1/5",
+      phase: "反向稳定",
+      setup(eng) { stabStage(eng, { mode: "fwd" }); },
+      async run(eng, token) {
+        eng.narrate(`把递推式反过来写：<span class="c-emerald">Iₙ₋₁ = (1/n − Iₙ) / 5</span>！随便取 <span class="c-amber">I₁₈ ≈ 0</span>（初误差很大，约 0.009），往回推每步误差除以 5，到 I₁₄ 时误差已缩到 10⁻⁵ 以下，到 I₀ 更是 8 位全准！`);
+        eng.setTheatre("反向误差衰减：|εₖ| = (1/5)^{N−k} |ε_N|", `
+          <span class="math-token t-amber">粗估 I₁₈ = 0</span>
+          <span class="op-sym">÷ 5⁴ ⇒</span>
+          <span class="math-token t-emerald">I₁₄ ≈ 0.011215（稳定收敛！）</span>
+        `, `<span class="micro-badge mint">考场秒答</span> 看到递推式含大系数 c，就往“除以 c”的方向改写，使误差传播因子 |1/c| &lt; 1！`);
+        await eng.pauseQuiz(token);
+        stabStage(eng, { mode: "bwd" });
+        await eng.sleep(600, token);
+      }
+    }
+  ]
+};
+
+/* =====================================================================
+   Problem 2: 课件 4.3 §4 Aitken Δ² 加速 & Steffensen 迭代法
+   ===================================================================== */
+function stefStage(eng, { step = 0 } = {}) {
+  eng.visualStage.innerHTML = "";
+  const plot = eng.createPlot({
+    width: 365, height: 220, xMin: 0.42, xMax: 0.66, yMin: 0.42, yMax: 0.66,
+    title: "φ(x) = e⁻ˣ（蓝）与 y = x（灰）：Steffensen 一步直击不动点"
+  });
+  plot.addCurve(x => x, "rgba(148,163,184,0.45)", 1.5, "5 4", 30, 0.42, 0.66, false);
+  plot.addCurve(x => Math.exp(-x), "#38bdf8", 2.4, "", 80, 0.42, 0.66, step === 0);
+  const x0 = 0.5, y0 = Math.exp(-x0), z0 = Math.exp(-y0);
+  const x1 = x0 - (y0 - x0) ** 2 / (z0 - 2 * y0 + x0);
+  if (step >= 1) {
+    plot.addDot(x0, y0, "#f59e0b", 4.5, "(x₀,y₀)", -10);
+    plot.addDot(y0, z0, "#a78bfa", 4.5, "(y₀,z₀)", 15);
+    plot.addLine(x0, y0, y0, z0, "#f59e0b", 1.8, "4 3", false);
+  }
+  if (step >= 2) {
+    plot.addDot(x1, x1, "#34d399", 5.5, "x₁≈0.5676", -11);
+  }
+  eng.visualStage.appendChild(plot.el);
+
+  const tbl = document.createElement("div");
+  tbl.innerHTML = `
+    <div class="mat-title" style="text-align:center;margin-bottom:5px;">Steffensen 迭代（φ(x) = e⁻ˣ，精确根 x* ≈ 0.567143）</div>
+    <table class="data-table compact">
+      <thead><tr><th>k</th><th>xₖ</th><th>yₖ = φ(xₖ)</th><th>zₖ = φ(yₖ)</th><th>xₖ₊₁（加速后）</th></tr></thead>
+      <tbody>
+        <tr>
+          <th>0</th>
+          <td class="mono">0.500000</td>
+          <td class="mono ${step>=1?"hl-amber":"empty"}">${step>=1?"0.606531":"·"}</td>
+          <td class="mono ${step>=1?"hl-violet":"empty"}">${step>=1?"0.545239":"·"}</td>
+          <td class="mono ${step>=2?"hl-emerald":"empty"}">${step>=2?"0.567624":"·"}</td>
+        </tr>
+        <tr>
+          <th>1</th>
+          <td class="mono ${step>=2?"hl-emerald":"empty"}">${step>=2?"0.567624":"·"}</td>
+          <td class="mono ${step>=3?"hl-amber":"empty"}">${step>=3?"0.566871":"·"}</td>
+          <td class="mono ${step>=3?"hl-violet":"empty"}">${step>=3?"0.567298":"·"}</td>
+          <td class="mono ${step>=3?"hl-emerald":"empty"}">${step>=3?"0.567143 ✓":"·"}</td>
+        </tr>
+      </tbody>
+    </table>
+  `;
+  eng.visualStage.appendChild(tbl);
+}
+
+const PROB_STEF = {
+  id: "ch4-steffensen",
+  examTip: `<ul><li><strong>Aitken Δ² 加速公式</strong>：对线性收敛序列 <code>xₖ, xₖ₊₁, xₖ₊₂</code>，修正值 <code>x̄ₖ = xₖ − (Δxₖ)² / Δ²xₖ = xₖ − (xₖ₊₁−xₖ)² / (xₖ₊₂−2xₖ₊₁+xₖ)</code>。</li><li><strong>Steffensen 迭代法</strong>：把 Aitken 嵌入每一步！算 <code>yₖ = φ(xₖ)</code>、<code>zₖ = φ(yₖ)</code>，然后 <code>xₖ₊₁ = xₖ − (yₖ−xₖ)² / (zₖ−2yₖ+xₖ)</code>。</li><li><span class="tip-warn">考场考点</span>：Steffensen <strong>不用求导</strong>就能把一阶线性收敛加速到 <strong>二阶收敛</strong>（和 Newton 同阶），甚至对某些发散的 φ 也能拉回收敛！</li></ul>`,
+  tabLabel: "4.3 Aitken 与 Steffensen 加速",
+  title: "课件 4.3 §4 · Aitken Δ² 加速与 Steffensen 迭代法",
+  intro: `普通不动点迭代 <span class="c-sky">x = e⁻ˣ</span> 算 10 步才到 3 位精度；用 <span class="c-emerald">Steffensen 迭代</span>（免求导），仅 <strong>2 步</strong>就精确到 6 位有效数字 <span class="c-emerald">0.567143</span>！`,
+  initStage(eng) { stefStage(eng, { step: 0 }); },
+  scenes: [
+    {
+      title: "1. 从 x₀ = 0.5 连续算两步 y₀ = φ(x₀), z₀ = φ(y₀)",
+      phase: "构造三点",
+      setup(eng) { stefStage(eng, { step: 0 }); },
+      async run(eng, token) {
+        eng.narrate(`先用普通不动点公式连算两步：<span class="c-amber">y₀ = e⁻⁰·⁵ ≈ 0.606531</span>，<span class="c-violet">z₀ = e⁻⁰·⁶⁰⁶⁵³¹ ≈ 0.545239</span>，在不动点两侧来回震荡。`);
+        eng.setTheatre("生成 Aitken 加速所需的 3 个点", `
+          <span class="math-token t-sky">x₀ = 0.5</span>
+          <span class="op-sym">→</span>
+          <span class="math-token t-amber">y₀ = 0.606531</span>
+          <span class="op-sym">→</span>
+          <span class="math-token t-violet">z₀ = 0.545239</span>
+        `);
+        await eng.sleep(500, token);
+        stefStage(eng, { step: 1 });
+        await eng.sleep(600, token);
+      }
+    },
+    {
+      title: "2. 代入 Δ² 加速公式：2 步直达 6 位精确根",
+      phase: "二阶加速",
+      setup(eng) { stefStage(eng, { step: 1 }); },
+      async run(eng, token) {
+        eng.narrate(`代入 <span class="c-emerald">x₁ = x₀ − (y₀−x₀)² / (z₀ − 2y₀ + x₀)</span>，第 1 步就跳到 <span class="c-emerald">0.567624</span>，第 2 步直接命中 6 位精确根 <span class="c-emerald">0.567143</span>！`);
+        eng.setTheatre("Steffensen 加速公式（二阶收敛，免求导！）", `
+          <span class="math-token t-amber">Δx₀ = 0.106531，Δ²x₀ = −0.167823</span>
+          <span class="op-sym">⇒</span>
+          <span class="math-token t-emerald">x₁ = 0.567624 → x₂ = 0.567143 ✓</span>
+        `, `<span class="micro-badge mint">原理速记</span> 假设误差近似等比 eₖ₊₁ ≈ c·eₖ，用三点消去公比 c 即得 Δ² 公式！`);
+        await eng.pauseQuiz(token);
+        stefStage(eng, { step: 2 });
+        await eng.sleep(700, token);
+        stefStage(eng, { step: 3 });
+      }
+    }
+  ]
+};
+
+/* =====================================================================
+   Problem 3: 课件例 5.1 Gershgorin 圆盘定理估计特征值范围
+   ===================================================================== */
+function gershStage(eng, { discs = 0, highlightIso = false } = {}) {
+  eng.visualStage.innerHTML = "";
+  const m = document.createElement("div");
+  m.innerHTML = eng.matrixHTML({
+    id: "g5M", title: "矩阵 A（按行算圆心与半径）",
+    data: [["4","1","0"],["1","0","−1"],["1","1","−4"]], size: ""
+  });
+  eng.visualStage.appendChild(m);
+
+  const plot = eng.createPlot({
+    width: 410, height: 222, xMin: -6.8, xMax: 6.2, yMin: -3.2, yMax: 3.2,
+    title: "复平面上的 3 个 Gershgorin 圆盘 D₁, D₂, D₃"
+  });
+  const spec = [
+    { cx: 4, r: 1, col: "#34d399", label: "D₁: |z−4|≤1（孤立！）" },
+    { cx: 0, r: 2, col: "#38bdf8", label: "D₂: |z|≤2" },
+    { cx: -4, r: 2, col: "#f59e0b", label: "D₃: |z+4|≤2" }
+  ];
+  for (let i = 0; i < discs; i++) {
+    const d = spec[i];
+    const rx = Math.abs(plot.sx(d.cx + d.r) - plot.sx(d.cx));
+    const ry = Math.abs(plot.sy(d.r) - plot.sy(0));
+    const el = document.createElementNS(SVG_NS, "ellipse");
+    el.setAttribute("cx", plot.sx(d.cx));
+    el.setAttribute("cy", plot.sy(0));
+    el.setAttribute("rx", rx);
+    el.setAttribute("ry", ry);
+    el.setAttribute("fill", d.col + (highlightIso && i === 0 ? "38" : "1c"));
+    el.setAttribute("stroke", d.col);
+    el.setAttribute("stroke-width", highlightIso && i === 0 ? "2.8" : "2");
+    plot.g.appendChild(el);
+    plot.addDot(d.cx, 0, d.col, 4.5, d.label, i === 1 ? -ry - 6 : ry + 14);
+  }
+  eng.visualStage.appendChild(plot.el);
+}
+
+const PROB_GERSH = {
+  id: "ch5-gershgorin",
+  examTip: `<ul><li><strong>第一圆盘定理</strong>：所有特征值必落在 <code>⋃ Dᵢ</code> 内，其中圆心为对角元 <code>aᵢᵢ</code>，半径为同行非对角元绝对值之和 <code>rᵢ = ∑_{j≠i} |aᵢⱼ|</code>（按列也成立！）。</li><li><strong>第二圆盘定理</strong>：若 <code>m</code> 个圆盘构成连通分支且与其余圆盘严格分离，则该连通分支内<strong>恰有 m 个特征值</strong>。</li><li><span class="tip-warn">实矩阵必杀推论</span>：实矩阵的复特征值必共轭成对出现，所以<strong>孤立的 1 个圆盘（m=1）里一定是一个实特征值</strong>！</li></ul>`,
+  tabLabel: "例5.1 Gershgorin 圆盘定理",
+  title: "课件例 5.1 · Gershgorin 圆盘定理定位特征值范围",
+  intro: `不解三次特征方程，仅看每行对角元和行外绝对值之和，就能在复平面画圈锁定特征值位置——甚至证明 <span class="c-emerald">必有实特征值 λ₁ ∈ [3, 5]</span>！`,
+  initStage(eng) { gershStage(eng, { discs: 0 }); },
+  scenes: [
+    {
+      title: "1. 逐行读取圆心 aᵢᵢ 与半径 rᵢ = ∑|aᵢⱼ|",
+      phase: "画三个圆盘",
+      setup(eng) { gershStage(eng, { discs: 0 }); },
+      async run(eng, token) {
+        eng.narrate(`第 1 行圆心 4、半径 |1|+|0|=1；第 2 行圆心 0、半径 |1|+|−1|=2；第 3 行圆心 −4、半径 |1|+|1|=2！`);
+        const info = [
+          "第 1 行：a₁₁ = 4，r₁ = |1| + |0| = 1 ⇒ D₁: |z − 4| ≤ 1",
+          "第 2 行：a₂₂ = 0，r₂ = |1| + |−1| = 2 ⇒ D₂: |z| ≤ 2",
+          "第 3 行：a₃₃ = −4，r₃ = |1| + |1| = 2 ⇒ D₃: |z + 4| ≤ 2"
+        ];
+        for (let i = 0; i < 3; i++) {
+          eng.setTheatre(`构造第 ${i+1} 个圆盘`, `<span class="math-token t-sky">${info[i]}</span>`);
+          await eng.sleep(450, token);
+          gershStage(eng, { discs: i + 1 });
+          await eng.sleep(550, token);
+        }
+      }
+    },
+    {
+      title: "2. 第二圆盘定理：孤立圆盘 D₁ 必含 1 个实特征值",
+      phase: "孤立分支判定",
+      setup(eng) { gershStage(eng, { discs: 3 }); },
+      async run(eng, token) {
+        eng.narrate(`观察复平面：<span class="c-sky">D₂ 与 D₃ 在 z = −2 处相切连通</span>，而 <span class="c-emerald">D₁（实轴区间 [3, 5]）与它们严格分离</span>！由第二圆盘定理与实矩阵复根共轭性，D₁ 内必恰有 <strong>1 个实特征值 3 ≤ λ₁ ≤ 5</strong>！`);
+        eng.setTheatre("第二圆盘定理直接锁定结论", `
+          <span class="math-token t-emerald">D₁ 孤立 ⇒ 必有 1 个实特征值 λ₁ ∈ [3, 5]</span>
+          <span class="op-sym">，</span>
+          <span class="math-token t-sky">其余 2 个特征值 ∈ D₂ ∪ D₃</span>
+        `, `<span class="micro-badge mint">考场秒杀</span> 若需更紧的界，还可对 Aᵀ（按列）再画一遍圆盘取交集！`);
+        await eng.pauseQuiz(token);
+        gershStage(eng, { discs: 3, highlightIso: true });
+      }
+    }
+  ]
+};
+
+/* =====================================================================
+   Problem 4: 课件例 8.7 Romberg 外推求积表（∫₀¹ eˣ dx）
+   ===================================================================== */
+const ROMB = [
+  ["1.8591409"],
+  ["1.7539311", "1.7188612"],
+  ["1.7272219", "1.7183188", "1.7182827"],
+  ["1.7205186", "1.7182824", "1.7182818", "1.7182818"]
+];
+
+function rombStage(eng, shownCount = 0) {
+  eng.visualStage.innerHTML = "";
+  const order = [[0,0],[1,0],[1,1],[2,0],[2,1],[2,2],[3,0],[3,1],[3,2],[3,3]];
+  const shown = new Set(order.slice(0, shownCount).map(p => `${p[0]}-${p[1]}`));
+  const tbl = document.createElement("div");
+  tbl.innerHTML = `
+    <div class="mat-title" style="text-align:center;margin-bottom:5px;">Romberg 外推三角表：∫₀¹ eˣ dx（精确值 e − 1 = 1.718281828）</div>
+    <table class="data-table compact">
+      <thead><tr><th>j (n=2ʲ)</th><th>k=0 梯形 T(j,0)</th><th>k=1 Simpson (4T−T)/3</th><th>k=2 Cotes (16T−T)/15</th><th>k=3 Romberg (64T−T)/63</th></tr></thead>
+      <tbody>
+        ${[0,1,2,3].map(j => `
+          <tr>
+            <th>j=${j} (n=${1<<j})</th>
+            ${[0,1,2,3].map(k => {
+              if (k > j) return `<td class="mono zero"></td>`;
+              const key = `${j}-${k}`;
+              const isShown = shown.has(key);
+              const cls = isShown ? (k===j ? "hl-emerald" : "hl-sky") : "empty";
+              return `<td id="rb-${j}-${k}" class="mono ${cls}">${isShown ? ROMB[j][k] : "·"}</td>`;
+            }).join("")}
+          </tr>
+        `).join("")}
+      </tbody>
+    </table>
+  `;
+  eng.visualStage.appendChild(tbl);
+}
+
+const PROB_ROMB = {
+  id: "ch8-romberg",
+  examTip: `<ul><li><strong>Romberg 外推通项（必背！）</strong>：<code>T(j, k) = [4ᵏ T(j, k−1) − T(j−1, k−1)] / (4ᵏ − 1)</code>。</li><li><strong>三列权重速记</strong>：第 1 次外推 <code>(4下 − 上)/3</code>（等价 Simpson）；第 2 次 <code>(16下 − 上)/15</code>（等价 Cotes）；第 3 次 <code>(64下 − 上)/63</code>！</li><li><span class="tip-warn">防坑</span>：梯形列二分递推 <code>T(j,0) = ½ T(j−1,0) + hⱼ ∑ f(新中点)</code>，不要重复算旧节点函数值！停机准则看对角线 <code>|T(j,j) − T(j−1,j−1)| &lt; ε</code>。</li></ul>`,
+  tabLabel: "例8.7 Romberg 外推求积表",
+  title: "课件例 8.7 · Romberg 外推加速求 ∫₀¹ eˣ dx",
+  intro: `单用复合梯形二分 3 次（n=8）只有 <span class="c-amber">2 位精度</span>；通过 <span class="c-emerald">Richardson 外推公式 (4ᵏ下 − 上)/(4ᵏ − 1)</span> 逐列消去 h², h⁴, h⁶ 误差，同一批节点直接飙到 <span class="c-emerald">7 位精确</span>！`,
+  initStage(eng) { rombStage(eng, 0); },
+  scenes: [
+    {
+      title: "1. j = 0, 1：算梯形 T(0,0), T(1,0) 并做首次外推 T(1,1)",
+      phase: "首次外推 (4/3)",
+      setup(eng) { rombStage(eng, 0); },
+      async run(eng, token) {
+        eng.narrate(`先算梯形 <span class="c-sky">T(0,0) = (e⁰+e¹)/2 = 1.8591409</span>，区间二分得 <span class="c-sky">T(1,0) = 1.7539311</span>；接着用 <span class="c-emerald">(4下 − 上)/3</span> 消去 O(h²) 误差得 T(1,1)！`);
+        eng.setTheatre("k = 1 外推（即 Simpson 精度 O(h⁴)）", `
+          <span class="math-token t-sky">T(1,1) = [4×1.7539311 − 1.8591409] / 3</span>
+          <span class="op-sym">=</span>
+          <span class="math-token t-emerald">1.7188612</span>
+        `);
+        for (let c = 1; c <= 3; c++) {
+          await eng.sleep(420, token);
+          rombStage(eng, c);
+        }
+      }
+    },
+    {
+      title: "2. j = 2, 3：逐行外推到 T(3,3) = 1.7182818（7 位全准！）",
+      phase: "高阶外推",
+      setup(eng) { rombStage(eng, 3); },
+      async run(eng, token) {
+        eng.narrate(`继续二分算 <span class="c-sky">T(2,0), T(3,0)</span>，分别按 <span class="c-amber">(16下−上)/15</span> 和 <span class="c-emerald">(64下−上)/63</span> 往右外推！到 j=3 时，T(3,2) 与 T(3,3) 已在小数点后 7 位完全重合！`);
+        eng.setTheatre("逐列消阶：O(h²) → O(h⁴) → O(h⁶) → O(h⁸)", `
+          <span class="math-token t-amber">T(2,2) = (16T₂₁ − T₁₁)/15 = 1.7182827</span>
+          <span class="op-sym">→</span>
+          <span class="math-token t-emerald">T(3,3) = (64T₃₂ − T₂₂)/63 = 1.7182818 ✓</span>
+        `, `<span class="micro-badge mint">精度奇迹</span> 同为 n=8：梯形误差 2.2×10⁻³，Romberg 误差仅 2.8×10⁻⁸（精度提升 8 万倍！）`);
+        await eng.pauseQuiz(token);
+        for (let c = 4; c <= 10; c++) {
+          await eng.sleep(240, token);
+          rombStage(eng, c);
+        }
+      }
+    }
+  ]
+};
+
+/* =====================================================================
+   Problem 5: 课件例 9.1 常微分方程（显式 Euler vs 改进 Euler vs 梯形法）
+   ===================================================================== */
+const ODE_X = [0.0, 0.1, 0.2, 0.3, 0.4, 0.5];
+const ODE_EX = [1.000000, 1.004837, 1.018731, 1.040818, 1.070320, 1.106531];
+const ODE_EU = [1.000000, 1.000000, 1.010000, 1.029000, 1.056100, 1.090490];
+const ODE_IE = [1.000000, 1.005000, 1.019025, 1.041218, 1.070802, 1.107076];
+const ODE_TR = [1.000000, 1.004762, 1.018594, 1.040633, 1.070096, 1.106278];
+
+function odeStage(eng, { showEuler = false, showImp = false } = {}) {
+  eng.visualStage.innerHTML = "";
+  const plot = eng.createPlot({
+    width: 365, height: 222, xMin: -0.02, xMax: 0.54, yMin: 0.985, yMax: 1.12,
+    title: "y' = −y + x + 1，y(0)=1：精确解（蓝）vs Euler（红）vs 改进 Euler（绿）"
+  });
+  plot.addCurve(x => Math.exp(-x) + x, "#38bdf8", 2.4, "", 70, 0, 0.5, !showEuler);
+  if (showEuler) {
+    for (let i = 0; i < 5; i++) {
+      plot.addLine(ODE_X[i], ODE_EU[i], ODE_X[i+1], ODE_EU[i+1], "#fb7185", 2, "4 3", false);
+      plot.addDot(ODE_X[i+1], ODE_EU[i+1], "#fb7185", 3.6);
+    }
+  }
+  if (showImp) {
+    for (let i = 0; i < 5; i++) {
+      plot.addLine(ODE_X[i], ODE_IE[i], ODE_X[i+1], ODE_IE[i+1], "#34d399", 2.2, "", false);
+      plot.addDot(ODE_X[i+1], ODE_IE[i+1], "#34d399", 3.8);
+    }
+  }
+  eng.visualStage.appendChild(plot.el);
+
+  const tbl = document.createElement("div");
+  tbl.innerHTML = `
+    <div class="mat-title" style="text-align:center;margin-bottom:5px;">h = 0.1 步进对比（精确解 y = e⁻ˣ + x）</div>
+    <table class="data-table compact">
+      <thead><tr><th>xₙ</th><th>精确值</th><th>显式 Euler O(h)</th><th>改进 Euler O(h²)</th><th>梯形法 O(h²)</th></tr></thead>
+      <tbody>
+        ${[0,1,2,5].map(i => `
+          <tr>
+            <th>${ODE_X[i].toFixed(1)}</th>
+            <td class="mono hl-sky">${ODE_EX[i].toFixed(4)}</td>
+            <td class="mono ${showEuler?"hl-rose":"empty"}">${showEuler?ODE_EU[i].toFixed(4):"·"}</td>
+            <td class="mono ${showImp?"hl-emerald":"empty"}">${showImp?ODE_IE[i].toFixed(4):"·"}</td>
+            <td class="mono ${showImp?"hl-amber":"empty"}">${showImp?ODE_TR[i].toFixed(4):"·"}</td>
+          </tr>
+        `).join("")}
+      </tbody>
+    </table>
+  `;
+  eng.visualStage.appendChild(tbl);
+}
+
+const PROB_ODE = {
+  id: "ch9-ode-euler",
+  examTip: `<ul><li><strong>显式 Euler（1 阶）</strong>：<code>yₙ₊₁ = yₙ + h f(xₙ, yₙ)</code>，局部截断误差 <code>Tₙ₊₁ = ½h² y''(ξ) = O(h²)</code>，整体 1 阶。</li><li><strong>改进 Euler（预估-校正，2 阶显式）</strong>：先预估 <code>ȳₙ₊₁ = yₙ + h f(xₙ,yₙ)</code>，再校正 <code>yₙ₊₁ = yₙ + (h/2)[f(xₙ,yₙ) + f(xₙ₊₁, ȳₙ₊₁)]</code>，局部 <code>O(h³)</code>。</li><li><strong>梯形法（2 阶隐式）</strong>：<code>yₙ₊₁ = yₙ + (h/2)[f(xₙ,yₙ) + f(xₙ₊₁, yₙ₊₁)]</code>，迭代收敛条件 <code>(hL)/2 &lt; 1</code>；线性方程可直接移项解出！</li></ul>`,
+  tabLabel: "例9.1 ODE Euler 与预估-校正",
+  title: "课件例 9.1 · 常微分方程 Euler、改进 Euler 与梯形法",
+  intro: `解初值问题 <span class="c-sky">y' = −y + x + 1，y(0) = 1</span>（h = 0.1）：对比 1 阶 <span class="c-rose">显式 Euler</span> 与 2 阶 <span class="c-emerald">改进 Euler（预估-校正）</span>、<span class="c-amber">梯形法</span>的手算步骤与精度！`,
+  initStage(eng) { odeStage(eng); },
+  scenes: [
+    {
+      title: "1. 显式 Euler 步进：yₙ₊₁ = yₙ + h f(xₙ, yₙ)",
+      phase: "显式 Euler (1 阶)",
+      setup(eng) { odeStage(eng); },
+      async run(eng, token) {
+        eng.narrate(`代入 f(x,y) = −y + x + 1 与 h = 0.1，显式 Euler 化简为 <span class="c-rose">yₙ₊₁ = 0.9yₙ + 0.1xₙ + 0.1</span>！第 1 步斜率为 0 得 y₁ = 1.0000，到 x=0.5 时已偏离精确解 0.016。`);
+        eng.setTheatre("显式 Euler 前两步手算", `
+          <span class="math-token t-rose">y₁ = 1 + 0.1(−1+0+1) = 1.0000</span>
+          <span class="op-sym">→</span>
+          <span class="math-token t-rose">y₂ = 1 + 0.1(−1+0.1+1) = 1.0100</span>
+        `, `<span class="micro-badge rose">精度局限</span> 显式 Euler 只用左端点斜率，局部截断误差 O(h²)，整体仅 1 阶！`);
+        await eng.sleep(500, token);
+        odeStage(eng, { showEuler: true });
+        await eng.sleep(600, token);
+      }
+    },
+    {
+      title: "2. 改进 Euler（预估-校正）与梯形法：精度瞬间翻 30 倍！",
+      phase: "2 阶方法对比",
+      setup(eng) { odeStage(eng, { showEuler: true }); },
+      async run(eng, token) {
+        eng.narrate(`改进 Euler 取左右端点斜率的平均：先预估 <span class="c-amber">ȳ₁ = 1.0000</span>，再校正 <span class="c-emerald">y₁ = 1 + 0.05(0 + 0.1) = 1.0050</span>（精确值 1.0048）！到 x=0.5 时误差仅 0.00055，比 Euler 准 30 倍！`);
+        eng.setTheatre("改进 Euler（预估-校正）第 1 步手算", `
+          <span class="math-token t-amber">预估 ȳ₁ = 1.0000</span>
+          <span class="op-sym">⇒</span>
+          <span class="math-token t-emerald">校正 y₁ = 1 + 0.05[f(0,1) + f(0.1,1)] = 1.0050</span>
+        `, `<span class="micro-badge mint">梯形法同为 2 阶</span> 移项解 (1+0.05)y₁ = 0.95y₀ + 0.105 得 y₁ = 1.0048，局部截断误差同为 O(h³)！`);
+        await eng.pauseQuiz(token);
+        odeStage(eng, { showEuler: true, showImp: true });
+        await eng.sleep(600, token);
+      }
+    }
+  ]
+};
+
+new LessonEngine({
+  chapterId: "ch8",
+  chapterTitle: "第 8 章 · 常微分方程与考前高频专题",
+  chapterSub: "课件必考补齐 · 共 5 题",
+  nextChapter: { label: "返回总目录 · 查看全书 40 题进度", href: "index.html" },
+  problems: [PROB_STAB, PROB_STEF, PROB_GERSH, PROB_ROMB, PROB_ODE]
+});
+</script>
+</body>
+</html>

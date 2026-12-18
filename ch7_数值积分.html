@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>第 7 章 · 数值积分与 Gauss 求积 · 互动手算教程</title>
+<link rel="stylesheet" href="shared/theme.css" />
+<style>
+  .data-table.compact td, .data-table.compact th { min-width: 58px; height: 29px; font-size: 12px; padding: 0 7px; }
+  .side-col { display: flex; flex-direction: column; gap: 10px; align-items: center; }
+</style>
+</head>
+<body>
+<script src="shared/engine.js"></script>
+<script>
+const $ = (sel, root = document) => root.querySelector(sel);
+const SVG_NS = "http://www.w3.org/2000/svg";
+
+/* Helper: shade area under fn(x) on [x0, x1] in an engine plot */
+function shadeArea(plot, fn, x0, x1, fill, stroke = "", samples = 60) {
+  let d = `M ${plot.sx(x0).toFixed(1)} ${plot.sy(0).toFixed(1)} `;
+  for (let i = 0; i <= samples; i++) {
+    const x = x0 + (i / samples) * (x1 - x0);
+    const y = fn(x);
+    d += `L ${plot.sx(x).toFixed(1)} ${plot.sy(y).toFixed(1)} `;
+  }
+  d += `L ${plot.sx(x1).toFixed(1)} ${plot.sy(0).toFixed(1)} Z`;
+  const p = document.createElementNS(SVG_NS, "path");
+  p.setAttribute("d", d);
+  p.setAttribute("fill", fill);
+  if (stroke) {
+    p.setAttribute("stroke", stroke);
+    p.setAttribute("stroke-width", "1.4");
+  }
+  plot.g.appendChild(p);
+  return p;
+}
+
+/* =====================================================================
+   Problem 1: P274 #3(1) 待定系数法求积公式与代数精度（Simpson 公式）
+   ===================================================================== */
+function p3Stage(eng, { matData = [["1","1","1",""],["0","1","2",""],["0","1","4",""]], curveMode = "none", showWeights = false } = {}) {
+  eng.visualStage.innerHTML = "";
+  const titleMap = {
+    none: "节点 x = 0, 1, 2 上的三点求积公式（[0, 2]）",
+    x3: "检验 f(x) = x³：精确积分 4 vs Simpson 值 4（完全精确！）",
+    x4: "检验 f(x) = x⁴：精确积分 32/5 = 6.4 vs 公式值 20/3 ≈ 6.67"
+  };
+  const yMax = curveMode === "x4" ? 17.5 : (curveMode === "x3" ? 9 : 2.2);
+  const plot = eng.createPlot({ width: 375, height: 222, xMin: -0.2, xMax: 2.25, yMin: -0.25, yMax, title: titleMap[curveMode] });
+
+  if (curveMode === "none") {
+    [0, 1, 2].forEach((x, idx) => {
+      const h = showWeights ? [1/3, 4/3, 1/3][idx] : 0.05;
+      const col = idx === 1 ? "#f59e0b" : "#38bdf8";
+      if (showWeights) {
+        plot.addLine(x, 0, x, h, col, 6, "", true);
+        plot.addDot(x, h, col, 5, ["C₀=1/3", "C₁=4/3", "C₂=1/3"][idx], -10);
+      } else {
+        plot.addDot(x, 0, col, 5, `x${idx}=${x}`, -10);
+      }
+    });
+  } else if (curveMode === "x3") {
+    const f = x => x * x * x;
+    shadeArea(plot, f, 0, 2, "rgba(52, 211, 153, 0.18)");
+    plot.addCurve(f, "#34d399", 2.4, "", 90, 0, 2, true);
+    [0, 1, 2].forEach(x => plot.addDot(x, f(x), "#f59e0b", 4.5, `(${x},${f(x)})`, x === 2 ? 15 : -10));
+  } else if (curveMode === "x4") {
+    const f = x => Math.pow(x, 4);
+    const p2 = x => 7 * x * x - 6 * x; // interpolating quadratic through (0,0),(1,1),(2,16)
+    shadeArea(plot, f, 0, 2, "rgba(56, 189, 248, 0.14)");
+    plot.addCurve(f, "#38bdf8", 2.4, "", 90, 0, 2, false);
+    plot.addCurve(p2, "#fb7185", 2.2, "6 4", 90, 0, 2, false);
+    [0, 1, 2].forEach(x => plot.addDot(x, f(x), "#f59e0b", 4.5));
+  }
+  eng.visualStage.appendChild(plot.el);
+
+  const m = document.createElement("div");
+  m.innerHTML = eng.matrixHTML({ id: "q3M", title: "待定系数方程组 [C₀, C₁, C₂ | ∫₀² xᵏdx]", data: matData, size: "sm", augCol: 3 });
+  eng.visualStage.appendChild(m);
+}
+
+const PROB_P3 = {
+  id: "p274-3",
+  examTip: `<ul><li><strong>待定系数法标准三步</strong>：有 3 个未知数 → 令公式对 <code>1, x, x²</code> 精确成立解出 <code>C₀, C₁, C₂</code> → 依次试 <code>x³, x⁴, …</code> 直到不等！</li><li><strong>对称红利</strong>：节点 <code>0, 1, 2</code> 关于区间中点 <code>x=1</code> 对称，奇数次 <code>(x−1)³</code> 误差天然抵消，3 个节点竟拿到 <strong>3 次代数精度</strong>（这就是 Simpson 公式）。</li><li><span class="tip-warn">防坑</span>：算出 <code>C₀, C₁, C₂</code> 后，<strong>必须验证 x³ 和 x⁴</strong> 才能下结论“代数精度为 3”，缺任何一个检验都会扣分！</li></ul>`,
+  tabLabel: "P274 #3(1) 待定系数与代数精度",
+  title: "P274 第 3(1) 题 · 待定系数法确定求积公式与代数精度",
+  intro: `求积公式 <span class="c-sky">∫₀² f(x)dx ≈ C₀f(0) + C₁f(1) + C₂f(2)</span> 含 3 个待定系数：先让它对 <span class="c-amber">1, x, x²</span> 精确成立，再逐次检验 <span class="c-emerald">x³, x⁴</span> 定出代数精度！`,
+  initStage(eng) { p3Stage(eng); },
+  scenes: [
+    {
+      title: "1. 代入 1, x, x² 列出 3×3 方程组",
+      phase: "列方程组",
+      setup(eng) { p3Stage(eng); },
+      async run(eng, token) {
+        eng.narrate(`分别令 <span class="c-sky">f(x) = 1, x, x²</span>，左端算定积分 <span class="c-amber">∫₀² xᵏdx</span>，右端代入节点 0, 1, 2 填满增广矩阵！`);
+        const rows = [
+          { r: 0, expr: "f(x)=1：∫₀² 1 dx", val: "2" },
+          { r: 1, expr: "f(x)=x：∫₀² x dx", val: "2" },
+          { r: 2, expr: "f(x)=x²：∫₀² x² dx", val: "8/3" }
+        ];
+        for (const it of rows) {
+          eng.setTheatre("逐行填入右端定积分", `<span class="math-token t-sky">${it.expr}</span><span class="op-sym">=</span><span id="q3Tok" class="math-token t-amber">${it.val}</span>`);
+          await eng.sleep(420, token);
+          await eng.fly($("#q3Tok"), eng.cell("q3M", it.r, 3), it.val, "amber", token);
+          eng.setCell("q3M", it.r, 3, it.val, "hl-amber");
+        }
+      }
+    },
+    {
+      title: "2. 消元回代解出 C₀, C₁, C₂（Simpson 公式）",
+      phase: "求解系数",
+      setup(eng) {
+        p3Stage(eng, { matData: [["1","1","1","2"],["0","1","2","2"],["0","1","4","8/3"]] });
+      },
+      async run(eng, token) {
+        eng.narrate(`由 <span class="c-amber">(3) − (2)</span> 直接消去 C₁，得 <span class="c-emerald">2C₂ = 8/3 − 2 = 2/3 ⇒ C₂ = 1/3</span>；依次回代得 <span class="c-emerald">C₁ = 4/3, C₀ = 1/3</span>！`);
+        eng.setTheatre("两行相减秒解三个求积系数", `
+          <span class="math-token t-amber">2C₂ = 2/3 ⇒ C₂ = 1/3</span>
+          <span class="op-sym">⇒</span>
+          <span class="math-token t-emerald">C₀ = 1/3，C₁ = 4/3，C₂ = 1/3</span>
+        `, `<span class="micro-badge mint">认出熟人</span> ∫₀² f(x)dx ≈ (1/3)[f(0) + 4f(1) + f(2)] 正是 [0,2] 上的三点 Simpson 公式！`);
+        await eng.pauseQuiz(token);
+        await eng.sleep(520, token);
+        p3Stage(eng, { matData: [["1","1","1","2"],["0","1","2","2"],["0","1","4","8/3"]], showWeights: true });
+        await eng.sleep(600, token);
+      }
+    },
+    {
+      title: "3. 依次检验 x³ 与 x⁴，锁定代数精度 = 3",
+      phase: "代数精度检验",
+      setup(eng) {
+        p3Stage(eng, { matData: [["1","1","1","2"],["0","1","2","2"],["0","1","4","8/3"]], curveMode: "x3" });
+      },
+      async run(eng, token) {
+        eng.narrate(`检验 <span class="c-emerald">f(x) = x³</span>：精确积分 ∫₀² x³dx = 4，公式值 (1/3)(0 + 4·1 + 8) = 4，<strong>竟然仍精确成立</strong>（中点对称抵消了奇次误差）！`);
+        eng.setTheatre("检验 f(x) = x³（对称红利！）", `
+          <span class="math-token t-sky">精确值 = 4</span>
+          <span class="op-sym">=</span>
+          <span class="math-token t-emerald">公式值 = (1/3)(0 + 4 + 8) = 4 ✓</span>
+        `);
+        await eng.sleep(1050, token);
+        p3Stage(eng, { matData: [["1","1","1","2"],["0","1","2","2"],["0","1","4","8/3"]], curveMode: "x4" });
+        eng.narrate(`再检验 <span class="c-rose">f(x) = x⁴</span>：精确值 32/5 = 6.4，公式值 (1/3)(0 + 4 + 16) = 20/3 ≈ 6.67，余项 <span class="c-rose">R(x⁴) = −4/15 ≠ 0</span>！因此代数精度为 <span class="c-emerald">3</span>。`);
+        eng.setTheatre("检验 f(x) = x⁴ 并定论", `
+          <span class="math-token t-sky">I(x⁴) = 32/5</span>
+          <span class="op-sym">≠</span>
+          <span class="math-token t-rose">Q(x⁴) = 20/3（R = −4/15）</span>
+          <span class="op-sym">⇒</span>
+          <span class="math-token t-emerald">代数精度 = 3</span>
+        `);
+        await eng.sleep(600, token);
+      }
+    }
+  ]
+};
+
+/* =====================================================================
+   Problem 2: P274 #4 含导数项的 Hermite 型求积公式与余项系数 k
+   ===================================================================== */
+function p4Stage(eng, { matData = [["1","1","0",""],["0","1","1",""],["0","1","0",""]], vals = {} } = {}) {
+  eng.visualStage.innerHTML = "";
+  const m = document.createElement("div");
+  m.innerHTML = eng.matrixHTML({ id: "q4M", title: "待定系数方程组 [C₀, C₁, B₀ | ∫₀¹ xᵏdx]", data: matData, size: "", augCol: 3 });
+  eng.visualStage.appendChild(m);
+
+  const dock = document.createElement("div");
+  dock.className = "side-dock";
+  dock.style.minWidth = "210px";
+  dock.innerHTML = `
+    <div class="dock-label">求解结果与余项系数 k</div>
+    <div class="dock-slot emerald mono ${vals.c1?"filled":""}" id="d4-c1"><span class="k">C₁</span><span class="v">${vals.c1||"待求"}</span></div>
+    <div class="dock-slot emerald mono ${vals.c0?"filled":""}" id="d4-c0"><span class="k">C₀</span><span class="v">${vals.c0||"待求"}</span></div>
+    <div class="dock-slot sky mono ${vals.b0?"filled":""}" id="d4-b0"><span class="k">B₀</span><span class="v">${vals.b0||"待求"}</span></div>
+    <div class="dock-slot rose mono ${vals.rx3?"filled":""}" id="d4-r"><span class="k">R(x³)</span><span class="v">${vals.rx3||"待验"}</span></div>
+    <div class="dock-slot amber mono ${vals.k?"filled":""}" id="d4-k"><span class="k">余项系数 k</span><span class="v">${vals.k||"待求"}</span></div>
+  `;
+  eng.visualStage.appendChild(dock);
+}
+
+const PROB_P4 = {
+  id: "p274-4",
+  examTip: `<ul><li><strong>含导数求积公式</strong>：<code>f'(0)</code> 在 <code>1, x, x²</code> 上取值分别是 <code>0, 1, 0</code>，列出的方程组天然是极简三角结构，第 3 式直接给出 <code>C₁ = 1/3</code>！</li><li><strong>求余项系数 k 秒杀法</strong>：把第一个不精确的幂函数 <code>f(x)=x³</code> 代入 <code>R(f) = k f'''(ξ)</code>，由于 <code>(x³)''' ≡ 6</code> 是常数，直接解 <code>6k = R(x³)</code>！</li><li><span class="tip-warn">防坑</span>：余项定义为 <strong>R(f) = 精确积分 − 近似公式</strong>，本题 <code>1/4 − 1/3 = −1/12</code>，千万别算反丢负号！</li></ul>`,
+  tabLabel: "P274 #4 含导数求积与余项 k",
+  title: "P274 第 4 题 · 含 f'(0) 的求积公式与余项系数 k",
+  intro: `公式 <span class="c-sky">∫₀¹ f(x)dx ≈ C₀f(0) + C₁f(1) + B₀f'(0)</span> 含一阶导数项。先对 <span class="c-amber">1, x, x²</span> 定系数，再用 <span class="c-rose">f(x) = x³</span> 一步反解余项系数 k！`,
+  initStage(eng) { p4Stage(eng); },
+  scenes: [
+    {
+      title: "1. 代入 1, x, x² 列出超简洁方程组",
+      phase: "待定系数列式",
+      setup(eng) { p4Stage(eng); },
+      async run(eng, token) {
+        eng.narrate(`注意 <span class="c-sky">f'(0)</span> 仅在 f(x)=x 时为 1，其余皆为 0！逐行填入右端定积分 <span class="c-amber">1, 1/2, 1/3</span>。`);
+        const rows = [
+          { r: 0, expr: "f=1 (f'(0)=0)：C₀ + C₁", val: "1" },
+          { r: 1, expr: "f=x (f'(0)=1)：C₁ + B₀", val: "1/2" },
+          { r: 2, expr: "f=x² (f'(0)=0)：C₁", val: "1/3" }
+        ];
+        for (const it of rows) {
+          eng.setTheatre("逐行填入方程组右端", `<span class="math-token t-sky">${it.expr}</span><span class="op-sym">=</span><span id="q4Tok" class="math-token t-amber">${it.val}</span>`);
+          await eng.sleep(420, token);
+          await eng.fly($("#q4Tok"), eng.cell("q4M", it.r, 3), it.val, "amber", token);
+          eng.setCell("q4M", it.r, 3, it.val, "hl-amber");
+        }
+      }
+    },
+    {
+      title: "2. 从下往上秒解 C₁, C₀, B₀",
+      phase: "回代求解",
+      setup(eng) {
+        p4Stage(eng, { matData: [["1","1","0","1"],["0","1","1","1/2"],["0","1","0","1/3"]] });
+      },
+      async run(eng, token) {
+        eng.narrate(`第 3 行直接给出 <span class="c-emerald">C₁ = 1/3</span>！代回第 1 行得 <span class="c-emerald">C₀ = 1 − 1/3 = 2/3</span>，代回第 2 行得 <span class="c-sky">B₀ = 1/2 − 1/3 = 1/6</span>。`);
+        eng.setTheatre("三步直接回代", `
+          <span class="math-token t-emerald">C₁ = 1/3</span>
+          <span class="op-sym">→</span>
+          <span class="math-token t-emerald">C₀ = 2/3</span>
+          <span class="op-sym">→</span>
+          <span class="math-token t-sky">B₀ = 1/6</span>
+        `);
+        await eng.pauseQuiz(token);
+        const fills = [
+          { id: "#d4-c1", v: "1/3", r: 2 },
+          { id: "#d4-c0", v: "2/3", r: 0 },
+          { id: "#d4-b0", v: "1/6", r: 1 }
+        ];
+        for (const f of fills) {
+          await eng.fly(eng.cell("q4M", f.r, 3), $(f.id), f.v, "emerald", token);
+          $(f.id).querySelector(".v").textContent = f.v;
+          $(f.id).classList.add("filled", "pulse");
+        }
+      }
+    },
+    {
+      title: "3. 代入 f(x)=x³ 求余项 R(x³) 并反解 k",
+      phase: "求余项系数 k",
+      setup(eng) {
+        p4Stage(eng, {
+          matData: [["1","1","0","1"],["0","1","1","1/2"],["0","1","0","1/3"]],
+          vals: { c1: "1/3", c0: "2/3", b0: "1/6" }
+        });
+      },
+      async run(eng, token) {
+        eng.narrate(`取 <span class="c-rose">f(x) = x³</span>：精确积分 1/4，公式值 (2/3)·0 + (1/3)·1 + (1/6)·0 = 1/3，得 <span class="c-rose">R(x³) = 1/4 − 1/3 = −1/12 ≠ 0</span>（代数精度 = 2）。`);
+        eng.setTheatre("计算 R(x³) = I(x³) − Q(x³)", `
+          <span class="math-token t-sky">I(x³) = 1/4</span>
+          <span class="op-sym">−</span>
+          <span class="math-token t-amber">Q(x³) = 1/3</span>
+          <span class="op-sym">=</span>
+          <span id="r4Tok" class="math-token t-rose">−1/12</span>
+        `);
+        await eng.sleep(600, token);
+        await eng.fly($("#r4Tok"), $("#d4-r"), "−1/12", "rose", token);
+        $("#d4-r").querySelector(".v").textContent = "−1/12";
+        $("#d4-r").classList.add("filled", "pulse");
+
+        eng.narrate(`因 (x³)''' ≡ 6，代入已知余项 <span class="c-amber">R(f) = k f'''(ξ)</span> 得 <span class="c-amber">6k = −1/12 ⇒ k = −1/72</span>！`);
+        eng.setTheatre("利用 f'''(ξ) ≡ 6 反解 k", `
+          <span class="math-token t-amber">6k = −1/12</span>
+          <span class="op-sym">⇒</span>
+          <span id="k4Tok" class="math-token t-emerald">k = −1/72</span>
+        `, `<span class="micro-badge mint">Peano 核校核</span> K(t) = −t(1−t)²/6 ≤ 0 不变号，∫₀¹ K(t)dt = −1/72 完全一致！`);
+        await eng.pauseQuiz(token);
+        await eng.fly($("#k4Tok"), $("#d4-k"), "−1/72", "amber", token);
+        $("#d4-k").querySelector(".v").textContent = "−1/72";
+        $("#d4-k").classList.add("filled", "pulse");
+      }
+    }
+  ]
+};
+
+/* =====================================================================
+   Problem 3: P274 #6 复合梯形 vs 复合 Simpson 误差估计（求等分数 n）
+   ===================================================================== */
+function p6Stage(eng, { mode = "curve", dockVals = {} } = {}) {
+  eng.visualStage.innerHTML = "";
+  const f = x => x * Math.log(x);
+  const titleMap = {
+    curve: "被积函数 f(x) = x ln x（[1, 2]，精确积分 2ln2 − 3/4 ≈ 0.636294）",
+    trap: "复合梯形示意：误差 O(h²) 较慢，需 n = 92 等份才 ≤ 10⁻⁵",
+    simp: "复合 Simpson（n = 3 等份，每份含中点共 7 点）：误差仅 3.14×10⁻⁶！"
+  };
+  const plot = eng.createPlot({ width: 390, height: 222, xMin: 0.9, xMax: 2.1, yMin: -0.1, yMax: 1.55, title: titleMap[mode] });
+
+  if (mode === "trap") {
+    const nVis = 6; // schematic 6 strips to illustrate chord error
+    for (let k = 0; k < nVis; k++) {
+      const a = 1 + k / nVis, b = 1 + (k + 1) / nVis;
+      const lin = x => f(a) + (f(b) - f(a)) * (x - a) / (b - a);
+      shadeArea(plot, lin, a, b, "rgba(245, 158, 11, 0.16)", "rgba(245, 158, 11, 0.55)", 2);
+    }
+  } else if (mode === "simp") {
+    for (let k = 0; k < 3; k++) {
+      const a = 1 + k / 3, b = 1 + (k + 1) / 3, m = (a + b) / 2;
+      shadeArea(plot, f, a, b, k % 2 === 0 ? "rgba(52, 211, 153, 0.2)" : "rgba(56, 189, 248, 0.2)", "rgba(52, 211, 153, 0.6)", 24);
+      plot.addDot(a, f(a), "#34d399", 4);
+      plot.addDot(m, f(m), "#f59e0b", 3.8);
+      if (k === 2) plot.addDot(b, f(b), "#34d399", 4);
+    }
+  } else {
+    shadeArea(plot, f, 1, 2, "rgba(56, 189, 248, 0.16)");
+  }
+  plot.addCurve(f, "#38bdf8", 2.4, "", 90, 1, 2, mode === "curve");
+  eng.visualStage.appendChild(plot.el);
+
+  const dock = document.createElement("div");
+  dock.className = "side-dock";
+  dock.style.minWidth = "215px";
+  dock.innerHTML = `
+    <div class="dock-label">误差界核心参数（ε = 10⁻⁵）</div>
+    <div class="dock-slot sky mono ${dockVals.m2?"filled":""}" id="d6-m2"><span class="k">M₂ = max|f''|</span><span class="v">${dockVals.m2||"待求"}</span></div>
+    <div class="dock-slot sky mono ${dockVals.m4?"filled":""}" id="d6-m4"><span class="k">M₄ = max|f⁽⁴⁾|</span><span class="v">${dockVals.m4||"待求"}</span></div>
+    <div class="dock-slot amber mono ${dockVals.nt?"filled":""}" id="d6-nt"><span class="k">复合梯形 n</span><span class="v">${dockVals.nt||"待求"}</span></div>
+    <div class="dock-slot emerald mono ${dockVals.ns?"filled":""}" id="d6-ns"><span class="k">复合 Simpson n</span><span class="v">${dockVals.ns||"待求"}</span></div>
+  `;
+  eng.visualStage.appendChild(dock);
+}
+
+const PROB_P6 = {
+  id: "p274-6",
+  examTip: `<ul><li><strong>两大误差界公式（b−a = 1）</strong>：复合梯形 <code>|R_T| ≤ (b−a)h²M₂ / 12</code>；复合 Simpson（教材记号，每份含中点）<code>|R_S| ≤ (b−a)h⁴M₄ / 2880</code>。</li><li><strong>两种 Simpson 记号对照</strong>：教材以大区间步长 <code>h = (b−a)/n</code> 记，分母 <code>2880</code>，本题得 <code>n = 3</code>；若以半步长 <code>h̃ = (b−a)/N</code>（偶数份）记，分母 <code>180</code>，得 <code>N = 6</code>，两者对应<strong>完全相同的 7 个节点</strong>！</li><li><span class="tip-warn">防坑</span>：① 必须求导并在 <code>[1,2]</code> 找最大值 <code>M₂=1, M₄=2</code>（左端点取到）；② <code>n</code> 必须<strong>向上取整</strong>！</li></ul>`,
+  tabLabel: "P274 #6 复合梯形 vs Simpson",
+  title: "P274 第 6 题 · ∫₁² x ln x dx 达 10⁻⁵ 精度的区间等分数",
+  intro: `同一个积分、同一个精度 <span class="c-amber">10⁻⁵</span>，对比 <span class="c-amber">O(h²) 复合梯形</span> 和 <span class="c-emerald">O(h⁴) 复合 Simpson</span> 需要切分多少等份！`,
+  initStage(eng) { p6Stage(eng); },
+  scenes: [
+    {
+      title: "1. 逐阶求导，在 [1,2] 上锁定 M₂ 与 M₄",
+      phase: "导数上界",
+      setup(eng) { p6Stage(eng); },
+      async run(eng, token) {
+        eng.narrate(`对 <span class="c-sky">f(x) = x ln x</span> 连续求导：<span class="c-sky">f''(x) = 1/x</span>，<span class="c-sky">f⁽⁴⁾(x) = 2/x³</span>。两者在 [1,2] 上均单调递减，故在左端点 <strong>x = 1</strong> 取最大值！`);
+        eng.setTheatre("在 [1, 2] 上求 |f''| 与 |f⁽⁴⁾| 最大值", `
+          <span id="m2Tok" class="math-token t-sky">M₂ = 1/1 = 1</span>
+          <span class="op-sym">，</span>
+          <span id="m4Tok" class="math-token t-sky">M₄ = 2/1³ = 2</span>
+        `, `<span class="micro-badge">求导链</span> f' = ln x + 1 → f'' = x⁻¹ → f''' = −x⁻² → f⁽⁴⁾ = 2x⁻³`);
+        await eng.sleep(600, token);
+        await eng.fly($("#m2Tok"), $("#d6-m2"), "1", "sky", token);
+        $("#d6-m2").querySelector(".v").textContent = "1";
+        $("#d6-m2").classList.add("filled", "pulse");
+        await eng.fly($("#m4Tok"), $("#d6-m4"), "2", "sky", token);
+        $("#d6-m4").querySelector(".v").textContent = "2";
+        $("#d6-m4").classList.add("filled", "pulse");
+      }
+    },
+    {
+      title: "2. 复合梯形公式：反解 n ≥ 91.29 → 92 等份",
+      phase: "复合梯形",
+      setup(eng) { p6Stage(eng, { mode: "trap", dockVals: { m2: "1", m4: "2" } }); },
+      async run(eng, token) {
+        eng.narrate(`代入复合梯形误差界 <span class="c-amber">(b−a)/(12n²) · M₂ ≤ 10⁻⁵</span>：解得 <span class="c-amber">n ≥ √(10⁵/12) ≈ 91.2871</span>，向上取整得 <span class="c-amber">n = 92</span> 等份！`);
+        eng.setTheatre("复合梯形误差界反解 n", `
+          <span class="math-token t-amber">1 / (12n²) ≤ 10⁻⁵</span>
+          <span class="op-sym">⇒</span>
+          <span class="math-token t-sky">n ≥ 91.2871</span>
+          <span class="op-sym">⇒</span>
+          <span id="ntTok" class="math-token t-amber">n = 92</span>
+        `, `<span class="micro-badge">数值验算</span> T₉₂ ≈ 0.63630119，实际误差 6.824×10⁻⁶ &lt; 10⁻⁵`);
+        await eng.pauseQuiz(token);
+        await eng.fly($("#ntTok"), $("#d6-nt"), "92 等份", "amber", token);
+        $("#d6-nt").querySelector(".v").textContent = "92 等份";
+        $("#d6-nt").classList.add("filled", "pulse");
+      }
+    },
+    {
+      title: "3. 复合 Simpson 公式：仅需 n = 3 等份（7 个节点）",
+      phase: "复合 Simpson",
+      setup(eng) { p6Stage(eng, { mode: "simp", dockVals: { m2: "1", m4: "2", nt: "92 等份" } }); },
+      async run(eng, token) {
+        eng.narrate(`改用教材标准复合 Simpson（每份含中点）：<span class="c-emerald">2 / (2880n⁴) = 1 / (1440n⁴) ≤ 10⁻⁵</span> ⇒ <span class="c-emerald">n ≥ (10⁵/1440)^{1/4} ≈ 2.8868</span>，向上取整仅需 <span class="c-emerald">n = 3</span> 等份！`);
+        eng.setTheatre("复合 Simpson 误差界反解 n（92 份 → 3 份！）", `
+          <span class="math-token t-emerald">1 / (1440n⁴) ≤ 10⁻⁵</span>
+          <span class="op-sym">⇒</span>
+          <span class="math-token t-sky">n ≥ 2.8868</span>
+          <span class="op-sym">⇒</span>
+          <span id="nsTok" class="math-token t-emerald">n = 3（共 7 点）</span>
+        `, `<span class="micro-badge mint">两种记号统一</span> 教材记号 n=3 (h≤0.34641) ⇔ 半步长偶数份 N=2n=6；实际误差 3.140×10⁻⁶ &lt; 10⁻⁵`);
+        await eng.pauseQuiz(token);
+        await eng.fly($("#nsTok"), $("#d6-ns"), "3 等份 (N=6)", "emerald", token);
+        $("#d6-ns").querySelector(".v").textContent = "3 等份 (N=6)";
+        $("#d6-ns").classList.add("filled", "pulse");
+      }
+    }
+  ]
+};
+
+/* =====================================================================
+   Problem 4: P274 #9 构造带权 ρ(x)=1/√x 的 2 点 Gauss 型求积公式
+   ===================================================================== */
+const P9_X0 = (15 - 2 * Math.sqrt(30)) / 35;
+const P9_X1 = (15 + 2 * Math.sqrt(30)) / 35;
+
+function p9Stage(eng, { showMoments = false, showPoly = false, showWeights = false } = {}) {
+  eng.visualStage.innerHTML = "";
+  const plot = eng.createPlot({
+    width: 375, height: 222, xMin: -0.05, xMax: 1.08, yMin: -0.25, yMax: 2.6,
+    title: showPoly ? "权函数 1/√x（蓝）与正交多项式 ω₂(x)（绿）及其两根" : "权函数 ρ(x) = 1/√x 在 (0, 1] 左侧更重"
+  });
+  plot.addCurve(x => x > 0.03 ? Math.min(2.55, 1 / Math.sqrt(x)) : NaN, "#38bdf8", 2.2, "", 120, 0.04, 1, !showMoments);
+  if (showPoly) {
+    plot.addCurve(x => 5 * (x * x - (6/7) * x + 3/35), "#34d399", 2.4, "", 90, 0, 1, !showWeights);
+    plot.addDot(P9_X0, 0, "#f59e0b", 5, "x₀≈0.116", -11);
+    plot.addDot(P9_X1, 0, "#f59e0b", 5, "x₁≈0.742", -11);
+  }
+  if (showWeights) {
+    plot.addLine(P9_X0, 0, P9_X0, 1.304, "#a78bfa", 4.5, "", true);
+    plot.addLine(P9_X1, 0, P9_X1, 0.696, "#a78bfa", 4.5, "", true);
+    plot.addDot(P9_X0, 1.304, "#a78bfa", 4.5, "A₀≈1.304", -9);
+    plot.addDot(P9_X1, 0.696, "#a78bfa", 4.5, "A₁≈0.696", -9);
+  }
+  eng.visualStage.appendChild(plot.el);
+
+  const right = document.createElement("div");
+  right.className = "side-col";
+  right.innerHTML = `
+    <div>
+      <div class="mat-title" style="text-align:center;margin-bottom:4px;">加权矩 μₖ = ∫₀¹ xᵏ / √x dx = 2/(2k+1)</div>
+      <table class="data-table compact">
+        <thead><tr><th>k</th><th>0</th><th>1</th><th>2</th><th>3</th></tr></thead>
+        <tbody><tr><th>μₖ</th>
+          ${["2","2/3","2/5","2/7"].map((v,i)=>`<td id="mu9-${i}" class="mono ${showMoments?"hl-sky":"empty"}">${showMoments?v:"·"}</td>`).join("")}
+        </tr></tbody>
+      </table>
+    </div>
+    <div class="side-dock" style="min-width:235px;">
+      <div class="dock-label">2 点 Gauss 节点与权重（3 次精度）</div>
+      <div class="dock-slot amber mono ${showPoly?"filled":""}" id="g9-x"><span class="k">节点 x₀, x₁</span><span class="v">${showPoly?"(15 ∓ 2√30)/35":"待求"}</span></div>
+      <div class="dock-slot emerald mono ${showWeights?"filled":""}" id="g9-a"><span class="k">权重 A₀, A₁</span><span class="v">${showWeights?"1 ± √30/18":"待求"}</span></div>
+    </div>
+  `;
+  eng.visualStage.appendChild(right);
+}
+
+const PROB_P9 = {
+  id: "p274-9",
+  examTip: `<ul><li><strong>构造 n 点 Gauss 型公式三部曲</strong>：① 算矩 <code>μₖ = ∫ ρ(x)xᵏdx</code>（k=0..2n−1）；② 由正交条件 <code>(ωₙ, xʲ)_ρ = 0</code> 解出首一正交多项式 <code>ωₙ(x)</code> 并求根得节点；③ 解 <code>∑ Aₖxₖʲ = μⱼ</code> 得权重。</li><li><strong>考场自检 3 铁律</strong>：节点必全在开区间 <code>(0,1)</code> 内；权重必全为正且 <code>A₀ + A₁ = μ₀ = 2</code>；因为 <code>1/√x</code> 靠近 0 更大，节点整体偏左且 <code>A₀ &gt; A₁</code>！</li><li><span class="tip-warn">防坑</span>：求根公式解 <code>35x² − 30x + 3 = 0</code> 时，<code>Δ = 900 − 420 = 480 = 16×30</code>，别化简错根号！</li></ul>`,
+  tabLabel: "P274 #9 带权 2 点 Gauss 构造",
+  title: "P274 第 9 题 · 构造带权 1/√x 的 2 点 Gauss 型求积公式",
+  intro: `2 点 Gauss 型求积公式拥有最高 <span class="c-emerald">2×2 − 1 = 3 次代数精度</span>！三步构造：<span class="c-sky">算 4 个矩 μ₀~μ₃</span> → <span class="c-amber">求正交多项式 ω₂(x) 及两根</span> → <span class="c-violet">解权重 A₀, A₁</span>。`,
+  initStage(eng) { p9Stage(eng); },
+  scenes: [
+    {
+      title: "1. 计算 0~3 阶加权矩 μₖ = 2/(2k+1)",
+      phase: "计算加权矩",
+      setup(eng) { p9Stage(eng); },
+      async run(eng, token) {
+        eng.narrate(`对权函数 <span class="c-sky">ρ(x) = x⁻¹/²</span>，通项公式 <span class="c-sky">μₖ = ∫₀¹ x^{k−1/2}dx = 2/(2k+1)</span>，一口气填出 4 个矩！`);
+        const vals = ["2", "2/3", "2/5", "2/7"];
+        for (let k = 0; k < 4; k++) {
+          eng.setTheatre("逐个计算加权矩 μₖ", `<span class="math-token t-sky">μ${k} = 2 / (2·${k} + 1)</span><span class="op-sym">=</span><span id="muTok" class="math-token t-amber">${vals[k]}</span>`);
+          await eng.sleep(360, token);
+          const td = $(`#mu9-${k}`);
+          await eng.fly($("#muTok"), td, vals[k], "sky", token);
+          td.textContent = vals[k]; td.className = "mono hl-sky";
+        }
+      }
+    },
+    {
+      title: "2. 正交条件求 ω₂(x) 与 Gauss 节点 x₀, x₁",
+      phase: "正交多项式求根",
+      setup(eng) { p9Stage(eng, { showMoments: true }); },
+      async run(eng, token) {
+        eng.narrate(`设 <span class="c-emerald">ω₂(x) = x² + ax + b</span> 与 1, x 正交，解得 <span class="c-emerald">a = −6/7, b = 3/35</span>，即 35x² − 30x + 3 = 0，两根正是 Gauss 节点！`);
+        eng.setTheatre("正交方程组 → ω₂(x) = 0 求根", `
+          <span class="math-token t-sky">a+3b = −3/5，(3/5)a+b = −3/7</span>
+          <span class="op-sym">⇒</span>
+          <span class="math-token t-emerald">ω₂(x) = x² − (6/7)x + 3/35</span>
+          <span class="op-sym">⇒</span>
+          <span id="x9Tok" class="math-token t-amber">x₀,₁ = (15 ∓ 2√30)/35</span>
+        `, `<span class="micro-badge">物理直觉</span> x₀ ≈ 0.1156，x₁ ≈ 0.7416，因 1/√x 在 x=0 附近奇异发散，节点明显向左偏移！`);
+        await eng.pauseQuiz(token);
+        p9Stage(eng, { showMoments: true, showPoly: true });
+        await eng.sleep(600, token);
+      }
+    },
+    {
+      title: "3. 解权重 A₀, A₁ 并验算 3 次代数精度",
+      phase: "求积系数与验算",
+      setup(eng) { p9Stage(eng, { showMoments: true, showPoly: true }); },
+      async run(eng, token) {
+        eng.narrate(`令公式对 1, x 精确：<span class="c-sky">A₀ + A₁ = 2</span>，<span class="c-sky">A₀x₀ + A₁x₁ = 2/3</span>，由 x₁ − x₀ = 4√30/35 秒解得 <span class="c-emerald">A₀,₁ = 1 ± √30/18</span>！`);
+        eng.setTheatre("解 2×2 线性方程组得权重 A₀, A₁", `
+          <span class="math-token t-sky">A₀ = (2x₁ − 2/3)/(x₁ − x₀)</span>
+          <span class="op-sym">=</span>
+          <span class="math-token t-emerald">1 + √30/18 ≈ 1.3043</span>
+          <span class="op-sym">，</span>
+          <span class="math-token t-emerald">A₁ = 1 − √30/18 ≈ 0.6957</span>
+        `, `<span class="micro-badge mint">精度验算</span> 自动满足 A₀x₀²+A₁x₁² = 2/5 = μ₂ 且 A₀x₀³+A₁x₁³ = 2/7 = μ₃（3 次代数精度 ✓）`);
+        await eng.pauseQuiz(token);
+        p9Stage(eng, { showMoments: true, showPoly: true, showWeights: true });
+        await eng.sleep(600, token);
+      }
+    }
+  ]
+};
+
+/* =====================================================================
+   Problem 5: P274 #10(2) 两点 Gauss-Legendre 公式计算 ∫₀¹ x²eˣ dx
+   ===================================================================== */
+const GL_X0 = (1 - 1 / Math.sqrt(3)) / 2;
+const GL_X1 = (1 + 1 / Math.sqrt(3)) / 2;
+
+function p10Stage(eng, { showPts = 0, showResult = false } = {}) {
+  eng.visualStage.innerHTML = "";
+  const f = x => x * x * Math.exp(x);
+  const plot = eng.createPlot({
+    width: 365, height: 222, xMin: -0.06, xMax: 1.08, yMin: -0.15, yMax: 2.95,
+    title: "f(x) = x²eˣ 在 [0,1] 上仅取 2 个 Gauss 点（误差仅 0.88%）"
+  });
+  shadeArea(plot, f, 0, 1, "rgba(56, 189, 248, 0.16)");
+  plot.addCurve(f, "#38bdf8", 2.4, "", 90, 0, 1, showPts === 0 && !showResult);
+  if (showPts >= 1) {
+    plot.addLine(GL_X0, 0, GL_X0, f(GL_X0), "#f59e0b", 2, "4 3", false);
+    plot.addDot(GL_X0, f(GL_X0), "#f59e0b", 5, "x₀≈0.211", -11);
+  }
+  if (showPts >= 2) {
+    plot.addLine(GL_X1, 0, GL_X1, f(GL_X1), "#34d399", 2, "4 3", false);
+    plot.addDot(GL_X1, f(GL_X1), "#34d399", 5, "x₁≈0.789", -11);
+  }
+  eng.visualStage.appendChild(plot.el);
+
+  const right = document.createElement("div");
+  right.className = "side-col";
+  right.innerHTML = `
+    <div>
+      <div class="mat-title" style="text-align:center;margin-bottom:4px;">区间变换 x = (1 + t)/2（A₀ = A₁ = 1）</div>
+      <table class="data-table compact">
+        <thead><tr><th>k</th><th>tₖ = ∓1/√3</th><th>xₖ</th><th>f(xₖ) = xₖ²e^{xₖ}</th></tr></thead>
+        <tbody>
+          <tr>
+            <th>0</th>
+            <td class="mono">−0.577350</td>
+            <td id="gl-x0" class="mono ${showPts>=1?"hl-amber":"empty"}">${showPts>=1?"0.211325":"·"}</td>
+            <td id="gl-f0" class="mono ${showPts>=1?"hl-amber":"empty"}">${showPts>=1?"0.055167":"·"}</td>
+          </tr>
+          <tr>
+            <th>1</th>
+            <td class="mono">+0.577350</td>
+            <td id="gl-x1" class="mono ${showPts>=2?"hl-emerald":"empty"}">${showPts>=2?"0.788675":"·"}</td>
+            <td id="gl-f1" class="mono ${showPts>=2?"hl-emerald":"empty"}">${showPts>=2?"1.368717":"·"}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="side-dock" style="min-width:250px;">
+      <div class="dock-label">2 点 Gauss-Legendre 精度对比</div>
+      <div class="dock-slot emerald mono ${showResult?"filled":""}" id="gl-approx"><span class="k">公式近似值</span><span class="v">${showResult?"0.711942":"待算"}</span></div>
+      <div class="dock-slot sky mono ${showResult?"filled":""}" id="gl-exact"><span class="k">精确值 e − 2</span><span class="v">${showResult?"0.718282":"待算"}</span></div>
+      <div class="dock-slot amber mono ${showResult?"filled":""}" id="gl-err"><span class="k">绝对 / 相对误差</span><span class="v">${showResult?"0.00634 (0.88%)":"待算"}</span></div>
+    </div>
+  `;
+  eng.visualStage.appendChild(right);
+}
+
+const PROB_P10 = {
+  id: "p274-10",
+  examTip: `<ul><li><strong>2 点 Gauss-Legendre 必背</strong>：标准区间 <code>[-1, 1]</code> 上节点 <code>t₀,₁ = ∓1/√3 ≈ ∓0.57735027</code>，权重 <code>A₀ = A₁ = 1</code>（3 次代数精度）。</li><li><strong>一般区间 [a, b] 变换</strong>：<code>x = (a+b)/2 + ((b−a)/2)t</code>，<code>dx = ((b−a)/2)dt</code>。本题 [0,1] 对应 <code>x = (1+t)/2</code>、系数 <code>1/2</code>。</li><li><span class="tip-warn">防坑</span>：最常见的低级失误就是<strong>漏乘 Jacobian 系数 (b−a)/2</strong>（本题漏乘 <code>1/2</code> 结果会直接翻倍）！</li></ul>`,
+  tabLabel: "P274 #10(2) 两点 Gauss-Legendre",
+  title: "P274 第 10(2) 题 · 两点 Gauss-Legendre 公式算 ∫₀¹ x²eˣ dx",
+  intro: `标准 Gauss-Legendre 定义在 <span class="c-sky">[-1, 1]</span> 上，先做线性换元 <span class="c-amber">x = (1+t)/2，dx = (1/2)dt</span>，再代 2 个对称节点即可秒出高精度积分！`,
+  initStage(eng) { p10Stage(eng); },
+  scenes: [
+    {
+      title: "1. 区间线性变换 [0, 1] → [-1, 1]（切记 ×1/2）",
+      phase: "区间变换",
+      setup(eng) { p10Stage(eng); },
+      async run(eng, token) {
+        eng.narrate(`令 <span class="c-amber">x = (1 + t)/2</span>，则 <span class="c-rose">dx = (1/2)dt</span>！两点 Gauss-Legendre 节点为 P₂(t) = (3t²−1)/2 = 0 的根 <span class="c-sky">t = ∓1/√3</span>，权重均为 1。`);
+        eng.setTheatre("标准区间变换与 2 点公式", `
+          <span class="math-token t-sky">I = (1/2) ∫₋₁¹ f((1+t)/2) dt</span>
+          <span class="op-sym">≈</span>
+          <span class="math-token t-emerald">(1/2) [ f(x₀) + f(x₁) ]</span>
+        `, `<span class="micro-badge rose">考场防坑</span> 区间长度 b−a = 1，变换系数 (b−a)/2 = 1/2 绝对不能漏！`);
+        await eng.sleep(950, token);
+      }
+    },
+    {
+      title: "2. 映射节点 x₀, x₁ 并计算函数值 f(xₖ)",
+      phase: "节点求值",
+      setup(eng) { p10Stage(eng, { showPts: 0 }); },
+      async run(eng, token) {
+        eng.narrate(`先算第一个节点：<span class="c-amber">x₀ = (1 − 1/√3)/2 ≈ 0.211325</span>，代入得 <span class="c-amber">f(x₀) = x₀²e^{x₀} ≈ 0.055167</span>。`);
+        eng.setTheatre("计算节点 k = 0", `
+          <span class="math-token t-amber">x₀ ≈ 0.21132487</span>
+          <span class="op-sym">⇒</span>
+          <span class="math-token t-amber">f(x₀) = x₀²e^{x₀} ≈ 0.05516688</span>
+        `);
+        await eng.sleep(500, token);
+        p10Stage(eng, { showPts: 1 });
+        await eng.sleep(750, token);
+
+        eng.narrate(`再算第二个节点：<span class="c-emerald">x₁ = (1 + 1/√3)/2 ≈ 0.788675</span>，代入得 <span class="c-emerald">f(x₁) = x₁²e^{x₁} ≈ 1.368717</span>。`);
+        eng.setTheatre("计算节点 k = 1", `
+          <span class="math-token t-emerald">x₁ ≈ 0.78867513</span>
+          <span class="op-sym">⇒</span>
+          <span class="math-token t-emerald">f(x₁) = x₁²e^{x₁} ≈ 1.36871667</span>
+        `);
+        await eng.sleep(500, token);
+        p10Stage(eng, { showPts: 2 });
+        await eng.sleep(600, token);
+      }
+    },
+    {
+      title: "3. 加权平均求积分，并与精确值 e−2 对比",
+      phase: "汇总与误差校核",
+      setup(eng) { p10Stage(eng, { showPts: 2 }); },
+      async run(eng, token) {
+        eng.narrate(`将两函数值相加再乘 <span class="c-amber">1/2</span>，得 <span class="c-emerald">I ≈ 0.71194177</span>；对比分部积分精确值 <span class="c-sky">e − 2 ≈ 0.71828183</span>，仅 2 次求值相对误差就不到 0.9%！`);
+        eng.setTheatre("最终近似值与误差检验", `
+          <span class="math-token t-emerald">I ≈ (1/2)(0.05516688 + 1.36871667) = 0.71194177</span>
+        `, `<span class="micro-badge mint">精确值校核</span> [(x²−2x+2)eˣ]₀¹ = e − 2 ≈ 0.71828183，绝对误差 6.340×10⁻³（相对误差 0.883%）`);
+        await eng.pauseQuiz(token);
+        await eng.sleep(450, token);
+        p10Stage(eng, { showPts: 2, showResult: true });
+      }
+    }
+  ]
+};
+
+new LessonEngine({
+  chapterId: "ch7",
+  chapterTitle: "第 7 章 · 数值积分与 Gauss 求积",
+  chapterSub: "书面作业 7 · 共 5 题",
+  nextChapter: { label: "下一章：第 8 章 ODE 与考前高频专题 →", href: "ch8_考前必补专题.html" },
+  problems: [PROB_P3, PROB_P4, PROB_P6, PROB_P9, PROB_P10]
+});
+</script>
+</body>
+</html>

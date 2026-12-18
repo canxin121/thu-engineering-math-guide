@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>第 5 章 · 插值法与三次样条 · 互动手算教程</title>
+<link rel="stylesheet" href="shared/theme.css" />
+<style>
+  .data-table.compact td { min-width: 72px; height: 32px; font-size: 12.5px; padding: 0 7px; }
+</style>
+</head>
+<body>
+<script src="shared/engine.js"></script>
+<script>
+const $ = (sel, root = document) => root.querySelector(sel);
+
+/* =====================================================================
+   Problem 1: P188 #3 一次/二次 Lagrange 插值与“截断+舍入”总误差界
+   ===================================================================== */
+function p3Render(eng, docks = {}) {
+  eng.visualStage.innerHTML = `
+    <div>
+      <div class="mat-title" style="text-align:center;margin-bottom:5px;">函数表 f(x) = eˣ（6 位小数，舍入误差 ε ≤ 5×10⁻⁷）</div>
+      <table class="data-table">
+        <thead><tr><th>节点 i</th><th>xᵢ</th><th>换元 t = (x−0.82)/0.01</th><th>yᵢ = e^{xᵢ}</th><th>L₁ 权重</th><th>L₂ 权重</th></tr></thead>
+        <tbody>
+          <tr><th>0</th><td class="mono" id="lg-x0">0.82</td><td class="mono">0</td><td class="mono" id="lg-y0">2.270500</td><td class="mono ${docks.w1?"hl-sky":"empty"}" id="lg-w10">${docks.w1?"0.4":"·"}</td><td class="mono ${docks.w2?"hl-emerald":"empty"}" id="lg-w20">${docks.w2?"0.28":"·"}</td></tr>
+          <tr><th>1</th><td class="mono" id="lg-x1">0.83</td><td class="mono">1</td><td class="mono" id="lg-y1">2.293319</td><td class="mono ${docks.w1?"hl-sky":"empty"}" id="lg-w11">${docks.w1?"0.6":"·"}</td><td class="mono ${docks.w2?"hl-emerald":"empty"}" id="lg-w21">${docks.w2?"0.84":"·"}</td></tr>
+          <tr><th>2</th><td class="mono" id="lg-x2">0.84</td><td class="mono">2</td><td class="mono" id="lg-y2">2.316367</td><td class="mono dim">—</td><td class="mono ${docks.w2?"hl-emerald":"empty"}" id="lg-w22">${docks.w2?"-0.12":"·"}</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="side-dock" style="min-width:190px;">
+      <div class="dock-label">x* = 0.826 (t = 0.6)</div>
+      <div class="dock-slot sky mono ${docks.v1?"filled":""}" id="lg-v1"><span class="k">L₁</span><span class="v">2.2841914</span></div>
+      <div class="dock-slot sol mono ${docks.v2?"filled":""}" id="lg-v2"><span class="k">L₂</span><span class="v">2.28416392</span></div>
+      <div class="dock-slot mono ${docks.e1?"filled":""}" id="lg-e1"><span class="k">L₁ 总界</span><span class="v">&lt;2.802×10⁻⁵</span></div>
+      <div class="dock-slot sol mono ${docks.e2?"filled":""}" id="lg-e2"><span class="k">L₂ 总界</span><span class="v">&lt;7.497×10⁻⁷</span></div>
+    </div>
+  `;
+}
+
+const PROB_LAG = {
+  id: "p188-3",
+  examTip: `<ul><li><strong>Lagrange 插值</strong>：<code>Lₙ(x) = ∑ yₖ lₖ(x)</code>，基函数满足 <code>lₖ(xⱼ) = δₖⱼ</code>。</li><li><strong>总误差界 = 截断误差 + 舍入误差</strong>：<code>|Rₙ| ≤ M/(n+1)! · ∏|x − xᵢ|</code>，舍入传播 <code>∑|lₖ(x)| · ε</code>。</li><li><span class="tip-warn">防坑</span>：本题节点有 7 位小数舍入 <code>ε = 0.5×10⁻⁷</code>，别漏加 <code>∑|lₖ(x)|·ε</code>！</li></ul>`,
+  tabLabel: "P188 #3 Lagrange 与总误差",
+  title: "P188 第 3 题 · 一次/二次 Lagrange 插值与“截断+舍入”总误差界",
+  intro: `等距节点先换元 <span class="c-amber">t = (x − 0.82)/0.01</span>，x* = 0.826 瞬间变成清爽的 <span class="c-amber">t = 0.6</span>！算完插值值后，千万别忘把<span class="c-rose">函数表舍入误差 (≤ 5×10⁻⁷)</span> 也加进总误差界！`,
+  initStage(eng) { p3Render(eng); },
+  scenes: [
+    {
+      title: "1. 一次线性插值 L₁(0.826)",
+      phase: "一次 Lagrange",
+      setup(eng) { p3Render(eng); },
+      async run(eng, token) {
+        eng.narrate(`一次插值选离 0.826 最近的两点 <span class="c-sky">0.82 和 0.83</span>（t = 0, 1）。权重就是 <span class="c-amber">(1−t, t) = (0.4, 0.6)</span>，加权求和得 L₁！`);
+        eng.setTheatre("L₁(0.826) = 0.4 y₀ + 0.6 y₁", `
+          <span class="math-token t-sky">0.4 × 2.270500</span>
+          <span class="op-sym">+</span>
+          <span class="math-token t-sky">0.6 × 2.293319</span>
+          <span class="op-sym">=</span>
+          <span id="lg1R" class="math-token t-emerald">2.2841914</span>
+        `, `<span class="micro-badge">对比真值 e^{0.826} ≈ 2.28416379</span> 实际误差绝对值 2.761×10⁻⁵`);
+        $("#lg-w10").textContent = "0.4"; $("#lg-w10").className = "mono hl-sky";
+        $("#lg-w11").textContent = "0.6"; $("#lg-w11").className = "mono hl-sky";
+        await eng.pauseQuiz(token);
+        await eng.fly($("#lg1R"), $("#lg-v1"), "2.2841914", "sky", token);
+        $("#lg-v1").classList.add("filled","pulse");
+      }
+    },
+    {
+      title: "2. 二次抛物线插值 L₂(0.826)",
+      phase: "二次 Lagrange",
+      setup(eng) { p3Render(eng, { w1:true, v1:true }); },
+      async run(eng, token) {
+        eng.narrate(`二次插值用全 3 个节点（t = 0, 1, 2）：代入 t = 0.6 算出基函数权重 <span class="c-emerald">(0.28, 0.84, −0.12)</span>（注意权重和仍为 1！），精度瞬间提升 200 倍！`);
+        eng.setTheatre("二次 Lagrange 权重（t = 0.6）", `
+          <span class="math-token t-emerald">l₀=(−0.4)(−1.4)/2 = 0.28</span>
+          <span class="math-token t-emerald">l₁=−0.6(−1.4) = 0.84</span>
+          <span class="math-token t-rose">l₂=0.6(−0.4)/2 = −0.12</span>
+        `, `<span class="micro-badge mint">加权求和</span> L₂ = 0.28 y₀ + 0.84 y₁ − 0.12 y₂ = 2.28416392（实际误差 1.33×10⁻⁷）`);
+        ["0.28","0.84","-0.12"].forEach((w,i)=>{ const el=$(`#lg-w2${i}`); el.textContent=w; el.className="mono hl-emerald"; });
+        await eng.pauseQuiz(token);
+        await eng.fly($("#lg-w21"), $("#lg-v2"), "2.28416392", "emerald", token);
+        $("#lg-v2").classList.add("filled","pulse");
+      }
+    },
+    {
+      title: "3. 总误差界 = 截断误差 + 舍入误差",
+      phase: "考场核心：双误差合成",
+      setup(eng) { p3Render(eng, { w1:true, w2:true, v1:true, v2:true }); },
+      async run(eng, token) {
+        eng.narrate(`最容易漏掉的一步！题表数据本身有 <span class="c-rose">ε ≤ 5×10⁻⁷</span> 舍入误差，会被权重绝对值之和 <span class="c-amber">Σ|lᵢ|</span> 放大：二次插值 Σ|lᵢ| = 0.28+0.84+0.12 = <span class="c-amber">1.24</span>！`);
+        eng.setTheatre("总误差界 = Lagrange 余项上界 + (Σ|lᵢ|)·5×10⁻⁷", `
+          <span class="math-token t-amber">L₁: 1.2×10⁻⁵ e^{0.83} + 1.0×5×10⁻⁷ &lt; 2.8020×10⁻⁵</span>
+          <span class="math-token t-emerald">L₂: 5.6×10⁻⁸ e^{0.84} + 1.24×5×10⁻⁷ &lt; 7.4972×10⁻⁷</span>
+        `, `<span class="micro-badge mint">全部通关！</span> 二次插值截断误差已小到 1.3×10⁻⁷，此时舍入误差反成主要来源！`);
+        await eng.sleep(850, token);
+        $("#lg-e1").classList.add("filled","pulse");
+        $("#lg-e2").classList.add("filled","pulse");
+      }
+    }
+  ]
+};
+
+/* =====================================================================
+   Problem 2: P188 #7 均差表逐格生成 + 三次 Newton 插值
+   ===================================================================== */
+const DD_X = ["1","3/2","0","2"];
+const DD_Y = ["3","13/4","3","5/3"];
+
+function ddRender(eng, filled = {}) {
+  const cell = (id, val, hl="") => `<td id="${id}" class="mono ${filled[id] ? hl : "empty"}">${filled[id] ? val : "·"}</td>`;
+  eng.visualStage.innerHTML = `
+    <div>
+      <div class="mat-title" style="text-align:center;margin-bottom:5px;">均差表（口诀：下一格减上一格 ÷ 对应两端 x 相减）</div>
+      <table class="data-table">
+        <thead><tr><th>xᵢ</th><th>f[xᵢ]</th><th>一阶均差</th><th>二阶均差</th><th>三阶均差</th></tr></thead>
+        <tbody>
+          <tr><td class="mono" id="dd-x0">1</td><td class="mono hl-amber" id="dd-0-0">3</td>${cell("dd-0-1","1/2","hl-amber")}${cell("dd-0-2","1/3","hl-amber")}${cell("dd-0-3","-2","hl-amber")}</tr>
+          <tr><td class="mono" id="dd-x1">3/2</td><td class="mono" id="dd-1-0">13/4</td>${cell("dd-1-1","1/6","hl-sky")}${cell("dd-1-2","-5/3","hl-sky")}<td class="blank"></td></tr>
+          <tr><td class="mono" id="dd-x2">0</td><td class="mono" id="dd-2-0">3</td>${cell("dd-2-1","-2/3","hl-sky")}<td class="blank"></td><td class="blank"></td></tr>
+          <tr><td class="mono" id="dd-x3">2</td><td class="mono" id="dd-3-0">5/3</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+const PROB_DD = {
+  id: "p188-7",
+  examTip: `<ul><li><strong>均差表口诀</strong>：右下减右上，除以最底 x 减最顶 x：<code>f[xᵢ,…,xᵢ₊ₖ] = (f[xᵢ₊₁,…,xᵢ₊ₖ] − f[xᵢ,…,xᵢ₊ₖ₋₁]) / (xᵢ₊ₖ − xᵢ)</code>。</li><li>Newton 多项式系数只取均差表的<strong>顶边对角线</strong>（<code>f[x₀], f[x₀,x₁], …</code>）。</li><li><span class="tip-warn">防坑</span>：节点顺序可以任意重排，不改变插值多项式；但高阶均差的分母跨度最容易看错行！</li></ul>`,
+  tabLabel: "P188 #7 均差表与 Newton",
+  title: "P188 第 7 题 · 均差表逐格生成与三次 Newton 插值",
+  intro: `均差表是闭卷送分题，唯一易错点是<span class="c-rose">分母跨度</span>：一阶跨 1 格，二阶跨 2 格，三阶跨 3 格（头尾两个 x 相减）！最后直接抄<span class="c-amber">第一行系数</span>写 Newton 多项式！`,
+  initStage(eng) { ddRender(eng); },
+  scenes: [
+    {
+      title: "1. 逐格算一阶均差",
+      phase: "一阶均差",
+      setup(eng) { ddRender(eng); },
+      async run(eng, token) {
+        eng.narrate(`一阶均差就是相邻两点的斜率 <span class="c-sky">(y_{i+1} − y_i) / (x_{i+1} − x_i)</span>，逐格填入第 3 列！`);
+        const s1 = [
+          { id:"dd-0-1", r:0, expr:"(13/4 − 3) / (3/2 − 1)", val:"1/2", hl:"hl-amber" },
+          { id:"dd-1-1", r:1, expr:"(3 − 13/4) / (0 − 3/2)", val:"1/6", hl:"hl-sky" },
+          { id:"dd-2-1", r:2, expr:"(5/3 − 3) / (2 − 0)", val:"-2/3", hl:"hl-sky" }
+        ];
+        for (const it of s1) {
+          eng.clearFX();
+          eng.connect($(`#dd-${it.r}-0`), $(`#${it.id}`), "#38bdf8", -14);
+          eng.connect($(`#dd-${it.r+1}-0`), $(`#${it.id}`), "#38bdf8", 14);
+          eng.setTheatre(`一阶均差`, `<span class="math-token t-sky">${it.expr}</span><span class="op-sym">=</span><span id="ddT" class="math-token t-emerald">${it.val}</span>`);
+          await eng.sleep(460, token);
+          const dst = $(`#${it.id}`);
+          await eng.fly($("#ddT"), dst, it.val, "emerald", token);
+          dst.textContent = it.val; dst.className = `mono ${it.hl}`;
+        }
+      }
+    },
+    {
+      title: "2. 算二阶与三阶均差（盯紧分母跨度！）",
+      phase: "高阶均差",
+      setup(eng) { ddRender(eng, { "dd-0-1":true, "dd-1-1":true, "dd-2-1":true }); },
+      async run(eng, token) {
+        eng.narrate(`二阶均差分母要<span class="c-rose">跨 2 格</span>（x₂−x₀ 与 x₃−x₁），三阶均差分母要<span class="c-rose">跨 3 格</span>（x₃−x₀ = 2−1 = 1）！`);
+        const s2 = [
+          { id:"dd-0-2", src:["dd-0-1","dd-1-1"], expr:"(1/6 − 1/2) / (0 − 1)", val:"1/3", hl:"hl-amber" },
+          { id:"dd-1-2", src:["dd-1-1","dd-2-1"], expr:"(−2/3 − 1/6) / (2 − 3/2)", val:"-5/3", hl:"hl-sky" },
+          { id:"dd-0-3", src:["dd-0-2","dd-1-2"], expr:"(−5/3 − 1/3) / (2 − 1)", val:"-2", hl:"hl-amber" }
+        ];
+        for (const it of s2) {
+          eng.clearFX();
+          eng.connect($(`#${it.src[0]}`), $(`#${it.id}`), "#f59e0b", -14);
+          eng.connect($(`#${it.src[1]}`), $(`#${it.id}`), "#f59e0b", 14);
+          eng.setTheatre("高阶均差", `<span class="math-token t-amber">${it.expr}</span><span class="op-sym">=</span><span id="ddT" class="math-token t-emerald">${it.val}</span>`);
+          await eng.pauseQuiz(token);
+          const dst = $(`#${it.id}`);
+          await eng.fly($("#ddT"), dst, it.val, "amber", token);
+          dst.textContent = it.val; dst.className = `mono ${it.hl}`;
+        }
+      }
+    },
+    {
+      title: "3. 抄第一行拼出 N₃(x) 与余项",
+      phase: "写出多项式与余项",
+      setup(eng) { ddRender(eng, { "dd-0-1":true,"dd-1-1":true,"dd-2-1":true,"dd-0-2":true,"dd-1-2":true,"dd-0-3":true }); },
+      async run(eng, token) {
+        eng.narrate(`框住<span class="c-amber">第一行 4 个黄色数字：3, 1/2, 1/3, −2</span>，依次乘上累积因子 1, (x−1), (x−1)(x−3/2), (x−1)(x−3/2)(x−0) 就写完 N₃(x)！`);
+        eng.drawBoxAround(["dd-0-0","dd-0-1","dd-0-2","dd-0-3"].map(id=>$(`#${id}`)), "#f59e0b");
+        eng.setTheatre("三次 Newton 插值多项式 N₃(x) 与余项", `
+          <span class="math-token t-emerald">N₃(x) = 3 + (1/2)(x−1) + (1/3)(x−1)(x−3/2) − 2x(x−1)(x−3/2)</span>
+        `, `<span class="micro-badge mint">余项</span> R₃(x) = [f⁽⁴⁾(ξ)/4!] · x(x−1)(x−3/2)(x−2)（0 &lt; ξ &lt; 2）`);
+        await eng.sleep(1100, token);
+      }
+    }
+  ]
+};
+
+/* =====================================================================
+   Problem 3: P189 #9 两点三次 Hermite 插值
+   ===================================================================== */
+function p9Stage(eng) {
+  eng.visualStage.innerHTML = "";
+  const H3 = x => {
+    const t = 2 * (x - 1);
+    return 1.105170918 + 0.1105170918*t + 0.0325728030*t*t + 0.0040619032*t*t*t;
+  };
+  const plot = eng.createPlot({ width: 420, height: 225, xMin: 0.9, xMax: 1.6, yMin: 1.05, yMax: 1.30, title: "两点三次 Hermite：端点函数值 + 切线斜率全部贴合" });
+  plot.addCurve(H3, "#34d399", 2.5, "", 100, 0.95, 1.55);
+  plot.addLine(0.92, 1.10517 - 0.08*0.221, 1.15, 1.10517 + 0.15*0.221, "#f59e0b", 1.8, "4 3");
+  plot.addLine(1.35, 1.25232 - 0.15*0.376, 1.58, 1.25232 + 0.08*0.376, "#fb7185", 1.8, "4 3");
+  plot.addDot(1.0, 1.10517, "#f59e0b", 4.5, "(1, 1.1052)", -10);
+  plot.addDot(1.5, 1.25232, "#fb7185", 4.5, "(1.5, 1.2523)", -10);
+  eng.visualStage.appendChild(plot.el);
+
+  const dock = document.createElement("div");
+  dock.className = "side-dock";
+  dock.style.minWidth = "215px";
+  dock.innerHTML = `
+    <div class="dock-label">t = 2(x − 1)，步长 h = 1/2</div>
+    <div class="dock-slot filled sky mono"><span class="k">y₀, y₁</span><span class="v">1.10517, 1.25232</span></div>
+    <div class="dock-slot filled mono"><span class="k">d₀, d₁</span><span class="v">0.22103, 0.37570</span></div>
+    <div class="dock-slot filled sol mono"><span class="k">H₃(1.5)</span><span class="v">1.252322716</span></div>
+  `;
+  eng.visualStage.appendChild(dock);
+}
+
+const PROB_HERM9 = {
+  id: "p189-9",
+  examTip: `<ul><li><strong>两点三次 Hermite</strong>：给出 2 个点的函数值与导数值（共 4 个条件），唯一确定 ≤3 次多项式。</li><li>手算捷径：写<strong>重节点均差表</strong> <code>x₀, x₀, x₁, x₁</code>，同节点一阶均差直接填 <code>f'(xᵢ)</code>，秒出 Newton 形式！</li><li><span class="tip-warn">防坑</span>：一阶均差中跨节点 <code>f[x₀,x₁] = (y₁−y₀)/(x₁−x₀)</code>，别和导数值混填。</li></ul>`,
+  tabLabel: "P189 #9 两点三次 Hermite",
+  title: "P189 第 9 题 · 两点三次 Hermite 插值（函数值+导数值）",
+  intro: `两点三次 Hermite 不仅要求曲线穿过两个端点，还要求两端<span class="c-amber">切线斜率 d₀, d₁ 也完全吻合</span>！用标准换元 <span class="c-sky">t = (x − x₀)/h = 2(x − 1)</span> 直接套 4 个标准基函数，零出错！`,
+  initStage(eng) { p9Stage(eng); },
+  scenes: [
+    {
+      title: "1. 标准基函数展开 H₃(t)",
+      phase: "Hermite 基函数",
+      setup(eng) { p9Stage(eng); },
+      async run(eng, token) {
+        eng.narrate(`记 <span class="c-sky">t = 2(x−1)</span>，h = 1/2。四个标准基函数分别精准控制 y₀、d₀、y₁、d₁，注意导数项前面一定要乘步长 <span class="c-amber">h = 1/2</span>！`);
+        eng.setTheatre("两点三次 Hermite 标准公式", `
+          <span class="math-token t-sky">H₃ = y₀(1−3t²+2t³) + h·d₀(t−2t²+t³) + y₁(3t²−2t³) + h·d₁(t³−t²)</span>
+        `, `<span class="micro-badge rose">易错提醒</span> 换元后 d/dx = (1/h) d/dt，所以导数项前必乘步长 h！`);
+        await eng.pauseQuiz(token);
+        await eng.sleep(900, token);
+      }
+    },
+    {
+      title: "2. 合并系数并验证 x = 1.5 (t = 1)",
+      phase: "系数化简",
+      setup(eng) { p9Stage(eng); },
+      async run(eng, token) {
+        eng.narrate(`代入 y₀, y₁ 和 h·d₀, h·d₁ 按 t 的幂次合并，立刻得到清爽的三次多项式；在 x = 1.5 (t = 1) 处精确还原 <span class="c-emerald">1.252322716</span>！`);
+        eng.setTheatre("合并幂次结果", `
+          <span class="math-token t-emerald">H₃(x) = 1.105170918 + 0.110517092 t + 0.032572803 t² + 0.004061903 t³</span>
+        `, `<span class="micro-badge mint">全部通关！</span> t = 1 时四项系数之和恰好等于 y₁ = 1.252322716`);
+        await eng.sleep(1000, token);
+      }
+    }
+  ]
+};
+
+/* =====================================================================
+   Problem 4: P189 #10 混合条件三次 Hermite 与重节点余项
+   ===================================================================== */
+function p10Stage(eng, showCurve = false) {
+  eng.visualStage.innerHTML = "";
+  const plot = eng.createPlot({ width: 420, height: 225, xMin: -0.3, xMax: 2.3, yMin: -0.2, yMax: 1.45, title: "p(0)=p'(0)=0，p(1)=p(2)=1 的唯一三次多项式" });
+  if (showCurve) {
+    plot.addCurve(x => 1.75*x*x - 0.75*x*x*x, "#34d399", 2.5, "", 120, -0.2, 2.2);
+  }
+  plot.addLine(-0.25, 0, 0.35, 0, "#f59e0b", 2, "4 3");
+  plot.addDot(0, 0, "#f59e0b", 5, "(0,0) 相切", -11);
+  plot.addDot(1, 1, "#38bdf8", 4.5, "(1,1)", -10);
+  plot.addDot(2, 1, "#38bdf8", 4.5, "(2,1)", -10);
+  eng.visualStage.appendChild(plot.el);
+}
+
+const PROB_HERM10 = {
+  id: "p189-10",
+  examTip: `<ul><li><strong>混合 Hermite</strong>：<code>p(0) = p'(0) = 0</code> 立刻推出 <code>p(x) = x²(ax + b)</code>，大幅减少未知数！</li><li><strong>重节点余项定理</strong>：<code>R(x) = f⁽⁴⁾(ξ)/4! · (x−0)²(x−1)(x−2)</code>（重数对应幂次）。</li><li><span class="tip-warn">防坑</span>：待定系数法结合根的重数因子，比硬套基函数快一倍！</li></ul>`,
+  tabLabel: "P189 #10 混合条件 Hermite",
+  title: "P189 第 10 题 · 混合条件三次 Hermite 与重节点余项",
+  intro: `遇到 <span class="c-amber">p(0) = p'(0) = 0</span> 这种条件，千万别硬背大公式！直接因式分解设 <span class="c-emerald">p(x) = ax³ + bx²</span>，两行方程秒杀！`,
+  initStage(eng) { p10Stage(eng, false); },
+  scenes: [
+    {
+      title: "1. 巧设 p(x) = ax³ + bx² 联立求解",
+      phase: "待定系数法",
+      setup(eng) { p10Stage(eng, false); },
+      async run(eng, token) {
+        eng.narrate(`因为 p(0) = p'(0) = 0，多项式必含因子 <span class="c-amber">x²</span>，直接设 <span class="c-sky">p(x) = ax³ + bx²</span>！代入 (1,1) 和 (2,1) 秒解 a, b。`);
+        eng.setTheatre("联立二元一次方程组", `
+          <span class="math-token t-sky">a + b = 1</span>
+          <span class="op-sym">，</span>
+          <span class="math-token t-sky">8a + 4b = 1</span>
+          <span class="op-sym">⇒</span>
+          <span class="math-token t-emerald">a = −3/4，b = 7/4</span>
+        `);
+        await eng.pauseQuiz(token);
+        await eng.sleep(600, token);
+        p10Stage(eng, true);
+      }
+    },
+    {
+      title: "2. 写重节点 Hermite 余项",
+      phase: "重节点余项",
+      setup(eng) { p10Stage(eng, true); },
+      async run(eng, token) {
+        eng.narrate(`余项口诀：<span class="c-amber">节点有几个条件就写几次方</span>！节点 0 有函数值+导数（2 个条件 → <span class="c-emerald">x²</span>），节点 1, 2 各 1 个条件 → (x−1)(x−2)！`);
+        eng.setTheatre("最终多项式与重节点余项", `
+          <span class="math-token t-emerald">p(x) = (7/4)x² − (3/4)x³</span>
+          <span class="op-sym">，</span>
+          <span class="math-token t-amber">R(x) = [f⁽⁴⁾(ξ)/24] · x²(x−1)(x−2)</span>
+        `, `<span class="micro-badge mint">全部通关！</span> 总条件数 = 2+1+1 = 4，所以是 4 阶导除以 4! = 24`);
+        await eng.sleep(1000, token);
+      }
+    }
+  ]
+};
+
+/* =====================================================================
+   Problem 5: P189 #14 自然三次样条
+   ===================================================================== */
+function s14Eval(x) {
+  if (x <= -2) {
+    const t = x + 3;
+    return 2 - (215/87)*t + (41/87)*t*t*t;
+  } else if (x <= 1) {
+    const t = x + 2;
+    return -(92/87)*t + (41/29)*t*t - (190/783)*t*t*t;
+  } else {
+    const t = x - 1;
+    return 3 + (76/87)*t - (67/87)*t*t + (67/783)*t*t*t;
+  }
+}
+
+function p14Stage(eng, segs = 0) {
+  eng.visualStage.innerHTML = "";
+  const plot = eng.createPlot({ width: 410, height: 225, xMin: -3.4, xMax: 4.4, yMin: -1.0, yMax: 4.0, title: "自然三次样条 s(x)：三段光滑拼接，两端 s''=0" });
+  if (segs >= 1) plot.addCurve(s14Eval, "#38bdf8", 2.5, "", 60, -3, -2);
+  if (segs >= 2) plot.addCurve(s14Eval, "#f59e0b", 2.5, "", 80, -2, 1);
+  if (segs >= 3) plot.addCurve(s14Eval, "#34d399", 2.5, "", 80, 1, 4);
+  [[-3,2],[-2,0],[1,3],[4,1]].forEach(([x,y], i) => plot.addDot(x, y, "#fde68a", 4.5, `(${x},${y})`, y===0?14:-10));
+  eng.visualStage.appendChild(plot.el);
+
+  const mat = document.createElement("div");
+  mat.innerHTML = eng.matrixHTML({
+    id:"spM",
+    title:"三弯矩方程（M₀ = M₃ = 0）",
+    data:[["8","3","18"],["3","12","-10"]],
+    size:"sm",
+    augCol:2
+  });
+  eng.visualStage.appendChild(mat);
+}
+
+const PROB_SPLINE = {
+  id: "p189-14",
+  examTip: `<ul><li><strong>自然三次样条（M-关系式）</strong>：两端自然边界 <code>M₀ = Mₙ = 0</code>，内点满足 <code>μⱼMⱼ₋₁ + 2Mⱼ + λⱼMⱼ₊₁ = dⱼ</code>。</li><li>系数：<code>hⱼ = xⱼ₊₁ − xⱼ</code>，<code>μⱼ = hⱼ₋₁/(hⱼ₋₁+hⱼ)</code>，<code>λⱼ = 1 − μⱼ</code>，<code>dⱼ = 6 f[xⱼ₋₁,xⱼ,xⱼ₊₁]</code>。</li><li><span class="tip-warn">防坑</span>：非等距节点时 <code>μⱼ ≠ λⱼ ≠ 1/2</code>，务必按步长比计算！</li></ul>`,
+  tabLabel: "P189 #14 自然三次样条",
+  title: "P189 第 14 题 · 自然三次样条（三弯矩方程与分段绘制）",
+  intro: `自然三次样条四步套路：<span class="c-sky">1. 算步长 hᵢ 与斜率 δᵢ</span> → <span class="c-amber">2. 设 M₀=M₃=0 列三弯矩方程</span> → <span class="c-emerald">3. 解出 M₁, M₂</span> → <span class="c-violet">4. 套分段模板写 3 段三次多项式</span>！`,
+  initStage(eng) { p14Stage(eng, 0); },
+  scenes: [
+    {
+      title: "1. 算步长 hᵢ 与割线斜率 δᵢ",
+      phase: "步长与斜率",
+      setup(eng) { p14Stage(eng, 0); },
+      async run(eng, token) {
+        eng.narrate(`4 个节点 (−3,2), (−2,0), (1,3), (4,1) 分成 3 段：步长 <span class="c-sky">(h₀, h₁, h₂) = (1, 3, 3)</span>，各段斜率 <span class="c-amber">(δ₀, δ₁, δ₂) = (−2, 1, −2/3)</span>！`);
+        eng.setTheatre("步长 hᵢ = x_{i+1}−xᵢ 与斜率 δᵢ = (y_{i+1}−yᵢ)/hᵢ", `
+          <span class="math-token t-sky">h = (1, 3, 3)</span>
+          <span class="op-sym">，</span>
+          <span class="math-token t-amber">δ = (−2, 1, −2/3)</span>
+        `);
+        await eng.sleep(1000, token);
+      }
+    },
+    {
+      title: "2. 解三弯矩方程求 M₁, M₂",
+      phase: "三弯矩方程",
+      setup(eng) { p14Stage(eng, 0); },
+      async run(eng, token) {
+        eng.narrate(`套三弯矩公式 <span class="c-sky">h_{i-1}M_{i-1} + 2(h_{i-1}+hᵢ)Mᵢ + hᵢM_{i+1} = 6(δᵢ − δ_{i-1})</span>，因为自然边界 M₀ = M₃ = 0，直接变成 2×2 方程组！`);
+        eng.setTheatre("求解 8M₁ + 3M₂ = 18，3M₁ + 12M₂ = −10", `
+          <span class="math-token t-amber">det = 96 − 9 = 87</span>
+          <span class="op-sym">⇒</span>
+          <span class="math-token t-emerald">M₁ = 82/29，M₂ = −134/87</span>
+        `, `<span class="micro-badge">右端项核对</span> 6(1−(−2)) = 18；6(−2/3 − 1) = −10`);
+        await eng.pauseQuiz(token);
+        await eng.sleep(800, token);
+      }
+    },
+    {
+      title: "3. 逐段绘制 3 段三次样条曲线",
+      phase: "分段表达式与绘制",
+      setup(eng) { p14Stage(eng, 0); },
+      async run(eng, token) {
+        eng.narrate(`把 M₀=0, M₁=82/29, M₂=−134/87, M₃=0 代入每段模板，依次点亮 3 段光滑衔接的三次曲线！`);
+        const segTexts = [
+          "段 1 [−3,−2]: 2 − (215/87)(x+3) + (41/87)(x+3)³",
+          "段 2 [−2,1]: −(92/87)(x+2) + (41/29)(x+2)² − (190/783)(x+2)³",
+          "段 3 [1,4]: 3 + (76/87)(x−1) − (67/87)(x−1)² + (67/783)(x−1)³"
+        ];
+        for (let s = 1; s <= 3; s++) {
+          p14Stage(eng, s);
+          eng.setTheatre(`第 ${s} 段自然三次样条`, `<span class="math-token ${s===1?"t-sky":s===2?"t-amber":"t-emerald"}">${segTexts[s-1]}</span>`);
+          await eng.sleep(850, token);
+        }
+        eng.setHint(`<span class="micro-badge mint">全部通关！</span> 4 个节点精确穿过，C² 连续且 s''(−3) = s''(4) = 0`);
+      }
+    }
+  ]
+};
+
+new LessonEngine({
+  chapterId: "ch5",
+  chapterTitle: "第 5 章 · 插值法与三次样条",
+  chapterSub: "书面作业 5 · 共 5 题",
+  nextChapter: { label: "第 6 章 · 最佳逼近与最小二乘", href: "ch6_函数逼近.html" },
+  problems: [PROB_LAG, PROB_DD, PROB_HERM9, PROB_HERM10, PROB_SPLINE]
+});
+</script>
+</body>
+</html>

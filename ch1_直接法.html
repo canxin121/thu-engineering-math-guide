@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>第 1 章 · 线性方程组直接法与矩阵范数 · 互动手算教程</title>
+<link rel="stylesheet" href="shared/theme.css" />
+<style>
+  .gauss-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .gauss-col-heads {
+    display: grid;
+    grid-template-columns: 32px 84px 84px 84px 12px 84px;
+    gap: 7px;
+    width: 423px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-dim);
+  }
+  .gauss-box {
+    position: relative;
+    width: 423px;
+    height: 178px;
+  }
+  .gauss-br-l, .gauss-br-r {
+    position: absolute;
+    top: -4px;
+    bottom: -4px;
+    width: 11px;
+    pointer-events: none;
+  }
+  .gauss-br-l {
+    left: 34px;
+    border-left: 2.2px solid rgba(226, 232, 240, 0.55);
+    border-top: 2.2px solid rgba(226, 232, 240, 0.55);
+    border-bottom: 2.2px solid rgba(226, 232, 240, 0.55);
+    border-radius: 8px 0 0 8px;
+  }
+  .gauss-br-r {
+    right: -4px;
+    border-right: 2.2px solid rgba(226, 232, 240, 0.55);
+    border-top: 2.2px solid rgba(226, 232, 240, 0.55);
+    border-bottom: 2.2px solid rgba(226, 232, 240, 0.55);
+    border-radius: 0 8px 8px 0;
+  }
+  .gauss-div {
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    left: 322px;
+    border-left: 1.5px dashed rgba(148, 163, 184, 0.35);
+    pointer-events: none;
+  }
+  .gauss-row {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 423px;
+    height: 50px;
+    display: grid;
+    grid-template-columns: 32px 84px 84px 84px 12px 84px;
+    gap: 7px;
+    align-items: center;
+    transition: transform 0.62s cubic-bezier(0.34, 1.18, 0.64, 1), opacity 0.32s ease;
+    will-change: transform;
+  }
+  .gauss-row .row-id {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-dim);
+    text-align: center;
+  }
+  .gauss-row .m-cell { min-width: 0; height: 46px; font-size: 15px; padding: 0 4px; }
+  .gauss-row.locked { opacity: 0.36; }
+  .gauss-row.swapping { z-index: 6; }
+  .gauss-row.swapping .m-cell { background: var(--sky-soft); border-color: var(--sky); }
+
+  .interval-bar {
+    width: 100%;
+    max-width: 560px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 8px 14px;
+  }
+  .iv-track {
+    position: relative;
+    height: 28px;
+    background: rgba(15, 23, 42, 0.7);
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    border-radius: 999px;
+  }
+  .iv-seg {
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    border-radius: 999px;
+    transition: all 0.5s ease;
+  }
+  .iv-ticks {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11.5px;
+    color: var(--text-muted);
+    padding: 0 4px;
+  }
+</style>
+</head>
+<body>
+<script src="shared/engine.js"></script>
+<script>
+const $ = (sel, root = document) => root.querySelector(sel);
+
+/* =====================================================================
+   Problem 1: P37 #13(2) 矩阵 1/∞/2 范数与谱半径
+   ===================================================================== */
+const P13_DATA = [
+  ["2", "-1", "0"],
+  ["-1", "2", "-1"],
+  ["0", "-1", "2"]
+];
+const P13_CHAR = [
+  ["s", "1", "0"],
+  ["1", "s", "1"],
+  ["0", "1", "s"]
+];
+
+function p13RenderStage(eng, matData = P13_DATA, title = "对称矩阵 A", filled = {}) {
+  eng.visualStage.innerHTML = `
+    ${eng.matrixHTML({ id: "p13A", title, data: matData })}
+    <div class="side-dock">
+      <div class="dock-label">所求结果</div>
+      <div class="dock-slot mono ${filled.n1 ? "filled sol" : ""}" id="p13-n1"><span class="k">‖A‖₁</span><span class="v">4</span></div>
+      <div class="dock-slot mono ${filled.ni ? "filled sol" : ""}" id="p13-ni"><span class="k">‖A‖∞</span><span class="v">4</span></div>
+      <div class="dock-slot mono ${filled.rho ? "filled sky" : ""}" id="p13-rho"><span class="k">ρ(A)</span><span class="v">2+√2</span></div>
+      <div class="dock-slot mono ${filled.n2 ? "filled sol" : ""}" id="p13-n2"><span class="k">‖A‖₂</span><span class="v">2+√2</span></div>
+    </div>
+  `;
+}
+
+const PROB_13 = {
+  id: "p37-13",
+  examTip: `<ul><li><strong>1-范数</strong> = 列绝对值和最大；<strong>∞-范数</strong> = 行绝对值和最大。</li><li><strong>2-范数</strong> = √ρ(AᵀA)；实对称阵直接等于 <strong>ρ(A) = max|λᵢ|</strong>（本题 = 2 + √2）。</li><li><span class="tip-warn">防坑</span>：别把 1-范数与 ∞-范数行/列记反，记“<strong>列 1 行 ∞</strong>”。</li></ul>`,
+  tabLabel: "P37 #13(2) 范数与谱半径",
+  title: "P37 第 13 题(2) · 矩阵 1/∞/2 范数与谱半径",
+  intro: `求三阶实对称矩阵 A 的 <span class="c-amber">‖A‖₁、‖A‖∞、‖A‖₂</span> 和 <span class="c-sky">谱半径 ρ(A)</span>。记住口诀：<span class="c-emerald">1 范数看列和，∞ 范数看行和，对称阵 2 范数直接等于谱半径</span>。`,
+  initStage(eng) { p13RenderStage(eng); },
+  scenes: [
+    {
+      title: "1. 列和求 ‖A‖₁",
+      phase: "列范数 ‖A‖₁",
+      setup(eng) { p13RenderStage(eng); },
+      async run(eng, token) {
+        eng.narrate(`计算 <span class="c-amber">‖A‖₁</span>（列和范数）：把每一列元素先取<span class="c-rose">绝对值</span>再相加，挑最大的那一列！`);
+        eng.setTheatre("逐列求绝对值之和", `
+          <div class="bar-compare mono">
+            <div class="bar-row" id="c0"><span>第 1 列</span><div class="bar-track"><div class="bar-fill" id="cf0"></div></div><span id="cv0">|2|+|-1|+|0|=3</span></div>
+            <div class="bar-row" id="c1"><span>第 2 列</span><div class="bar-track"><div class="bar-fill" id="cf1"></div></div><span id="cv1">|-1|+|2|+|-1|=4</span></div>
+            <div class="bar-row" id="c2"><span>第 3 列</span><div class="bar-track"><div class="bar-fill" id="cf2"></div></div><span id="cv2">|0|+|-1|+|2|=3</span></div>
+          </div>
+        `, `<span class="micro-badge">易错提醒</span> 一定要先加绝对值！直接相加会正负抵消`);
+        const widths = ["72%", "96%", "72%"];
+        for (let c = 0; c < 3; c++) {
+          eng.clearFX();
+          const colCells = [0, 1, 2].map(r => eng.cell("p13A", r, c));
+          colCells.forEach(el => el.classList.add("hl-sky"));
+          eng.drawBoxAround(colCells, "#38bdf8");
+          $(`#c${c}`).classList.add("show");
+          await eng.sleep(80, token);
+          $(`#cf${c}`).style.width = widths[c];
+          await eng.sleep(580, token);
+        }
+        await eng.pauseQuiz(token);
+        eng.clearFX();
+        const winCells = [0, 1, 2].map(r => eng.cell("p13A", r, 1));
+        winCells.forEach(el => el.classList.add("hl-amber"));
+        eng.drawBoxAround(winCells, "#f59e0b");
+        $("#c1").classList.add("winner");
+        eng.setHint(`<span class="micro-badge mint">max{3, 4, 3} = 4</span> 第 2 列绝对值和最大`);
+        const slot = $("#p13-n1");
+        await eng.fly($("#cv1"), slot, "4", "emerald", token);
+        slot.classList.add("filled", "sol", "pulse");
+        await eng.sleep(650, token);
+      }
+    },
+    {
+      title: "2. 行和求 ‖A‖∞",
+      phase: "行范数 ‖A‖∞",
+      setup(eng) { p13RenderStage(eng, P13_DATA, "对称矩阵 A", { n1: true }); },
+      async run(eng, token) {
+        eng.narrate(`计算 <span class="c-amber">‖A‖∞</span>（行和范数）：把每一行取绝对值相加。因为 A 是<span class="c-sky">对称矩阵</span>，行和与列和完全一样！`);
+        eng.setTheatre("逐行求绝对值之和", `
+          <div class="bar-compare mono">
+            <div class="bar-row" id="r0"><span>第 1 行</span><div class="bar-track"><div class="bar-fill" id="rf0"></div></div><span id="rv0">2+1+0 = 3</span></div>
+            <div class="bar-row" id="r1"><span>第 2 行</span><div class="bar-track"><div class="bar-fill" id="rf1"></div></div><span id="rv1">1+2+1 = 4</span></div>
+            <div class="bar-row" id="r2"><span>第 3 行</span><div class="bar-track"><div class="bar-fill" id="rf2"></div></div><span id="rv2">0+1+2 = 3</span></div>
+          </div>
+        `);
+        const widths = ["72%", "96%", "72%"];
+        for (let r = 0; r < 3; r++) {
+          eng.clearFX();
+          const rowCells = [0, 1, 2].map(c => eng.cell("p13A", r, c));
+          rowCells.forEach(el => el.classList.add("hl-sky"));
+          eng.drawBoxAround(rowCells, "#38bdf8");
+          $(`#r${r}`).classList.add("show");
+          await eng.sleep(80, token);
+          $(`#rf${r}`).style.width = widths[r];
+          await eng.sleep(480, token);
+        }
+        eng.clearFX();
+        const winRow = [0, 1, 2].map(c => eng.cell("p13A", 1, c));
+        winRow.forEach(el => el.classList.add("hl-amber"));
+        eng.drawBoxAround(winRow, "#f59e0b");
+        $("#r1").classList.add("winner");
+        const slot = $("#p13-ni");
+        await eng.fly($("#rv1"), slot, "4", "emerald", token);
+        slot.classList.add("filled", "sol", "pulse");
+        await eng.sleep(600, token);
+      }
+    },
+    {
+      title: "3. 换元算特征值",
+      phase: "特征多项式",
+      setup(eng) { p13RenderStage(eng, P13_CHAR, "det(λI − A)，令 s = λ − 2", { n1: true, ni: true }); },
+      async run(eng, token) {
+        eng.narrate(`算特征值的小技巧：对角线全是 2，先令 <span class="c-amber">s = λ − 2</span>，行列式立刻变清爽！按第一行展开。`);
+        [0, 1, 2].forEach(i => eng.cell("p13A", i, i).classList.add("hl-amber"));
+        eng.setTheatre("按第 1 行展开 det(λI − A)", `
+          <span class="math-token t-amber">s</span>
+          <span class="op-sym">·</span>
+          <span class="math-token t-sky">(s² − 1)</span>
+          <span class="op-sym">−</span>
+          <span class="math-token t-rose">1</span>
+          <span class="op-sym">·</span>
+          <span class="math-token t-sky">(s − 0)</span>
+        `, `<span class="micro-badge">三对角巧算</span> 令 s = λ − 2 可避免展开 (λ−2)³ 出错`);
+        await eng.pauseQuiz(token);
+        await eng.sleep(850, token);
+
+        eng.setTheatre("因式分解求 s，再还原 λ = 2 + s", `
+          <span class="math-token t-sky">s(s² − 2) = 0</span>
+          <span class="op-sym">⇒</span>
+          <span class="math-token t-amber">s = 0, ±√2</span>
+          <span class="op-sym">⇒</span>
+          <span class="math-token t-emerald">λ = 2+√2, 2, 2−√2</span>
+        `, `<span class="micro-badge mint">三个特征值全为正实数</span> 2+√2 ≈ 3.414，2，2−√2 ≈ 0.586`);
+        await eng.sleep(1300, token);
+      }
+    },
+    {
+      title: "4. 谱半径与 2-范数",
+      phase: "结论汇总",
+      setup(eng) { p13RenderStage(eng, P13_DATA, "实对称矩阵 A (Aᵀ = A)", { n1: true, ni: true }); },
+      async run(eng, token) {
+        eng.narrate(`谱半径 <span class="c-sky">ρ(A)</span> 是特征值绝对值的最大值；而 A 是<span class="c-emerald">实对称矩阵</span>，所以 <span class="c-emerald">‖A‖₂ = ρ(A)</span>，一步出两答！`);
+        eng.setTheatre("比较特征值模长 → 直接得 ρ(A) 与 ‖A‖₂", `
+          <span class="math-token t-plain">max{|2+√2|, |2|, |2−√2|}</span>
+          <span class="op-sym">=</span>
+          <span id="p13Max" class="math-token t-sky">2+√2</span>
+        `, `<span class="micro-badge mint">考场秒杀结论</span> 实对称阵：‖A‖₂ = √ρ(AᵀA) = √ρ(A²) = ρ(A)`);
+        await eng.sleep(650, token);
+        const sRho = $("#p13-rho");
+        await eng.fly($("#p13Max"), sRho, "2+√2", "sky", token);
+        sRho.classList.add("filled", "sky", "pulse");
+        await eng.sleep(380, token);
+        const sN2 = $("#p13-n2");
+        await eng.fly(sRho, sN2, "2+√2", "emerald", token);
+        sN2.classList.add("filled", "sol", "pulse");
+        eng.setHint(`<span class="micro-badge mint">全部通关！</span> ‖A‖₁ = 4，‖A‖∞ = 4，‖A‖₂ = ρ(A) = 2+√2`);
+        await eng.sleep(800, token);
+      }
+    }
+  ]
+};
+
+/* =====================================================================
+   Problem 2: P37 #19 对称正定性判断
+   ===================================================================== */
+const P19_DATA = [
+  ["2", "a", "-1"],
+  ["a", "2", "1"],
+  ["-1", "1", "4"]
+];
+
+function p19RenderStage(eng, filled = {}) {
+  eng.visualStage.innerHTML = `
+    ${eng.matrixHTML({ id: "p19A", title: "待判定矩阵 A", data: P19_DATA })}
+    <div class="side-dock" style="min-width:176px;">
+      <div class="dock-label">Sylvester 顺序主子式</div>
+      <div class="dock-slot mono ${filled.d1 ? "filled sol" : ""}" id="p19-d1"><span class="k">Δ₁</span><span class="v">2 &gt; 0</span></div>
+      <div class="dock-slot mono ${filled.d2 ? "filled sky" : ""}" id="p19-d2"><span class="k">Δ₂</span><span class="v">4−a² &gt; 0</span></div>
+      <div class="dock-slot mono ${filled.d3 ? "filled" : ""}" id="p19-d3"><span class="k">Δ₃</span><span class="v">12−2a−4a²&gt;0</span></div>
+      <div class="dock-slot mono ${filled.ans ? "filled sol" : ""}" id="p19-ans"><span class="k">范围</span><span class="v">−2 &lt; a &lt; 3/2</span></div>
+    </div>
+  `;
+}
+
+const PROB_19 = {
+  id: "p37-19",
+  examTip: `<ul><li><strong>充要条件（Sylvester 准则）</strong>：对称阵正定 ⇔ 所有<strong>顺序主子式 D₁, D₂, D₃ 严格大于 0</strong>。</li><li>本题交集得 <code>−2 &lt; a &lt; 3/2</code>。</li><li><span class="tip-warn">防坑</span>：端点 <code>a = −2</code> 或 <code>a = 3/2</code> 时 D₃ = 0（奇异），<strong>必须是开区间</strong>！</li></ul>`,
+  tabLabel: "P37 #19 对称正定判定",
+  title: "P37 第 19 题 · 含参矩阵对称正定范围",
+  intro: `判断实对称矩阵正定的黄金法则（Sylvester 准则）：从左上角往右下角，把 <span class="c-amber">1 阶、2 阶、3 阶顺序主子式 Δ₁, Δ₂, Δ₃</span> 全部算出来，要求<span class="c-emerald">全部严格大于 0</span>！`,
+  initStage(eng) { p19RenderStage(eng); },
+  scenes: [
+    {
+      title: "1. 验对称 + 一阶 Δ₁",
+      phase: "对称性与 Δ₁",
+      setup(eng) { p19RenderStage(eng); },
+      async run(eng, token) {
+        eng.narrate(`先扫一眼对称位置：a 对 a，-1 对 -1，1 对 1，确认 <span class="c-sky">Aᵀ = A</span>。接着框住左上角 1×1 格，直接得 <span class="c-emerald">Δ₁ = 2 &gt; 0</span>。`);
+        eng.connect(eng.cell("p19A", 0, 1), eng.cell("p19A", 1, 0), "#38bdf8", -18);
+        eng.connect(eng.cell("p19A", 0, 2), eng.cell("p19A", 2, 0), "#a78bfa", -24);
+        eng.connect(eng.cell("p19A", 1, 2), eng.cell("p19A", 2, 1), "#34d399", 18);
+        await eng.sleep(750, token);
+
+        eng.clearFX();
+        const c00 = eng.cell("p19A", 0, 0);
+        c00.classList.add("hl-emerald");
+        eng.drawBoxAround([c00], "#34d399");
+        eng.setTheatre("一阶顺序主子式 Δ₁", `<span class="math-token t-plain">Δ₁ =</span><span id="t19d1" class="math-token t-emerald">2 &gt; 0</span>`, `<span class="micro-badge mint">恒成立</span> 不对 a 产生限制`);
+        const slot = $("#p19-d1");
+        await eng.fly(c00, slot, "2 > 0", "emerald", token);
+        slot.classList.add("filled", "sol", "pulse");
+        await eng.sleep(600, token);
+      }
+    },
+    {
+      title: "2. 二阶顺序主子式 Δ₂",
+      phase: "计算 Δ₂",
+      setup(eng) { p19RenderStage(eng, { d1: true }); },
+      async run(eng, token) {
+        eng.narrate(`框住左上角 <span class="c-sky">2×2 子阵</span>，主对角乘积减副对角乘积：<span class="c-amber">2×2 − a×a = 4 − a² &gt; 0</span>。`);
+        const sub2 = [eng.cell("p19A",0,0), eng.cell("p19A",0,1), eng.cell("p19A",1,0), eng.cell("p19A",1,1)];
+        sub2.forEach(el => el.classList.add("hl-sky"));
+        eng.drawBoxAround(sub2, "#38bdf8");
+        eng.setTheatre("二阶顺序主子式 Δ₂", `
+          <span class="math-token t-plain">Δ₂ =</span>
+          <span id="d2m1" class="math-token t-amber hidden-tok">2×2</span>
+          <span class="op-sym">−</span>
+          <span id="d2m2" class="math-token t-rose hidden-tok">a×a</span>
+          <span class="op-sym">=</span>
+          <span id="d2res" class="math-token t-sky hidden-tok">4 − a² &gt; 0</span>
+        `, `<span class="micro-badge sky">解不等式</span> −2 &lt; a &lt; 2`);
+        await eng.fly(eng.cell("p19A",0,0), $("#d2m1"), "2×2", "amber", token);
+        $("#d2m1").classList.remove("hidden-tok");
+        await eng.fly(eng.cell("p19A",0,1), $("#d2m2"), "a×a", "rose", token);
+        $("#d2m2").classList.remove("hidden-tok");
+        await eng.pauseQuiz(token);
+        $("#d2res").classList.remove("hidden-tok");
+        const slot = $("#p19-d2");
+        await eng.fly($("#d2res"), slot, "4−a²>0", "sky", token);
+        slot.classList.add("filled", "sky", "pulse");
+        await eng.sleep(600, token);
+      }
+    },
+    {
+      title: "3. 三阶行列式 Δ₃",
+      phase: "计算 Δ₃",
+      setup(eng) { p19RenderStage(eng, { d1: true, d2: true }); },
+      async run(eng, token) {
+        eng.narrate(`算整个 3×3 行列式 <span class="c-amber">Δ₃</span>：按第 1 行展开，合并同类项后十字相乘因式分解！`);
+        const all = [];
+        for (let r=0; r<3; r++) for (let c=0; c<3; c++) all.push(eng.cell("p19A",r,c));
+        eng.drawBoxAround(all, "#f59e0b");
+        [0,1,2].forEach(c => eng.cell("p19A",0,c).classList.add("hl-amber"));
+        eng.setTheatre("按第 1 行展开 Δ₃ = det(A)", `
+          <span class="math-token t-amber">2(8−1)</span>
+          <span class="op-sym">−</span>
+          <span class="math-token t-sky">a(4a+1)</span>
+          <span class="op-sym">−</span>
+          <span class="math-token t-rose">1(a+2)</span>
+        `);
+        await eng.pauseQuiz(token);
+        await eng.sleep(900, token);
+
+        eng.setTheatre("合并并因式分解", `
+          <span class="math-token t-plain">12 − 2a − 4a²</span>
+          <span class="op-sym">=</span>
+          <span id="d3fac" class="math-token t-amber">2(a + 2)(3 − 2a) &gt; 0</span>
+        `, `<span class="micro-badge">开口向下抛物线</span> 两根为 −2 和 3/2，取中间：−2 &lt; a &lt; 3/2`);
+        const slot = $("#p19-d3");
+        await eng.fly($("#d3fac"), slot, "−2<a<3/2", "amber", token);
+        slot.classList.add("filled", "pulse");
+        await eng.sleep(750, token);
+      }
+    },
+    {
+      title: "4. 取交集与端点核验",
+      phase: "最终范围",
+      setup(eng) { p19RenderStage(eng, { d1: true, d2: true, d3: true }); },
+      async run(eng, token) {
+        eng.narrate(`把 Δ₂ 的 <span class="c-sky">(−2, 2)</span> 和 Δ₃ 的 <span class="c-amber">(−2, 3/2)</span> 取交集！注意端点处 Δ₃ = 0 不是正定，所以是<span class="c-emerald">开区间</span>。`);
+        eng.setTheatre("数轴取交集", `
+          <div class="interval-bar mono">
+            <div style="font-size:12.5px;color:#7dd3fc;">Δ₂ &gt; 0 ：(−2, 2)</div>
+            <div class="iv-track"><div class="iv-seg" style="left:10%;width:80%;background:rgba(56,189,248,0.45);border:1px solid #38bdf8;"></div></div>
+            <div style="font-size:12.5px;color:#fde68a;">Δ₃ &gt; 0 ：(−2, 3/2)  ← 公共交集</div>
+            <div class="iv-track"><div class="iv-seg" style="left:10%;width:70%;background:rgba(52,211,153,0.5);border:1px solid #34d399;"></div></div>
+            <div class="iv-ticks"><span>−2.5</span><span style="color:#fda4af;">−2 (空心)</span><span>0</span><span style="color:#6ee7b7;">3/2 (空心)</span><span>2</span></div>
+          </div>
+        `, `<span class="micro-badge rose">考场必防坑</span> a = −2 或 a = 3/2 时 det(A) = 0，矩阵退化为半正定，不可取等号！`);
+        await eng.sleep(850, token);
+        const slot = $("#p19-ans");
+        slot.classList.add("filled", "sol", "pulse");
+        await eng.sleep(800, token);
+      }
+    }
+  ]
+};
+
+/* =====================================================================
+   Problem 3: P62 #2 列主元 Gauss 消去法 (5位有效数字，无多余正负号动画)
+   ===================================================================== */
+const G_ROW_STEP = 58;
+let gDomRows = [];
+let gRowOrder = [0, 1, 2];
+
+const G_INIT = [["2.51","1.48","4.53","0.05"],["1.48","0.93","-1.30","1.03"],["2.68","3.04","-1.48","-0.53"]];
+const G_SWAP1 = [["2.68","3.04","-1.48","-0.53"],["1.48","0.93","-1.30","1.03"],["2.51","1.48","4.53","0.05"]];
+const G_AFTER_R2 = [["2.68","3.04","-1.48","-0.53"],["0","-0.74880","-0.48268","1.3227"],["2.51","1.48","4.53","0.05"]];
+const G_AFTER_COL1 = [["2.68","3.04","-1.48","-0.53"],["0","-0.74880","-0.48268","1.3227"],["0","-1.3672","5.9161","0.54638"]];
+const G_SWAP2 = [["2.68","3.04","-1.48","-0.53"],["0","-1.3672","5.9161","0.54638"],["0","-0.74880","-0.48268","1.3227"]];
+const G_UPPER = [["2.68","3.04","-1.48","-0.53"],["0","-1.3672","5.9161","0.54638"],["0","0","-3.7229","1.0235"]];
+
+function gMountStage(eng) {
+  eng.visualStage.innerHTML = `
+    <div class="side-dock">
+      <div class="dock-label">消元乘子</div>
+      <div class="dock-slot mono" id="g-l21"><span class="k">l₂₁</span><span class="v">0.55224</span></div>
+      <div class="dock-slot mono" id="g-l31"><span class="k">l₃₁</span><span class="v">0.93657</span></div>
+      <div class="dock-slot mono" id="g-l32"><span class="k">l₃₂</span><span class="v">0.54769</span></div>
+    </div>
+    <div class="gauss-wrap">
+      <div class="gauss-col-heads mono"><div></div><div>x₁</div><div>x₂</div><div>x₃</div><div></div><div>b</div></div>
+      <div class="gauss-box" id="gaussBox">
+        <div class="gauss-br-l"></div><div class="gauss-br-r"></div><div class="gauss-div"></div>
+        ${[0,1,2].map(i => `
+          <div class="gauss-row" id="gRow${i}">
+            <div class="row-id mono">E${i+1}</div>
+            <div class="m-cell mono" data-c="0"></div>
+            <div class="m-cell mono" data-c="1"></div>
+            <div class="m-cell mono" data-c="2"></div>
+            <div></div>
+            <div class="m-cell mono" data-c="3"></div>
+          </div>
+        `).join("")}
+      </div>
+    </div>
+    <div class="side-dock">
+      <div class="dock-label">5位有效解 x̃</div>
+      <div class="dock-slot sol mono" id="g-x1"><span class="k">x₁</span><span class="v">1.4532</span></div>
+      <div class="dock-slot sol mono" id="g-x2"><span class="k">x₂</span><span class="v">-1.5893</span></div>
+      <div class="dock-slot sol mono" id="g-x3"><span class="k">x₃</span><span class="v">-0.27492</span></div>
+    </div>
+  `;
+  gDomRows = [$("#gRow0"), $("#gRow1"), $("#gRow2")];
+  gRowOrder = [0, 1, 2];
+}
+
+function gSetState(data, locked = [], docks = {}) {
+  gRowOrder = [0, 1, 2];
+  for (let v = 0; v < 3; v++) {
+    const el = gDomRows[v];
+    el.style.transition = "none";
+    el.style.transform = `translate3d(0, ${v * G_ROW_STEP}px, 0)`;
+    el.classList.toggle("locked", locked.includes(v));
+    el.classList.remove("swapping");
+    el.querySelector(".row-id").textContent = `E${v+1}`;
+    for (let c = 0; c < 4; c++) {
+      const cell = el.querySelector(`[data-c="${c}"]`);
+      cell.textContent = data[v][c];
+      cell.className = "m-cell mono" + (data[v][c] === "0" ? " zero" : "");
+    }
+  }
+  ["l21","l31","l32","x1","x2","x3"].forEach(k => {
+    const s = $(`#g-${k}`);
+    if (!s) return;
+    s.classList.toggle("filled", !!docks[k]);
+    s.classList.remove("pulse");
+  });
+}
+
+function gCell(vRow, col) { return gDomRows[gRowOrder[vRow]].querySelector(`[data-c="${col}"]`); }
+
+async function gPhysicalSwap(eng, vA, vB, token) {
+  const elA = gDomRows[gRowOrder[vA]], elB = gDomRows[gRowOrder[vB]];
+  elA.classList.add("swapping"); elB.classList.add("swapping");
+  elA.style.transition = `transform ${0.28 / eng.speed}s ease`;
+  elB.style.transition = `transform ${0.28 / eng.speed}s ease`;
+  elA.style.transform = `translate3d(-18px, ${vA * G_ROW_STEP}px, 0)`;
+  elB.style.transform = `translate3d(18px, ${vB * G_ROW_STEP}px, 0)`;
+  await eng.sleep(300, token);
+
+  elA.style.transition = `transform ${0.6 / eng.speed}s cubic-bezier(0.34, 1.18, 0.64, 1)`;
+  elB.style.transition = `transform ${0.6 / eng.speed}s cubic-bezier(0.34, 1.18, 0.64, 1)`;
+  elA.style.transform = `translate3d(-18px, ${vB * G_ROW_STEP}px, 0)`;
+  elB.style.transform = `translate3d(18px, ${vA * G_ROW_STEP}px, 0)`;
+  await eng.sleep(620, token);
+
+  const tmp = gRowOrder[vA]; gRowOrder[vA] = gRowOrder[vB]; gRowOrder[vB] = tmp;
+  for (let v = 0; v < 3; v++) {
+    const rEl = gDomRows[gRowOrder[v]];
+    rEl.style.transition = `transform ${0.28 / eng.speed}s ease`;
+    rEl.style.transform = `translate3d(0, ${v * G_ROW_STEP}px, 0)`;
+    rEl.querySelector(".row-id").textContent = `E${v+1}`;
+  }
+  await eng.sleep(320, token);
+  elA.classList.remove("swapping"); elB.classList.remove("swapping");
+}
+
+async function gFracCalc(eng, { tag, lhs, numEl, denEl, numText, denText, rawVal, finalVal, destEl, destTheme, token }) {
+  const nR = numEl.getBoundingClientRect(), dR = denEl.getBoundingClientRect();
+  eng.setTheatre(tag, `
+    <span class="math-token t-plain">${lhs}</span><span class="op-sym">=</span>
+    <span class="frac">
+      <span id="gfN" class="math-token t-rose hidden-tok">${numText}</span>
+      <span class="frac-bar"></span>
+      <span id="gfD" class="math-token t-amber hidden-tok">${denText}</span>
+    </span>
+    <span id="gfEq" class="op-sym" style="opacity:0">=</span>
+    <span id="gfRes"></span>
+  `);
+  await eng.fly({ getBoundingClientRect: () => nR }, $("#gfN"), numText, "rose", token);
+  $("#gfN").classList.remove("hidden-tok");
+  await eng.fly({ getBoundingClientRect: () => dR }, $("#gfD"), denText, "amber", token);
+  $("#gfD").classList.remove("hidden-tok");
+  await eng.pauseQuiz(token);
+  $("#gfEq").style.opacity = "1";
+  await eng.animateRounding($("#gfRes"), rawVal, finalVal, token);
+  await eng.fly($("#gfRes"), destEl, finalVal, destTheme, token);
+}
+
+async function gRowElim(eng, { pivotRow, targetRow, multKey, multVal, items, token }) {
+  const mSlot = $(`#g-${multKey}`);
+  const lead = gCell(targetRow, pivotRow);
+  lead.classList.add("hl-rose");
+  eng.setTheatre(`第 ${targetRow+1} 行首项归零`, `
+    <span class="math-token t-rose">${lead.textContent}</span>
+    <span class="op-sym">−</span>
+    <span class="math-token t-amber">${multVal}</span>
+    <span class="op-sym">×</span>
+    <span class="math-token t-sky">${gCell(pivotRow, pivotRow).textContent}</span>
+    <span class="op-sym">=</span>
+    <span class="math-token t-emerald">0</span>
+  `, `<span class="micro-badge mint">主元下方严格消为 0</span>`);
+  await eng.sleep(620, token);
+  lead.textContent = "0"; lead.className = "m-cell mono zero hl-emerald";
+  await eng.sleep(360, token);
+
+  for (const it of items) {
+    eng.clearFX();
+    mSlot.classList.add("pulse");
+    const pC = gCell(pivotRow, it.col), tC = gCell(targetRow, it.col);
+    pC.classList.add("hl-sky"); tC.classList.add("hl-rose");
+    eng.connect(pC, tC, "#38bdf8");
+    const colName = it.col === 3 ? "常数 b" : `第 ${it.col+1} 列`;
+    eng.narrate(`更新第 <span class="c-rose">${targetRow+1}</span> 行 ${colName}：先算乘法并取 5 位有效数字，再做减法。`);
+    eng.setTheatre(`第 ${targetRow+1} 行 · ${colName}`, `
+      <span id="geO" class="math-token t-rose hidden-tok">${it.oldVal}</span>
+      <span class="op-sym">−</span>
+      <span id="geP" class="expr-group">
+        <span id="geM" class="math-token t-amber hidden-tok">${multVal}</span>
+        <span class="op-sym">×</span>
+        <span id="geV" class="math-token t-sky hidden-tok">${it.pivVal}</span>
+      </span>
+    `);
+    await eng.fly(tC, $("#geO"), it.oldVal, "rose", token); $("#geO").classList.remove("hidden-tok");
+    await eng.fly(mSlot, $("#geM"), multVal, "amber", token); $("#geM").classList.remove("hidden-tok");
+    await eng.fly(pC, $("#geV"), it.pivVal, "sky", token); $("#geV").classList.remove("hidden-tok");
+
+    $("#geP").classList.add("focused");
+    await eng.pauseQuiz(token);
+    await eng.animateRounding($("#geP"), it.prodRaw, it.prodRound, token);
+    $("#geP").classList.remove("focused");
+
+    // Directly compute difference without any redundant sign-flip animation
+    const eq = document.createElement("span"); eq.className = "op-sym"; eq.textContent = "=";
+    const res = document.createElement("span");
+    eng.theatreBody.append(eq, res);
+    if (it.diffRaw) {
+      await eng.animateRounding(res, it.diffRaw, it.newVal, token);
+    } else {
+      res.innerHTML = `<span class="math-token t-emerald">${it.newVal}</span>`;
+      eng.setHint(`<span class="micro-badge mint">结果恰好 ≤ 5 位有效数字：${it.newVal}</span>`);
+      await eng.sleep(460, token);
+    }
+    await eng.fly(res, tC, it.newVal, "emerald", token);
+    tC.textContent = it.newVal; tC.className = "m-cell mono hl-emerald";
+    await eng.sleep(360, token);
+  }
+}
+
+const PROB_GAUSS = {
+  id: "p62-2",
+  examTip: `<ul><li>每步消元前在当前列对角及下方选<strong>绝对值最大者</strong>换行（连带右端 b 一起换）。</li><li>本题强制 <strong>5 位有效数字</strong>：每步乘除加减后均需按四舍五入截断到 5 位有效数字。</li><li><span class="tip-warn">防坑</span>：注意 <code>0.0012345</code> 的前导 0 不算有效数字；最终解 <code>(1.4532, −1.5893, −0.27492)ᵀ</code>。</li></ul>`,
+  tabLabel: "P62 #2 列主元 Gauss",
+  title: "P62 第 2 题 · 列主元 Gauss 消去法（5 位有效数字）",
+  intro: `每一步四则运算后<span class="c-amber">立即舍入到 5 位有效数字</span>。先挑每列绝对值最大的行换上去当主元，把左下角消成 0，再从底向上回代！`,
+  initStage(eng) { gMountStage(eng); gSetState(G_INIT); },
+  scenes: [
+    {
+      title: "1. 第 1 列选主元并换行",
+      phase: "第 1 轮消元",
+      setup(eng) { gMountStage(eng); gSetState(G_INIT); },
+      async run(eng, token) {
+        eng.narrate(`比较第 1 列绝对值：<span class="c-amber">|2.68| 最大</span>！把第 3 行整行换到第 1 行（右边常数 b 跟着一起换）。`);
+        eng.setTheatre("第 1 列主元比较", `
+          <div class="bar-compare mono">
+            <div class="bar-row" id="gb0"><span>E₁: |2.51|</span><div class="bar-track"><div class="bar-fill" id="gbf0"></div></div><span>2.51</span></div>
+            <div class="bar-row" id="gb1"><span>E₂: |1.48|</span><div class="bar-track"><div class="bar-fill" id="gbf1"></div></div><span>1.48</span></div>
+            <div class="bar-row" id="gb2"><span>E₃: |2.68|</span><div class="bar-track"><div class="bar-fill" id="gbf2"></div></div><span>2.68</span></div>
+          </div>
+        `);
+        const ws = ["84%","52%","96%"];
+        for (let r=0; r<3; r++) {
+          gCell(r,0).classList.add("hl-sky");
+          $(`#gb${r}`).classList.add("show");
+          await eng.sleep(70, token);
+          $(`#gbf${r}`).style.width = ws[r];
+          await eng.sleep(340, token);
+        }
+        eng.clearFX();
+        gCell(2,0).classList.add("hl-amber");
+        $("#gb2").classList.add("winner");
+        eng.setHint(`<span class="micro-badge">整行互换 E₁ ↔ E₃</span>`);
+        await eng.sleep(500, token);
+        await gPhysicalSwap(eng, 0, 2, token);
+        eng.clearFX();
+        gCell(0,0).classList.add("hl-amber");
+        await eng.sleep(450, token);
+      }
+    },
+    {
+      title: "2. 算 l₂₁ 并更新第 2 行",
+      phase: "第 1 轮消元",
+      setup(eng) { gMountStage(eng); gSetState(G_SWAP1); },
+      async run(eng, token) {
+        gCell(0,0).classList.add("hl-amber"); gCell(1,0).classList.add("hl-rose");
+        eng.connect(gCell(0,0), gCell(1,0), "#fb7185");
+        eng.narrate(`计算乘子 <span class="c-amber">l₂₁ = 1.48 / 2.68 ≈ 0.55224</span>，再把第 2 行逐格减去 l₂₁ 倍的第 1 行。`);
+        const s = $("#g-l21");
+        await gFracCalc(eng, { tag:"乘子 l₂₁", lhs:"l₂₁", numEl:gCell(1,0), denEl:gCell(0,0), numText:"1.48", denText:"2.68", rawVal:"0.5522388...", finalVal:"0.55224", destEl:s, destTheme:"amber", token });
+        s.classList.add("filled","pulse");
+        await gRowElim(eng, {
+          pivotRow:0, targetRow:1, multKey:"l21", multVal:"0.55224", token,
+          items:[
+            { col:1, oldVal:"0.93", pivVal:"3.04", prodRaw:"1.6788096", prodRound:"1.6788", diffRaw:"", newVal:"-0.74880" },
+            { col:2, oldVal:"-1.30", pivVal:"-1.48", prodRaw:"-0.8173152", prodRound:"-0.81732", diffRaw:"", newVal:"-0.48268" },
+            { col:3, oldVal:"1.03", pivVal:"-0.53", prodRaw:"-0.2926872", prodRound:"-0.29269", diffRaw:"1.32269", newVal:"1.3227" }
+          ]
+        });
+      }
+    },
+    {
+      title: "3. 算 l₃₁ 并更新第 3 行",
+      phase: "第 1 轮消元",
+      setup(eng) { gMountStage(eng); gSetState(G_AFTER_R2, [], { l21:true }); },
+      async run(eng, token) {
+        gCell(0,0).classList.add("hl-amber"); gCell(2,0).classList.add("hl-rose");
+        eng.connect(gCell(0,0), gCell(2,0), "#fb7185");
+        eng.narrate(`同理算 <span class="c-amber">l₃₁ = 2.51 / 2.68 ≈ 0.93657</span>，逐格更新第 3 行。`);
+        const s = $("#g-l31");
+        await gFracCalc(eng, { tag:"乘子 l₃₁", lhs:"l₃₁", numEl:gCell(2,0), denEl:gCell(0,0), numText:"2.51", denText:"2.68", rawVal:"0.9365671...", finalVal:"0.93657", destEl:s, destTheme:"amber", token });
+        s.classList.add("filled","pulse");
+        await gRowElim(eng, {
+          pivotRow:0, targetRow:2, multKey:"l31", multVal:"0.93657", token,
+          items:[
+            { col:1, oldVal:"1.48", pivVal:"3.04", prodRaw:"2.8471728", prodRound:"2.8472", diffRaw:"", newVal:"-1.3672" },
+            { col:2, oldVal:"4.53", pivVal:"-1.48", prodRaw:"-1.3861236", prodRound:"-1.3861", diffRaw:"", newVal:"5.9161" },
+            { col:3, oldVal:"0.05", pivVal:"-0.53", prodRaw:"-0.4963821", prodRound:"-0.49638", diffRaw:"", newVal:"0.54638" }
+          ]
+        });
+      }
+    },
+    {
+      title: "4. 第 2 列选主元并造上三角",
+      phase: "第 2 轮消元",
+      setup(eng) { gMountStage(eng); gSetState(G_AFTER_COL1, [0], { l21:true, l31:true }); },
+      async run(eng, token) {
+        eng.narrate(`第 1 行锁定不动！比较第 2 列：<span class="c-amber">|-1.3672| &gt; |-0.74880|</span>，交换 E₂ ↔ E₃，再算 <span class="c-amber">l₃₂ = 0.54769</span> 完成消元。`);
+        gCell(1,1).classList.add("hl-sky"); gCell(2,1).classList.add("hl-amber");
+        eng.setTheatre("第 2 列选主元 → 交换 E₂ ↔ E₃", `<span class="math-token t-amber">|-1.3672| &gt; |-0.74880|</span><span class="op-sym">⇒</span><span class="math-token t-sky">E₂ ↔ E₃</span>`);
+        await eng.sleep(750, token);
+        await gPhysicalSwap(eng, 1, 2, token);
+
+        const s = $("#g-l32");
+        await gFracCalc(eng, { tag:"乘子 l₃₂", lhs:"l₃₂", numEl:gCell(2,1), denEl:gCell(1,1), numText:"-0.74880", denText:"-1.3672", rawVal:"0.5476887...", finalVal:"0.54769", destEl:s, destTheme:"amber", token });
+        s.classList.add("filled","pulse");
+        await gRowElim(eng, {
+          pivotRow:1, targetRow:2, multKey:"l32", multVal:"0.54769", token,
+          items:[
+            { col:2, oldVal:"-0.48268", pivVal:"5.9161", prodRaw:"3.2401888...", prodRound:"3.2402", diffRaw:"-3.72288", newVal:"-3.7229" },
+            { col:3, oldVal:"1.3227", pivVal:"0.54638", prodRaw:"0.2992468...", prodRound:"0.29925", diffRaw:"1.02345", newVal:"1.0235" }
+          ]
+        });
+      }
+    },
+    {
+      title: "5. 从底向上回代求 x₃, x₂, x₁",
+      phase: "回代求解",
+      setup(eng) { gMountStage(eng); gSetState(G_UPPER, [], { l21:true, l31:true, l32:true }); },
+      async run(eng, token) {
+        // x3
+        eng.narrate(`上三角成形！第 3 行直接除以系数得 <span class="c-emerald">x₃</span>，再依次回代求出 <span class="c-emerald">x₂, x₁</span>。`);
+        gCell(2,2).classList.add("hl-amber"); gCell(2,3).classList.add("hl-rose");
+        await gFracCalc(eng, { tag:"回代求 x₃", lhs:"x₃", numEl:gCell(2,3), denEl:gCell(2,2), numText:"1.0235", denText:"-3.7229", rawVal:"-0.27492008...", finalVal:"-0.27492", destEl:$("#g-x3"), destTheme:"emerald", token });
+        $("#g-x3").classList.add("filled","pulse");
+
+        // x2
+        eng.clearFX();
+        gCell(1,1).classList.add("hl-amber"); gCell(1,2).classList.add("hl-sky"); gCell(1,3).classList.add("hl-rose");
+        eng.setTheatre("回代求 x₂：先算 5.9161 × (-0.27492)", `
+          <span class="math-token t-plain">分子 = 0.54638 −</span>
+          <span id="gx2p" class="expr-group focused"><span class="math-token t-sky">5.9161</span><span class="op-sym">×</span><span class="math-token t-emerald">-0.27492</span></span>
+        `);
+        await eng.pauseQuiz(token);
+        await eng.animateRounding($("#gx2p"), "-1.626454...", "-1.6265", token);
+        const eq2 = document.createElement("span"); eq2.className="op-sym"; eq2.textContent="=";
+        const r2 = document.createElement("span");
+        eng.theatreBody.append(eq2, r2);
+        await eng.animateRounding(r2, "2.17288", "2.1729", token);
+        await gFracCalc(eng, { tag:"回代求 x₂ = 2.1729 / (-1.3672)", lhs:"x₂", numEl:r2, denEl:gCell(1,1), numText:"2.1729", denText:"-1.3672", rawVal:"-1.5893066...", finalVal:"-1.5893", destEl:$("#g-x2"), destTheme:"emerald", token });
+        $("#g-x2").classList.add("filled","pulse");
+
+        // x1
+        eng.clearFX();
+        gCell(0,0).classList.add("hl-amber"); gCell(0,1).classList.add("hl-sky"); gCell(0,2).classList.add("hl-sky"); gCell(0,3).classList.add("hl-rose");
+        eng.setTheatre("回代求 x₁：先算两项乘积之和", `
+          <span id="gx1p1" class="expr-group"><span class="math-token t-sky">3.04×(-1.5893)</span></span>
+          <span class="op-sym">+</span>
+          <span id="gx1p2" class="expr-group"><span class="math-token t-sky">(-1.48)×(-0.27492)</span></span>
+        `);
+        await eng.pauseQuiz(token);
+        await eng.animateRounding($("#gx1p1"), "-4.831472", "-4.8315", token);
+        await eng.animateRounding($("#gx1p2"), "0.4068816", "0.40688", token);
+        eng.setTheatre("合并乘积和 → 移项求分子", `
+          <span class="math-token t-plain">-0.53 − (</span>
+          <span id="gx1s" class="expr-group focused"><span class="math-token t-emerald">-4.8315 + 0.40688</span></span>
+          <span class="math-token t-plain">)</span>
+        `);
+        await eng.animateRounding($("#gx1s"), "-4.42462", "-4.4246", token);
+        const eq1 = document.createElement("span"); eq1.className="op-sym"; eq1.textContent="=";
+        const r1 = document.createElement("span"); r1.innerHTML = `<span class="math-token t-emerald">3.8946</span>`;
+        eng.theatreBody.append(eq1, r1);
+        await eng.sleep(480, token);
+        await gFracCalc(eng, { tag:"回代求 x₁ = 3.8946 / 2.68", lhs:"x₁", numEl:r1, denEl:gCell(0,0), numText:"3.8946", denText:"2.68", rawVal:"1.4532089...", finalVal:"1.4532", destEl:$("#g-x1"), destTheme:"emerald", token });
+        $("#g-x1").classList.add("filled","pulse");
+        eng.setTheatre("最终解", `<span class="math-token t-emerald">x̃ = ( 1.4532 , -1.5893 , -0.27492 )ᵀ</span>`, `<span class="micro-badge mint">全部通关！</span> 每步 5 位有效数字严格核对无误`);
+      }
+    }
+  ]
+};
+
+/* =====================================================================
+   Problem 4: P62 #3 Doolittle LU 分解与前代/回代
+   ===================================================================== */
+const LU_A = [
+  ["6","2","1","-1"],
+  ["2","4","1","0"],
+  ["1","1","4","-1"],
+  ["-1","0","-1","3"]
+];
+const LU_L_EMPTY = [["1","0","0","0"],["","1","0","0"],["","","1","0"],["","","","1"]];
+const LU_L_S1    = [["1","0","0","0"],["1/3","1","0","0"],["1/6","","1","0"],["-1/6","","","1"]];
+const LU_L_S2    = [["1","0","0","0"],["1/3","1","0","0"],["1/6","1/5","1","0"],["-1/6","1/10","","1"]];
+const LU_L_FULL  = [["1","0","0","0"],["1/3","1","0","0"],["1/6","1/5","1","0"],["-1/6","1/10","-9/37","1"]];
+
+const LU_U_EMPTY = [["","","",""],["0","","",""],["0","0","",""],["0","0","0",""]];
+const LU_U_S1    = [["6","2","1","-1"],["0","","",""],["0","0","",""],["0","0","0",""]];
+const LU_U_S2    = [["6","2","1","-1"],["0","10/3","2/3","1/3"],["0","0","",""],["0","0","0",""]];
+const LU_U_FULL  = [["6","2","1","-1"],["0","10/3","2/3","1/3"],["0","0","37/10","-9/10"],["0","0","0","191/74"]];
+
+function luRender(eng, L, U, docks = {}) {
+  eng.visualStage.innerHTML = `
+    ${eng.matrixHTML({ id:"luA", title:"原矩阵 A", data:LU_A, size:"sm" })}
+    ${eng.matrixHTML({ id:"luL", title:"单位下三角 L", data:L, size:"sm" })}
+    ${eng.matrixHTML({ id:"luU", title:"上三角 U", data:U, size:"sm" })}
+    <div class="side-dock" style="min-width:130px;">
+      <div class="dock-label">前代 y / 回代 x</div>
+      <div class="dock-slot sky mono ${docks.y1?"filled":""}" id="lu-y1"><span class="k">y₁</span><span class="v">6</span></div>
+      <div class="dock-slot sky mono ${docks.y2?"filled":""}" id="lu-y2"><span class="k">y₂</span><span class="v">-1</span></div>
+      <div class="dock-slot sky mono ${docks.y3?"filled":""}" id="lu-y3"><span class="k">y₃</span><span class="v">21/5</span></div>
+      <div class="dock-slot sky mono ${docks.y4?"filled":""}" id="lu-y4"><span class="k">y₄</span><span class="v">-213/74</span></div>
+    </div>
+  `;
+}
+
+const PROB_LU = {
+  id: "p62-3",
+  examTip: `<ul><li><strong>Doolittle 口诀</strong>：L 对角全为 1，按“<strong>U 第 k 行 → L 第 k 列</strong>”交替算。</li><li>每格公式：原 <code>aᵢⱼ</code> 减去前面已算出的 <code>L</code> 行与 <code>U</code> 列点积；算 L 时再除以 <code>uₖₖ</code>。</li><li><span class="tip-warn">防坑</span>：最后别忘两步求解 <code>Ly = b</code>（前代）和 <code>Ux = y</code>（回代）。</li></ul>`,
+  tabLabel: "P62 #3 Doolittle LU",
+  title: "P62 第 3 题 · Doolittle LU 分解与前代回代",
+  intro: `Doolittle 分解口诀：<span class="c-amber">L 对角线全填 1</span>，然后交替算“<span class="c-sky">U 的第 k 行</span> → <span class="c-rose">L 的第 k 列</span>”！每格都是“A 原值减去前面已算出的 L 行与 U 列的点积”。`,
+  initStage(eng) { luRender(eng, LU_L_EMPTY, LU_U_EMPTY); },
+  scenes: [
+    {
+      title: "1. 第 1 行 U 与第 1 列 L",
+      phase: "第 1 轮分解",
+      setup(eng) { luRender(eng, LU_L_EMPTY, LU_U_EMPTY); },
+      async run(eng, token) {
+        eng.narrate(`第 1 轮最轻松：<span class="c-sky">U 的第 1 行直接抄 A 的第 1 行</span>；<span class="c-rose">L 的第 1 列直接除以 u₁₁ = 6</span>！`);
+        eng.setTheatre("第 1 轮：u₁ⱼ = a₁ⱼ，lᵢ₁ = aᵢ₁ / 6", `<span class="math-token t-sky">U 第 1 行 = [6, 2, 1, -1]</span><span class="op-sym">，</span><span class="math-token t-rose">L 第 1 列 = aᵢ₁ ÷ 6</span>`);
+        for (let c = 0; c < 4; c++) {
+          const src = eng.cell("luA", 0, c), dst = eng.cell("luU", 0, c);
+          src.classList.add("hl-sky");
+          await eng.fly(src, dst, LU_A[0][c], "sky", token);
+          eng.setCell("luU", 0, c, LU_A[0][c], "hl-sky");
+        }
+        const l1Vals = ["1/3", "1/6", "-1/6"];
+        for (let r = 1; r < 4; r++) {
+          const src = eng.cell("luA", r, 0), dst = eng.cell("luL", r, 0);
+          src.classList.add("hl-rose");
+          await eng.fly(src, dst, l1Vals[r-1], "rose", token);
+          eng.setCell("luL", r, 0, l1Vals[r-1], "hl-rose");
+        }
+        await eng.sleep(450, token);
+      }
+    },
+    {
+      title: "2. 第 2 行 U 与第 2 列 L",
+      phase: "第 2 轮分解",
+      setup(eng) { luRender(eng, LU_L_S1, LU_U_S1); },
+      async run(eng, token) {
+        eng.narrate(`第 2 轮：算 <span class="c-sky">U 第 2 行</span>时，每格用 A 原值减去 <span class="c-amber">l₂₁ × u₁ⱼ</span>；再除以对角元 <span class="c-emerald">u₂₂ = 10/3</span> 算出 L 第 2 列！`);
+        const u2Items = [
+          { c:1, expr:"4 − (1/3)×2", val:"10/3" },
+          { c:2, expr:"1 − (1/3)×1", val:"2/3" },
+          { c:3, expr:"0 − (1/3)×(-1)", val:"1/3" }
+        ];
+        for (const it of u2Items) {
+          eng.clearFX();
+          eng.cell("luA",1,it.c).classList.add("hl-amber");
+          eng.cell("luL",1,0).classList.add("hl-rose");
+          eng.cell("luU",0,it.c).classList.add("hl-sky");
+          eng.connect(eng.cell("luL",1,0), eng.cell("luU",0,it.c), "#fb7185", true);
+          eng.setTheatre(`计算 u₂${it.c+1}`, `<span class="math-token t-amber">${it.expr}</span><span class="op-sym">=</span><span id="luTmp" class="math-token t-emerald">${it.val}</span>`);
+          await eng.pauseQuiz(token);
+          await eng.sleep(420, token);
+          await eng.fly($("#luTmp"), eng.cell("luU",1,it.c), it.val, "emerald", token);
+          eng.setCell("luU",1,it.c,it.val,"hl-emerald");
+        }
+        const l2Items = [
+          { r:2, expr:"[1 − (1/6)×2] ÷ (10/3)", val:"1/5" },
+          { r:3, expr:"[0 − (-1/6)×2] ÷ (10/3)", val:"1/10" }
+        ];
+        for (const it of l2Items) {
+          eng.clearFX();
+          eng.cell("luA",it.r,1).classList.add("hl-amber");
+          eng.cell("luU",1,1).classList.add("hl-emerald");
+          eng.setTheatre(`计算 l${it.r+1}₂`, `<span class="math-token t-rose">${it.expr}</span><span class="op-sym">=</span><span id="luTmp" class="math-token t-emerald">${it.val}</span>`);
+          await eng.sleep(520, token);
+          await eng.fly($("#luTmp"), eng.cell("luL",it.r,1), it.val, "emerald", token);
+          eng.setCell("luL",it.r,1,it.val,"hl-emerald");
+        }
+      }
+    },
+    {
+      title: "3. 第 3、4 轮填满 L 与 U",
+      phase: "完成分解",
+      setup(eng) { luRender(eng, LU_L_S2, LU_U_S2); },
+      async run(eng, token) {
+        eng.narrate(`第 3 轮减去前 2 项点积，算出 <span class="c-sky">u₃₃ = 37/10, u₃₄ = -9/10</span> 和 <span class="c-rose">l₄₃ = -9/37</span>；最后算出右下角 <span class="c-emerald">u₄₄ = 191/74</span>！`);
+        const steps = [
+          { mat:"luU", r:2, c:2, tag:"u₃₃", expr:"4 − (1/6)·1 − (1/5)·(2/3)", val:"37/10" },
+          { mat:"luU", r:2, c:3, tag:"u₃₄", expr:"-1 − (1/6)·(-1) − (1/5)·(1/3)", val:"-9/10" },
+          { mat:"luL", r:3, c:2, tag:"l₄₃", expr:"[-1 − (-1/6)·1 − (1/10)·(2/3)] ÷ (37/10)", val:"-9/37" },
+          { mat:"luU", r:3, c:3, tag:"u₄₄", expr:"3 − (-1/6)(-1) − (1/10)(1/3) − (-9/37)(-9/10)", val:"191/74" }
+        ];
+        for (const st of steps) {
+          eng.clearFX();
+          eng.cell("luA", st.r, st.c).classList.add("hl-amber");
+          eng.setTheatre(`计算 ${st.tag}`, `<span class="math-token t-sky">${st.expr}</span><span class="op-sym">=</span><span id="luTmp" class="math-token t-emerald">${st.val}</span>`);
+          await eng.pauseQuiz(token);
+          await eng.sleep(480, token);
+          await eng.fly($("#luTmp"), eng.cell(st.mat, st.r, st.c), st.val, "emerald", token);
+          eng.setCell(st.mat, st.r, st.c, st.val, "hl-emerald");
+        }
+      }
+    },
+    {
+      title: "4. 前代解 Ly = b",
+      phase: "前代求解",
+      setup(eng) { luRender(eng, LU_L_FULL, LU_U_FULL); },
+      async run(eng, token) {
+        eng.narrate(`把 Ax = b 拆成两步：先用下三角 L 从上往下<span class="c-sky">前代解 Ly = b</span>，其中 b = (6, 1, 5, -5)ᵀ。`);
+        const ys = [
+          { k:"y1", r:0, expr:"y₁ = b₁ = 6", val:"6" },
+          { k:"y2", r:1, expr:"y₂ = 1 − (1/3)·6", val:"-1" },
+          { k:"y3", r:2, expr:"y₃ = 5 − (1/6)·6 − (1/5)·(-1)", val:"21/5" },
+          { k:"y4", r:3, expr:"y₄ = -5 − (-1/6)·6 − (1/10)(-1) − (-9/37)(21/5)", val:"-213/74" }
+        ];
+        for (const it of ys) {
+          eng.clearFX();
+          for (let c=0; c<=it.r; c++) eng.cell("luL", it.r, c).classList.add("hl-sky");
+          eng.setTheatre(`前代计算 ${it.k}`, `<span class="math-token t-sky">${it.expr}</span><span class="op-sym">=</span><span id="luY" class="math-token t-emerald">${it.val}</span>`);
+          await eng.sleep(560, token);
+          const slot = $(`#lu-${it.k}`);
+          await eng.fly($("#luY"), slot, it.val, "sky", token);
+          slot.classList.add("filled", "pulse");
+        }
+      }
+    },
+    {
+      title: "5. 回代解 Ux = y 得最终解",
+      phase: "回代求解",
+      setup(eng) { luRender(eng, LU_L_FULL, LU_U_FULL, { y1:true, y2:true, y3:true, y4:true }); },
+      async run(eng, token) {
+        eng.narrate(`最后用上三角 U 从底向上<span class="c-emerald">回代解 Ux = y</span>：所有分母都能神奇地通分到 <span class="c-amber">191</span>！`);
+        const xs = [
+          { r:3, expr:"x₄ = (-213/74) ÷ (191/74)", val:"-213/191" },
+          { r:2, expr:"x₃ = [21/5 − (-9/10)(-213/191)] ÷ (37/10)", val:"165/191" },
+          { r:1, expr:"x₂ = [-1 − (2/3)x₃ − (1/3)x₄] ÷ (10/3)", val:"-69/191" },
+          { r:0, expr:"x₁ = [6 − 2x₂ − x₃ + x₄] ÷ 6", val:"151/191" }
+        ];
+        for (const it of xs) {
+          eng.clearFX();
+          for (let c=it.r; c<4; c++) eng.cell("luU", it.r, c).classList.add("hl-emerald");
+          eng.setTheatre(`回代求第 ${it.r+1} 个分量`, `<span class="math-token t-amber">${it.expr}</span><span class="op-sym">=</span><span class="math-token t-emerald">${it.val}</span>`);
+          await eng.pauseQuiz(token);
+          await eng.sleep(720, token);
+        }
+        eng.setTheatre("最终精确分数解", `<span class="math-token t-emerald">x = (1/191) · ( 151 , -69 , 165 , -213 )ᵀ</span>`, `<span class="micro-badge mint">全部通关！</span> Doolittle 分解全程保持分数不丢失精度`);
+      }
+    }
+  ]
+};
+
+/* =====================================================================
+   Problem 5: P63 #6 平方根法 (Cholesky LLᵀ)
+   ===================================================================== */
+const CH_A = [["16","4","8"],["4","5","-4"],["8","-4","22"]];
+const CH_L0 = [["","0","0"],["","","0"],["","",""]];
+const CH_L1 = [["4","0","0"],["1","","0"],["2","",""]];
+const CH_L2 = [["4","0","0"],["1","2","0"],["2","-3",""]];
+const CH_LF = [["4","0","0"],["1","2","0"],["2","-3","3"]];
+
+function chRender(eng, L, docks = {}) {
+  eng.visualStage.innerHTML = `
+    ${eng.matrixHTML({ id:"chA", title:"对称正定阵 A", data:CH_A })}
+    ${eng.matrixHTML({ id:"chL", title:"下三角因子 L (A = LLᵀ)", data:L })}
+    <div class="side-dock">
+      <div class="dock-label">前代 y / 回代 x</div>
+      <div class="dock-slot sky mono ${docks.y?"filled":""}" id="ch-y"><span class="k">y</span><span class="v">(-1, 2, 6)ᵀ</span></div>
+      <div class="dock-slot sol mono ${docks.x3?"filled":""}" id="ch-x3"><span class="k">x₃</span><span class="v">2</span></div>
+      <div class="dock-slot sol mono ${docks.x2?"filled":""}" id="ch-x2"><span class="k">x₂</span><span class="v">4</span></div>
+      <div class="dock-slot sol mono ${docks.x1?"filled":""}" id="ch-x1"><span class="k">x₁</span><span class="v">-9/4</span></div>
+    </div>
+  `;
+}
+
+const PROB_CHOL = {
+  id: "p63-6",
+  examTip: `<ul><li><strong>Cholesky（LLᵀ）</strong>：仅适用<strong>对称正定阵</strong>，按列求下三角 L。</li><li>对角元：<code>lⱼⱼ = √(aⱼⱼ − ∑lⱼₖ²)</code>；下方元：<code>lᵢⱼ = (aᵢⱼ − ∑lᵢₖlⱼₖ) / lⱼⱼ</code>。</li><li><span class="tip-warn">防坑</span>：回代是 <strong>Lᵀx = y</strong>（把 L 的列横过来当行），不是 Lx = y！</li></ul>`,
+  tabLabel: "P63 #6 平方根法",
+  title: "P63 第 6 题 · 平方根法（Cholesky 分解 LLᵀ）",
+  intro: `对称正定矩阵专属捷径：按列求下三角 <span class="c-amber">L</span>！对角元 <span class="c-emerald">开平方</span>，对角下方元素 <span class="c-sky">除以刚算出的对角元</span>，计算量直接减半！`,
+  initStage(eng) { chRender(eng, CH_L0); },
+  scenes: [
+    {
+      title: "1. 算 L 第 1 列",
+      phase: "Cholesky 分解",
+      setup(eng) { chRender(eng, CH_L0); },
+      async run(eng, token) {
+        eng.narrate(`第 1 列：左上角直接开方 <span class="c-emerald">l₁₁ = √16 = 4</span>，下面两个数直接除以 4！`);
+        const steps = [
+          { r:0, c:0, expr:"l₁₁ = √16", val:"4" },
+          { r:1, c:0, expr:"l₂₁ = 4 ÷ 4", val:"1" },
+          { r:2, c:0, expr:"l₃₁ = 8 ÷ 4", val:"2" }
+        ];
+        for (const st of steps) {
+          eng.clearFX();
+          eng.cell("chA", st.r, st.c).classList.add("hl-amber");
+          eng.setTheatre(`求 L 第 1 列`, `<span class="math-token t-amber">${st.expr}</span><span class="op-sym">=</span><span id="chT" class="math-token t-emerald">${st.val}</span>`);
+          await eng.sleep(450, token);
+          await eng.fly($("#chT"), eng.cell("chL", st.r, st.c), st.val, "emerald", token);
+          eng.setCell("chL", st.r, st.c, st.val, "hl-emerald");
+        }
+      }
+    },
+    {
+      title: "2. 算 L 第 2、3 列",
+      phase: "Cholesky 分解",
+      setup(eng) { chRender(eng, CH_L1); },
+      async run(eng, token) {
+        eng.narrate(`对角元减去同左侧元素平方和再开方；下方元素减去对应内积再除以对角元！`);
+        const steps = [
+          { r:1, c:1, expr:"l₂₂ = √(5 − 1²) = √4", val:"2" },
+          { r:2, c:1, expr:"l₃₂ = (−4 − 2×1) ÷ 2", val:"-3" },
+          { r:2, c:2, expr:"l₃₃ = √(22 − 2² − (−3)²) = √9", val:"3" }
+        ];
+        for (const st of steps) {
+          eng.clearFX();
+          eng.cell("chA", st.r, st.c).classList.add("hl-amber");
+          for (let k = 0; k < st.c; k++) {
+            eng.cell("chL", st.r, k).classList.add("hl-sky");
+            eng.connect(eng.cell("chL", st.r, k), eng.cell("chL", st.r, st.c), "#38bdf8", true);
+          }
+          eng.setTheatre(`求 l${st.r+1}${st.c+1}`, `<span class="math-token t-sky">${st.expr}</span><span class="op-sym">=</span><span id="chT" class="math-token t-emerald">${st.val}</span>`);
+          await eng.pauseQuiz(token);
+          await eng.sleep(520, token);
+          await eng.fly($("#chT"), eng.cell("chL", st.r, st.c), st.val, "emerald", token);
+          eng.setCell("chL", st.r, st.c, st.val, "hl-emerald");
+        }
+      }
+    },
+    {
+      title: "3. 前代 Ly = b",
+      phase: "前代求解",
+      setup(eng) { chRender(eng, CH_LF); },
+      async run(eng, token) {
+        eng.narrate(`右端项 <span class="c-rose">b = (−4, 3, 10)ᵀ</span>，顺着 L 从上往下前代解 Ly = b。`);
+        eng.setTheatre("前代 Ly = b", `
+          <span class="math-token t-sky">y₁ = −4/4 = −1</span>
+          <span class="op-sym">→</span>
+          <span class="math-token t-sky">y₂ = (3 − 1·(−1))/2 = 2</span>
+          <span class="op-sym">→</span>
+          <span id="chY" class="math-token t-emerald">y₃ = (10 − 2(−1) − (−3)(2))/3 = 6</span>
+        `);
+        await eng.pauseQuiz(token);
+        await eng.sleep(700, token);
+        const slot = $("#ch-y");
+        await eng.fly($("#chY"), slot, "(-1,2,6)ᵀ", "sky", token);
+        slot.classList.add("filled", "pulse");
+      }
+    },
+    {
+      title: "4. 回代 Lᵀx = y 完工",
+      phase: "回代求解",
+      setup(eng) { chRender(eng, CH_LF, { y:true }); },
+      async run(eng, token) {
+        eng.narrate(`注意！回代用的是 <span class="c-amber">Lᵀ</span>（把 L 的<span class="c-amber">每一列横过来当方程</span>），从底向上依次解出 x₃, x₂, x₁！`);
+        const xs = [
+          { col:2, id:"ch-x3", expr:"3x₃ = 6 ⇒ x₃", val:"2" },
+          { col:1, id:"ch-x2", expr:"2x₂ − 3(2) = 2 ⇒ x₂", val:"4" },
+          { col:0, id:"ch-x1", expr:"4x₁ + 1(4) + 2(2) = −1 ⇒ x₁", val:"-9/4" }
+        ];
+        for (const it of xs) {
+          eng.clearFX();
+          for (let r = it.col; r < 3; r++) eng.cell("chL", r, it.col).classList.add("hl-amber");
+          eng.setTheatre(`Lᵀ 的第 ${it.col+1} 行（即 L 的第 ${it.col+1} 列）`, `<span class="math-token t-amber">${it.expr}</span><span class="op-sym">=</span><span id="chX" class="math-token t-emerald">${it.val}</span>`);
+          await eng.pauseQuiz(token);
+          await eng.sleep(520, token);
+          const s = $(`#${it.id}`);
+          await eng.fly($("#chX"), s, it.val, "emerald", token);
+          s.classList.add("filled", "pulse");
+        }
+        eng.setHint(`<span class="micro-badge mint">全部通关！</span> 精确解 x = (−9/4, 4, 2)ᵀ`);
+      }
+    }
+  ]
+};
+
+/* =====================================================================
+   Problem 6: P63 #10 七阶三对角追赶法
+   ===================================================================== */
+function thomasRender(eng, state = {}) {
+  const cols = [1,2,3,4,5,6,7];
+  const rowHTML = (label, key, vals) => `
+    <tr>
+      <th>${label}</th>
+      ${cols.map((i, idx) => {
+        const v = vals && vals[idx] !== undefined ? vals[idx] : "";
+        return `<td id="th-${key}-${i}" class="mono ${v === "" ? "empty" : ""}">${v || "·"}</td>`;
+      }).join("")}
+    </tr>
+  `;
+  eng.visualStage.innerHTML = `
+    <div style="display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;">
+      <div class="mat-title">7 阶三对角矩阵：主对角 bᵢ = 2，上下副对角 aᵢ = cᵢ = −1，右端 d = (1, 0, 0, 0, 0, 0, 0)ᵀ</div>
+      <table class="data-table">
+        <thead><tr><th>阶数 i</th>${cols.map(i=>`<th>i = ${i}</th>`).join("")}</tr></thead>
+        <tbody>
+          ${rowHTML("乘子 lᵢ", "l", state.l)}
+          ${rowHTML("主元 uᵢ", "u", state.u)}
+          ${rowHTML("前代 yᵢ", "y", state.y)}
+          ${rowHTML("回代 xᵢ", "x", state.x)}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+const TH_L = ["—","-1/2","-2/3","-3/4","-4/5","-5/6","-6/7"];
+const TH_U = ["2","3/2","4/3","5/4","6/5","7/6","8/7"];
+const TH_Y = ["1","1/2","1/3","1/4","1/5","1/6","1/7"];
+const TH_X = ["7/8","6/8","5/8","4/8","3/8","2/8","1/8"];
+
+const PROB_THOMAS = {
+  id: "p63-10",
+  examTip: `<ul><li><strong>追赶法三步</strong>：消元（<code>lᵢ = aᵢ/uᵢ₋₁, uᵢ = bᵢ − lᵢcᵢ₋₁</code>）→ 追（<code>yᵢ = dᵢ − lᵢyᵢ₋₁</code>）→ 赶（<code>xᵢ = (yᵢ − cᵢxᵢ₊₁)/uᵢ</code>）。</li><li>本题有优美通项：<code>uᵢ = (i+1)/i</code>，<code>yᵢ = 1/i</code>，<code>xᵢ = (8−i)/8</code>。</li><li><span class="tip-warn">防坑</span>：7 阶手算先算前 3 阶找通项规律，既快又不易算错！</li></ul>`,
+  tabLabel: "P63 #10 三对角追赶法",
+  title: "P63 第 10 题 · 七阶三对角方程组追赶法",
+  intro: `7 阶矩阵如果硬做 Gauss 消元会算到怀疑人生！追赶法只沿一条链递推：<span class="c-amber">先从左向右“追”出 lᵢ, uᵢ, yᵢ</span>，再<span class="c-emerald">从右向左“赶”出 xᵢ</span>，还能一眼看出漂亮通项！`,
+  initStage(eng) { thomasRender(eng, { l:["—"] }); },
+  scenes: [
+    {
+      title: "1. 追：递推 lᵢ 与 uᵢ",
+      phase: "LU 分解递推",
+      setup(eng) { thomasRender(eng, { l:["—"] }); },
+      async run(eng, token) {
+        eng.narrate(`追赶法递推式：<span class="c-amber">u₁ = 2</span>，随后 <span class="c-rose">lᵢ = −1 / uᵢ₋₁</span>，<span class="c-sky">uᵢ = 2 + lᵢ</span>。前 3 步一算，规律呼之欲出！`);
+        const u1 = $("#th-u-1");
+        u1.textContent = "2"; u1.className = "mono hl-sky";
+        eng.setTheatre("递推规律：lᵢ = −(i−1)/i，uᵢ = (i+1)/i", `<span class="math-token t-amber">u₁ = 2</span><span class="op-sym">→</span><span class="math-token t-rose">lᵢ = −1 / uᵢ₋₁</span><span class="op-sym">→</span><span class="math-token t-sky">uᵢ = 2 + lᵢ</span>`);
+        await eng.sleep(500, token);
+
+        for (let i = 2; i <= 7; i++) {
+          const prevU = $(`#th-u-${i-1}`), curL = $(`#th-l-${i}`), curU = $(`#th-u-${i}`);
+          if (i <= 3) {
+            eng.setTheatre(`i = ${i} 递推`, `<span class="math-token t-rose">l${i} = −1/(${TH_U[i-2]}) = ${TH_L[i-1]}</span><span class="op-sym">，</span><span class="math-token t-sky">u${i} = 2 + (${TH_L[i-1]}) = ${TH_U[i-1]}</span>`);
+            await eng.fly(prevU, curL, TH_L[i-1], "rose", token);
+            curL.textContent = TH_L[i-1]; curL.className = "mono hl-rose";
+            await eng.fly(curL, curU, TH_U[i-1], "sky", token);
+            curU.textContent = TH_U[i-1]; curU.className = "mono hl-sky";
+            await eng.sleep(280, token);
+          } else {
+            curL.textContent = TH_L[i-1]; curL.className = "mono hl-rose";
+            curU.textContent = TH_U[i-1]; curU.className = "mono hl-sky";
+            await eng.sleep(160, token);
+          }
+        }
+        eng.setHint(`<span class="micro-badge mint">通项规律</span> lᵢ = −(i−1)/i，uᵢ = (i+1)/i（i = 1,…,7）`);
+        await eng.sleep(600, token);
+      }
+    },
+    {
+      title: "2. 追：前代求 y₁ … y₇",
+      phase: "前代求解",
+      setup(eng) { thomasRender(eng, { l:TH_L, u:TH_U }); },
+      async run(eng, token) {
+        eng.narrate(`右端项只有 d₁ = 1，后面全是 0！所以前代公式简化为 <span class="c-sky">yᵢ = −lᵢ · yᵢ₋₁</span>，分子分母一路约掉，正好得 <span class="c-emerald">yᵢ = 1/i</span>！`);
+        $("#th-y-1").textContent = "1"; $("#th-y-1").className = "mono hl-sky";
+        eng.setTheatre("前代递推：y₁ = 1，yᵢ = −lᵢ · yᵢ₋₁", `<span class="math-token t-sky">y₂ = (1/2)·1 = 1/2</span><span class="op-sym">→</span><span class="math-token t-sky">y₃ = (2/3)·(1/2) = 1/3</span><span class="op-sym">→</span><span class="math-token t-emerald">yᵢ = 1/i</span>`);
+        await eng.pauseQuiz(token);
+        for (let i = 2; i <= 7; i++) {
+          const prev = $(`#th-y-${i-1}`), cur = $(`#th-y-${i}`);
+          if (i <= 3) await eng.fly(prev, cur, TH_Y[i-1], "sky", token);
+          cur.textContent = TH_Y[i-1]; cur.className = "mono hl-sky";
+          await eng.sleep(i <= 3 ? 250 : 150, token);
+        }
+      }
+    },
+    {
+      title: "3. 赶：从右向左回代 x₇ … x₁",
+      phase: "回代求解",
+      setup(eng) { thomasRender(eng, { l:TH_L, u:TH_U, y:TH_Y }); },
+      async run(eng, token) {
+        eng.narrate(`从最右边开始往回“赶”：<span class="c-emerald">x₇ = y₇ / u₇ = (1/7)/(8/7) = 1/8</span>，然后 <span class="c-amber">xᵢ = (yᵢ + xᵢ₊₁) / uᵢ = (8−i)/8</span>！`);
+        eng.setTheatre("回代起点 x₇ 与一般项 xᵢ", `<span class="math-token t-emerald">x₇ = (1/7) ÷ (8/7) = 1/8</span><span class="op-sym">，</span><span class="math-token t-amber">x₆ = (1/6 + 1/8) ÷ (7/6) = 2/8</span>`);
+        await eng.pauseQuiz(token);
+        for (let i = 7; i >= 1; i--) {
+          const cur = $(`#th-x-${i}`);
+          if (i === 7) {
+            await eng.fly($(`#th-y-7`), cur, "1/8", "emerald", token);
+          } else if (i >= 5) {
+            await eng.fly($(`#th-x-${i+1}`), cur, TH_X[i-1], "emerald", token);
+          }
+          cur.textContent = TH_X[i-1]; cur.className = "mono hl-emerald";
+          await eng.sleep(i >= 5 ? 260 : 160, token);
+        }
+        eng.setTheatre("最终精确解", `<span class="math-token t-emerald">x = (1/8) · ( 7, 6, 5, 4, 3, 2, 1 )ᵀ</span>`, `<span class="micro-badge mint">全部通关！</span> 从 7/8 线性递减到 1/8，漂亮至极`);
+      }
+    }
+  ]
+};
+
+/* =====================================================================
+   Problem 7: P64 #11 条件数 Cond(A)∞ 与 Cond(B)₂
+   ===================================================================== */
+const P11_A = [["1","1"],["-5","1"]];
+const P11_AINV_0 = [["",""],["",""]];
+const P11_AINV_1 = [["1/6","-1/6"],["5/6","1/6"]];
+const P11_B = [["2","-1","0"],["-1","2","-1"],["0","-1","2"]];
+
+function p11Render(eng, aInv = P11_AINV_0, docks = {}) {
+  eng.visualStage.innerHTML = `
+    ${eng.matrixHTML({ id:"c11A", title:"矩阵 A", data:P11_A })}
+    ${eng.matrixHTML({ id:"c11Ai", title:"逆矩阵 A⁻¹", data:aInv })}
+    ${eng.matrixHTML({ id:"c11B", title:"实对称正定阵 B", data:P11_B, size:"sm" })}
+    <div class="side-dock" style="min-width:166px;">
+      <div class="dock-label">条件数结果</div>
+      <div class="dock-slot sol mono ${docks.ca?"filled":""}" id="c11-ca"><span class="k">Cond(A)∞</span><span class="v">6</span></div>
+      <div class="dock-slot sol mono ${docks.cb?"filled":""}" id="c11-cb"><span class="k">Cond(B)₂</span><span class="v">3+2√2</span></div>
+    </div>
+  `;
+}
+
+const PROB_COND = {
+  id: "p64-11",
+  examTip: `<ul><li><strong>条件数定义</strong>：<code>Cond(A)ᵥ = ‖A‖ᵥ · ‖A⁻¹‖ᵥ</code>。</li><li>实对称正定阵的 2-条件数捷径：<strong>Cond(B)₂ = λₘₐₓ / λₘᵢₙ</strong>（本题 = 3 + 2√2）。</li><li><span class="tip-warn">防坑</span>：非对称阵不能直接用特征值比算 2-条件数，需用奇异值比 σₘₐₓ / σₘᵢₙ。</li></ul>`,
+  tabLabel: "P64 #11 条件数",
+  title: "P64 第 11 题 · 条件数 Cond(A)∞ 与 Cond(B)₂",
+  intro: `条件数衡量方程组的“敏感度”：<span class="c-amber">Cond(A) = ‖A‖ · ‖A⁻¹‖</span>。如果是<span class="c-emerald">实对称正定阵</span>，2-条件数直接等于 <span class="c-emerald">λ_max / λ_min</span>！`,
+  initStage(eng) { p11Render(eng); },
+  scenes: [
+    {
+      title: "1. 求 A⁻¹ 与 ‖A‖∞, ‖A⁻¹‖∞",
+      phase: "计算 Cond(A)∞",
+      setup(eng) { p11Render(eng); },
+      async run(eng, token) {
+        eng.narrate(`二阶求逆口诀：<span class="c-amber">主对角互换，副对角变号，再除以行列式</span>！这里 det(A) = 1×1 − 1×(−5) = 6。`);
+        eng.setTheatre("二阶逆矩阵公式", `<span class="math-token t-amber">det(A) = 1 − (−5) = 6</span><span class="op-sym">⇒</span><span class="math-token t-sky">A⁻¹ = (1/6) · [1, -1; 5, 1]</span>`);
+        await eng.pauseQuiz(token);
+        await eng.sleep(520, token);
+        for (let r=0; r<2; r++) for (let c=0; c<2; c++) {
+          await eng.fly(eng.cell("c11A", r, c), eng.cell("c11Ai", r, c), P11_AINV_1[r][c], "sky", token);
+          eng.setCell("c11Ai", r, c, P11_AINV_1[r][c], "hl-sky");
+        }
+
+        eng.clearFX();
+        eng.drawBoxAround([eng.cell("c11A",1,0), eng.cell("c11A",1,1)], "#f59e0b");
+        eng.drawBoxAround([eng.cell("c11Ai",1,0), eng.cell("c11Ai",1,1)], "#38bdf8");
+        eng.narrate(`分别取最大行绝对值和：<span class="c-amber">‖A‖∞ = |-5|+|1| = 6</span>，<span class="c-sky">‖A⁻¹‖∞ = 5/6 + 1/6 = 1</span>，相乘即得！`);
+        eng.setTheatre("Cond(A)∞ = ‖A‖∞ · ‖A⁻¹‖∞", `<span class="math-token t-amber">6</span><span class="op-sym">×</span><span class="math-token t-sky">1</span><span class="op-sym">=</span><span id="c11ResA" class="math-token t-emerald">6</span>`);
+        await eng.sleep(620, token);
+        const s = $("#c11-ca");
+        await eng.fly($("#c11ResA"), s, "6", "emerald", token);
+        s.classList.add("filled", "pulse");
+      }
+    },
+    {
+      title: "2. 对称正定阵 B 的 2-条件数",
+      phase: "计算 Cond(B)₂",
+      setup(eng) { p11Render(eng, P11_AINV_1, { ca:true }); },
+      async run(eng, token) {
+        eng.narrate(`B 正是第 13(2) 题的实对称矩阵！特征值为 <span class="c-sky">2+√2, 2, 2−√2</span>（全为正），直接用最大特征值除以最小特征值！`);
+        const bAll = [];
+        for (let r=0; r<3; r++) for (let c=0; c<3; c++) bAll.push(eng.cell("c11B",r,c));
+        eng.drawBoxAround(bAll, "#34d399");
+        eng.setTheatre("Cond(B)₂ = λ_max / λ_min（分母有理化）", `
+          <span class="frac"><span class="math-token t-amber">2 + √2</span><span class="frac-bar"></span><span class="math-token t-sky">2 − √2</span></span>
+          <span class="op-sym">=</span>
+          <span class="frac"><span class="math-token t-plain">(2 + √2)²</span><span class="frac-bar"></span><span class="math-token t-plain">4 − 2</span></span>
+          <span class="op-sym">=</span>
+          <span id="c11ResB" class="math-token t-emerald">3 + 2√2</span>
+        `, `<span class="micro-badge mint">约 5.8284</span> 分子分母同乘 (2+√2) 即可化简`);
+        await eng.pauseQuiz(token);
+        await eng.sleep(720, token);
+        const s = $("#c11-cb");
+        await eng.fly($("#c11ResB"), s, "3+2√2", "emerald", token);
+        s.classList.add("filled", "pulse");
+      }
+    }
+  ]
+};
+
+new LessonEngine({
+  chapterId: "ch1",
+  chapterTitle: "第 1 章 · 线性方程组直接法与范数",
+  chapterSub: "书面作业 1 · 共 7 题",
+  nextChapter: { label: "第 2 章 · 迭代法与 CG", href: "ch2_迭代法.html" },
+  problems: [PROB_13, PROB_19, PROB_GAUSS, PROB_LU, PROB_CHOL, PROB_THOMAS, PROB_COND]
+});
+</script>
+</body>
+</html>

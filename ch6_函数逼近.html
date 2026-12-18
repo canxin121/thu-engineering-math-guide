@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>第 6 章 · 函数逼近与最小二乘拟合 · 互动手算教程</title>
+<link rel="stylesheet" href="shared/theme.css" />
+<style>
+  .data-table.compact td { min-width: 58px; height: 30px; font-size: 12px; padding: 0 6px; }
+</style>
+</head>
+<body>
+<script src="shared/engine.js"></script>
+<script>
+const $ = (sel, root = document) => root.querySelector(sel);
+
+/* =====================================================================
+   Problem 1: P223 #6 [0,2] 上 eˣ 一次最佳平方逼近
+   ===================================================================== */
+function p6Stage(eng, showLine = false, matData = [["","",""],["","",""]]) {
+  eng.visualStage.innerHTML = "";
+  const plot = eng.createPlot({ width: 390, height: 225, xMin: -0.1, xMax: 2.15, yMin: -0.3, yMax: 7.8, title: "f(x) = eˣ（蓝）与一次最佳平方逼近直线 p₁*(x)（绿）" });
+  plot.addCurve(x => Math.exp(x), "#38bdf8", 2.4, "", 120, 0, 2, false);
+  if (showLine) {
+    const a0 = (Math.exp(2) - 7) / 2;
+    plot.addCurve(x => 3 * x + a0, "#34d399", 2.5, "", 60, 0, 2);
+  }
+  eng.visualStage.appendChild(plot.el);
+
+  const m = document.createElement("div");
+  m.innerHTML = eng.matrixHTML({ id:"ls6M", title:"法方程组（[a₀, a₁]ᵀ）", data:matData, size:"sm", augCol:2 });
+  eng.visualStage.appendChild(m);
+}
+
+const PROB_L2 = {
+  id: "p223-6",
+  examTip: `<ul><li><strong>连续最佳平方逼近</strong>：用内积 <code>(f, g) = ∫ₐᵇ f(x)g(x)dx</code> 列出法方程 <code>G c = b</code>。</li><li>一次多项式基 <code>{1, x}</code> 的 Gram 矩阵 <code>[(1,1), (1,x); (x,1), (x,x)]</code>；最小误差 <code>‖f−p*‖₂² = (f,f) − cᵀb</code>。</li><li><span class="tip-warn">防坑</span>：本题区间是 <strong>[0, 2]</strong>（不是 [0,1] 或 [-1,1]），算 <code>∫₀² xeˣ dx = e² + 1</code> 别丢上下限！</li></ul>`,
+  tabLabel: "P223 #6 eˣ 一次最佳平方逼近",
+  title: "P223 第 6 题 · [0,2] 上 eˣ 一次最佳平方逼近",
+  intro: `连续函数最佳平方逼近 = <span class="c-amber">算 5 个定积分内积</span> → <span class="c-sky">填法方程组</span> → <span class="c-emerald">解出 a₀, a₁</span>！核心思想是让面积平方误差 ∫₀²(eˣ − a₀ − a₁x)²dx 最小。`,
+  initStage(eng) { p6Stage(eng, false); },
+  scenes: [
+    {
+      title: "1. 算 5 个定积分内积填法方程",
+      phase: "积分内积",
+      setup(eng) { p6Stage(eng, false); },
+      async run(eng, token) {
+        eng.narrate(`内积定义 <span class="c-sky">(g, h) = ∫₀² g(x)h(x)dx</span>。先算基函数 {1, x} 之间的 3 个内积，再分部积分算右端 2 个内积！`);
+        const entries = [
+          { r:0, c:0, expr:"(1,1) = ∫₀² 1 dx", val:"2" },
+          { r:0, c:1, expr:"(1,x) = ∫₀² x dx", val:"2" },
+          { r:1, c:0, expr:"(x,1) = 2（对称）", val:"2" },
+          { r:1, c:1, expr:"(x,x) = ∫₀² x² dx", val:"8/3" },
+          { r:0, c:2, expr:"(eˣ,1) = ∫₀² eˣ dx", val:"e²−1" },
+          { r:1, c:2, expr:"(eˣ,x) = [(x−1)eˣ]₀²", val:"e²+1" }
+        ];
+        for (const it of entries) {
+          eng.setTheatre("逐格填充法方程矩阵", `<span class="math-token t-sky">${it.expr}</span><span class="op-sym">=</span><span id="ls6T" class="math-token t-amber">${it.val}</span>`);
+          await eng.sleep(360, token);
+          await eng.fly($("#ls6T"), eng.cell("ls6M", it.r, it.c), it.val, "amber", token);
+          eng.setCell("ls6M", it.r, it.c, it.val, "hl-amber");
+        }
+      }
+    },
+    {
+      title: "2. 解法方程并绘制逼近直线",
+      phase: "求解与均方误差",
+      setup(eng) { p6Stage(eng, false, [["2","2","e²−1"],["2","8/3","e²+1"]]); },
+      async run(eng, token) {
+        eng.narrate(`绝妙巧算：两式直接相减，e² 竟然直接消掉！得 <span class="c-emerald">(2/3)a₁ = 2 ⇒ a₁ = 3</span>，代回得 <span class="c-emerald">a₀ = (e²−7)/2 ≈ 0.194528</span>！`);
+        eng.setTheatre("两式相减秒解 a₁, a₀", `
+          <span class="math-token t-amber">(8/3 − 2)a₁ = (e²+1) − (e²−1) = 2</span>
+          <span class="op-sym">⇒</span>
+          <span class="math-token t-emerald">a₁ = 3，a₀ = (e²−7)/2 ≈ 0.194528</span>
+        `, `<span class="micro-badge mint">均方误差</span> ‖eˣ − p₁*‖₂ = √(e²−7) ≈ 0.623744`);
+        await eng.pauseQuiz(token);
+        await eng.sleep(600, token);
+        p6Stage(eng, true, [["2","2","e²−1"],["2","8/3","e²+1"]]);
+      }
+    }
+  ]
+};
+
+/* =====================================================================
+   Problem 2: P223 #9 8 组数据最小二乘直线拟合
+   ===================================================================== */
+const P9_X = [-1,0,1,2,3,4,5,6];
+const P9_Y = [10,9,7,5,4,3,0,-1];
+
+function p9Stage(eng, showLine = false, showSums = false) {
+  eng.visualStage.innerHTML = "";
+  const plot = eng.createPlot({ width: 390, height: 225, xMin: -1.6, xMax: 6.6, yMin: -2.2, yMax: 11.2, title: "8 组散点与最小二乘直线 y = −(45/28)x + 121/14" });
+  if (showLine) {
+    plot.addCurve(x => -(45/28)*x + 121/14, "#34d399", 2.5, "", 40, -1.4, 6.4);
+  }
+  P9_X.forEach((x, i) => plot.addDot(x, P9_Y[i], "#f59e0b", 4.2));
+  eng.visualStage.appendChild(plot.el);
+
+  const right = document.createElement("div");
+  right.style.display = "flex";
+  right.style.flexDirection = "column";
+  right.style.gap = "10px";
+  right.style.alignItems = "center";
+  right.innerHTML = `
+    <div class="side-dock" style="min-width:190px;">
+      <div class="dock-label">4 个核心求和量（n = 8）</div>
+      <div class="dock-slot sky mono ${showSums?"filled":""}" id="s9-x"><span class="k">Σxᵢ</span><span class="v">20</span></div>
+      <div class="dock-slot sky mono ${showSums?"filled":""}" id="s9-x2"><span class="k">Σxᵢ²</span><span class="v">92</span></div>
+      <div class="dock-slot sky mono ${showSums?"filled":""}" id="s9-y"><span class="k">Σyᵢ</span><span class="v">37</span></div>
+      <div class="dock-slot sky mono ${showSums?"filled":""}" id="s9-xy"><span class="k">Σxᵢyᵢ</span><span class="v">25</span></div>
+    </div>
+  `;
+  eng.visualStage.appendChild(right);
+}
+
+const PROB_LS9 = {
+  id: "p223-9",
+  examTip: `<ul><li><strong>离散最小二乘直线</strong>：<code>y = a₀ + a₁x</code> 的法方程系数为 <code>[n, ∑xᵢ; ∑xᵢ, ∑xᵢ²]</code>，右端 <code>[∑yᵢ; ∑xᵢyᵢ]</code>。</li><li>先列表精确汇总 <code>∑xᵢ, ∑xᵢ², ∑yᵢ, ∑xᵢyᵢ</code>，再用 Cramer 法则解 2×2 方程组。</li><li><span class="tip-warn">防坑</span>：拟合总误差 <code>S = ∑(yᵢ − ŷᵢ)²</code> 可用精确分数保留，本题 <code>S = 39/28</code>。</li></ul>`,
+  tabLabel: "P223 #9 最小二乘直线",
+  title: "P223 第 9 题 · 8 组数据最小二乘直线拟合",
+  intro: `离散数据的最小二乘直线拟合：把积分换成<span class="c-amber">求和</span>！算出 Σxᵢ、Σxᵢ²、Σyᵢ、Σxᵢyᵢ 四个数，直接填入 2×2 法方程组即可。`,
+  initStage(eng) { p9Stage(eng, false, false); },
+  scenes: [
+    {
+      title: "1. 汇总 4 个核心求和量",
+      phase: "数据求和",
+      setup(eng) { p9Stage(eng, false, false); },
+      async run(eng, token) {
+        eng.narrate(`对 8 组数据 (−1,10), (0,9), …, (6,−1) 逐项求和：<span class="c-sky">Σx=20, Σx²=92, Σy=37, Σxy=25</span>。`);
+        eng.setTheatre("8 组数据求和汇总（n = 8）", `
+          <span class="math-token t-sky">Σxᵢ = 20</span>
+          <span class="math-token t-sky">Σxᵢ² = 92</span>
+          <span class="math-token t-sky">Σyᵢ = 37</span>
+          <span class="math-token t-amber">Σxᵢyᵢ = 25</span>
+        `);
+        await eng.sleep(520, token);
+        ["s9-x","s9-x2","s9-y","s9-xy"].forEach(id => $(`#${id}`).classList.add("filled","pulse"));
+        await eng.sleep(600, token);
+      }
+    },
+    {
+      title: "2. 解法方程并绘制拟合直线",
+      phase: "法方程与拟合",
+      setup(eng) { p9Stage(eng, false, true); },
+      async run(eng, token) {
+        eng.narrate(`法方程组 <span class="c-amber">92a + 20b = 25</span> 与 <span class="c-amber">20a + 8b = 37</span>，消去 b 得 <span class="c-emerald">a = −45/28 ≈ −1.6071</span>，回代得 <span class="c-emerald">b = 121/14 ≈ 8.6429</span>！`);
+        eng.setTheatre("解 2×2 法方程组", `
+          <span class="math-token t-sky">[92, 20; 20, 8] [a, b]ᵀ = [25, 37]ᵀ</span>
+          <span class="op-sym">⇒</span>
+          <span class="math-token t-emerald">y = −(45/28)x + 121/14</span>
+        `, `<span class="micro-badge mint">精度检验</span> 残差平方和 S = 39/28 ≈ 1.3929，RMSE = √(39/224) ≈ 0.4173`);
+        await eng.pauseQuiz(token);
+        await eng.sleep(500, token);
+        p9Stage(eng, true, true);
+      }
+    }
+  ]
+};
+
+/* =====================================================================
+   Problem 3: P223 #10 y = ce^{ax} 取对数线性化拟合
+   ===================================================================== */
+const P10_X = [0,1,2,3,4];
+const P10_Y = [1.5,2.5,3.5,5.0,7.5];
+const P10_Z = ["0.405465","0.916291","1.252763","1.609438","2.014903"];
+
+function p10Stage(eng, showZ = false, showCurve = false) {
+  eng.visualStage.innerHTML = "";
+  const plot = eng.createPlot({ width: 370, height: 220, xMin: -0.3, xMax: 4.3, yMin: 0, yMax: 8.5, title: "原空间散点与拟合指数曲线 y ≈ 1.5799 e^{0.3912x}" });
+  if (showCurve) {
+    const c = Math.pow(315, 0.2) / 2;
+    const a = Math.log(50) / 10;
+    plot.addCurve(x => c * Math.exp(a * x), "#34d399", 2.5, "", 80, 0, 4.1);
+  }
+  P10_X.forEach((x,i) => plot.addDot(x, P10_Y[i], "#f59e0b", 4.3));
+  eng.visualStage.appendChild(plot.el);
+
+  const tbl = document.createElement("div");
+  tbl.innerHTML = `
+    <div class="mat-title" style="text-align:center;margin-bottom:5px;">对数线性化：z = ln y = b + ax（b = ln c）</div>
+    <table class="data-table compact">
+      <thead><tr><th>xᵢ</th>${P10_X.map(x=>`<th>${x}</th>`).join("")}</tr></thead>
+      <tbody>
+        <tr><th>yᵢ</th>${P10_Y.map(y=>`<td class="mono">${y}</td>`).join("")}</tr>
+        <tr><th>zᵢ = ln yᵢ</th>${P10_Z.map((z,i)=>`<td id="z10-${i}" class="mono ${showZ?"hl-sky":"empty"}">${showZ?z:"·"}</td>`).join("")}</tr>
+      </tbody>
+    </table>
+  `;
+  eng.visualStage.appendChild(tbl);
+}
+
+const PROB_EXP10 = {
+  id: "p223-10",
+  examTip: `<ul><li><strong>指数模型线性化</strong>：<code>y = ceᵃˣ</code> 两边取自然对数 ⇒ <code>z = ln y = b + ax</code>（其中 <code>b = ln c</code>）。</li><li>对 <code>(xᵢ, zᵢ)</code> 做直线最小二乘求出 <code>a, b</code> 后，<strong>必须还原 c = eᵇ</strong>！</li><li><span class="tip-warn">防坑</span>：若 <code>xᵢ</code> 等距对称（本题 <code>1,2,3,4</code>），利用对称性可极快算出 <code>a = (1/10)ln 50</code>。</li></ul>`,
+  tabLabel: "P223 #10 指数线性化拟合",
+  title: "P223 第 10 题 · y = c e^{ax} 取对数线性化拟合",
+  intro: `遇到非线性模型 <span class="c-amber">y = c e^{ax}</span>，先两边取自然对数变成直线 <span class="c-sky">z = ln y = b + ax</span>，用线性最小二乘解出 a, b，最后千万别忘<span class="c-rose">还原 c = eᵇ</span>！`,
+  initStage(eng) { p10Stage(eng, false, false); },
+  scenes: [
+    {
+      title: "1. 取对数变换 y → z = ln y 并求和",
+      phase: "对数线性化",
+      setup(eng) { p10Stage(eng, false, false); },
+      async run(eng, token) {
+        eng.narrate(`各数据 yᵢ &gt; 0，逐个取自然对数 <span class="c-sky">zᵢ = ln yᵢ</span>！接着算 4 个求和量填入 2×2 法方程。`);
+        for (let i = 0; i < 5; i++) {
+          const td = $(`#z10-${i}`);
+          td.textContent = P10_Z[i]; td.className = "mono hl-sky";
+          await eng.sleep(220, token);
+        }
+        eng.setTheatre("对数空间求和量（n = 5）", `
+          <span class="math-token t-sky">Σx = 10，Σx² = 30</span>
+          <span class="op-sym">，</span>
+          <span class="math-token t-amber">Σz ≈ 6.198860，Σxz ≈ 16.309742</span>
+        `);
+        await eng.sleep(900, token);
+      }
+    },
+    {
+      title: "2. 求解 (a, b) 并还原 c = eᵇ",
+      phase: "求解与还原",
+      setup(eng) { p10Stage(eng, true, false); },
+      async run(eng, token) {
+        eng.narrate(`解线性法方程得 <span class="c-sky">a = (ln 50)/10 ≈ 0.391202</span>、<span class="c-sky">b ≈ 0.457367</span>；最后一步关键还原：<span class="c-emerald">c = eᵇ = 315^{1/5}/2 ≈ 1.579909</span>！`);
+        eng.setTheatre("解 [5, 10; 10, 30] [b, a]ᵀ = [Σz, Σxz]ᵀ 并还原 c = eᵇ", `
+          <span class="math-token t-sky">a ≈ 0.391202，b ≈ 0.457367</span>
+          <span class="op-sym">⇒</span>
+          <span class="math-token t-emerald">y ≈ 1.5799 e^{0.3912 x}</span>
+        `, `<span class="micro-badge rose">考场必防坑</span> 算出的截距是 b = ln c，一定要取 eᵇ 还原成 c！`);
+        await eng.pauseQuiz(token);
+        await eng.sleep(500, token);
+        p10Stage(eng, true, true);
+      }
+    }
+  ]
+};
+
+new LessonEngine({
+  chapterId: "ch6",
+  chapterTitle: "第 6 章 · 函数逼近与最小二乘拟合",
+  chapterSub: "书面作业 6 · 共 3 题",
+  nextChapter: { label: "下一章：第 7 章 数值积分 →", href: "ch7_数值积分.html" },
+  problems: [PROB_L2, PROB_LS9, PROB_EXP10]
+});
+</script>
+</body>
+</html>

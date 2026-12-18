@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>第 2 章 · 线性方程组迭代法与共轭梯度法 · 互动手算教程</title>
+<link rel="stylesheet" href="shared/theme.css" />
+<style>
+  .dual-tables {
+    display: flex;
+    gap: 18px;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: flex-start;
+  }
+  .tbl-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .data-table.compact td { min-width: 68px; height: 32px; font-size: 12.5px; padding: 0 7px; }
+</style>
+</head>
+<body>
+<script src="shared/engine.js"></script>
+<script>
+const $ = (sel, root = document) => root.querySelector(sel);
+
+/* =====================================================================
+   Problem 1: P89 #2(1) Jacobi 与 Gauss-Seidel 手算对比
+   ===================================================================== */
+const J_ROWS = [
+  ["0","0","0"],
+  ["0.9","0.7","0.6"],
+  ["0.97","0.91","0.74"],
+  ["0.991","0.945","0.782"],
+  ["0.9945","0.9555","0.789"],
+  ["0.99555","0.95725","0.7911"]
+];
+const G_ROWS = [
+  ["0","0","0"],
+  ["0.9","0.79","0.758"],
+  ["0.979","0.9495","0.7899"],
+  ["0.99495","0.957475","0.791495"],
+  ["0.9957475","0.95787375","0.79157475"],
+  ["0.995787375","0.957893688","0.791578738"]
+];
+
+function p2RenderTables(eng, jUpTo = 0, gUpTo = 0) {
+  const build = (prefix, title, rows, upTo) => `
+    <div class="tbl-card">
+      <div class="mat-title">${title}</div>
+      <table class="data-table compact">
+        <thead><tr><th>k</th><th>x₁</th><th>x₂</th><th>x₃</th></tr></thead>
+        <tbody>
+          ${rows.map((r, k) => `
+            <tr>
+              <th>${k}</th>
+              ${r.map((v, c) => `<td id="${prefix}-${k}-${c}" class="mono ${k > upTo ? "empty" : ""}">${k <= upTo ? v : "·"}</td>`).join("")}
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+    </div>
+  `;
+  eng.visualStage.innerHTML = `
+    <div class="dual-tables">
+      ${build("j", "Jacobi 法（全用上一轮旧值）", J_ROWS, jUpTo)}
+      ${build("g", "Gauss-Seidel 法（刚算出立刻用）", G_ROWS, gUpTo)}
+    </div>
+  `;
+}
+
+const PROB_JGS = {
+  id: "p89-2",
+  examTip: `<ul><li><strong>Jacobi</strong>：新分量全用上一步旧值；<strong>Gauss-Seidel</strong>：刚算出的 <code>x₁⁽ᵏ⁺¹⁾, x₂⁽ᵏ⁺¹⁾</code> 立刻代入同行下一分量。</li><li>收敛判定：本题严格对角占优，二者均收敛；GS 在 k = 5 时误差 <code>2.10×10⁻⁶ &lt; 10⁻⁵</code> 先达标。</li><li><span class="tip-warn">防坑</span>：手算写清迭代格式与误差停机判据 <code>‖x⁽ᵏ⁾ − x⁽ᵏ⁻¹⁾‖∞</code>。</li></ul>`,
+  tabLabel: "P89 #2(1) J 与 GS 对比",
+  title: "P89 第 2 题(1) · Jacobi 与 Gauss-Seidel 手算对比",
+  intro: `把方程组每行对角元留在左边、其余移到右边，就得到迭代公式。<span class="c-sky">Jacobi</span> 死守上一轮旧值，<span class="c-emerald">GS</span> 把刚算出的新分量立刻代入下一行！`,
+  initStage(eng) { p2RenderTables(eng, 0, 0); },
+  scenes: [
+    {
+      title: "1. 移项写出迭代公式",
+      phase: "迭代格式",
+      setup(eng) { p2RenderTables(eng, 0, 0); },
+      async run(eng, token) {
+        eng.narrate(`原方程主对角全是 <span class="c-amber">10</span>，逐行移项除以 10！注意看下面两套公式唯一的区别：右端上标是 <span class="c-sky">(k)</span> 还是 <span class="c-emerald">(k+1)</span>。`);
+        eng.setTheatre("逐行移项公式（除以对角元 10）", `
+          <span class="math-token t-amber">x₁ = (9 + x₂) / 10</span>
+          <span class="math-token t-sky">x₂ = (7 + x₁ + 2x₃) / 10</span>
+          <span class="math-token t-emerald">x₃ = (6 + 2x₂) / 10</span>
+        `, `<span class="micro-badge">核心区别</span> GS 算 x₂ 时用刚出的 x₁⁽ᵏ⁺¹⁾，算 x₃ 时用刚出的 x₂⁽ᵏ⁺¹⁾`);
+        await eng.sleep(1500, token);
+      }
+    },
+    {
+      title: "2. 第 1 步手算对比（看数据流！）",
+      phase: "k = 1 核心对比",
+      setup(eng) { p2RenderTables(eng, 0, 0); },
+      async run(eng, token) {
+        // Jacobi k=1
+        eng.narrate(`先看 <span class="c-sky">Jacobi 第 1 步</span>：三个分量全都从第 0 行 (0, 0, 0) 取值，互不干扰！`);
+        const jSteps = [
+          { c:0, expr:"(9 + 0) / 10", val:"0.9", src:[0,1] },
+          { c:1, expr:"(7 + 0 + 0) / 10", val:"0.7", src:[0,0] },
+          { c:2, expr:"(6 + 0) / 10", val:"0.6", src:[0,1] }
+        ];
+        for (const st of jSteps) {
+          eng.clearFX();
+          const sEl = $(`#j-${st.src[0]}-${st.src[1]}`), dEl = $(`#j-1-${st.c}`);
+          sEl.classList.add("hl-sky");
+          eng.setTheatre(`Jacobi · x${st.c+1}⁽¹⁾`, `<span class="math-token t-sky">${st.expr}</span><span class="op-sym">=</span><span id="jt" class="math-token t-amber">${st.val}</span>`);
+          await eng.sleep(360, token);
+          await eng.fly($("#jt"), dEl, st.val, "sky", token);
+          dEl.textContent = st.val; dEl.className = "mono hl-sky";
+        }
+
+        // GS k=1
+        eng.narrate(`再看 <span class="c-emerald">GS 第 1 步</span>：x₁⁽¹⁾ = 0.9 刚落地，<span class="c-emerald">立刻飞进下一行</span>算出 x₂⁽¹⁾ = 0.79，再立刻飞去算 x₃⁽¹⁾ = 0.758！`);
+        const g10 = $("#g-1-0"), g11 = $("#g-1-1"), g12 = $("#g-1-2");
+        eng.setTheatre("GS · x₁⁽¹⁾（与 J 相同）", `<span class="math-token t-sky">(9 + 0) / 10</span><span class="op-sym">=</span><span id="gt0" class="math-token t-emerald">0.9</span>`);
+        await eng.sleep(360, token);
+        await eng.fly($("#gt0"), g10, "0.9", "emerald", token);
+        g10.textContent = "0.9"; g10.className = "mono hl-emerald";
+
+        eng.clearFX();
+        g10.classList.add("hl-amber");
+        eng.connect(g10, g11, "#34d399", -18);
+        eng.setTheatre("GS · x₂⁽¹⁾（立刻用刚算出的 x₁⁽¹⁾ = 0.9！）", `<span class="math-token t-plain">(7 +</span><span id="gUse1" class="math-token t-amber hidden-tok">0.9</span><span class="math-token t-plain">+ 0) / 10 =</span><span id="gt1" class="math-token t-emerald hidden-tok">0.79</span>`);
+        await eng.fly(g10, $("#gUse1"), "0.9", "amber", token);
+        $("#gUse1").classList.remove("hidden-tok");
+        await eng.pauseQuiz(token);
+        $("#gt1").classList.remove("hidden-tok");
+        await eng.fly($("#gt1"), g11, "0.79", "emerald", token);
+        g11.textContent = "0.79"; g11.className = "mono hl-emerald";
+
+        eng.clearFX();
+        g11.classList.add("hl-amber");
+        eng.connect(g11, g12, "#34d399", -18);
+        eng.setTheatre("GS · x₃⁽¹⁾（立刻用刚算出的 x₂⁽¹⁾ = 0.79！）", `<span class="math-token t-plain">(6 + 2×</span><span id="gUse2" class="math-token t-amber hidden-tok">0.79</span><span class="math-token t-plain">) / 10 =</span><span id="gt2" class="math-token t-emerald hidden-tok">0.758</span>`);
+        await eng.fly(g11, $("#gUse2"), "0.79", "amber", token);
+        $("#gUse2").classList.remove("hidden-tok");
+        await eng.pauseQuiz(token);
+        $("#gt2").classList.remove("hidden-tok");
+        await eng.fly($("#gt2"), g12, "0.758", "emerald", token);
+        g12.textContent = "0.758"; g12.className = "mono hl-emerald";
+        await eng.sleep(450, token);
+      }
+    },
+    {
+      title: "3. 推进至 k = 5 与误差对比",
+      phase: "精度检验",
+      setup(eng) { p2RenderTables(eng, 1, 1); },
+      async run(eng, token) {
+        eng.narrate(`同样规则推到第 5 步！与精确解 <span class="c-amber">x* = (473, 455, 376)ᵀ / 475 ≈ (0.995789, 0.957895, 0.791579)ᵀ</span> 对比误差。`);
+        for (let k = 2; k <= 5; k++) {
+          for (let c = 0; c < 3; c++) {
+            const jc = $(`#j-${k}-${c}`), gc = $(`#g-${k}-${c}`);
+            jc.textContent = J_ROWS[k][c]; jc.className = "mono hl-sky";
+            gc.textContent = G_ROWS[k][c]; gc.className = "mono hl-emerald";
+          }
+          await eng.sleep(360, token);
+        }
+        eng.setTheatre("第 5 步最大绝对误差 ‖x⁽⁵⁾ − x*‖∞ 对比", `
+          <div class="bar-compare mono">
+            <div class="bar-row show rose"><span>Jacobi k=5</span><div class="bar-track"><div class="bar-fill" style="width:92%;"></div></div><span>6.45×10⁻⁴ (&gt;10⁻⁵)</span></div>
+            <div class="bar-row show emerald"><span>GS k=5</span><div class="bar-track"><div class="bar-fill" style="width:12%;"></div></div><span>2.10×10⁻⁶ (&lt;10⁻⁵ ✓)</span></div>
+          </div>
+        `, `<span class="micro-badge mint">结论</span> J 法按 k=5 步数上限停止；GS 法在第 5 步达到 10⁻⁵ 精度！`);
+        await eng.sleep(900, token);
+      }
+    }
+  ]
+};
+
+/* =====================================================================
+   Problem 2: P90 #3(1) J 与 GS 发散判定
+   ===================================================================== */
+const P3_A = [["1","2","-2"],["1","1","1"],["2","1","1"]];
+const P3_BJ = [["0","-2","2"],["-1","0","-1"],["-2","-1","0"]];
+const P3_BG = [["0","-2","2"],["0","2","-3"],["0","2","-1"]];
+
+function p3Render(eng, showBJ = false, showBG = false, docks = {}) {
+  eng.visualStage.innerHTML = `
+    ${eng.matrixHTML({ id:"p3A", title:"原矩阵 A (D = I)", data:P3_A, size:"sm" })}
+    ${showBJ ? eng.matrixHTML({ id:"p3BJ", title:"B_J = −(L+U)", data:P3_BJ, size:"sm" }) : ""}
+    ${showBG ? eng.matrixHTML({ id:"p3BG", title:"B_G = −(I+L)⁻¹U", data:P3_BG, size:"sm" }) : ""}
+    <div class="side-dock" style="min-width:158px;">
+      <div class="dock-label">谱半径判据 ρ(B)&lt;1</div>
+      <div class="dock-slot mono ${docks.rj ? "filled" : ""}" id="p3-rj"><span class="k">ρ(B_J)</span><span class="v">√2 &gt; 1 ✗</span></div>
+      <div class="dock-slot mono ${docks.rg ? "filled" : ""}" id="p3-rg"><span class="k">ρ(B_G)</span><span class="v">2 &gt; 1 ✗</span></div>
+    </div>
+  `;
+}
+
+const PROB_DIV = {
+  id: "p90-3",
+  examTip: `<ul><li><strong>充要条件</strong>：迭代法收敛 ⇔ 迭代矩阵谱半径 <strong>ρ(B) &lt; 1</strong>。</li><li>构造：<code>B_J = D⁻¹(L+U)</code>，<code>B_G = (D−L)⁻¹U</code>。</li><li><span class="tip-warn">防坑</span>：本题 <code>ρ(B_J) = √2 &gt; 1</code> 且 <code>ρ(B_G) = 2 &gt; 1</code>，均发散，注意求特征多项式别丢负号。</li></ul>`,
+  tabLabel: "P90 #3(1) 发散判定",
+  title: "P90 第 3 题(1) · J 法与 GS 法发散判定",
+  intro: `判断定常迭代是否收敛的唯一充要条件：<span class="c-amber">谱半径 ρ(B) &lt; 1</span>！分别写出 B_J 和 B_G，求出特征值模长即可一锤定音。`,
+  initStage(eng) { p3Render(eng, true, false); },
+  scenes: [
+    {
+      title: "1. 写 B_J 并算谱半径 ρ(B_J)",
+      phase: "Jacobi 收敛性",
+      setup(eng) { p3Render(eng, true, false); },
+      async run(eng, token) {
+        eng.narrate(`A 的对角线全是 1（D = I），所以 <span class="c-sky">B_J = −(L + U)</span> 直接把非对角元变号、对角线清零！接着算特征多项式。`);
+        eng.setTheatre("det(λI − B_J) = 0", `
+          <span class="math-token t-sky">λ³ + λ + 2 = (λ + 1)(λ² − λ + 2) = 0</span>
+        `, `<span class="micro-badge">试根技巧</span> 代入 λ = −1 恰好为 0，立刻因式分解！`);
+        await eng.pauseQuiz(token);
+        await eng.sleep(850, token);
+        eng.setTheatre("计算复特征值模长", `
+          <span class="math-token t-plain">λ = −1, (1 ± i√7)/2</span>
+          <span class="op-sym">⇒</span>
+          <span id="p3rjT" class="math-token t-rose">ρ(B_J) = √(1/4 + 7/4) = √2 ≈ 1.414 &gt; 1</span>
+        `, `<span class="micro-badge rose">不满足 ρ &lt; 1</span> Jacobi 法发散！`);
+        const s = $("#p3-rj");
+        await eng.fly($("#p3rjT"), s, "√2 > 1", "rose", token);
+        s.classList.add("filled","pulse");
+      }
+    },
+    {
+      title: "2. 算 B_G 与谱半径 ρ(B_G)",
+      phase: "GS 收敛性",
+      setup(eng) { p3Render(eng, true, true, { rj:true }); },
+      async run(eng, token) {
+        eng.narrate(`把 GS 迭代逐行代入消去新分量，得到 <span class="c-amber">B_G</span>（第一列全为 0！）。沿第一列展开特征行列式，秒出二次方程！`);
+        [0,1,2].forEach(r => eng.cell("p3BG", r, 0).classList.add("hl-emerald"));
+        eng.setTheatre("沿第 1 列展开 det(λI − B_G)", `
+          <span class="math-token t-amber">λ[(λ−2)(λ+1) + 6] = λ(λ² − λ + 4) = 0</span>
+        `);
+        await eng.pauseQuiz(token);
+        await eng.sleep(800, token);
+        eng.setTheatre("复特征值模长 → 结论", `
+          <span class="math-token t-plain">λ = 0, (1 ± i√15)/2</span>
+          <span class="op-sym">⇒</span>
+          <span id="p3rgT" class="math-token t-rose">ρ(B_G) = √(1/4 + 15/4) = 2 &gt; 1</span>
+        `, `<span class="micro-badge rose">结论</span> ρ(B_J) = √2 &gt; 1 且 ρ(B_G) = 2 &gt; 1，J 法与 GS 法均不收敛！`);
+        const s = $("#p3-rg");
+        await eng.fly($("#p3rgT"), s, "2 > 1", "rose", token);
+        s.classList.add("filled","pulse");
+      }
+    }
+  ]
+};
+
+/* =====================================================================
+   Problem 3: P90 #4 含参 2×2 收敛条件与收敛速比 1:2
+   ===================================================================== */
+const P4_A = [["a","1"],["1","a"]];
+const P4_BJ = [["0","-1/a"],["-1/a","0"]];
+const P4_BG = [["0","-1/a"],["0","1/a²"]];
+
+function p4Render(eng, docks = {}) {
+  eng.visualStage.innerHTML = `
+    ${eng.matrixHTML({ id:"p4A", title:"原矩阵 A (a≠0)", data:P4_A })}
+    ${eng.matrixHTML({ id:"p4BJ", title:"Jacobi 矩阵 B_J", data:P4_BJ })}
+    ${eng.matrixHTML({ id:"p4BG", title:"GS 矩阵 B_G（上三角）", data:P4_BG })}
+    <div class="side-dock" style="min-width:162px;">
+      <div class="dock-label">谱半径与速比</div>
+      <div class="dock-slot sky mono ${docks.rj?"filled":""}" id="p4-rj"><span class="k">ρ(B_J)</span><span class="v">1/|a|</span></div>
+      <div class="dock-slot sol mono ${docks.rg?"filled":""}" id="p4-rg"><span class="k">ρ(B_G)</span><span class="v">1/a²</span></div>
+      <div class="dock-slot sol mono ${docks.rat?"filled":""}" id="p4-rat"><span class="k">R_J : R_G</span><span class="v">1 : 2</span></div>
+    </div>
+  `;
+}
+
+const PROB_P4 = {
+  id: "p90-4",
+  examTip: `<ul><li>2×2 矩阵时 <code>B_J</code> 对角为 0，特征值满足 <code>λ² = 1/a² ⇒ ρ(B_J) = 1/|a|</code>。</li><li>2×2 且相容排序满足 <strong>ρ(B_G) = ρ(B_J)²</strong>，故收敛速度 <code>R_G = −ln ρ(B_G) = 2R_J</code>（比值 <strong>1:2</strong>）。</li><li><span class="tip-warn">防坑</span>：收敛条件是 <code>|a| &gt; 1</code>（注意包含 <code>a &lt; −1</code>）。</li></ul>`,
+  tabLabel: "P90 #4 2×2 收敛速比",
+  title: "P90 第 4 题 · 含参 2×2 收敛条件与速度比 1:2",
+  intro: `经典考题！写出含参的 <span class="c-sky">B_J</span> 和 <span class="c-emerald">B_G</span>，对比两者的谱半径，再用 <span class="c-amber">R(B) = −ln ρ(B)</span> 算出渐近收敛速度之比！`,
+  initStage(eng) { p4Render(eng); },
+  scenes: [
+    {
+      title: "1. 求 ρ(B_J) 与 ρ(B_G)",
+      phase: "谱半径与收敛范围",
+      setup(eng) { p4Render(eng); },
+      async run(eng, token) {
+        eng.narrate(`<span class="c-sky">B_J</span> 特征多项式为 λ² − 1/a² = 0，得 <span class="c-sky">ρ(B_J) = 1/|a|</span>；<span class="c-emerald">B_G</span> 是上三角阵，直接读对角元得 <span class="c-emerald">ρ(B_G) = 1/a²</span>！`);
+        eng.cell("p4BG", 0, 0).classList.add("hl-emerald");
+        eng.cell("p4BG", 1, 1).classList.add("hl-emerald");
+        eng.setTheatre("两种方法收敛充要条件完全一致", `
+          <span id="p4t1" class="math-token t-sky">ρ(B_J) = 1/|a| &lt; 1</span>
+          <span class="op-sym">⇔</span>
+          <span id="p4t2" class="math-token t-emerald">ρ(B_G) = 1/a² &lt; 1</span>
+          <span class="op-sym">⇔</span>
+          <span class="math-token t-amber">|a| &gt; 1</span>
+        `, `<span class="micro-badge">端点排除</span> a = ±1 时 ρ = 1 不收敛`);
+        await eng.pauseQuiz(token);
+        await eng.fly($("#p4t1"), $("#p4-rj"), "1/|a|", "sky", token);
+        $("#p4-rj").classList.add("filled","pulse");
+        await eng.fly($("#p4t2"), $("#p4-rg"), "1/a²", "emerald", token);
+        $("#p4-rg").classList.add("filled","pulse");
+      }
+    },
+    {
+      title: "2. 渐近收敛速度比 R(B_J) : R(B_G)",
+      phase: "收敛速比",
+      setup(eng) { p4Render(eng, { rj:true, rg:true }); },
+      async run(eng, token) {
+        eng.narrate(`当 |a| &gt; 1 时，代入渐近收敛速度定义 <span class="c-amber">R(B) = −ln ρ(B)</span>：平方拉到对数外面，恰好是 2 倍！`);
+        eng.setTheatre("R(B) = −ln ρ(B)", `
+          <span class="math-token t-sky">R(B_J) = −ln(1/|a|) = ln|a|</span>
+          <span class="op-sym">，</span>
+          <span class="math-token t-emerald">R(B_G) = −ln(1/a²) = 2 ln|a|</span>
+          <span class="op-sym">⇒</span>
+          <span id="p4ratT" class="math-token t-amber">1 : 2</span>
+        `, `<span class="micro-badge mint">考场高频结论</span> 对称三对角/2-相容阵：ρ(B_G) = ρ(B_J)²，GS 速度恒为 J 的 2 倍！`);
+        await eng.sleep(700, token);
+        await eng.fly($("#p4ratT"), $("#p4-rat"), "1 : 2", "emerald", token);
+        $("#p4-rat").classList.add("filled","pulse");
+      }
+    }
+  ]
+};
+
+/* =====================================================================
+   Problem 4: P90 #6 含参 3×3 三对角收敛范围 |a|<1/√2
+   ===================================================================== */
+const P6_A = [["1","a","0"],["a","1","a"],["0","a","1"]];
+const P6_BJ = [["0","-a","0"],["-a","0","-a"],["0","-a","0"]];
+const P6_BG = [["0","-a","0"],["0","a²","-a"],["0","-a³","a²"]];
+
+function p6Render(eng, docks = {}) {
+  eng.visualStage.innerHTML = `
+    ${eng.matrixHTML({ id:"p6A", title:"三对角矩阵 A", data:P6_A, size:"sm" })}
+    ${eng.matrixHTML({ id:"p6BJ", title:"B_J", data:P6_BJ, size:"sm" })}
+    ${eng.matrixHTML({ id:"p6BG", title:"B_G", data:P6_BG, size:"sm" })}
+    <div class="side-dock" style="min-width:168px;">
+      <div class="dock-label">谱半径与范围</div>
+      <div class="dock-slot sky mono ${docks.rj?"filled":""}" id="p6-rj"><span class="k">ρ(B_J)</span><span class="v">√2 |a|</span></div>
+      <div class="dock-slot sky mono ${docks.rg?"filled":""}" id="p6-rg"><span class="k">ρ(B_G)</span><span class="v">2a²</span></div>
+      <div class="dock-slot sol mono ${docks.rng?"filled":""}" id="p6-rng"><span class="k">收敛范围</span><span class="v">|a| &lt; 1/√2</span></div>
+    </div>
+  `;
+}
+
+const PROB_P6 = {
+  id: "p90-6",
+  examTip: `<ul><li>三对角矩阵属于相容排序（Property A）：<strong>ρ(B_G) = ρ(B_J)²</strong>，因此 J 与 GS <strong>同时收敛或同时发散</strong>。</li><li>求 <code>det(λI − B_J) = λ(λ² − 2a²) = 0</code> ⇒ <code>ρ(B_J) = √2|a| &lt; 1 ⇒ |a| &lt; 1/√2</code>。</li><li><span class="tip-warn">防坑</span>：别漏写绝对值，范围是对称开区间 <code>(−1/√2, 1/√2)</code>。</li></ul>`,
+  tabLabel: "P90 #6 3×3 收敛范围",
+  title: "P90 第 6 题 · 含参 3×3 三对角矩阵收敛范围",
+  intro: `三阶三对角矩阵再次验证 <span class="c-amber">ρ(B_G) = ρ(B_J)²</span>！先算 B_J 的特征值，再把 GS 第一式依次往后代入得 B_G。`,
+  initStage(eng) { p6Render(eng); },
+  scenes: [
+    {
+      title: "1. B_J 特征值 → ρ(B_J) = √2|a|",
+      phase: "Jacobi 谱半径",
+      setup(eng) { p6Render(eng); },
+      async run(eng, token) {
+        eng.narrate(`把 B_J 的特征行列式展开：<span class="c-sky">det(λI − B_J) = λ(λ² − 2a²) = 0</span>，三个特征值为 0, ±√2 a。`);
+        eng.setTheatre("计算 ρ(B_J)", `<span class="math-token t-sky">λ = 0, √2a, −√2a</span><span class="op-sym">⇒</span><span id="p6rjT" class="math-token t-amber">ρ(B_J) = √2|a|</span>`);
+        await eng.pauseQuiz(token);
+        await eng.fly($("#p6rjT"), $("#p6-rj"), "√2|a|", "sky", token);
+        $("#p6-rj").classList.add("filled","pulse");
+      }
+    },
+    {
+      title: "2. B_G 特征值 → ρ(B_G) = 2a²",
+      phase: "GS 谱半径与收敛区间",
+      setup(eng) { p6Render(eng, { rj:true }); },
+      async run(eng, token) {
+        eng.narrate(`B_G 第一列全为 0，沿第 1 列展开得 <span class="c-amber">λ[(λ−a²)² − a⁴] = λ²(λ − 2a²) = 0</span>！`);
+        [0,1,2].forEach(r => eng.cell("p6BG",r,0).classList.add("hl-emerald"));
+        eng.setTheatre("展开 det(λI − B_G) 并解不等式", `
+          <span class="math-token t-sky">ρ(B_G) = 2a²</span>
+          <span class="op-sym">⇒</span>
+          <span class="math-token t-plain">√2|a| &lt; 1 且 2a² &lt; 1</span>
+          <span class="op-sym">⇔</span>
+          <span id="p6rngT" class="math-token t-emerald">−1/√2 &lt; a &lt; 1/√2</span>
+        `, `<span class="micro-badge mint">端点验证</span> |a| = 1/√2 时 ρ = 1，不收敛；a = 0 时 A = I 一步精确！`);
+        await eng.pauseQuiz(token);
+        await eng.fly($("#p6rngT"), $("#p6-rg"), "2a²", "sky", token);
+        $("#p6-rg").classList.add("filled","pulse");
+        await eng.fly($("#p6rngT"), $("#p6-rng"), "|a|<1/√2", "emerald", token);
+        $("#p6-rng").classList.add("filled","pulse");
+      }
+    }
+  ]
+};
+
+/* =====================================================================
+   Problem 5: P90 #8 SOR 最优松弛因子与前 3 步迭代
+   ===================================================================== */
+const SOR_BJ = [["0","1/10","0"],["1/10","0","1/5"],["0","1/5","0"]];
+const SOR_ROWS = [
+  ["0","0","0"],
+  ["0.911540","0.801299","0.770008"],
+  ["0.981009","0.954036","0.791074"],
+  ["0.995588","0.957822","0.791571"]
+];
+
+function sorRender(eng, upTo = 0, docks = {}) {
+  eng.visualStage.innerHTML = `
+    ${eng.matrixHTML({ id:"sorBJ", title:"Jacobi 矩阵 B_J", data:SOR_BJ, size:"sm" })}
+    <div class="tbl-card">
+      <div class="mat-title">最优 ω_b 下的 SOR 迭代（6 位小数展示）</div>
+      <table class="data-table compact">
+        <thead><tr><th>k</th><th>x₁⁽ᵏ⁾</th><th>x₂⁽ᵏ⁾</th><th>x₃⁽ᵏ⁾</th></tr></thead>
+        <tbody>
+          ${SOR_ROWS.map((r,k) => `
+            <tr><th>${k}</th>${r.map((v,c)=>`<td id="sor-${k}-${c}" class="mono ${k>upTo?"empty":""}">${k<=upTo?v:"·"}</td>`).join("")}</tr>
+          `).join("")}
+        </tbody>
+      </table>
+    </div>
+    <div class="side-dock" style="min-width:176px;">
+      <div class="dock-label">最优 SOR 参数</div>
+      <div class="dock-slot sky mono ${docks.rj?"filled":""}" id="sor-rj"><span class="k">ρ(B_J)</span><span class="v">1/√20</span></div>
+      <div class="dock-slot mono ${docks.wb?"filled":""}" id="sor-wb"><span class="k">ω_b</span><span class="v">40−4√95</span></div>
+      <div class="dock-slot sol mono ${docks.rw?"filled":""}" id="sor-rw"><span class="k">ρ(B_ωb)</span><span class="v">39−4√95</span></div>
+      <div class="dock-slot sol mono ${docks.R?"filled":""}" id="sor-R"><span class="k">R(B_ωb)</span><span class="v">≈ 4.3565</span></div>
+    </div>
+  `;
+}
+
+const PROB_SOR = {
+  id: "p90-8",
+  examTip: `<ul><li><strong>最优松弛因子公式</strong>（对称正定三对角阵）：<code>ω_b = 2 / (1 + √(1 − ρ(B_J)²))</code>。</li><li>本题 <code>ρ(B_J) = 1/√20</code> ⇒ <code>ω_b = 40 − 4√95 ≈ 1.012823</code>，且 <code>ρ(L_{ω_b}) = ω_b − 1</code>。</li><li><span class="tip-warn">防坑</span>：SOR 收敛必要条件 <code>0 &lt; ω &lt; 2</code>；写分量公式时别漏 <code>(1−ω)xᵢ⁽ᵏ⁾</code> 项。</li></ul>`,
+  tabLabel: "P90 #8 SOR 最优参数",
+  title: "P90 第 8 题 · SOR 公式、最优松弛因子 ω_b 与前 3 步迭代",
+  intro: `SOR 就是在 GS 上加“助推器”：<span class="c-amber">新值 = (1−ω)·旧值 + ω·(GS 候选值)</span>。因为 A 是<span class="c-emerald">对称正定三对角阵</span>，可直接套公式求最优 ω_b！`,
+  initStage(eng) { sorRender(eng, 0); },
+  scenes: [
+    {
+      title: "1. 验对称正定 + 求 ρ(B_J)",
+      phase: "前提检验与 ρ(B_J)",
+      setup(eng) { sorRender(eng, 0); },
+      async run(eng, token) {
+        eng.narrate(`先验证 A 的顺序主子式：<span class="c-emerald">Δ₁=10, Δ₂=99, Δ₃=950 全大于 0</span>，对称正定三对角成立！接着算 B_J 谱半径。`);
+        eng.setTheatre("det(λI − B_J) = λ(λ² − 1/25) − λ/100 = λ(λ² − 1/20)", `
+          <span class="math-token t-sky">λ = 0, ±1/√20</span>
+          <span class="op-sym">⇒</span>
+          <span id="sorRjT" class="math-token t-amber">ρ(B_J) = 1/√20</span>
+        `, `<span class="micro-badge">考场必写</span> 套用 ω_b 公式前必须先说明 A 对称正定且三对角！`);
+        await eng.pauseQuiz(token);
+        await eng.fly($("#sorRjT"), $("#sor-rj"), "1/√20", "sky", token);
+        $("#sor-rj").classList.add("filled","pulse");
+      }
+    },
+    {
+      title: "2. 算最优 ω_b、ρ(B_ωb) 与收敛率 R",
+      phase: "最优参数公式",
+      setup(eng) { sorRender(eng, 0, { rj:true }); },
+      async run(eng, token) {
+        eng.narrate(`把 <span class="c-sky">ρ(B_J)² = 1/20</span> 代入 <span class="c-amber">ω_b = 2 / (1 + √(1 − ρ²))</span>，有理化直接化简为 <span class="c-amber">40 − 4√95 ≈ 1.012823</span>！`);
+        eng.setTheatre("最优松弛因子与谱半径", `
+          <span id="sorWbT" class="math-token t-amber">ω_b = 2/(1+√(19/20)) = 40 − 4√95 ≈ 1.012823</span>
+          <span class="op-sym">⇒</span>
+          <span id="sorRwT" class="math-token t-emerald">ρ(B_ωb) = ω_b − 1 = 39 − 4√95</span>
+        `, `<span class="micro-badge mint">共轭巧算</span> (39−4√95)(39+4√95) = 1 ⇒ R = −ln ρ = ln(39+4√95) ≈ 4.3565`);
+        await eng.pauseQuiz(token);
+        await eng.fly($("#sorWbT"), $("#sor-wb"), "40−4√95", "amber", token);
+        $("#sor-wb").classList.add("filled","pulse");
+        await eng.fly($("#sorRwT"), $("#sor-rw"), "39−4√95", "emerald", token);
+        $("#sor-rw").classList.add("filled","pulse");
+        $("#sor-R").classList.add("filled","pulse");
+      }
+    },
+    {
+      title: "3. 最优 ω_b 下前 3 步迭代",
+      phase: "前 3 步数值迭代",
+      setup(eng) { sorRender(eng, 0, { rj:true, wb:true, rw:true, R:true }); },
+      async run(eng, token) {
+        eng.narrate(`把 <span class="c-amber">ω_b ≈ 1.012823</span> 代入 SOR 分量式，从 (0,0,0) 出发依次更新前 3 步！`);
+        eng.setTheatre("SOR 分量更新公式", `<span class="math-token t-sky">xᵢ⁽ᵏ⁺¹⁾ = (1−ω_b)xᵢ⁽ᵏ⁾ + (ω_b/10)(bᵢ − …)</span>`);
+        for (let k = 1; k <= 3; k++) {
+          for (let c = 0; c < 3; c++) {
+            const cell = $(`#sor-${k}-${c}`);
+            cell.textContent = SOR_ROWS[k][c];
+            cell.className = "mono hl-emerald";
+          }
+          await eng.sleep(480, token);
+        }
+        eng.setHint(`<span class="micro-badge mint">全部通关！</span> 第 3 步已非常接近真解 (0.995789, 0.957895, 0.791579)`);
+      }
+    }
+  ]
+};
+
+/* =====================================================================
+   Problem 6: P91 #12(1) 共轭梯度法 CG 2 步精确求解
+   ===================================================================== */
+const CG_A = [["6","3"],["3","2"]];
+const CG_B = [["0"],["-1"]];
+
+function cgRender(eng, state = {}) {
+  const rows = [
+    { k:"0", x:"(0, 0)ᵀ", r:"(0, -1)ᵀ", p:"(0, -1)ᵀ", Ap:"(-3, -2)ᵀ", alpha:"1/2", beta:"9/4" },
+    { k:"1", x:"(0, -1/2)ᵀ", r:"(3/2, 0)ᵀ", p:"(3/2, -9/4)ᵀ", Ap:"(9/4, 0)ᵀ", alpha:"2/3", beta:"—" },
+    { k:"2", x:"(1, -2)ᵀ", r:"(0, 0)ᵀ ✓", p:"—", Ap:"—", alpha:"—", beta:"—" }
+  ];
+  const cellVal = (rIdx, key) => {
+    const show = state[`${rIdx}_${key}`];
+    return `<td id="cg-${rIdx}-${key}" class="mono ${show ? "" : "empty"}">${show ? rows[rIdx][key] : "·"}</td>`;
+  };
+  eng.visualStage.innerHTML = `
+    ${eng.matrixHTML({ id:"cgA", title:"对称正定阵 A", data:CG_A, size:"sm" })}
+    ${eng.matrixHTML({ id:"cgB", title:"b", data:CG_B, size:"sm" })}
+    <div class="tbl-card">
+      <div class="mat-title">共轭梯度法（CG）全流程向量追踪表</div>
+      <table class="data-table compact">
+        <thead><tr><th>k</th><th>x⁽ᵏ⁾</th><th>r⁽ᵏ⁾</th><th>p⁽ᵏ⁾</th><th>Ap⁽ᵏ⁾</th><th>αₖ</th><th>βₖ</th></tr></thead>
+        <tbody>
+          ${[0,1,2].map(i => `
+            <tr>
+              <th>${i}</th>
+              ${["x","r","p","Ap","alpha","beta"].map(k => cellVal(i, k)).join("")}
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+const PROB_CG = {
+  id: "p91-12",
+  examTip: `<ul><li><strong>CG 四步循环</strong>：<code>αₖ = (rₖ,rₖ)/(pₖ,Apₖ)</code> → <code>xₖ₊₁ = xₖ + αₖpₖ</code> → <code>rₖ₊₁ = rₖ − αₖApₖ</code> → <code>βₖ = (rₖ₊₁,rₖ₊₁)/(rₖ,rₖ)</code>，<code>pₖ₊₁ = rₖ₊₁ + βₖpₖ</code>。</li><li>n 阶对称正定阵理论上<strong>至多 n 步</strong>精确命中真解（本题 2 步得 <code>(1, −2)ᵀ</code>）。</li><li><span class="tip-warn">防坑</span>：每步可用 <code>r₁ᵀr₀ = 0</code> 和 <code>p₁ᵀAp₀ = 0</code> 快速自检算错没有！</li></ul>`,
+  tabLabel: "P91 #12(1) 共轭梯度法",
+  title: "P91 第 12 题(1) · 共轭梯度法（CG）2 步精确求解",
+  intro: `共轭梯度法核心性质：对 <span class="c-amber">n 阶对称正定矩阵</span>，不计舍入误差至多 <span class="c-emerald">n 步</span>就能精准命中真解！本题 n = 2，只需 2 步！`,
+  initStage(eng) { cgRender(eng, { "0_x":true }); },
+  scenes: [
+    {
+      title: "1. 验正定 + 初始化 r⁽⁰⁾, p⁽⁰⁾, Ap⁽⁰⁾",
+      phase: "初始化 (k = 0)",
+      setup(eng) { cgRender(eng, { "0_x":true }); },
+      async run(eng, token) {
+        eng.narrate(`A 对称且 Δ₁ = 6 &gt; 0, Δ₂ = 12−9 = 3 &gt; 0，正定可用 CG！初值 x⁽⁰⁾ = 0，直接得 <span class="c-sky">r⁽⁰⁾ = p⁽⁰⁾ = b = (0, −1)ᵀ</span>，再乘 A 得 <span class="c-amber">Ap⁽⁰⁾ = (−3, −2)ᵀ</span>。`);
+        eng.setTheatre("k = 0 初始化", `<span class="math-token t-sky">r⁽⁰⁾ = p⁽⁰⁾ = (0, −1)ᵀ</span><span class="op-sym">，</span><span id="cgAp0" class="math-token t-amber">Ap⁽⁰⁾ = (−3, −2)ᵀ</span>`);
+        await eng.sleep(450, token);
+        for (const [k, val, cls] of [["r","(0, -1)ᵀ","hl-sky"],["p","(0, -1)ᵀ","hl-sky"],["Ap","(-3, -2)ᵀ","hl-amber"]]) {
+          const el = $(`#cg-0-${k}`);
+          el.textContent = val; el.className = `mono ${cls}`;
+          await eng.sleep(280, token);
+        }
+      }
+    },
+    {
+      title: "2. 第 1 步：算 α₀ → 更新 x⁽¹⁾, r⁽¹⁾",
+      phase: "第 1 步迭代",
+      setup(eng) { cgRender(eng, { "0_x":true, "0_r":true, "0_p":true, "0_Ap":true }); },
+      async run(eng, token) {
+        eng.narrate(`步长公式：<span class="c-amber">α₀ = (r⁽⁰⁾ᵀr⁽⁰⁾) / (p⁽⁰⁾ᵀAp⁽⁰⁾) = 1 / 2</span>！用它一步更新 x⁽¹⁾ 和新残差 r⁽¹⁾。`);
+        eng.setTheatre("算步长 α₀", `
+          <span class="math-token t-plain">α₀ =</span>
+          <span class="frac"><span class="math-token t-sky">0² + (−1)² = 1</span><span class="frac-bar"></span><span class="math-token t-amber">0(−3) + (−1)(−2) = 2</span></span>
+          <span class="op-sym">=</span>
+          <span id="cgA0" class="math-token t-emerald">1/2</span>
+        `);
+        await eng.pauseQuiz(token);
+        await eng.fly($("#cgA0"), $("#cg-0-alpha"), "1/2", "emerald", token);
+        $("#cg-0-alpha").textContent = "1/2"; $("#cg-0-alpha").className = "mono hl-emerald";
+
+        eng.setTheatre("更新 x⁽¹⁾ = x⁽⁰⁾ + α₀p⁽⁰⁾，r⁽¹⁾ = r⁽⁰⁾ − α₀Ap⁽⁰⁾", `
+          <span id="cgX1" class="math-token t-emerald">x⁽¹⁾ = (0, −1/2)ᵀ</span>
+          <span class="op-sym">，</span>
+          <span id="cgR1" class="math-token t-sky">r⁽¹⁾ = (3/2, 0)ᵀ</span>
+        `);
+        await eng.sleep(520, token);
+        await eng.fly($("#cgX1"), $("#cg-1-x"), "(0,-1/2)ᵀ", "emerald", token);
+        $("#cg-1-x").textContent = "(0, -1/2)ᵀ"; $("#cg-1-x").className = "mono hl-emerald";
+        await eng.fly($("#cgR1"), $("#cg-1-r"), "(3/2,0)ᵀ", "sky", token);
+        $("#cg-1-r").textContent = "(3/2, 0)ᵀ"; $("#cg-1-r").className = "mono hl-sky";
+      }
+    },
+    {
+      title: "3. 构造 A-共轭方向 p⁽¹⁾",
+      phase: "更新搜索方向",
+      setup(eng) { cgRender(eng, { "0_x":true,"0_r":true,"0_p":true,"0_Ap":true,"0_alpha":true,"1_x":true,"1_r":true }); },
+      async run(eng, token) {
+        eng.narrate(`r⁽¹⁾ ≠ 0，算组合系数 <span class="c-amber">β₀ = ‖r⁽¹⁾‖² / ‖r⁽⁰⁾‖² = 9/4</span>，合成新方向 <span class="c-violet">p⁽¹⁾ = r⁽¹⁾ + β₀p⁽⁰⁾ = (3/2, −9/4)ᵀ</span>！`);
+        eng.setTheatre("β₀ 与新共轭方向 p⁽¹⁾", `
+          <span id="cgB0" class="math-token t-amber">β₀ = (9/4) / 1 = 9/4</span>
+          <span class="op-sym">⇒</span>
+          <span id="cgP1" class="math-token t-violet">p⁽¹⁾ = (3/2, 0)ᵀ + (9/4)(0, −1)ᵀ = (3/2, −9/4)ᵀ</span>
+        `, `<span class="micro-badge mint">A-共轭验算</span> p⁽¹⁾ᵀAp⁽⁰⁾ = (3/2)(−3) + (−9/4)(−2) = −9/2 + 9/2 = 0 ✓`);
+        await eng.pauseQuiz(token);
+        eng.connect($("#cg-1-r"), $("#cg-0-beta"), "#38bdf8", true);
+        await eng.fly($("#cgB0"), $("#cg-0-beta"), "9/4", "amber", token);
+        $("#cg-0-beta").textContent = "9/4"; $("#cg-0-beta").className = "mono hl-amber";
+        eng.connect($("#cg-0-p"), $("#cg-1-p"), "#a78bfa", true);
+        await eng.fly($("#cgP1"), $("#cg-1-p"), "(3/2,-9/4)ᵀ", "violet", token);
+        $("#cg-1-p").textContent = "(3/2, -9/4)ᵀ"; $("#cg-1-p").className = "mono hl-violet";
+      }
+    },
+    {
+      title: "4. 第 2 步直达精确解 x* = (1, −2)ᵀ",
+      phase: "第 2 步终止",
+      setup(eng) { cgRender(eng, { "0_x":true,"0_r":true,"0_p":true,"0_Ap":true,"0_alpha":true,"0_beta":true,"1_x":true,"1_r":true,"1_p":true }); },
+      async run(eng, token) {
+        eng.narrate(`算 <span class="c-amber">Ap⁽¹⁾ = (9/4, 0)ᵀ</span> 与 <span class="c-emerald">α₁ = (9/4) / (27/8) = 2/3</span>，更新后残差 <span class="c-emerald">r⁽²⁾ 严格归零</span>，命中真解！`);
+        $("#cg-1-Ap").textContent = "(9/4, 0)ᵀ"; $("#cg-1-Ap").className = "mono hl-amber";
+        $("#cg-1-alpha").textContent = "2/3"; $("#cg-1-alpha").className = "mono hl-emerald";
+        eng.setTheatre("第 2 步更新 → 残差严格为 0", `
+          <span id="cgX2" class="math-token t-emerald">x⁽²⁾ = (0, −1/2)ᵀ + (2/3)(3/2, −9/4)ᵀ = (1, −2)ᵀ</span>
+          <span class="op-sym">，</span>
+          <span id="cgR2" class="math-token t-sky">r⁽²⁾ = (0, 0)ᵀ</span>
+        `, `<span class="micro-badge mint">全部通关！</span> 2 阶正定方程组 2 步精确求解：x* = (1, −2)ᵀ`);
+        await eng.pauseQuiz(token);
+        await eng.fly($("#cgX2"), $("#cg-2-x"), "(1,-2)ᵀ", "emerald", token);
+        $("#cg-2-x").textContent = "(1, -2)ᵀ"; $("#cg-2-x").className = "mono hl-emerald";
+        $("#cg-2-r").textContent = "(0, 0)ᵀ ✓"; $("#cg-2-r").className = "mono hl-emerald";
+      }
+    }
+  ]
+};
+
+new LessonEngine({
+  chapterId: "ch2",
+  chapterTitle: "第 2 章 · 线性方程组迭代法与共轭梯度法",
+  chapterSub: "书面作业 2 · 共 6 题",
+  nextChapter: { label: "第 3 章 · 非线性求根", href: "ch3_非线性求根.html" },
+  problems: [PROB_JGS, PROB_DIV, PROB_P4, PROB_P6, PROB_SOR, PROB_CG]
+});
+</script>
+</body>
+</html>

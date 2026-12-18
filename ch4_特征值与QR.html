@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>第 4 章 · 特征值与 QR 分解 · 互动手算教程</title>
+<link rel="stylesheet" href="shared/theme.css" />
+<style>
+  .data-table.compact td { min-width: 78px; height: 29px; font-size: 12px; padding: 0 7px; }
+</style>
+</head>
+<body>
+<script src="shared/engine.js"></script>
+<script>
+const $ = (sel, root = document) => root.querySelector(sel);
+
+/* =====================================================================
+   Problem 1: P148 #3(1)(2) Householder 反射 P 与 Givens 旋转 J
+   ===================================================================== */
+const P3_P = [
+  ["1/2","1/2","1/2","1/2"],
+  ["1/2","1/2","-1/2","-1/2"],
+  ["1/2","-1/2","1/2","-1/2"],
+  ["1/2","-1/2","-1/2","1/2"]
+];
+const P3_J = [
+  ["1/2","1/2","1/2","1/2"],
+  ["-1/√2","1/√2","0","0"],
+  ["-1/√6","-1/√6","2/√6","0"],
+  ["-1/2√3","-1/2√3","-1/2√3","√3/2"]
+];
+
+function p3StageHouseholder(eng, showP = false) {
+  eng.visualStage.innerHTML = `
+    ${eng.matrixHTML({ id:"hhB", title:"原向量 b", data:[["1"],["1"],["1"],["1"]], size:"sm" })}
+    ${eng.matrixHTML({ id:"hhU", title:"u = b − 2e₁", data:[["-1"],["1"],["1"],["1"]], size:"sm" })}
+    ${showP ? eng.matrixHTML({ id:"hhP", title:"Householder 矩阵 P = I − 2uuᵀ/(uᵀu)", data:P3_P, size:"sm" }) : ""}
+    ${eng.matrixHTML({ id:"hhRes", title:"目标 Pb = 2e₁", data:[[showP?"2":"?"],[showP?"0":"?"],[showP?"0":"?"],[showP?"0":"?"]], size:"sm" })}
+  `;
+}
+
+function p3StageGivens(eng, vec = ["1","1","1","1"], showJ = false) {
+  eng.visualStage.innerHTML = `
+    ${eng.matrixHTML({ id:"gvV", title:"当前向量（逐分量消零）", data:vec.map(v=>[v]), size:"sm" })}
+    ${showJ ? eng.matrixHTML({ id:"gvJ", title:"旋转乘积 J = G₁₄ G₁₃ G₁₂", data:P3_J, size:"sm" }) : `
+      <div class="side-dock" style="min-width:190px;">
+        <div class="dock-label">Givens 参数 (γ, σ)</div>
+        <div class="dock-slot sky mono" id="gv-12"><span class="k">G₁₂</span><span class="v">1/√2, 1/√2</span></div>
+        <div class="dock-slot sky mono" id="gv-13"><span class="k">G₁₃</span><span class="v">√(2/3), 1/√3</span></div>
+        <div class="dock-slot sky mono" id="gv-14"><span class="k">G₁₄</span><span class="v">√3/2, 1/2</span></div>
+      </div>
+    `}
+  `;
+}
+
+const PROB_HHG = {
+  id: "p148-3",
+  examTip: `<ul><li><strong>Householder 反射</strong>：<code>u = x − σe₁</code>（取 <code>σ = −sgn(x₁)‖x‖₂</code> 防相消），<code>P = I − 2uuᵀ/(uᵀu)</code>，一次消完后面全部分量。</li><li><strong>Givens 旋转</strong>：每次只在 <code>(p, q)</code> 平面旋转消去一个分量，<code>c = a/r, s = b/r</code>（<code>r = √(a²+b²)</code>）。</li><li><span class="tip-warn">防坑</span>：两者均为正交矩阵（<code>QᵀQ = I</code>），保持向量 2-范数不变。</li></ul>`,
+  tabLabel: "P148 #3 Householder & Givens",
+  title: "P148 第 3 题(1)(2) · Householder 反射与 Givens 旋转消零",
+  intro: `目标：把向量 <span class="c-sky">b = (1,1,1,1)ᵀ</span> 通过正交变换拍到第 1 坐标轴 <span class="c-emerald">(2,0,0,0)ᵀ</span>（保持长度 ‖b‖₂ = 2）。Householder <span class="c-amber">一镜全消</span>，Givens <span class="c-sky">逐个击破</span>！`,
+  initStage(eng) { p3StageHouseholder(eng, false); },
+  scenes: [
+    {
+      title: "1. Householder 一步反射求 P",
+      phase: "(1) Householder 反射",
+      setup(eng) { p3StageHouseholder(eng, false); },
+      async run(eng, token) {
+        eng.narrate(`先算向量长度 <span class="c-amber">c = ‖b‖₂ = √(1+1+1+1) = 2</span>，再造反射轴 <span class="c-sky">u = b − 2e₁ = (−1,1,1,1)ᵀ</span>，算出 uᵀu = 4，一步代入公式得 P！`);
+        eng.setTheatre("Householder 公式 P = I − 2uuᵀ / (uᵀu)", `
+          <span class="math-token t-sky">u = (−1, 1, 1, 1)ᵀ</span>
+          <span class="op-sym">，</span>
+          <span class="math-token t-amber">uᵀu = 4</span>
+          <span class="op-sym">⇒</span>
+          <span class="math-token t-emerald">P = I − (1/2) uuᵀ</span>
+        `, `<span class="micro-badge mint">一镜全消</span> 验证：uᵀb = 2 ⇒ Pb = b − u = (2, 0, 0, 0)ᵀ ✓`);
+        await eng.pauseQuiz(token);
+        await eng.sleep(600, token);
+        p3StageHouseholder(eng, true);
+        [0,1,2,3].forEach(r => eng.cell("hhRes", r, 0).classList.add("hl-emerald"));
+        await eng.sleep(900, token);
+      }
+    },
+    {
+      title: "2. Givens 逐分量消零 G₁₂ → G₁₃ → G₁₄",
+      phase: "(2) Givens 逐次旋转",
+      setup(eng) { p3StageGivens(eng, ["1","1","1","1"], false); },
+      async run(eng, token) {
+        eng.narrate(`Givens 旋转每次只动 2 个分量：用 <span class="c-amber">G₁₂</span> 消第 2 格，用 <span class="c-amber">G₁₃</span> 消第 3 格，用 <span class="c-amber">G₁₄</span> 消第 4 格！`);
+        const steps = [
+          { id:"gv-12", target:1, expr:"r = √(1²+1²) = √2 ⇒ γ = 1/√2, σ = 1/√2", vec:["√2","0","1","1"] },
+          { id:"gv-13", target:2, expr:"r = √((√2)²+1²) = √3 ⇒ γ = √(2/3), σ = 1/√3", vec:["√3","0","0","1"] },
+          { id:"gv-14", target:3, expr:"r = √((√3)²+1²) = 2 ⇒ γ = √3/2, σ = 1/2", vec:["2","0","0","0"] }
+        ];
+        for (const st of steps) {
+          eng.clearFX();
+          eng.cell("gvV", 0, 0).classList.add("hl-amber");
+          eng.cell("gvV", st.target, 0).classList.add("hl-rose");
+          eng.setTheatre(`用 ${st.id.toUpperCase()} 消去第 ${st.target+1} 个分量`, `<span class="math-token t-sky">${st.expr}</span>`);
+          await eng.pauseQuiz(token);
+          await eng.sleep(480, token);
+          $(`#${st.id}`).classList.add("filled","pulse");
+          eng.setCell("gvV", 0, 0, st.vec[0], "hl-emerald");
+          eng.setCell("gvV", st.target, 0, "0", "hl-emerald");
+          await eng.sleep(520, token);
+        }
+      }
+    },
+    {
+      title: "3. 合成正交旋转矩阵 J = G₁₄ G₁₃ G₁₂",
+      phase: "注意乘积顺序",
+      setup(eng) { p3StageGivens(eng, ["2","0","0","0"], true); },
+      async run(eng, token) {
+        eng.narrate(`考场高危防错：<span class="c-rose">最先作用的 G₁₂ 必须写在最右边</span>！依次左乘得到正交矩阵 J = G₁₄ G₁₃ G₁₂，满足 JᵀJ = I 且 Jb = 2e₁！`);
+        eng.setTheatre("正交旋转乘积顺序", `
+          <span class="math-token t-emerald">J = G₁₄ · G₁₃ · G₁₂</span>
+          <span class="op-sym">⇒</span>
+          <span class="math-token t-sky">Jb = G₁₄(G₁₃(G₁₂ b)) = (2, 0, 0, 0)ᵀ</span>
+        `, `<span class="micro-badge mint">全部通关！</span> P 是对称反射阵，J 是旋转乘积阵`);
+        await eng.sleep(1000, token);
+      }
+    }
+  ]
+};
+
+/* =====================================================================
+   Problem 2: P149 #5(1) 正交相似变换 H = GAGᵀ 化上 Hessenberg
+   ===================================================================== */
+const H5_A  = [["2","-1","3"],["2","0","1"],["-2","1","4"]];
+const H5_G  = [["1","0","0"],["0","1/√2","-1/√2"],["0","1/√2","1/√2"]];
+const H5_GA = [["2","-1","3"],["2√2","-1/√2","-3/√2"],["0","1/√2","5/√2"]];
+const H5_H  = [["2","-2√2","√2"],["2√2","1","-2"],["0","-2","3"]];
+
+function h5Render(eng, midTitle, midData, showG = true) {
+  eng.visualStage.innerHTML = `
+    ${showG ? eng.matrixHTML({ id:"h5G", title:"Givens 阵 G（作用第 2,3 行）", data:H5_G, size:"sm" }) : ""}
+    ${eng.matrixHTML({ id:"h5M", title:midTitle, data:midData, size:"sm" })}
+  `;
+}
+
+const PROB_HESS = {
+  id: "p149-5",
+  examTip: `<ul><li><strong>正交相似化上 Hessenberg</strong>：必须<strong>先左乘 G 消元，再右乘 Gᵀ 保相似</strong>（<code>H = GAGᵀ</code>）。</li><li>3 阶阵只需在 (2,3) 平面做一次 Givens 旋转消去 <code>a₃₁</code> 即可。</li><li><span class="tip-warn">防坑</span>：右乘 Gᵀ 会改动第 2、3 列，但绝不会破坏已清零的 <code>(3,1)</code> 位置！</li></ul>`,
+  tabLabel: "P149 #5(1) 化上 Hessenberg",
+  title: "P149 第 5 题(1) · 正交相似变换 H = GAGᵀ 化上 Hessenberg 矩阵",
+  intro: `3 阶矩阵化上 Hessenberg 只需把左下角唯一的 <span class="c-rose">(3,1) 元素消为 0</span>！核心口诀：<span class="c-amber">先左乘 G 消元，再右乘 Gᵀ 保相似（特征值不变）</span>！`,
+  initStage(eng) { h5Render(eng, "原矩阵 A", H5_A, false); },
+  scenes: [
+    {
+      title: "1. 构造 G 并左乘得 GA（消去 a₃₁）",
+      phase: "左乘消元 GA",
+      setup(eng) { h5Render(eng, "原矩阵 A", H5_A, true); },
+      async run(eng, token) {
+        eng.narrate(`盯住第 1 列尾部 <span class="c-rose">(2, −2)ᵀ</span>！旋转 45°（γ = 1/√2, σ = −1/√2）即可把它转成 <span class="c-emerald">(2√2, 0)ᵀ</span>。左乘 G 只改变第 2、3 行！`);
+        eng.cell("h5M", 1, 0).classList.add("hl-amber");
+        eng.cell("h5M", 2, 0).classList.add("hl-rose");
+        eng.setTheatre("左乘 G 消去 (3,1) 位置", `
+          <span class="math-token t-amber">r = √(2²+(−2)²) = 2√2</span>
+          <span class="op-sym">⇒</span>
+          <span class="math-token t-sky">γ = 1/√2，σ = −1/√2</span>
+        `, `<span class="micro-badge">不碰第 1 行</span> G 左上角是 1，所以第 1 行原封不动`);
+        await eng.pauseQuiz(token);
+        await eng.sleep(600, token);
+        h5Render(eng, "左乘结果 GA（a₃₁ 已归零！）", H5_GA, true);
+        eng.cell("h5M", 1, 0).classList.add("hl-emerald");
+        eng.cell("h5M", 2, 0).classList.add("hl-emerald");
+        await eng.sleep(800, token);
+      }
+    },
+    {
+      title: "2. 右乘 Gᵀ 保相似，得上 Hessenberg 阵 H",
+      phase: "右乘保相似 GAGᵀ",
+      setup(eng) { h5Render(eng, "左乘结果 GA", H5_GA, true); },
+      async run(eng, token) {
+        eng.narrate(`光左乘会破坏特征值！必须再<span class="c-amber">右乘 Gᵀ</span>——右乘只混合第 2、3 列，<span class="c-emerald">第 1 列刚消出的 0 纹丝不动</span>！`);
+        [0,1,2].forEach(r => eng.cell("h5M", r, 0).classList.add("hl-emerald"));
+        eng.setTheatre("右乘 Gᵀ：只对第 2、3 列做线性组合", `
+          <span class="math-token t-sky">新第 2 列 = (旧2列 − 旧3列)/√2</span>
+          <span class="op-sym">，</span>
+          <span class="math-token t-amber">新第 3 列 = (旧2列 + 旧3列)/√2</span>
+        `, `<span class="micro-badge mint">特征值完全守恒</span> H = GAGᵀ 与 A 正交相似`);
+        await eng.pauseQuiz(token);
+        await eng.sleep(650, token);
+        h5Render(eng, "最终上 Hessenberg 矩阵 H = GAGᵀ", H5_H, false);
+        eng.cell("h5M", 2, 0).classList.add("hl-emerald");
+        eng.setHint(`<span class="micro-badge mint">全部通关！</span> h₃₁ = 0，原矩阵不对称，无需再消 h₁₃`);
+      }
+    }
+  ]
+};
+
+/* =====================================================================
+   Problem 3: P149 #6 Gram-Schmidt 正交化求 QR 分解
+   ===================================================================== */
+const QR_A = [["1","1","1"],["2","-1","-1"],["2","-4","5"]];
+const QR_Q0 = [["","",""],["","",""],["","",""]];
+const QR_Q1 = [["1/3","",""],["2/3","",""],["2/3","",""]];
+const QR_Q2 = [["1/3","2/3",""],["2/3","1/3",""],["2/3","-2/3",""]];
+const QR_QF = [["1/3","2/3","2/3"],["2/3","1/3","-2/3"],["2/3","-2/3","1/3"]];
+
+const QR_R0 = [["","",""],["0","",""],["0","0",""]];
+const QR_R1 = [["3","",""],["0","",""],["0","0",""]];
+const QR_R2 = [["3","-3",""],["0","3",""],["0","0",""]];
+const QR_RF = [["3","-3","3"],["0","3","-3"],["0","0","3"]];
+
+function qrRender(eng, Q, R) {
+  eng.visualStage.innerHTML = `
+    ${eng.matrixHTML({ id:"qrA", title:"A = [a₁ a₂ a₃]", data:QR_A, size:"sm" })}
+    ${eng.matrixHTML({ id:"qrQ", title:"正交矩阵 Q", data:Q, size:"sm" })}
+    ${eng.matrixHTML({ id:"qrR", title:"上三角 R", data:R, size:"sm" })}
+  `;
+}
+
+const PROB_QR = {
+  id: "p149-6",
+  examTip: `<ul><li><strong>Gram-Schmidt QR 分解</strong>：按列正交化，<code>qₖ</code> 放进 Q，投影系数 <code>rᵢₖ = qᵢᵀaₖ</code> 与模长 <code>rₖₖ = ‖vₖ‖₂</code> 填进上三角 R。</li><li>考场验算：检查 <code>QᵀQ = I</code> 且 <code>QR = A</code>，<code>R</code> 对角元通常取正。</li><li><span class="tip-warn">防坑</span>：减去投影时必须用<strong>单位化后的 qᵢ</strong>（即 <code>(qᵢᵀaₖ)qᵢ</code>），别用未单位化的向量！</li></ul>`,
+  tabLabel: "P149 #6 Gram-Schmidt QR",
+  title: "P149 第 6 题 · Gram-Schmidt 正交化求 QR 分解",
+  intro: `Gram-Schmidt 三步曲（逐列推进）：<span class="c-amber">1. 算投影填 R 上方</span> → <span class="c-sky">2. 减去投影变垂直</span> → <span class="c-emerald">3. 算长度填 R 对角、除以长度填 Q</span>！`,
+  initStage(eng) { qrRender(eng, QR_Q0, QR_R0); },
+  scenes: [
+    {
+      title: "1. 第 1 列：直接归一化",
+      phase: "第 1 列 (q₁, r₁₁)",
+      setup(eng) { qrRender(eng, QR_Q0, QR_R0); },
+      async run(eng, token) {
+        eng.narrate(`第 1 列 <span class="c-sky">a₁ = (1, 2, 2)ᵀ</span> 没有前面要正交的对象，直接算长度 <span class="c-amber">r₁₁ = √(1+4+4) = 3</span>，除以 3 得 <span class="c-emerald">q₁</span>！`);
+        [0,1,2].forEach(r => eng.cell("qrA", r, 0).classList.add("hl-sky"));
+        eng.setTheatre("第 1 列归一化", `<span id="qr1r" class="math-token t-amber">r₁₁ = ‖a₁‖₂ = 3</span><span class="op-sym">⇒</span><span id="qr1q" class="math-token t-emerald">q₁ = (1/3, 2/3, 2/3)ᵀ</span>`);
+        await eng.pauseQuiz(token);
+        await eng.fly($("#qr1r"), eng.cell("qrR",0,0), "3", "amber", token);
+        eng.setCell("qrR",0,0,"3","hl-amber");
+        for (let r=0; r<3; r++) {
+          await eng.fly($("#qr1q"), eng.cell("qrQ",r,0), QR_QF[r][0], "emerald", token);
+          eng.setCell("qrQ",r,0,QR_QF[r][0],"hl-emerald");
+        }
+      }
+    },
+    {
+      title: "2. 第 2 列：减投影 → 归一化",
+      phase: "第 2 列 (q₂, r₁₂, r₂₂)",
+      setup(eng) { qrRender(eng, QR_Q1, QR_R1); },
+      async run(eng, token) {
+        eng.narrate(`算 <span class="c-amber">a₂ 在 q₁ 上的投影 r₁₂ = q₁ᵀa₂ = −3</span>，减掉它得垂直向量 <span class="c-sky">u₂ = (2, 1, −2)ᵀ</span>，长度又是漂亮的 3！`);
+        [0,1,2].forEach(r => eng.cell("qrA", r, 1).classList.add("hl-sky"));
+        eng.setTheatre("第 2 列正交化", `
+          <span id="qr2r1" class="math-token t-amber">r₁₂ = q₁ᵀa₂ = −3</span>
+          <span class="op-sym">→</span>
+          <span class="math-token t-sky">u₂ = a₂ − (−3)q₁ = (2,1,−2)ᵀ</span>
+          <span class="op-sym">→</span>
+          <span id="qr2r2" class="math-token t-emerald">r₂₂ = 3</span>
+        `);
+        await eng.pauseQuiz(token);
+        await eng.fly($("#qr2r1"), eng.cell("qrR",0,1), "-3", "amber", token);
+        eng.setCell("qrR",0,1,"-3","hl-amber");
+        await eng.fly($("#qr2r2"), eng.cell("qrR",1,1), "3", "amber", token);
+        eng.setCell("qrR",1,1,"3","hl-amber");
+        for (let r=0; r<3; r++) eng.setCell("qrQ",r,1,QR_QF[r][1],"hl-emerald");
+        await eng.sleep(500, token);
+      }
+    },
+    {
+      title: "3. 第 3 列：减去两个投影完工！",
+      phase: "第 3 列与验算",
+      setup(eng) { qrRender(eng, QR_Q2, QR_R2); },
+      async run(eng, token) {
+        eng.narrate(`第 3 列分别对 q₁, q₂ 算内积：<span class="c-amber">r₁₃ = 3, r₂₃ = −3</span>，减去两个投影得 <span class="c-sky">u₃ = (2, −2, 1)ᵀ</span>，长度仍为 <span class="c-emerald">r₃₃ = 3</span>！`);
+        [0,1,2].forEach(r => eng.cell("qrA", r, 2).classList.add("hl-sky"));
+        eng.setTheatre("第 3 列正交化", `
+          <span class="math-token t-amber">r₁₃ = 3，r₂₃ = −3</span>
+          <span class="op-sym">→</span>
+          <span class="math-token t-sky">u₃ = a₃ − 3q₁ + 3q₂ = (2,−2,1)ᵀ</span>
+          <span class="op-sym">→</span>
+          <span class="math-token t-emerald">r₃₃ = 3</span>
+        `, `<span class="micro-badge mint">全部通关！</span> QᵀQ = I 且 QR = A，R 对角全为正 3`);
+        await eng.pauseQuiz(token);
+        eng.setCell("qrR",0,2,"3","hl-amber");
+        eng.setCell("qrR",1,2,"-3","hl-amber");
+        eng.setCell("qrR",2,2,"3","hl-amber");
+        for (let r=0; r<3; r++) eng.setCell("qrQ",r,2,QR_QF[r][2],"hl-emerald");
+        await eng.sleep(700, token);
+      }
+    }
+  ]
+};
+
+/* =====================================================================
+   Problem 4: P149 #7 归一化幂法求主特征值与主特征向量
+   ===================================================================== */
+const PM_A = [["6","2","1"],["2","3","1"],["1","1","1"]];
+const PM_ROWS = [
+  ["1","9.000000","0.666667","0.333333"],
+  ["2","7.666667","0.565217","0.260870"],
+  ["3","7.391304","0.535294","0.247059"],
+  ["4","7.317647","0.526527","0.243569"],
+  ["5","7.296624","0.523962","0.242591"],
+  ["6","7.290514","0.523211","0.242308"],
+  ["7","7.288730","0.522991","0.242226"],
+  ["8","7.288208","0.522927","0.242202"],
+  ["9","7.288055","0.522908","0.242195"],
+  ["10","7.288011","0.522902","0.242193"]
+];
+
+let pmPlot = null;
+function pmPlotUpTo(upTo) {
+  if (!pmPlot) return;
+  for (let i = 0; i < upTo; i++) {
+    const k = i + 1, m = parseFloat(PM_ROWS[i][1]);
+    if (i > 0) {
+      const mPrev = parseFloat(PM_ROWS[i-1][1]);
+      pmPlot.addLine(i, mPrev, k, m, "#38bdf8", 2, "", false);
+    }
+    pmPlot.addDot(k, m, k === 10 ? "#34d399" : "#f59e0b", k === 10 ? 4.8 : 3.6);
+  }
+}
+function pmPlotStep(k) {
+  if (!pmPlot) return;
+  const m = parseFloat(PM_ROWS[k-1][1]);
+  if (k > 1) {
+    const mPrev = parseFloat(PM_ROWS[k-2][1]);
+    pmPlot.addLine(k-1, mPrev, k, m, "#38bdf8", 2.2, "", true);
+  }
+  pmPlot.addDot(k, m, k === 10 ? "#34d399" : "#f59e0b", k === 10 ? 5 : 3.8, k === 10 ? "7.288" : "");
+}
+function pmRender(eng, upTo = 0) {
+  eng.visualStage.innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:8px;align-items:center;">
+      ${eng.matrixHTML({ id:"pmA", title:"正定对称阵 A", data:PM_A, size:"sm" })}
+      <div id="pmPlotBox"></div>
+    </div>
+    <div>
+      <div class="mat-title" style="text-align:center;margin-bottom:4px;">归一化幂法迭代（首分量恒为 x₁⁽ᵏ⁾ = 1）</div>
+      <table class="data-table compact">
+        <thead><tr><th>k</th><th>主特征值近似 m_k</th><th>x₂⁽ᵏ⁾</th><th>x₃⁽ᵏ⁾</th></tr></thead>
+        <tbody>
+          ${PM_ROWS.map((r,idx)=>`<tr><th>${r[0]}</th>${[1,2,3].map(c=>`<td id="pmt-${idx+1}-${c}" class="mono ${idx+1>upTo?"empty":""}">${idx+1<=upTo?r[c]:"·"}</td>`).join("")}</tr>`).join("")}
+        </tbody>
+      </table>
+    </div>
+  `;
+  pmPlot = eng.createPlot($("#pmPlotBox"), { width: 248, height: 158, xMin: 0.5, xMax: 10.6, yMin: 7.0, yMax: 9.25, xLabel: "k", yLabel: "m_k" });
+  pmPlot.addLine(0.5, 7.288011, 10.6, 7.288011, "rgba(52,211,153,0.65)", 1.5, "4 3", false);
+  pmPlot.addLabel(6.2, 7.12, "λ₁ ≈ 7.288", "#34d399");
+  pmPlotUpTo(upTo);
+}
+
+const PROB_POWER = {
+  id: "p149-7",
+  examTip: `<ul><li><strong>归一化幂法三步</strong>：<code>z⁽ᵏ⁾ = Ax⁽ᵏ⁻¹⁾</code> → 取按模最大分量 <code>mₖ</code> → <code>x⁽ᵏ⁾ = z⁽ᵏ⁾ / mₖ</code>。</li><li>收敛速度取决于次主特征值比值 <code>|λ₂ / λ₁|</code>，越小于 1 收敛越快。</li><li><span class="tip-warn">防坑</span>：正矩阵可用 <strong>Collatz 夹逼定理</strong> <code>min(Av)ᵢ/vᵢ ≤ λ₁ ≤ max(Av)ᵢ/vᵢ</code> 直接卡死误差界。</li></ul>`,
+  tabLabel: "P149 #7 归一化幂法",
+  title: "P149 第 7 题 · 归一化幂法求主特征值与主特征向量",
+  intro: `幂法三步循环：<span class="c-sky">1. 乘矩阵 z = Ax</span> → <span class="c-amber">2. 挑最大绝对值 m_k（逼近主特征值）</span> → <span class="c-emerald">3. 除以 m_k 防止数字溢出（逼近主特征向量）</span>！`,
+  initStage(eng) { pmRender(eng, 0); },
+  scenes: [
+    {
+      title: "1. 手算前 2 步掌握循环套路",
+      phase: "k = 1, 2 手算演示",
+      setup(eng) { pmRender(eng, 0); },
+      async run(eng, token) {
+        eng.narrate(`初值 <span class="c-sky">x⁽⁰⁾ = (1, 1, 1)ᵀ</span>，左乘 A 得 <span class="c-amber">z⁽¹⁾ = (9, 6, 3)ᵀ</span>！最大分量 <span class="c-amber">m₁ = 9</span>，整体除以 9 得 <span class="c-emerald">x⁽¹⁾ = (1, 2/3, 1/3)ᵀ</span>。`);
+        eng.setTheatre("k = 1：乘 A → 提最大值 → 归一化", `
+          <span class="math-token t-sky">z⁽¹⁾ = Ax⁽⁰⁾ = (9, 6, 3)ᵀ</span>
+          <span class="op-sym">⇒</span>
+          <span id="pm1m" class="math-token t-amber">m₁ = 9</span>
+          <span class="op-sym">⇒</span>
+          <span class="math-token t-emerald">x⁽¹⁾ = (1, 0.6667, 0.3333)ᵀ</span>
+        `);
+        await eng.pauseQuiz(token);
+        await eng.fly($("#pm1m"), $("#pmt-1-1"), "9.000000", "amber", token);
+        for (let c=1; c<=3; c++) { const td = $(`#pmt-1-${c}`); td.textContent = PM_ROWS[0][c]; td.className = "mono hl-sky"; }
+        pmPlotStep(1);
+        await eng.sleep(600, token);
+
+        eng.setTheatre("k = 2：Ax⁽¹⁾ = (23/3, 13/3, 2)ᵀ", `
+          <span class="math-token t-amber">m₂ = 23/3 ≈ 7.666667</span>
+          <span class="op-sym">⇒</span>
+          <span class="math-token t-emerald">x⁽²⁾ = (1, 13/23, 6/23)ᵀ</span>
+        `);
+        for (let c=1; c<=3; c++) { const td = $(`#pmt-2-${c}`); td.textContent = PM_ROWS[1][c]; td.className = "mono hl-sky"; }
+        pmPlotStep(2);
+        await eng.sleep(700, token);
+      }
+    },
+    {
+      title: "2. 迭代至 k = 10 与精度夹逼检验",
+      phase: "收敛至 10⁻³",
+      setup(eng) { pmRender(eng, 2); },
+      async run(eng, token) {
+        eng.narrate(`继续重复“乘 A → 归一化”，m_k 稳定逼近 <span class="c-emerald">7.288011</span>！第 10 步由 Collatz 夹逼定理验证误差 &lt; 3.6×10⁻⁵ ≪ 10⁻³！`);
+        for (let k = 3; k <= 10; k++) {
+          for (let c = 1; c <= 3; c++) {
+            const td = $(`#pmt-${k}-${c}`);
+            td.textContent = PM_ROWS[k-1][c];
+            td.className = "mono " + (k === 10 ? "hl-emerald" : "hl-sky");
+          }
+          pmPlotStep(k);
+          await eng.sleep(210, token);
+        }
+        eng.setTheatre("第 10 步最终结果（精度 10⁻³ 达标）", `
+          <span class="math-token t-emerald">λ₁ ≈ 7.288011</span>
+          <span class="op-sym">，</span>
+          <span class="math-token t-emerald">x ≈ (1, 0.522902, 0.242193)ᵀ</span>
+        `, `<span class="micro-badge mint">Collatz 夹逼核对</span> 7.287975 &lt; min(Av)ᵢ/vᵢ ≤ λ₁ ≤ max(Av)ᵢ/vᵢ &lt; 7.287998`);
+      }
+    }
+  ]
+};
+
+new LessonEngine({
+  chapterId: "ch4",
+  chapterTitle: "第 4 章 · 特征值与 QR 分解",
+  chapterSub: "书面作业 4 · 共 4 题",
+  nextChapter: { label: "第 5 章 · 插值法与样条", href: "ch5_插值法.html" },
+  problems: [PROB_HHG, PROB_HESS, PROB_QR, PROB_POWER]
+});
+</script>
+</body>
+</html>
