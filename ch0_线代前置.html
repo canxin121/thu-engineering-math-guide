@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>第 0 章 · 大一线性代数零基础前置 · 互动手算教程</title>
+<link rel="stylesheet" href="shared/theme.css" />
+<style>
+  .eq-row { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; }
+  .op-big { font-size: 22px; font-weight: 700; color: var(--text-muted); }
+  .side-col { display: flex; flex-direction: column; gap: 10px; align-items: center; }
+</style>
+</head>
+<body>
+<script src="shared/engine.js"></script>
+<script>
+const $ = (sel, root = document) => root.querySelector(sel);
+
+/* =====================================================================
+   Lesson 1: 矩阵乘法、转置 Aᵀ 与向量点积
+   ===================================================================== */
+function mulStage(eng, cData = [["",""],["",""]], showTrans = false) {
+  eng.visualStage.innerHTML = "";
+  const wrap = document.createElement("div");
+  wrap.className = "eq-row";
+  if (!showTrans) {
+    wrap.innerHTML = `
+      ${eng.matrixHTML({ id: "mA", title: "左矩阵 A（看行 →）", data: [["1","2"],["3","4"]], size: "" })}
+      <span class="op-big">×</span>
+      ${eng.matrixHTML({ id: "mB", title: "右矩阵 B（看列 ↓）", data: [["5","6"],["7","8"]], size: "" })}
+      <span class="op-big">=</span>
+      ${eng.matrixHTML({ id: "mC", title: "结果 C = AB", data: cData, size: "" })}
+    `;
+  } else {
+    wrap.innerHTML = `
+      ${eng.matrixHTML({ id: "tA", title: "原矩阵 A（2×3）", data: [["1","2","3"],["4","5","6"]], size: "sm" })}
+      <span class="op-big">⟹ 转置 Aᵀ（行变列）</span>
+      ${eng.matrixHTML({ id: "tAT", title: "转置矩阵 Aᵀ（3×2）", data: [["1","4"],["2","5"],["3","6"]], size: "sm" })}
+    `;
+  }
+  eng.visualStage.appendChild(wrap);
+}
+
+const PROB_MUL = {
+  id: "la-mul",
+  examTip: `<ul><li><strong>矩阵乘法铁律（行 × 列）</strong>：结果第 <code>(i, j)</code> 格 = 左矩阵第 <code>i</code> 行与右矩阵第 <code>j</code> 列对应相乘再相加（点积）。</li><li><strong>维度匹配</strong>：<code>(m×k) × (k×n) = (m×n)</code>，中间维度必须相等；注意 <code>AB ≠ BA</code>！</li><li><strong>转置 Aᵀ</strong>：沿主对角线“翻个面”，原第 <code>i</code> 行变成新第 <code>i</code> 列；满足 <code>(AB)ᵀ = Bᵀ Aᵀ</code>（顺序要反过来！）。</li></ul>`,
+  tabLabel: "0.1 矩阵乘法、点积与转置",
+  title: "前置 0.1 · 矩阵乘法（行×列点积）与转置 Aᵀ",
+  intro: `后面 LU 分解、Cholesky、QR 分解全靠这一个动作：<span class="c-amber">左矩阵挑一行</span> × <span class="c-sky">右矩阵挑一列</span>，对应相乘再相加！`,
+  initStage(eng) { mulStage(eng); },
+  scenes: [
+    {
+      title: "1. 算第 1 行：C₁₁（第1行×第1列）与 C₁₂（第1行×第2列）",
+      phase: "行 × 列点积",
+      setup(eng) { mulStage(eng); },
+      async run(eng, token) {
+        eng.narrate(`口诀：<span class="c-amber">左挑行、右挑列，对应相乘再相加</span>！先算左上角 C₁₁ = A 的第 1 行 (1, 2) 与 B 的第 1 列 (5, 7) 做点积。`);
+        eng.cell("mA",0,0).classList.add("hl-amber"); eng.cell("mA",0,1).classList.add("hl-amber");
+        eng.cell("mB",0,0).classList.add("hl-sky");   eng.cell("mB",1,0).classList.add("hl-sky");
+        eng.setTheatre("C₁₁ = A 第 1 行 · B 第 1 列", `<span class="math-token t-amber">1×5 + 2×7</span><span class="op-sym">=</span><span class="math-token t-sky">5 + 14</span><span class="op-sym">=</span><span id="cTok" class="math-token t-emerald">19</span>`);
+        await eng.sleep(650, token);
+        await eng.fly($("#cTok"), eng.cell("mC",0,0), "19", "emerald", token);
+        eng.setCell("mC",0,0,"19","hl-emerald");
+
+        eng.clearFX();
+        eng.cell("mA",0,0).classList.add("hl-amber"); eng.cell("mA",0,1).classList.add("hl-amber");
+        eng.cell("mB",0,1).classList.add("hl-sky");   eng.cell("mB",1,1).classList.add("hl-sky");
+        eng.narrate(`接着算右上角 C₁₂：保持 A 第 1 行 (1, 2)，换成 B 第 2 列 (6, 8)！`);
+        eng.setTheatre("C₁₂ = A 第 1 行 · B 第 2 列", `<span class="math-token t-amber">1×6 + 2×8</span><span class="op-sym">=</span><span class="math-token t-sky">6 + 16</span><span class="op-sym">=</span><span id="cTok2" class="math-token t-emerald">22</span>`);
+        await eng.sleep(650, token);
+        await eng.fly($("#cTok2"), eng.cell("mC",0,1), "22", "emerald", token);
+        eng.setCell("mC",0,1,"22","hl-emerald");
+      }
+    },
+    {
+      title: "2. 算第 2 行：C₂₁ 与 C₂₂（完整填满 AB）",
+      phase: "完成乘法",
+      setup(eng) { mulStage(eng, [["19","22"],["",""]]); },
+      async run(eng, token) {
+        eng.narrate(`同理，拿 <span class="c-amber">A 第 2 行 (3, 4)</span> 分别点乘 B 的第 1 列 (5, 7) 和第 2 列 (6, 8)：得 <span class="c-emerald">43</span> 和 <span class="c-emerald">50</span>！`);
+        eng.setTheatre("A 第 2 行分别乘 B 两列", `
+          <span class="math-token t-amber">C₂₁ = 3×5 + 4×7 = 43</span>
+          <span class="op-sym">，</span>
+          <span class="math-token t-emerald">C₂₂ = 3×6 + 4×8 = 50</span>
+        `);
+        await eng.pauseQuiz(token);
+        eng.setCell("mC",1,0,"43","hl-emerald");
+        await eng.sleep(400, token);
+        eng.setCell("mC",1,1,"50","hl-emerald");
+      }
+    },
+    {
+      title: "3. 什么是转置 Aᵀ？（行变列，列变行）",
+      phase: "矩阵转置",
+      setup(eng) { mulStage(eng, [["19","22"],["43","50"]], true); },
+      async run(eng, token) {
+        eng.narrate(`转置 <span class="c-sky">Aᵀ</span> 极其简单：把原来横着排的第 1 行 (1, 2, 3) 竖过来写成第 1 列，第 2 行 (4, 5, 6) 竖过来写成第 2 列！`);
+        eng.setTheatre("转置核心性质（后面高频用到！）", `
+          <span class="math-token t-sky">(Aᵀ)ᵢⱼ = Aⱼᵢ</span>
+          <span class="op-sym">，</span>
+          <span class="math-token t-amber">对称矩阵：Aᵀ = A</span>
+          <span class="op-sym">，</span>
+          <span class="math-token t-emerald">(AB)ᵀ = BᵀAᵀ</span>
+        `, `<span class="micro-badge mint">为什么重要</span> 列向量 x 写成行向量就是 xᵀ，两向量点积写成矩阵乘法就是 xᵀy！`);
+        await eng.sleep(700, token);
+      }
+    }
+  ]
+};
+
+/* =====================================================================
+   Lesson 2: 三角方程组（前代 / 回代）与 2×2 逆矩阵 A⁻¹
+   ===================================================================== */
+function triStage(eng, { mode = "fwd", vals = {} } = {}) {
+  eng.visualStage.innerHTML = "";
+  if (mode === "inv") {
+    const wrap = document.createElement("div");
+    wrap.className = "eq-row";
+    wrap.innerHTML = `
+      ${eng.matrixHTML({ id: "iA", title: "原矩阵 A（det = 4×3 − 2×5 = 2）", data: [["4","2"],["5","3"]], size: "" })}
+      <span class="op-big">⟹ 主对角换位、副对角变号、除以 det</span>
+      ${eng.matrixHTML({ id: "iInv", title: "逆矩阵 A⁻¹", data: vals.inv ? [["1.5","−1"],["−2.5","2"]] : [["",""],["",""]], size: "" })}
+    `;
+    eng.visualStage.appendChild(wrap);
+    return;
+  }
+  const m = document.createElement("div");
+  if (mode === "fwd") {
+    m.innerHTML = eng.matrixHTML({
+      id: "triL", title: "下三角方程组 Ly = b（从上往下解！）",
+      data: [["1","0","0","2"],["2","1","0","7"],["−1","3","1","10"]], size: "sm", augCol: 3
+    });
+  } else {
+    m.innerHTML = eng.matrixHTML({
+      id: "triU", title: "上三角方程组 Ux = y（从下往上解！）",
+      data: [["2","1","−1","2"],["0","3","2","3"],["0","0","4","8"]], size: "sm", augCol: 3
+    });
+  }
+  eng.visualStage.appendChild(m);
+
+  const dock = document.createElement("div");
+  dock.className = "side-dock";
+  dock.style.minWidth = "190px";
+  if (mode === "fwd") {
+    dock.innerHTML = `
+      <div class="dock-label">前代结果 y（由上到下）</div>
+      <div class="dock-slot emerald mono ${vals.y1?"filled":""}" id="ty1"><span class="k">y₁</span><span class="v">${vals.y1||"待算"}</span></div>
+      <div class="dock-slot emerald mono ${vals.y2?"filled":""}" id="ty2"><span class="k">y₂</span><span class="v">${vals.y2||"待算"}</span></div>
+      <div class="dock-slot emerald mono ${vals.y3?"filled":""}" id="ty3"><span class="k">y₃</span><span class="v">${vals.y3||"待算"}</span></div>
+    `;
+  } else {
+    dock.innerHTML = `
+      <div class="dock-label">回代结果 x（由下到上）</div>
+      <div class="dock-slot amber mono ${vals.x3?"filled":""}" id="tx3"><span class="k">x₃</span><span class="v">${vals.x3||"待算"}</span></div>
+      <div class="dock-slot amber mono ${vals.x2?"filled":""}" id="tx2"><span class="k">x₂</span><span class="v">${vals.x2||"待算"}</span></div>
+      <div class="dock-slot amber mono ${vals.x1?"filled":""}" id="tx1"><span class="k">x₁</span><span class="v">${vals.x1||"待算"}</span></div>
+    `;
+  }
+  eng.visualStage.appendChild(dock);
+}
+
+const PROB_TRI = {
+  id: "la-tri",
+  examTip: `<ul><li><strong>下三角 Ly = b（前代法）</strong>：第 1 行只有 <code>y₁</code> 直接读出，然后把已知的 <code>y₁</code> 往第 2 行代求 <code>y₂</code>……从上往下剥洋葱！</li><li><strong>上三角 Ux = y（回代法）</strong>：最后一行只有 <code>xₙ</code> 直接除出来，然后从下往上依次代入！</li><li><strong>2×2 逆矩阵秒背公式</strong>：<code>[a b; c d]⁻¹ = (1/(ad−bc)) [d −b; −c a]</code>（主对角互换，副对角变号，再除以行列式）。</li></ul>`,
+  tabLabel: "0.2 三角方程组与逆矩阵",
+  title: "前置 0.2 · 下三角前代、上三角回代与 2×2 逆矩阵",
+  intro: `为什么要费劲做 Gauss 消元和 LU 分解？因为一旦把矩阵变成<span class="c-emerald">三角形</span>，解方程组就会像剥洋葱一样<span class="c-amber">一行只剩一个未知数</span>！`,
+  initStage(eng) { triStage(eng, { mode: "fwd" }); },
+  scenes: [
+    {
+      title: "1. 下三角 Ly = b：从上往下“前代”剥洋葱",
+      phase: "前代法",
+      setup(eng) { triStage(eng, { mode: "fwd" }); },
+      async run(eng, token) {
+        eng.narrate(`下三角右上角全是 0！第 1 行直接得 <span class="c-emerald">y₁ = 2</span>；代进第 2 行 <span class="c-sky">2y₁ + y₂ = 7 ⇒ y₂ = 3</span>；代进第 3 行得 <span class="c-emerald">y₃ = 3</span>！`);
+        eng.setTheatre("从第 1 行往下逐行代入", `
+          <span class="math-token t-emerald">y₁ = 2</span>
+          <span class="op-sym">→</span>
+          <span class="math-token t-sky">y₂ = 7 − 2(2) = 3</span>
+          <span class="op-sym">→</span>
+          <span class="math-token t-emerald">y₃ = 10 − (−1)(2) − 3(3) = 3</span>
+        `);
+        await eng.sleep(500, token);
+        triStage(eng, { mode: "fwd", vals: { y1: "2", y2: "3", y3: "3" } });
+      }
+    },
+    {
+      title: "2. 上三角 Ux = y：从下往上“回代”收尾",
+      phase: "回代法",
+      setup(eng) { triStage(eng, { mode: "back" }); },
+      async run(eng, token) {
+        eng.narrate(`上三角左下角全是 0！倒着看：第 3 行 <span class="c-amber">4x₃ = 8 ⇒ x₃ = 2</span>；代回第 2 行 <span class="c-sky">3x₂ + 2(2) = 3 ⇒ x₂ = −1/3</span>；代回第 1 行得 <span class="c-amber">x₁ = 13/6</span>！`);
+        eng.setTheatre("从最后一行往上逐行回代", `
+          <span class="math-token t-amber">x₃ = 8/4 = 2</span>
+          <span class="op-sym">→</span>
+          <span class="math-token t-sky">x₂ = (3 − 4)/3 = −1/3</span>
+          <span class="op-sym">→</span>
+          <span class="math-token t-amber">x₁ = (2 + 1/3 + 2)/2 = 13/6</span>
+        `);
+        await eng.pauseQuiz(token);
+        triStage(eng, { mode: "back", vals: { x3: "2", x2: "−1/3", x1: "13/6" } });
+      }
+    },
+    {
+      title: "3. 2×2 逆矩阵 A⁻¹ 秒算口诀（求条件数必用！）",
+      phase: "逆矩阵公式",
+      setup(eng) { triStage(eng, { mode: "inv" }); },
+      async run(eng, token) {
+        eng.narrate(`第 1 章算条件数 Cond(A) = ‖A‖·‖A⁻¹‖ 时经常要手算 2×2 逆矩阵：先算行列式 <span class="c-sky">det(A) = 4×3 − 2×5 = 2</span>，再把<span class="c-amber">主对角互换、副对角加负号</span>，全部除以 2！`);
+        eng.setTheatre("2×2 伴随矩阵求逆", `
+          <span class="math-token t-sky">det(A) = 2</span>
+          <span class="op-sym">⇒</span>
+          <span class="math-token t-emerald">A⁻¹ = (1/2) [3, −2; −5, 4] = [1.5, −1; −2.5, 2]</span>
+        `, `<span class="micro-badge mint">一秒验算</span> 乘回去检验 A·A⁻¹ = I（单位阵 [1 0; 0 1]），绝不出错！`);
+        await eng.sleep(500, token);
+        triStage(eng, { mode: "inv", vals: { inv: true } });
+      }
+    }
+  ]
+};
+
+/* =====================================================================
+   Lesson 3: 从行列式到特征值 λ、特征向量与谱半径 ρ(A)
+   ===================================================================== */
+function eigStage(eng, { step = 0 } = {}) {
+  eng.visualStage.innerHTML = "";
+  const wrap = document.createElement("div");
+  wrap.className = "eq-row";
+  wrap.innerHTML = `
+    ${eng.matrixHTML({ id: "eA", title: "矩阵 A", data: [["4","1"],["2","3"]], size: "" })}
+    <span class="op-big">→</span>
+    ${eng.matrixHTML({ id: "eAL", title: "对角线减 λ：A − λI", data: [["4−λ","1"],["2","3−λ"]], size: "" })}
+  `;
+  eng.visualStage.appendChild(wrap);
+
+  const dock = document.createElement("div");
+  dock.className = "side-dock";
+  dock.style.minWidth = "220px";
+  dock.innerHTML = `
+    <div class="dock-label">只靠大一行列式就能求出来！</div>
+    <div class="dock-slot sky mono ${step>=1?"filled":""}"><span class="k">特征方程</span><span class="v">${step>=1?"λ² − 7λ + 10 = 0":"det(A−λI)=0"}</span></div>
+    <div class="dock-slot emerald mono ${step>=2?"filled":""}"><span class="k">特征值 λ</span><span class="v">${step>=2?"λ₁ = 5，λ₂ = 2":"待解"}</span></div>
+    <div class="dock-slot amber mono ${step>=3?"filled":""}"><span class="k">谱半径 ρ(A)</span><span class="v">${step>=3?"max(|5|,|2|) = 5":"max |λᵢ|"}</span></div>
+  `;
+  eng.visualStage.appendChild(dock);
+}
+
+const PROB_EIG = {
+  id: "la-eig",
+  examTip: `<ul><li><strong>特征值定义</strong>：<code>Ax = λx</code>（<code>x ≠ 0</code>），意思是 A 乘在特殊方向 x 上只拉伸 λ 倍不拐弯。</li><li><strong>求特征值三步</strong>：① 对角线全减 <code>λ</code> 得 <code>A − λI</code>；② 令行列式 <code>det(A − λI) = 0</code>；③ 解多项式方程得所有 <code>λ</code>！</li><li><strong>速检技巧（大一必记）</strong>：所有特征值之和 = 主对角线之和（迹 <code>tr(A)</code>）；所有特征值之积 = <code>det(A)</code>！</li></ul>`,
+  tabLabel: "0.3 特征值、特征向量与谱半径",
+  title: "前置 0.3 · 用行列式手算特征值 λ 与谱半径 ρ(A)",
+  intro: `你已经会算行列式了，那你其实已经会求特征值了！只需把矩阵主对角线全减 λ，令 <span class="c-sky">det(A − λI) = 0</span> 解方程，取绝对值最大的就是<span class="c-amber">谱半径 ρ(A)</span>！`,
+  initStage(eng) { eigStage(eng, { step: 0 }); },
+  scenes: [
+    {
+      title: "1. 写 det(A − λI) = 0 并展开成一元二次方程",
+      phase: "特征方程",
+      setup(eng) { eigStage(eng, { step: 0 }); },
+      async run(eng, token) {
+        eng.narrate(`把 A = [4, 1; 2, 3] 主对角线各减 λ，按 2×2 行列式“主对角乘积 − 副对角乘积”展开：<span class="c-sky">(4−λ)(3−λ) − 1×2 = 0</span>！`);
+        eng.setTheatre("展开 2×2 行列式 det(A − λI) = 0", `
+          <span class="math-token t-sky">(4−λ)(3−λ) − 2 = 0</span>
+          <span class="op-sym">⇒</span>
+          <span class="math-token t-amber">λ² − 7λ + 10 = 0</span>
+        `, `<span class="micro-badge">核对技巧</span> 4+3 = 7（迹），4×3−1×2 = 10（行列式），系数一次写对！`);
+        await eng.sleep(600, token);
+        eigStage(eng, { step: 1 });
+      }
+    },
+    {
+      title: "2. 因式分解解出特征值 λ₁ = 5, λ₂ = 2",
+      phase: "求特征值",
+      setup(eng) { eigStage(eng, { step: 1 }); },
+      async run(eng, token) {
+        eng.narrate(`十字相乘 <span class="c-emerald">(λ − 5)(λ − 2) = 0</span>，立刻解出两个特征值 <span class="c-emerald">λ₁ = 5, λ₂ = 2</span>！验证：5 + 2 = 7 = tr(A)，5 × 2 = 10 = det(A) ✓`);
+        eng.setTheatre("解特征方程", `
+          <span class="math-token t-amber">(λ − 5)(λ − 2) = 0</span>
+          <span class="op-sym">⇒</span>
+          <span class="math-token t-emerald">λ₁ = 5，λ₂ = 2</span>
+        `);
+        await eng.pauseQuiz(token);
+        eigStage(eng, { step: 2 });
+      }
+    },
+    {
+      title: "3. 谱半径 ρ(A) 与特征向量（代回验证 Ax = λx）",
+      phase: "谱半径与特征向量",
+      setup(eng) { eigStage(eng, { step: 2 }); },
+      async run(eng, token) {
+        eng.narrate(`取所有特征值绝对值的最大值就是<span class="c-amber">谱半径 ρ(A) = max(|5|, |2|) = 5</span>！把 λ₁=5 代回 (A−5I)x=0 得 −x₁+x₂=0，所以特征向量是 <span class="c-emerald">x = (1, 1)ᵀ</span>（检查：A(1,1)ᵀ = (5,5)ᵀ = 5(1,1)ᵀ）！`);
+        eng.setTheatre("谱半径 ρ(A) 与主特征向量", `
+          <span class="math-token t-amber">ρ(A) = max|λᵢ| = 5</span>
+          <span class="op-sym">，</span>
+          <span class="math-token t-emerald">A(1,1)ᵀ = (5,5)ᵀ = 5·(1,1)ᵀ ✓</span>
+        `, `<span class="micro-badge mint">贯穿全书</span> 第 2 章看迭代法收不收敛，就是看迭代矩阵的 ρ(B) &lt; 1！`);
+        await eng.sleep(500, token);
+        eigStage(eng, { step: 3 });
+      }
+    }
+  ]
+};
+
+/* =====================================================================
+   Lesson 4: 向量长度（范数）、垂直（正交）与投影（打通 QR & 内积）
+   ===================================================================== */
+function orthStage(eng, { showProj = false, showPerp = false } = {}) {
+  eng.visualStage.innerHTML = "";
+  const plot = eng.createPlot({
+    width: 390, height: 222, xMin: -0.4, xMax: 3.4, yMin: -0.4, yMax: 2.6,
+    title: "把歪斜向量 b = (2, 2) 减去在 a = (3, 0) 上的投影 → 变垂直！"
+  });
+  // vector a = (3, 0)
+  plot.addLine(0, 0, 3, 0, "#38bdf8", 3, "", false);
+  plot.addDot(3, 0, "#38bdf8", 5, "a=(3,0)", -10);
+  // vector b = (2, 2)
+  plot.addLine(0, 0, 2, 2, "#f59e0b", 2.8, "", !showProj);
+  plot.addDot(2, 2, "#f59e0b", 5, "b=(2,2)", -10);
+  if (showProj) {
+    plot.addLine(0, 0, 2, 0, "#a78bfa", 3.5, "", true);
+    plot.addLine(2, 2, 2, 0, "rgba(148,163,184,0.65)", 1.5, "4 3", false);
+    plot.addDot(2, 0, "#a78bfa", 4.5, "投影 p=(2,0)", 15);
+  }
+  if (showPerp) {
+    plot.addLine(0, 0, 0, 2, "#34d399", 3.2, "", true);
+    plot.addDot(0, 2, "#34d399", 5, "b−p=(0,2) ⊥ a", -10);
+  }
+  eng.visualStage.appendChild(plot.el);
+
+  const dock = document.createElement("div");
+  dock.className = "side-dock";
+  dock.style.minWidth = "220px";
+  dock.innerHTML = `
+    <div class="dock-label">几何三件套（第 4/6 章核心）</div>
+    <div class="dock-slot sky mono filled"><span class="k">向量长度 ‖x‖₂</span><span class="v">√(x₁² + x₂² + …)</span></div>
+    <div class="dock-slot violet mono ${showProj?"filled":""}"><span class="k">垂直（正交）</span><span class="v">aᵀb = 0（点积为 0）</span></div>
+    <div class="dock-slot emerald mono ${showPerp?"filled":""}"><span class="k">正交矩阵 Q</span><span class="v">QᵀQ = I（保长保角）</span></div>
+  `;
+  eng.visualStage.appendChild(dock);
+}
+
+const PROB_ORTH = {
+  id: "la-orth",
+  examTip: `<ul><li><strong>2-范数（欧氏长度）</strong>：<code>‖x‖₂ = √(xᵀx) = √(∑xᵢ²)</code>；除以自身长度 <code>q = x / ‖x‖₂</code> 叫<strong>归一化（单位化）</strong>，长度为 1。</li><li><strong>垂直（正交）</strong>：两个向量点积 <code>aᵀb = 0</code> 就是互相垂直（90°）。</li><li><strong>投影减法（Gram-Schmidt 灵魂）</strong>：把 <code>b</code> 减去它在单位向量 <code>q</code> 上的影子 <code>(qᵀb)q</code>，剩下的向量一定和 <code>q</code> 垂直！</li></ul>`,
+  tabLabel: "0.4 长度、垂直、投影与正交阵",
+  title: "前置 0.4 · 向量长度、垂直正交与投影“掰直”",
+  intro: `第 4 章的 QR 分解、Householder、Givens 听起来高大上，其实几何上就一句话：<span class="c-sky">量长度</span> → <span class="c-violet">算影子（投影）</span> → <span class="c-emerald">减掉影子变垂直</span>！`,
+  initStage(eng) { orthStage(eng); },
+  scenes: [
+    {
+      title: "1. 算向量长度（2-范数）与单位化 q = a / ‖a‖₂",
+      phase: "长度与单位化",
+      setup(eng) { orthStage(eng); },
+      async run(eng, token) {
+        eng.narrate(`向量 <span class="c-sky">a = (3, 0)ᵀ</span> 长度就是勾股定理 <span class="c-sky">‖a‖₂ = √(3²+0²) = 3</span>。除以长度 3 得到单位方向向量 <span class="c-sky">q₁ = (1, 0)ᵀ</span>（长度恰好是 1）！`);
+        eng.setTheatre("勾股定理算长度 & 单位化", `
+          <span class="math-token t-sky">‖a‖₂ = √(3² + 0²) = 3</span>
+          <span class="op-sym">⇒</span>
+          <span class="math-token t-emerald">单位向量 q₁ = a / 3 = (1, 0)ᵀ</span>
+        `);
+        await eng.sleep(700, token);
+      }
+    },
+    {
+      title: "2. 算投影并减去影子：把歪斜向量“掰成垂直”！",
+      phase: "投影正交化",
+      setup(eng) { orthStage(eng, { showProj: true }); },
+      async run(eng, token) {
+        eng.narrate(`向量 <span class="c-amber">b = (2, 2)ᵀ</span> 在 q₁=(1,0)ᵀ 上的影子长度 = 点积 <span class="c-violet">q₁ᵀb = 1×2 + 0×2 = 2</span>，影子向量是 <span class="c-violet">p = 2q₁ = (2, 0)ᵀ</span>。减掉影子：<span class="c-emerald">b − p = (0, 2)ᵀ</span>，它与 q₁ 点积为 0（彻底垂直）！`);
+        eng.setTheatre("Gram-Schmidt 的唯一核心动作", `
+          <span class="math-token t-violet">投影 p = (q₁ᵀb) q₁ = (2, 0)ᵀ</span>
+          <span class="op-sym">⇒</span>
+          <span class="math-token t-emerald">垂直分量 b − p = (0, 2)ᵀ（再 ÷2 得 q₂ = (0,1)ᵀ）</span>
+        `, `<span class="micro-badge mint">正交矩阵 Q</span> 把互相垂直且长度为 1 的列 q₁, q₂ 拼成矩阵 Q，必有 QᵀQ = I，乘任何向量都不改长度！`);
+        await eng.pauseQuiz(token);
+        orthStage(eng, { showProj: true, showPerp: true });
+      }
+    }
+  ]
+};
+
+/* =====================================================================
+   Lesson 5: 对称正定矩阵与顺序主子式（从行列式直达 Sylvester 准则）
+   ===================================================================== */
+function spdStage(eng, { k = 0 } = {}) {
+  eng.visualStage.innerHTML = "";
+  const m = document.createElement("div");
+  m.innerHTML = eng.matrixHTML({
+    id: "spdM", title: "对称矩阵 A（沿对角线照镜子对称）",
+    data: [["2","−1","0"],["−1","2","−1"],["0","−1","2"]], size: ""
+  });
+  eng.visualStage.appendChild(m);
+
+  const plot = eng.createPlot({
+    width: 340, height: 210, xMin: -2.2, xMax: 2.2, yMin: -0.4, yMax: 4.5,
+    title: "正定的几何直觉：二次型 xᵀAx 像开口向上的圆碗（恒 > 0）"
+  });
+  plot.addCurve(x => x * x, "#34d399", 2.5, "", 80, -2.05, 2.05, k === 0);
+  plot.addDot(0, 0, "#f59e0b", 5, "唯一谷底 x=0", -11);
+  eng.visualStage.appendChild(plot.el);
+
+  const dock = document.createElement("div");
+  dock.className = "side-dock";
+  dock.style.minWidth = "190px";
+  dock.innerHTML = `
+    <div class="dock-label">左上角一路切行列式！</div>
+    <div class="dock-slot emerald mono ${k>=1?"filled":""}"><span class="k">1 阶 Δ₁</span><span class="v">${k>=1?"2 > 0 ✓":"左上 1×1"}</span></div>
+    <div class="dock-slot emerald mono ${k>=2?"filled":""}"><span class="k">2 阶 Δ₂</span><span class="v">${k>=2?"2×2−1 = 3 > 0 ✓":"左上 2×2"}</span></div>
+    <div class="dock-slot emerald mono ${k>=3?"filled":""}"><span class="k">3 阶 Δ₃</span><span class="v">${k>=3?"4 > 0 ✓（正定！）":"整个 3×3"}</span></div>
+  `;
+  eng.visualStage.appendChild(dock);
+}
+
+const PROB_SPD = {
+  id: "la-spd",
+  examTip: `<ul><li><strong>对称正定定义</strong>：<code>A = Aᵀ</code> 且对任意非零向量都有 <code>xᵀAx &gt; 0</code>（等价于所有特征值全大于 0）。</li><li><strong>考场唯一最快的判别法（Sylvester 准则）</strong>：先肉眼确认 <code>A = Aᵀ</code>，再从左上角切 <code>1×1, 2×2, …, n×n</code> 行列式（顺序主子式），<strong>全部严格 &gt; 0</strong> 即可！</li><li><span class="tip-warn">防坑</span>：只要有任意一个 <code>Δₖ ≤ 0</code>（哪怕是 0），就<strong>不是</strong>正定矩阵！</li></ul>`,
+  tabLabel: "0.5 对称正定与顺序主子式",
+  title: "前置 0.5 · 对称正定矩阵与 Sylvester 顺序主子式准则",
+  intro: `第 1 章平方根法、第 2 章 SOR 与共轭梯度法都要求矩阵<span class="c-emerald">对称正定</span>！别被名字吓到——判断方法全是你会的<span class="c-amber">左上角切块算行列式</span>！`,
+  initStage(eng) { spdStage(eng, { k: 0 }); },
+  scenes: [
+    {
+      title: "1. 第一步：先肉眼检查是否对称（Aᵀ = A）",
+      phase: "验对称",
+      setup(eng) { spdStage(eng, { k: 0 }); },
+      async run(eng, token) {
+        eng.narrate(`主对角线是 (2, 2, 2)，镜面对称位置 a₁₂=a₂₁=−1、a₁₃=a₃₁=0、a₂₃=a₃₂=−1 全相等 ⇒ <span class="c-sky">对称性通过 ✓</span>！`);
+        eng.setTheatre("肉眼核对 Aᵀ = A", `<span class="math-token t-sky">a₁₂ = a₂₁ = −1，a₁₃ = a₃₁ = 0，a₂₃ = a₃₂ = −1</span><span class="op-sym">⇒</span><span class="math-token t-emerald">实对称矩阵 ✓</span>`);
+        await eng.sleep(650, token);
+      }
+    },
+    {
+      title: "2. 依次切左上角 1×1、2×2、3×3 算行列式 Δ₁, Δ₂, Δ₃",
+      phase: "Sylvester 准则",
+      setup(eng) { spdStage(eng, { k: 0 }); },
+      async run(eng, token) {
+        eng.narrate(`切左上角 1×1 得 <span class="c-emerald">Δ₁ = 2 &gt; 0</span>；切左上角 2×2 得 <span class="c-emerald">Δ₂ = 2×2 − (−1)² = 3 &gt; 0</span>；算整个 3×3 行列式得 <span class="c-emerald">Δ₃ = 4 &gt; 0</span>！全大于 0 ⇒ <strong>对称正定 ✓</strong>！`);
+        eng.setTheatre("逐阶计算顺序主子式", `
+          <span class="math-token t-emerald">Δ₁ = 2 &gt; 0</span>
+          <span class="op-sym">→</span>
+          <span class="math-token t-emerald">Δ₂ = 3 &gt; 0</span>
+          <span class="op-sym">→</span>
+          <span class="math-token t-emerald">Δ₃ = 2(4−1) − (−1)(−2−0) = 4 &gt; 0 ✓</span>
+        `, `<span class="micro-badge mint">通关前置！</span> 现在你已经完全具备学习第 1–8 章全部数值方法的线代功底了！`);
+        for (let step = 1; step <= 3; step++) {
+          await eng.sleep(480, token);
+          spdStage(eng, { k: step });
+        }
+      }
+    }
+  ]
+};
+
+new LessonEngine({
+  chapterId: "ch0",
+  chapterTitle: "第 0 章 · 大一线性代数零基础前置",
+  chapterSub: "学前必看 · 5 个积木模块",
+  nextChapter: { label: "开始正式学习：第 1 章 线性方程组直接法 →", href: "ch1_直接法.html" },
+  problems: [PROB_MUL, PROB_TRI, PROB_EIG, PROB_ORTH, PROB_SPD]
+});
+</script>
+</body>
+</html>

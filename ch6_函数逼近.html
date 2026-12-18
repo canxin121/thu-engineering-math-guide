@@ -37,7 +37,7 @@ const PROB_L2 = {
   examTip: `<ul><li><strong>连续最佳平方逼近</strong>：用内积 <code>(f, g) = ∫ₐᵇ f(x)g(x)dx</code> 列出法方程 <code>G c = b</code>。</li><li>一次多项式基 <code>{1, x}</code> 的 Gram 矩阵 <code>[(1,1), (1,x); (x,1), (x,x)]</code>；最小误差 <code>‖f−p*‖₂² = (f,f) − cᵀb</code>。</li><li><span class="tip-warn">防坑</span>：本题区间是 <strong>[0, 2]</strong>（不是 [0,1] 或 [-1,1]），算 <code>∫₀² xeˣ dx = e² + 1</code> 别丢上下限！</li></ul>`,
   tabLabel: "P223 #6 eˣ 一次最佳平方逼近",
   title: "P223 第 6 题 · [0,2] 上 eˣ 一次最佳平方逼近",
-  intro: `连续函数最佳平方逼近 = <span class="c-amber">算 5 个定积分内积</span> → <span class="c-sky">填法方程组</span> → <span class="c-emerald">解出 a₀, a₁</span>！核心思想是让面积平方误差 ∫₀²(eˣ − a₀ − a₁x)²dx 最小。`,
+  intro: `连续函数最佳平方逼近 = <span class="c-amber">算 5 个定积分内积</span> → <span class="c-sky">填法方程组</span> → <span class="c-emerald">解出 a₀, a₁ 并算均方误差</span>！核心思想是让面积平方误差 ∫₀²(eˣ − a₀ − a₁x)²dx 最小。`,
   initStage(eng) { p6Stage(eng, false); },
   scenes: [
     {
@@ -56,26 +56,47 @@ const PROB_L2 = {
         ];
         for (const it of entries) {
           eng.setTheatre("逐格填充法方程矩阵", `<span class="math-token t-sky">${it.expr}</span><span class="op-sym">=</span><span id="ls6T" class="math-token t-amber">${it.val}</span>`);
-          await eng.sleep(360, token);
+          await eng.sleep(380, token);
           await eng.fly($("#ls6T"), eng.cell("ls6M", it.r, it.c), it.val, "amber", token);
           eng.setCell("ls6M", it.r, it.c, it.val, "hl-amber");
         }
       }
     },
     {
-      title: "2. 解法方程并绘制逼近直线",
-      phase: "求解与均方误差",
+      title: "2. 两式相减巧消 e²，手算解出 a₁ 与 a₀",
+      phase: "消元求解",
       setup(eng) { p6Stage(eng, false, [["2","2","e²−1"],["2","8/3","e²+1"]]); },
       async run(eng, token) {
-        eng.narrate(`绝妙巧算：两式直接相减，e² 竟然直接消掉！得 <span class="c-emerald">(2/3)a₁ = 2 ⇒ a₁ = 3</span>，代回得 <span class="c-emerald">a₀ = (e²−7)/2 ≈ 0.194528</span>！`);
-        eng.setTheatre("两式相减秒解 a₁, a₀", `
+        eng.narrate(`观察增广矩阵两行：第 1 列都是 2！直接用 <span class="c-amber">第 2 式 − 第 1 式</span>，不仅消掉 a₀，连右端的 e² 都直接抵消，瞬间得 <span class="c-emerald">a₁ = 3</span>！`);
+        eng.setTheatre("第 2 式 − 第 1 式消去 a₀", `
           <span class="math-token t-amber">(8/3 − 2)a₁ = (e²+1) − (e²−1) = 2</span>
           <span class="op-sym">⇒</span>
-          <span class="math-token t-emerald">a₁ = 3，a₀ = (e²−7)/2 ≈ 0.194528</span>
-        `, `<span class="micro-badge mint">均方误差</span> ‖eˣ − p₁*‖₂ = √(e²−7) ≈ 0.623744`);
+          <span class="math-token t-emerald">(2/3)a₁ = 2 ⇒ a₁ = 3</span>
+        `);
         await eng.pauseQuiz(token);
         await eng.sleep(600, token);
+        eng.narrate(`把 <span class="c-emerald">a₁ = 3</span> 代回第 1 式 <span class="c-sky">2a₀ + 2(3) = e² − 1</span>，得 <span class="c-emerald">a₀ = (e² − 7)/2 ≈ 0.194528</span>！`);
+        eng.setTheatre("代回第 1 式解出截距 a₀", `
+          <span class="math-token t-sky">2a₀ = e² − 1 − 6 = e² − 7</span>
+          <span class="op-sym">⇒</span>
+          <span class="math-token t-emerald">a₀ = (e²−7)/2 ≈ 0.194528</span>
+        `);
+        await eng.sleep(650, token);
+      }
+    },
+    {
+      title: "3. 绘制逼近直线并计算均方误差 ‖eˣ − p₁*‖₂",
+      phase: "绘线与误差",
+      setup(eng) { p6Stage(eng, false, [["2","2","e²−1"],["2","8/3","e²+1"]]); },
+      async run(eng, token) {
+        eng.narrate(`画出最佳逼近直线 <span class="c-emerald">p₁*(x) = 3x + (e²−7)/2</span>！用勾股定理式误差公式 <span class="c-sky">‖f−p*‖₂² = (f,f) − a₀(f,1) − a₁(f,x)</span> 核算均方误差。`);
         p6Stage(eng, true, [["2","2","e²−1"],["2","8/3","e²+1"]]);
+        eng.setTheatre("最佳平方逼近最小误差（勾股定理公式）", `
+          <span class="math-token t-sky">‖eˣ−p₁*‖₂² = ∫₀² e²ˣdx − a₀(e²−1) − 3(e²+1)</span>
+          <span class="op-sym">=</span>
+          <span class="math-token t-emerald">e² − 7 ≈ 0.3891 ⇒ ‖eˣ−p₁*‖₂ ≈ 0.6237</span>
+        `, `<span class="micro-badge mint">考场必背</span> (f,f) = (e⁴−1)/2，化简后精确等于 e² − 7（注意别忘了最后开根号才是 ‖f−p*‖₂）！`);
+        await eng.sleep(700, token);
       }
     }
   ]
@@ -115,18 +136,18 @@ function p9Stage(eng, showLine = false, showSums = false) {
 
 const PROB_LS9 = {
   id: "p223-9",
-  examTip: `<ul><li><strong>离散最小二乘直线</strong>：<code>y = a₀ + a₁x</code> 的法方程系数为 <code>[n, ∑xᵢ; ∑xᵢ, ∑xᵢ²]</code>，右端 <code>[∑yᵢ; ∑xᵢyᵢ]</code>。</li><li>先列表精确汇总 <code>∑xᵢ, ∑xᵢ², ∑yᵢ, ∑xᵢyᵢ</code>，再用 Cramer 法则解 2×2 方程组。</li><li><span class="tip-warn">防坑</span>：拟合总误差 <code>S = ∑(yᵢ − ŷᵢ)²</code> 可用精确分数保留，本题 <code>S = 39/28</code>。</li></ul>`,
+  examTip: `<ul><li><strong>离散最小二乘直线</strong>：<code>y = a₀ + a₁x</code> 的法方程系数为 <code>[n, ∑xᵢ; ∑xᵢ, ∑xᵢ²]</code>，右端 <code>[∑yᵢ; ∑xᵢyᵢ]</code>。</li><li>先列表精确汇总 <code>∑xᵢ, ∑xᵢ², ∑yᵢ, ∑xᵢyᵢ</code>，再用 Cramer 法则或消元解 2×2 方程组。</li><li><span class="tip-warn">防坑</span>：拟合总误差 <code>S = ∑(yᵢ − ŷᵢ)²</code> 可用精确分数保留，本题 <code>S = 39/28</code>。</li></ul>`,
   tabLabel: "P223 #9 最小二乘直线",
   title: "P223 第 9 题 · 8 组数据最小二乘直线拟合",
-  intro: `离散数据的最小二乘直线拟合：把积分换成<span class="c-amber">求和</span>！算出 Σxᵢ、Σxᵢ²、Σyᵢ、Σxᵢyᵢ 四个数，直接填入 2×2 法方程组即可。`,
+  intro: `离散数据的最小二乘直线拟合：把积分换成<span class="c-amber">求和</span>！算出 Σxᵢ、Σxᵢ²、Σyᵢ、Σxᵢyᵢ 四个数，填入 2×2 法方程组，解出斜率与截距后核算残差。`,
   initStage(eng) { p9Stage(eng, false, false); },
   scenes: [
     {
-      title: "1. 汇总 4 个核心求和量",
+      title: "1. 逐项汇总 4 个核心求和量（n = 8）",
       phase: "数据求和",
       setup(eng) { p9Stage(eng, false, false); },
       async run(eng, token) {
-        eng.narrate(`对 8 组数据 (−1,10), (0,9), …, (6,−1) 逐项求和：<span class="c-sky">Σx=20, Σx²=92, Σy=37, Σxy=25</span>。`);
+        eng.narrate(`对 8 组数据 (−1,10), (0,9), (1,7), (2,5), (3,4), (4,3), (5,0), (6,−1) 逐项累加，得到 4 个关键求和量！`);
         eng.setTheatre("8 组数据求和汇总（n = 8）", `
           <span class="math-token t-sky">Σxᵢ = 20</span>
           <span class="math-token t-sky">Σxᵢ² = 92</span>
@@ -139,19 +160,37 @@ const PROB_LS9 = {
       }
     },
     {
-      title: "2. 解法方程并绘制拟合直线",
-      phase: "法方程与拟合",
+      title: "2. 填入 2×2 法方程组并消元求斜率 a 与截距 b",
+      phase: "解法方程",
       setup(eng) { p9Stage(eng, false, true); },
       async run(eng, token) {
-        eng.narrate(`法方程组 <span class="c-amber">92a + 20b = 25</span> 与 <span class="c-amber">20a + 8b = 37</span>，消去 b 得 <span class="c-emerald">a = −45/28 ≈ −1.6071</span>，回代得 <span class="c-emerald">b = 121/14 ≈ 8.6429</span>！`);
-        eng.setTheatre("解 2×2 法方程组", `
-          <span class="math-token t-sky">[92, 20; 20, 8] [a, b]ᵀ = [25, 37]ᵀ</span>
+        eng.narrate(`设直线 <span class="c-sky">y = ax + b</span>，填入法方程 <span class="c-amber">92a + 20b = 25</span> 与 <span class="c-amber">20a + 8b = 37</span>。用 2×(1式) − 5×(2式) 消去 b！`);
+        eng.setTheatre("消去 b 求斜率 a，再回代求截距 b", `
+          <span class="math-token t-amber">(184 − 100)a = 50 − 185 = −135</span>
           <span class="op-sym">⇒</span>
-          <span class="math-token t-emerald">y = −(45/28)x + 121/14</span>
-        `, `<span class="micro-badge mint">精度检验</span> 残差平方和 S = 39/28 ≈ 1.3929，RMSE = √(39/224) ≈ 0.4173`);
+          <span class="math-token t-emerald">a = −135/84 = −45/28 ≈ −1.6071</span>
+        `);
         await eng.pauseQuiz(token);
-        await eng.sleep(500, token);
+        await eng.sleep(550, token);
+        eng.setTheatre("把 a = −45/28 代回 20a + 8b = 37", `
+          <span class="math-token t-sky">8b = 37 − 20×(−45/28) = 484/7</span>
+          <span class="op-sym">⇒</span>
+          <span class="math-token t-emerald">b = 121/14 ≈ 8.6429</span>
+        `);
+        await eng.sleep(600, token);
+      }
+    },
+    {
+      title: "3. 绘制拟合直线并核算残差平方和 S",
+      phase: "绘线与验算",
+      setup(eng) { p9Stage(eng, false, true); },
+      async run(eng, token) {
+        eng.narrate(`画出拟合直线 <span class="c-emerald">y = −(45/28)x + 121/14</span>，所有 8 个散点紧贴在直线两侧！残差平方和 <span class="c-sky">S = Σ(yᵢ − ŷᵢ)² = 39/28 ≈ 1.3929</span>。`);
         p9Stage(eng, true, true);
+        eng.setTheatre("最终拟合直线与均方根误差 RMSE", `
+          <span class="math-token t-emerald">y = −(45/28)x + 121/14 ≈ −1.6071x + 8.6429</span>
+        `, `<span class="micro-badge mint">精度检验</span> 残差平方和 S = 39/28 ≈ 1.3929，均方根误差 RMSE = √(S/8) ≈ 0.4173`);
+        await eng.sleep(650, token);
       }
     }
   ]
@@ -191,18 +230,18 @@ function p10Stage(eng, showZ = false, showCurve = false) {
 
 const PROB_EXP10 = {
   id: "p223-10",
-  examTip: `<ul><li><strong>指数模型线性化</strong>：<code>y = ceᵃˣ</code> 两边取自然对数 ⇒ <code>z = ln y = b + ax</code>（其中 <code>b = ln c</code>）。</li><li>对 <code>(xᵢ, zᵢ)</code> 做直线最小二乘求出 <code>a, b</code> 后，<strong>必须还原 c = eᵇ</strong>！</li><li><span class="tip-warn">防坑</span>：若 <code>xᵢ</code> 等距对称（本题 <code>1,2,3,4</code>），利用对称性可极快算出 <code>a = (1/10)ln 50</code>。</li></ul>`,
+  examTip: `<ul><li><strong>指数模型线性化</strong>：<code>y = ceᵃˣ</code> 两边取自然对数 ⇒ <code>z = ln y = b + ax</code>（其中 <code>b = ln c</code>）。</li><li>对 <code>(xᵢ, zᵢ)</code> 做直线最小二乘求出 <code>a, b</code> 后，<strong>必须还原 c = eᵇ</strong>！</li><li><span class="tip-warn">防坑</span>：若 <code>xᵢ</code> 等距对称（本题 <code>0,1,2,3,4</code>，均值 x̄ = 2），中心化后可直接手算出精确值 <code>a = (1/10)ln 50</code>。</li></ul>`,
   tabLabel: "P223 #10 指数线性化拟合",
   title: "P223 第 10 题 · y = c e^{ax} 取对数线性化拟合",
   intro: `遇到非线性模型 <span class="c-amber">y = c e^{ax}</span>，先两边取自然对数变成直线 <span class="c-sky">z = ln y = b + ax</span>，用线性最小二乘解出 a, b，最后千万别忘<span class="c-rose">还原 c = eᵇ</span>！`,
   initStage(eng) { p10Stage(eng, false, false); },
   scenes: [
     {
-      title: "1. 取对数变换 y → z = ln y 并求和",
+      title: "1. 两边取自然对数 y → z = ln y 并列表汇总求和",
       phase: "对数线性化",
       setup(eng) { p10Stage(eng, false, false); },
       async run(eng, token) {
-        eng.narrate(`各数据 yᵢ &gt; 0，逐个取自然对数 <span class="c-sky">zᵢ = ln yᵢ</span>！接着算 4 个求和量填入 2×2 法方程。`);
+        eng.narrate(`各数据 yᵢ &gt; 0，逐个取自然对数 <span class="c-sky">zᵢ = ln yᵢ</span>！接着算出 4 个求和量填入 2×2 法方程。`);
         for (let i = 0; i < 5; i++) {
           const td = $(`#z10-${i}`);
           td.textContent = P10_Z[i]; td.className = "mono hl-sky";
@@ -213,23 +252,37 @@ const PROB_EXP10 = {
           <span class="op-sym">，</span>
           <span class="math-token t-amber">Σz ≈ 6.198860，Σxz ≈ 16.309742</span>
         `);
-        await eng.sleep(900, token);
+        await eng.sleep(750, token);
       }
     },
     {
-      title: "2. 求解 (a, b) 并还原 c = eᵇ",
-      phase: "求解与还原",
+      title: "2. 解线性法方程求出斜率 a 与对数截距 b",
+      phase: "求解 (a, b)",
       setup(eng) { p10Stage(eng, true, false); },
       async run(eng, token) {
-        eng.narrate(`解线性法方程得 <span class="c-sky">a = (ln 50)/10 ≈ 0.391202</span>、<span class="c-sky">b ≈ 0.457367</span>；最后一步关键还原：<span class="c-emerald">c = eᵇ = 315^{1/5}/2 ≈ 1.579909</span>！`);
-        eng.setTheatre("解 [5, 10; 10, 30] [b, a]ᵀ = [Σz, Σxz]ᵀ 并还原 c = eᵇ", `
-          <span class="math-token t-sky">a ≈ 0.391202，b ≈ 0.457367</span>
+        eng.narrate(`列法方程 <span class="c-sky">5b + 10a = 6.198860</span> 与 <span class="c-sky">10b + 30a = 16.309742</span>！用 (2式) − 2×(1式) 瞬间消去 b，得 <span class="c-amber">10a = 3.912023</span>！`);
+        eng.setTheatre("消去 b 求解斜率 a，再回代求 b", `
+          <span class="math-token t-amber">10a = 16.309742 − 2×6.198860 = 3.912023</span>
+          <span class="op-sym">⇒</span>
+          <span class="math-token t-emerald">a ≈ 0.391202，b ≈ 0.457367</span>
+        `);
+        await eng.pauseQuiz(token);
+        await eng.sleep(600, token);
+      }
+    },
+    {
+      title: "3. 关键一步：还原 c = eᵇ 并绘制指数拟合曲线",
+      phase: "还原与绘线",
+      setup(eng) { p10Stage(eng, true, false); },
+      async run(eng, token) {
+        eng.narrate(`最后最容易丢分的一步：<span class="c-rose">b 是 ln c 不是 c</span>！取指数还原得 <span class="c-emerald">c = e^{0.457367} ≈ 1.579909</span>，指数曲线完美贴合全部 5 个点！`);
+        eng.setTheatre("还原 c = eᵇ 得最终指数拟合公式", `
+          <span class="math-token t-amber">c = e^{0.457367} ≈ 1.579909</span>
           <span class="op-sym">⇒</span>
           <span class="math-token t-emerald">y ≈ 1.5799 e^{0.3912 x}</span>
         `, `<span class="micro-badge rose">考场必防坑</span> 算出的截距是 b = ln c，一定要取 eᵇ 还原成 c！`);
-        await eng.pauseQuiz(token);
-        await eng.sleep(500, token);
         p10Stage(eng, true, true);
+        await eng.sleep(650, token);
       }
     }
   ]

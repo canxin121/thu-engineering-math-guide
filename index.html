@@ -336,7 +336,7 @@
     <div class="hero-top">
       <div>
         <h1>清华《工程数学 / 数值方法》互动手算动画教程</h1>
-        <p>面向<strong>大一零基础小白</strong>设计（只需会基础行列式、求导与定积分）：覆盖全部 <strong>7 次书面作业（35 题）+ 课件高频考前补齐（5 题）= 40 道母题</strong>。每题自带「大白话前置」与随时可点的「0 基础黑话词典」，纯离线单画布实时演示。</p>
+        <p>面向<strong>大一零基础小白</strong>设计（只需会基础行列式、求导与定积分）：新增<strong>第 0 章线代零基础前置（5 讲）</strong>，覆盖全部 <strong>7 次书面作业（35 题）+ 课件高频专题（5 题）= 45 讲</strong>。每题自带「大白话前置」「0 基础黑话词典」与<strong>「零跳步完整手算过程」</strong>，与动画实时联动。</p>
         <div class="hero-actions">
           <a id="resumeBtn" class="resume-btn" href="#">▶ 继续上次学习</a>
           <a class="road-pill" href="notes/%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0_%E4%BB%8E%E9%9B%B6%E5%9B%9E%E9%A1%BE.pdf" target="_blank" rel="noopener">📘 线性代数从零回顾讲义 (PDF)</a>
@@ -346,13 +346,14 @@
         </div>
       </div>
       <div class="progress-box">
-        <div class="prog-head"><span>全书通关进度</span><strong id="totalText" class="mono">0 / 40</strong></div>
+        <div class="prog-head"><span>全书通关进度</span><strong id="totalText" class="mono">0 / 45</strong></div>
         <div class="prog-track"><div id="totalBar" class="prog-fill"></div></div>
         <button id="resetBtn" class="reset-btn">重置进度</button>
       </div>
     </div>
     <div class="roadmap">
       <span>0 基础推荐路线：</span>
+      <a class="road-pill" href="ch0_线代前置.html" style="border-color:rgba(45,212,191,0.55);color:#5eead4;background:rgba(45,212,191,0.14);">⓪ 线代前置 (5)</a><span>→</span>
       <a class="road-pill" href="ch1_直接法.html">① 直接法与范数 (7)</a><span>→</span>
       <a class="road-pill" href="ch2_迭代法.html">② 迭代法与 CG (6)</a><span>→</span>
       <a class="road-pill" href="ch3_非线性求根.html">③ 非线性求根 (5)</a><span>→</span>
@@ -367,7 +368,7 @@
   <section class="filter-bar">
     <input id="searchInput" class="search-input" type="search" placeholder="搜索题号、算法或关键词（如：Gauss、LU、SOR、Romberg、Euler、圆盘）…" />
     <div class="filter-pills">
-      <button class="f-pill active" data-filter="all">全部 40 题</button>
+      <button class="f-pill active" data-filter="all">全部 45 讲</button>
       <button class="f-pill" data-filter="todo">未掌握</button>
       <button class="f-pill" data-filter="done">已掌握</button>
     </div>
@@ -378,6 +379,21 @@
 
 <script>
 const CHAPTERS = [
+  {
+    id: "ch0",
+    file: "ch0_线代前置.html",
+    accent: "#2dd4bf",
+    title: "第 0 章 · 线性代数前置基础（大一零基础必看）",
+    sub: "开课前 15 分钟打通 · 5 讲",
+    tags: ["矩阵乘法与转置", "前代与回代", "特征值与谱半径", "正交投影", "对称正定"],
+    problems: [
+      { id: "la-mul",  label: "前置 0.1 矩阵乘法（行×列点积）与转置 Aᵀ" },
+      { id: "la-tri",  label: "前置 0.2 下三角前代、上三角回代与 2×2 逆矩阵" },
+      { id: "la-eig",  label: "前置 0.3 用行列式手算特征值 λ 与谱半径 ρ(A)" },
+      { id: "la-orth", label: "前置 0.4 向量长度、垂直正交与投影“掰直”" },
+      { id: "la-spd",  label: "前置 0.5 对称正定矩阵与 Sylvester 顺序主子式" }
+    ]
+  },
   {
     id: "ch1",
     file: "ch1_直接法.html",
@@ -603,7 +619,7 @@ document.querySelectorAll(".f-pill").forEach(btn => {
   };
 });
 document.getElementById("resetBtn").onclick = () => {
-  if (confirm("确定清空所有 40 题的通关记录吗？")) {
+  if (confirm("确定清空所有 45 讲的通关记录吗？")) {
     localStorage.removeItem("thu_math_mastered");
     localStorage.removeItem("thu_math_last");
     renderResume();
