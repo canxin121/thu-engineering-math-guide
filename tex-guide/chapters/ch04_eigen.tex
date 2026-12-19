@@ -1,0 +1,107 @@
+\section{特征值计算与正交变换}
+
+\subsection{Gershgorin 圆盘定理}
+\begin{formula}[第一与第二圆盘定理]
+对 $n$ 阶矩阵 $A=(a_{ij})$，第 $i$ 个行圆盘为 $D_i = \{z\in\C : |z - a_{ii}| \le r_i\}$，其中 $r_i = \sum_{j\neq i}|a_{ij}|$。
+\begin{enumerate}
+  \item \textbf{第一定理}：$A$ 的全部特征值必落在 $\bigcup_{i=1}^n D_i$ 内。
+  \item \textbf{第二定理}：若 $k$ 个圆盘组成的连通区域与其余圆盘不相交，则该区域内恰有 $k$ 个特征值。
+  \item \textbf{实特征值推论}：实矩阵的复特征值必共轭成对出现；故若实矩阵某圆盘 $D_i$ 严格孤立，则其中唯一的特征值必为实数，落在 $[a_{ii}-r_i,\; a_{ii}+r_i]$ 内。
+\end{enumerate}
+\end{formula}
+
+\begin{example}[Gershgorin 圆盘定位实特征值]
+定位 $A=\begin{bmatrix}4&1&0\\1&0&-1\\1&1&-4\end{bmatrix}$ 的特征值。
+
+逐行读圆心与半径：
+$D_1: |z-4|\le 1$；$D_2: |z|\le 2$；$D_3: |z+4|\le 2$。
+比较圆心距与半径和：$|4-0|=4 > 1+2=3$，故 $D_1$ 严格孤立；$|0-(-4)|=4 = 2+2$，故 $D_2$ 与 $D_3$ 相切连通。
+由第二定理与共轭成对推论，$D_1$ 内恰有 1 个实特征值 $\lambda_1 \in [3, 5]$。
+\end{example}
+
+\subsection{Householder 变换与 Givens 旋转}
+两者都是\textbf{正交矩阵}，用于把向量的指定分量消零而不放大舍入误差。
+
+\begin{formula}[两种正交消零矩阵]
+\begin{itemize}
+  \item \textbf{Householder 镜面反射}（一次消掉整段分量）：将 $b$ 映到 $y = (\pm\norm{b}_2, 0,\dots,0)^\T$。
+  \[
+  u = b - y,\qquad P = I - \frac{2}{\norm{u}_2^2} uu^\T\quad (P^\T=P,\; P^2=I).
+  \]
+  \item \textbf{Givens 平面旋转}（一次只消 1 个分量）：在 $(i,j)$ 平面内把 $(a, b)^\T$ 旋成 $(r, 0)^\T$，其中 $r=\sqrt{a^2+b^2}$，$c=a/r$，$s=b/r$，旋转子块为 $\begin{bmatrix}c&s\\-s&c\end{bmatrix}$。
+\end{itemize}
+\end{formula}
+
+\begin{example}[用 Householder 与 Givens 把 $b=(1,1,1,1)^\T$ 映成 $(2,0,0,0)^\T$]
+$\norm{b}_2 = \sqrt{1+1+1+1} = 2$，目标 $y=(2,0,0,0)^\T$。
+
+\textbf{1. Householder}：$u = b - y = (-1,1,1,1)^\T$，$\norm{u}_2^2 = 4$，$\dfrac{2}{\norm{u}_2^2} = \dfrac{1}{2}$：
+\[
+P = I - \frac{1}{2}uu^\T = \frac{1}{2}\begin{bmatrix}1&1&1&1\\1&1&-1&-1\\1&-1&1&-1\\1&-1&-1&1\end{bmatrix}.
+\]
+\textbf{2. Givens（连续 3 次旋转）}：
+\begin{itemize}
+  \item $G_{12}$ 消第 2 个 $1$（$r_1=\sqrt{2},\;c_1=s_1=\frac{1}{\sqrt{2}}$）：$(1,1,1,1)^\T \to (\sqrt{2},0,1,1)^\T$。
+  \item $G_{13}$ 消第 3 个 $1$（$r_2=\sqrt{3},\;c_2=\frac{\sqrt{2}}{\sqrt{3}}, s_2=\frac{1}{\sqrt{3}}$）：$(\sqrt{2},0,1,1)^\T \to (\sqrt{3},0,0,1)^\T$。
+  \item $G_{14}$ 消第 4 个 $1$（$r_3=2,\;c_3=\frac{\sqrt{3}}{2}, s_3=\frac{1}{2}$）：$(\sqrt{3},0,0,1)^\T \to (2,0,0,0)^\T$。
+\end{itemize}
+逐行相乘得 $G_{13}G_{12}$ 的第 1、3 行为 $[\frac{1}{\sqrt{3}},\frac{1}{\sqrt{3}},\frac{1}{\sqrt{3}},0]$ 与 $[-\frac{1}{\sqrt{6}},-\frac{1}{\sqrt{6}},\frac{2}{\sqrt{6}},0]$；再左乘 $G_{14}$ 得总正交阵：
+\[
+J = G_{14}G_{13}G_{12} = \begin{bmatrix}
+\frac{1}{2} & \frac{1}{2} & \frac{1}{2} & \frac{1}{2}\\
+-\frac{1}{\sqrt{2}} & \frac{1}{\sqrt{2}} & 0 & 0\\
+-\frac{1}{\sqrt{6}} & -\frac{1}{\sqrt{6}} & \frac{2}{\sqrt{6}} & 0\\
+-\frac{1}{2\sqrt{3}} & -\frac{1}{2\sqrt{3}} & -\frac{1}{2\sqrt{3}} & \frac{\sqrt{3}}{2}
+\end{bmatrix}.
+\]
+\end{example}
+
+\begin{example}[Givens 相似变换化上 Hessenberg 阵]
+将 $A=\begin{bmatrix}2&-1&3\\2&0&1\\-2&1&4\end{bmatrix}$ 正交相似化为上 Hessenberg 矩阵（仅需消去 $a_{31}=-2$）。
+
+对第 2、3 行的第 1 列元素 $(2,-2)$：$r=\sqrt{4+4}=2\sqrt{2}$，$c=\frac{1}{\sqrt{2}}$，$s=-\frac{1}{\sqrt{2}}$，取
+\[
+G = \begin{bmatrix}1&0&0\\0&\frac{1}{\sqrt{2}}&-\frac{1}{\sqrt{2}}\\0&\frac{1}{\sqrt{2}}&\frac{1}{\sqrt{2}}\end{bmatrix}.
+\]
+先左乘 $GA$（新行 $2 = (\text{行}2-\text{行}3)/\sqrt{2}$，新行 $3 = (\text{行}2+\text{行}3)/\sqrt{2}$）：
+\[
+GA = \begin{bmatrix}2&-1&3\\2\sqrt{2}&-\frac{1}{\sqrt{2}}&-\frac{3}{\sqrt{2}}\\0&\frac{1}{\sqrt{2}}&\frac{5}{\sqrt{2}}\end{bmatrix}.
+\]
+为保持特征值不变，必须再右乘 $G^\T$（新列 $2 = (\text{列}2-\text{列}3)/\sqrt{2}$，新列 $3 = (\text{列}2+\text{列}3)/\sqrt{2}$，不动第 1 列）：
+\[
+H = GAG^\T = \begin{bmatrix}2&-2\sqrt{2}&\sqrt{2}\\2\sqrt{2}&1&-2\\0&-2&3\end{bmatrix}.
+\]
+自检：$\operatorname{tr}(A)=2+0+4=6=\operatorname{tr}(H)=2+1+3$。
+\end{example}
+
+\subsection{Gram-Schmidt QR 分解}
+将列满秩矩阵 $A=[a_1,\dots,a_n]$ 分解为 $A = QR$（$Q$ 正交，$R$ 上三角且对角元 $>0$）：逐列减去在前面所有单位正交基上的投影，再单位化。
+
+\begin{example}[Gram-Schmidt 求 QR 分解]
+对 $A=\begin{bmatrix}1&1&1\\2&-1&-1\\2&-4&5\end{bmatrix}$ 做 $A=QR$ 分解。
+
+\begin{itemize}
+  \item \textbf{第 1 列}：$r_{11} = \norm{a_1}_2 = \sqrt{1+4+4}=3$，$q_1 = \frac{1}{3}(1,2,2)^\T$。
+  \item \textbf{第 2 列}：$r_{12} = q_1^\T a_2 = \frac{1-2-8}{3} = -3$；$u_2 = a_2 - (-3)q_1 = (2,1,-2)^\T$；$r_{22} = \norm{u_2}_2 = 3$，$q_2 = \frac{1}{3}(2,1,-2)^\T$。
+  \item \textbf{第 3 列}：$r_{13} = q_1^\T a_3 = \frac{1-2+10}{3} = 3$，$r_{23} = q_2^\T a_3 = \frac{2-1-10}{3} = -3$；\\
+  $u_3 = a_3 - 3q_1 + 3q_2 = (2,-2,1)^\T$；$r_{33} = \norm{u_3}_2 = 3$，$q_3 = \frac{1}{3}(2,-2,1)^\T$。
+\end{itemize}
+故 $Q = \dfrac{1}{3}\begin{bmatrix}1&2&2\\2&1&-2\\2&-2&1\end{bmatrix}$，$R = \begin{bmatrix}3&-3&3\\0&3&-3\\0&0&3\end{bmatrix}$。
+\end{example}
+
+\subsection{规范化幂法（求按模最大特征值 $\lambda_1$）}
+若 $|\lambda_1| > |\lambda_2| \ge \dots \ge |\lambda_n|$，从非零初值 $x^{(0)}$ 出发反复执行：
+\[
+y^{(k)} = Ax^{(k-1)},\qquad m_k = \text{按模最大分量}(y^{(k)}),\qquad x^{(k)} = \frac{y^{(k)}}{m_k}.
+\]
+则 $m_k \to \lambda_1$，$x^{(k)} \to v_1$，收敛快慢由比值 $|\lambda_2/\lambda_1|$ 决定（越小越快）。
+
+\begin{example}[幂法前 3 轮手算]
+$A=\begin{bmatrix}6&2&1\\2&3&1\\1&1&1\end{bmatrix}$，$x^{(0)}=(1,1,1)^\T$。
+\begin{itemize}
+  \item $k=1$：$y^{(1)}=(9,6,3)^\T$，$m_1 = 9$，$x^{(1)} = (1,\; \frac{2}{3},\; \frac{1}{3})^\T$。
+  \item $k=2$：$y^{(2)}=(\frac{23}{3}, \frac{13}{3}, 2)^\T$，$m_2 = \frac{23}{3}\approx 7.6667$，$x^{(2)} = (1,\; \frac{13}{23},\; \frac{6}{23})^\T$。
+  \item $k=3$：$y^{(3)}=(\frac{170}{23}, \frac{91}{23}, \frac{42}{23})^\T$，$m_3 = \frac{170}{23}\approx 7.3913$，$x^{(3)} = (1,\; \frac{91}{170},\; \frac{42}{170})^\T$。
+\end{itemize}
+迭代至 $k=10$ 得 $\lambda_1 \approx 7.288011$，$v_1 \approx (1, 0.522902, 0.242193)^\T$。
+\end{example}

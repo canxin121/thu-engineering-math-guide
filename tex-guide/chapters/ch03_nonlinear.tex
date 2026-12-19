@@ -1,0 +1,105 @@
+\section{非线性方程求根}
+
+求解 $f(x)=0$ 的一般流程：\textbf{先隔离实根}（找连续区间 $[a,b]$ 使 $f(a)f(b)<0$ 且单调），再选定迭代法逼近。
+
+\subsection{不动点迭代与压缩映射定理}
+将 $f(x)=0$ 等价改写为 $x = \varphi(x)$，构造迭代 $x_{k+1} = \varphi(x_k)$。
+
+\begin{formula}[压缩映射收敛定理与后验误差界]
+若 $\varphi$ 在 $[a,b]$ 上满足：(1) \textbf{映内} $\varphi([a,b]) \subseteq [a,b]$；(2) \textbf{压缩} $\max_{x\in[a,b]}|\varphi'(x)| \le q < 1$，则：
+\begin{enumerate}
+  \item 存在唯一不动点 $x^*\in[a,b]$，对任意 $x_0\in[a,b]$ 迭代必收敛；
+  \item \textbf{后验误差估计（停机判据）}：
+  \[
+  |x_k - x^*| \le \frac{q}{1-q}|x_k - x_{k-1}|.
+  \]
+\end{enumerate}
+\end{formula}
+
+\begin{example}[后验误差控制的不动点迭代]
+用 $x_{k+1} = \varphi(x_k) = 4 + \frac{2}{3}\cos x_k$ 从 $x_0=3$ 求根，使误差 $<10^{-3}$（弧度制）。
+
+\textbf{1. 压缩系数与停机条件}：$|\varphi'(x)| = \frac{2}{3}|\sin x| \le \frac{2}{3} = q < 1$，全局收敛。
+\[
+\frac{q}{1-q} = \frac{2/3}{1-2/3} = 2 \implies \text{只要 } B_k = 2|x_k - x_{k-1}| < 10^{-3} \text{ 即可停机。}
+\]
+\textbf{2. 逐轮计算}：
+\begin{center}
+\begin{tabular}{cccc}
+\toprule
+$k$ & $\cos(x_{k-1})$ & $x_k = 4 + \frac{2}{3}\cos(x_{k-1})$ & $B_k = 2|x_k - x_{k-1}|$ \\
+\midrule
+0 & — & $3.000000$ & — \\
+1 & $-0.989992$ & $3.340005$ & $0.680010$ \\
+2 & $-0.980381$ & $3.346413$ & $0.012816$ \\
+3 & $-0.979098$ & $3.347268$ & $1.711\times 10^{-3}$ \\
+4 & $-0.978923$ & $3.347385$ & $2.325\times 10^{-4} < 10^{-3}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+停机得 $x^* \approx 3.3474$。
+\end{example}
+
+\begin{pitfall}
+同一个方程改写方式不同，收敛性完全相反！例如 $3x^2 - e^x = 0$ 的 3 个根：
+\begin{itemize}
+  \item 根 $1\in(-1,0)$ 用 $\varphi_1 = -e^{x/2}/\sqrt{3}$（$q\approx 0.289$）；
+  \item 根 $2\in(0,1)$ 用 $\varphi_2 = +e^{x/2}/\sqrt{3}$（$q\approx 0.476$）；
+  \item 根 $3\in(3,4)$ 若继续用 $\varphi_2$ 则 $|\varphi_2'(3)| \approx 1.29 > 1$ 会发散，必须取对数改用 $\varphi_3 = \ln(3x^2)$（$|\varphi_3'(x)|=2/x \le 2/3$）。
+\end{itemize}
+\end{pitfall}
+
+\subsection{Aitken $\Delta^2$ 与 Steffensen 加速法}
+对普通不动点迭代 $x_{k+1}=\varphi(x_k)$，无需计算导数，每轮连做两步普通迭代再用外推公式即可把一阶收敛提升为二阶收敛：
+\[
+y_k = \varphi(x_k),\quad z_k = \varphi(y_k),\quad
+x_{k+1} = x_k - \frac{(y_k - x_k)^2}{z_k - 2y_k + x_k}.
+\]
+
+\begin{example}[Steffensen 加速解 $x = e^{-x}$]
+取 $x_0 = 0.5$：
+\begin{itemize}
+  \item \textbf{第 1 轮}：$y_0 = e^{-0.5} = 0.606531$，$z_0 = e^{-0.606531} = 0.545239$。
+  \[
+  \Delta x_0 = 0.106531,\quad \Delta^2 x_0 = 0.545239 - 2(0.606531) + 0.5 = -0.167822,
+  \]
+  \[
+  x_1 = 0.5 - \frac{0.106531^2}{-0.167822} = 0.567624.
+  \]
+  \item \textbf{第 2 轮}：$y_1 = 0.566871$，$z_1 = 0.567298 \implies x_2 = 0.567143$（6 位全准，普通迭代需 28 步）。
+\end{itemize}
+\end{example}
+
+\subsection{牛顿法、弦截法与重根修正}
+\begin{formula}[三种核心高效求根公式]
+\begin{itemize}
+  \item \textbf{标准牛顿法}（单根局部\textbf{二阶}收敛，$p=2$）：$x_{k+1} = x_k - \dfrac{f(x_k)}{f'(x_k)}$。
+  \item \textbf{弦截法}（免求导，超线性收敛，$p=\frac{1+\sqrt{5}}{2}\approx 1.618$）：
+  \[
+  x_{k+1} = x_k - \frac{f(x_k)(x_k - x_{k-1})}{f(x_k) - f(x_{k-1})}.
+  \]
+  \item \textbf{已知 $m$ 重根的修正牛顿法}（恢复二阶收敛）：$x_{k+1} = x_k - m\dfrac{f(x_k)}{f'(x_k)}$。\\
+  （若 $m$ 未知，改对 $\mu(x)=f(x)/f'(x)$ 用标准牛顿法，因 $\mu$ 以 $x^*$ 为单根。）
+  \item \textbf{停机判据}：若区间上 $|f'(x)|\ge m > 0$，则 $|x_k - x^*| \le |f(x_k)| / m$。
+\end{itemize}
+\end{formula}
+
+\begin{example}[{牛顿法 vs 弦截法求 $f(x) = x^3 - 15x^2 + 319 = 0$ 在 $[5,6]$ 内的根（精度 $10^{-4}$）}]
+求导得 $f'(x) = 3x^2 - 30x = 3x(x-10)$，$f''(x) = 6x - 30 \ge 0$。在 $[5,6]$ 上 $f(5)=69>0,\; f(6)=-5<0$，且 $f'$ 从 $-75$ 单增至 $-72$，故 $|f'(x)|\ge 72 = m$。停机判据：$|f(x_k)|/72 < 10^{-4}$。
+
+\textbf{方法 A（牛顿法，取 $x_0=5$）}：
+\begin{align*}
+x_1 &= 5 - \frac{69}{-75} = 5 + 0.92 = 5.92,\\
+f(5.92) &= 5.92^3 - 15(5.92^2) + 319 = 207.474688 - 525.696 + 319 = 0.778688,\\
+f'(5.92) &= 3(35.0464) - 30(5.92) = -72.4608,\\
+x_2 &= 5.92 - \frac{0.778688}{-72.4608} = 5.930746.
+\end{align*}
+验算 $|f(x_2)|/72 = 3.20\times 10^{-4}/72 = 4.44\times 10^{-6} < 10^{-4}$，2 步达标。
+
+\textbf{方法 B（弦截法，取 $x_0=5, x_1=6$）}：
+\begin{align*}
+x_2 &= 6 - \frac{(-5)(6-5)}{-5 - 69} = 6 - \frac{5}{74} = 5.932432,\qquad f(x_2) = -0.121747,\\
+x_3 &= 5.932432 - \frac{(-0.121747)(5.932432 - 6)}{-0.121747 - (-5)} = 5.930746.
+\end{align*}
+验算 $|f(x_3)|/72 = 4.64\times 10^{-6} < 10^{-4}$，同样 2 步达标且全程免求导。
+\end{example}

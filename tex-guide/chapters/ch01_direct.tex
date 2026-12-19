@@ -1,0 +1,153 @@
+\section{误差基础与线性方程组直接法}
+
+\subsection{有效数字、舍入误差与数值稳定性}
+\begin{formula}[有效数字与误差传播]
+若近似值 $x^*$ 写成规格化十进制 $\pm 0.a_1 a_2\cdots a_n \times 10^m$（$a_1\neq 0$），且绝对误差 $|x - x^*| \le \frac{1}{2}\times 10^{m-n}$，则称 $x^*$ 具有 $n$ 位\textbf{有效数字}，其相对误差上界为 $\frac{1}{2a_1}\times 10^{-(n-1)}$。
+
+\textbf{数值稳定性原则}：避免两个相近大数相减（有效数字丢失）；递推公式中必须使误差传播因子绝对值 $<1$。
+\end{formula}
+
+\begin{example}[正向递推爆炸 vs 反向递推稳定]
+计算积分 $I_n = \int_0^1 \frac{x^n}{x+5}\,\mathrm{d}x$（$n=0,1,\dots,14$）。
+
+\textbf{1. 推导递推式与初值}：
+\begin{align*}
+I_n + 5I_{n-1} &= \int_0^1 \frac{x^n + 5x^{n-1}}{x+5}\,\mathrm{d}x = \int_0^1 x^{n-1}\,\mathrm{d}x = \frac{1}{n},\\
+I_0 &= \int_0^1 \frac{1}{x+5}\,\mathrm{d}x = \ln\frac{6}{5} \approx 0.18232156.
+\end{align*}
+\textbf{2. 正向递推（不稳定）}：$I_n = \frac{1}{n} - 5I_{n-1}$。初值舍入误差 $\varepsilon_0$ 每步乘 $-5$，到 $n$ 步变为 $\varepsilon_n = (-5)^n\varepsilon_0$。$5^{14}\approx 6.1\times 10^9$，8 位小数算到 $I_{14}$ 得 $19.58$（真值 $0.0112$），彻底失效。
+
+\textbf{3. 反向递推（稳定）}：$I_{n-1} = \frac{1}{5}\left(\frac{1}{n} - I_n\right)$。每步误差除以 $5$。由 $\frac{1}{6}\le \frac{1}{x+5}\le \frac{1}{5}$ 得 $I_{20}\in[0.0079,0.0095]$。即使粗略取 $I_{20}\approx 0$（误差 $<0.01$），倒推 10 步到 $I_{10}$ 时误差缩至 $0.01/5^{10}\approx 1.0\times 10^{-9}$，后 10 项全部精确到 8 位。
+\end{example}
+
+\subsection{列主元 Gauss 消去法}
+直接消去法若主元 $a_{kk}$ 很小，乘子 $m_{ik}=a_{ik}/a_{kk}$ 会很大，导致舍入误差剧烈放大。\textbf{列主元法}在第 $k$ 步先在第 $k$ 列当前及以下各行中找绝对值最大的元素，将该行与第 $k$ 行交换后再消元，保证 $|m_{ik}|\le 1$。
+
+\begin{example}[列主元 Gauss 消去法（精确分数手算）]
+解线性方程组
+\[
+\left\{\begin{aligned}
+x_1 + 2x_2 + 3x_3 &= 1,\\
+2x_1 + 5x_2 + 2x_3 &= 3,\\
+3x_1 + x_2 + 5x_3 &= 2.
+\end{aligned}\right.
+\]
+写出增广矩阵 $[A\mid b]$：
+\[
+\left[\begin{array}{ccc|c}
+1 & 2 & 3 & 1\\
+2 & 5 & 2 & 3\\
+3 & 1 & 5 & 2
+\end{array}\right]
+\]
+\textbf{第 1 步（消第 1 列）}：第 1 列绝对值最大为 $3$（第 3 行），交换 $R_1 \leftrightarrow R_3$：
+\[
+\left[\begin{array}{ccc|c}
+3 & 1 & 5 & 2\\
+2 & 5 & 2 & 3\\
+1 & 2 & 3 & 1
+\end{array}\right]
+\]
+算乘子 $m_{21}=\frac{2}{3}$，$m_{31}=\frac{1}{3}$，做 $R_2 \leftarrow R_2 - \frac{2}{3}R_1$，$R_3 \leftarrow R_3 - \frac{1}{3}R_1$：
+\begin{align*}
+R_2 &: \left[2-2,\; 5-\frac{2}{3},\; 2-\frac{10}{3}\;\middle|\; 3-\frac{4}{3}\right] = \left[0,\; \frac{13}{3},\; -\frac{4}{3}\;\middle|\; \frac{5}{3}\right],\\
+R_3 &: \left[1-1,\; 2-\frac{1}{3},\; 3-\frac{5}{3}\;\middle|\; 1-\frac{2}{3}\right] = \left[0,\; \frac{5}{3},\; \frac{4}{3}\;\middle|\; \frac{1}{3}\right].
+\end{align*}
+\textbf{第 2 步（消第 2 列）}：比较 $|\frac{13}{3}| > |\frac{5}{3}|$，无需换行。乘子 $m_{32} = \frac{5/3}{13/3} = \frac{5}{13}$，做 $R_3 \leftarrow R_3 - \frac{5}{13}R_2$：
+\[
+a_{33} = \frac{4}{3} - \frac{5}{13}\left(-\frac{4}{3}\right) = \frac{4}{3}\cdot\frac{18}{13} = \frac{24}{13},\qquad
+b_3 = \frac{1}{3} - \frac{5}{13}\cdot\frac{5}{3} = \frac{13-25}{39} = -\frac{4}{13}.
+\]
+\textbf{第 3 步（回代）}：
+\begin{align*}
+x_3 &= \frac{-4/13}{24/13} = -\frac{1}{6},\\
+\frac{13}{3}x_2 &= \frac{5}{3} + \frac{4}{3}\left(-\frac{1}{6}\right) = \frac{13}{9} \implies x_2 = \frac{1}{3},\\
+3x_1 &= 2 - \frac{1}{3} - 5\left(-\frac{1}{6}\right) = \frac{12-2+5}{6} = \frac{5}{2} \implies x_1 = \frac{5}{6}.
+\end{align*}
+\textbf{验算}：代入第 1 式 $\frac{5}{6} + \frac{2}{3} - \frac{3}{6} = 1$，完全正确。
+\end{example}
+
+\subsection{Doolittle（LU）分解}
+将 $A$ 分解为\textbf{单位下三角阵} $L$（对角元全为 $1$）与\textbf{上三角阵} $U$ 的乘积 $A = LU$。分解完成后，解 $Ax=b$ 只需前代 $Ly=b$ 与回代 $Ux=y$。
+
+\begin{formula}[Doolittle 递推公式（逐行算 $U$，逐列算 $L$）]
+对 $k = 1, 2, \dots, n$：
+\[
+u_{kj} = a_{kj} - \sum_{r=1}^{k-1} l_{kr} u_{rj}\quad (j=k,\dots,n),\qquad
+l_{ik} = \frac{1}{u_{kk}}\left(a_{ik} - \sum_{r=1}^{k-1} l_{ir} u_{rk}\right)\quad (i=k+1,\dots,n).
+\]
+\end{formula}
+
+\begin{example}[Doolittle 分解]
+对 $A=\begin{bmatrix}2&1&1\\4&3&3\\8&7&9\end{bmatrix}$ 做 $A=LU$ 分解。
+
+\begin{itemize}
+  \item \textbf{$k=1$}：$U$ 第 1 行直接照抄 $A$ 第 1 行：$u_{11}=2,\; u_{12}=1,\; u_{13}=1$。\\
+  $L$ 第 1 列：$l_{21} = 4/2 = 2$，$l_{31} = 8/2 = 4$。
+  \item \textbf{$k=2$}：$U$ 第 2 行：$u_{22} = 3 - l_{21}u_{12} = 3 - 2\times 1 = 1$；$u_{23} = 3 - l_{21}u_{13} = 3 - 2\times 1 = 1$。\\
+  $L$ 第 2 列：$l_{32} = (7 - l_{31}u_{12})/u_{22} = (7 - 4\times 1)/1 = 3$。
+  \item \textbf{$k=3$}：$u_{33} = 9 - (l_{31}u_{13} + l_{32}u_{23}) = 9 - (4\times 1 + 3\times 1) = 2$。
+\end{itemize}
+故 $L=\begin{bmatrix}1&0&0\\2&1&0\\4&3&1\end{bmatrix}$，$U=\begin{bmatrix}2&1&1\\0&1&1\\0&0&2\end{bmatrix}$。
+\end{example}
+
+\subsection{Cholesky（平方根法）分解}
+若 $A$ \textbf{对称正定}，则唯一存在下三角阵 $L$（对角元 $>0$）使 $A = LL^\T$，计算量只有普通 LU 的一半，且无需选主元、绝对稳定。
+
+\begin{formula}[Cholesky 递推公式（按列 $j=1,2,\dots,n$ 计算）]
+\[
+l_{jj} = \sqrt{a_{jj} - \sum_{k=1}^{j-1} l_{jk}^2},\qquad
+l_{ij} = \frac{1}{l_{jj}}\left(a_{ij} - \sum_{k=1}^{j-1} l_{ik} l_{jk}\right)\quad (i=j+1,\dots,n).
+\]
+\end{formula}
+
+\begin{example}[Cholesky 分解]
+对对称正定阵 $A=\begin{bmatrix}4&2&-2\\2&10&2\\-2&2&5\end{bmatrix}$ 求 $A=LL^\T$。
+
+\begin{itemize}
+  \item \textbf{第 1 列}：$l_{11} = \sqrt{4} = 2$；$l_{21} = 2/2 = 1$；$l_{31} = -2/2 = -1$。
+  \item \textbf{第 2 列}：$l_{22} = \sqrt{10 - l_{21}^2} = \sqrt{10 - 1} = 3$；$l_{32} = (2 - l_{31}l_{21})/l_{22} = (2 - (-1)\times 1)/3 = 1$。
+  \item \textbf{第 3 列}：$l_{33} = \sqrt{5 - l_{31}^2 - l_{32}^2} = \sqrt{5 - 1 - 1} = \sqrt{3}$。
+\end{itemize}
+故 $L=\begin{bmatrix}2&0&0\\1&3&0\\-1&1&\sqrt{3}\end{bmatrix}$。验算右下角：$(-1)^2 + 1^2 + (\sqrt{3})^2 = 5 = a_{33}$。
+\end{example}
+
+\subsection{三对角方程组的追赶法（Thomas 算法）}
+当 $A$ 只有主对角线 $b_i$、次下对角线 $a_i$、次上对角线 $c_i$ 非零时，做紧凑 LU 分解，复杂度从 $O(n^3)$ 降至 $O(n)$。
+
+\begin{formula}[追赶法三步公式]
+\begin{enumerate}
+  \item \textbf{分解}：$u_1 = b_1$；对 $i=2,\dots,n$：$l_i = a_i / u_{i-1}$，$u_i = b_i - l_i c_{i-1}$。
+  \item \textbf{追（前代 $Ly=f$）}：$y_1 = f_1$；对 $i=2,\dots,n$：$y_i = f_i - l_i y_{i-1}$。
+  \item \textbf{赶（回代 $Ux=y$）}：$x_n = y_n / u_n$；对 $i=n-1,\dots,1$：$x_i = (y_i - c_i x_{i+1}) / u_i$。
+\end{enumerate}
+\end{formula}
+
+\begin{example}[追赶法解 3 阶三对角方程组]
+解 $\begin{bmatrix}2&-1&0\\-1&2&-1\\0&-1&2\end{bmatrix}\begin{bmatrix}x_1\\x_2\\x_3\end{bmatrix}=\begin{bmatrix}1\\0\\1\end{bmatrix}$（这里 $b=(2,2,2)$，$a=(-1,-1)$，$c=(-1,-1)$，$f=(1,0,1)$）。
+
+\begin{enumerate}
+  \item \textbf{分解}：$u_1 = 2$；$l_2 = -1/2$，$u_2 = 2 - (-1/2)(-1) = 3/2$；$l_3 = -1/(3/2) = -2/3$，$u_3 = 2 - (-2/3)(-1) = 4/3$。
+  \item \textbf{追}：$y_1 = 1$；$y_2 = 0 - (-1/2)(1) = 1/2$；$y_3 = 1 - (-2/3)(1/2) = 4/3$。
+  \item \textbf{赶}：$x_3 = \frac{4/3}{4/3} = 1$；$x_2 = \frac{1/2 - (-1)(1)}{3/2} = 1$；$x_1 = \frac{1 - (-1)(1)}{2} = 1$。
+\end{enumerate}
+解得 $x = (1,1,1)^\T$。
+\end{example}
+
+\subsection{向量范数、矩阵范数与条件数}
+\begin{formula}[常用范数与条件数]
+\begin{itemize}
+  \item \textbf{向量范数}：$\norm{x}_1 = \sum |x_i|$，$\norm{x}_2 = \sqrt{\sum x_i^2}$，$\norm{x}_\infty = \max_i |x_i|$。
+  \item \textbf{矩阵算子范数}：
+  \[
+  \norm{A}_1 = \max_j \sum_i |a_{ij}|\;(\text{列和最大}),\quad
+  \norm{A}_\infty = \max_i \sum_j |a_{ij}|\;(\text{行和最大}),\quad
+  \norm{A}_2 = \sqrt{\rho(A^\T A)}.
+  \]
+  \item \textbf{条件数}：$\operatorname{cond}(A) = \norm{A}\norm{A^{-1}} \ge 1$。相对扰动上界：
+  \[
+  \frac{\norm{\delta x}}{\norm{x}} \le \operatorname{cond}(A)\frac{\norm{\delta b}}{\norm{b}}.
+  \]
+  $\operatorname{cond}(A)$ 越大，方程组越\textbf{病态}（右端微小误差会被放大 $\operatorname{cond}(A)$ 倍）。
+\end{itemize}
+\end{formula}

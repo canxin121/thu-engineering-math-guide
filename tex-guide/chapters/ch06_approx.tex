@@ -1,0 +1,62 @@
+\section{函数逼近与最小二乘法}
+
+插值要求曲线严格穿过每个点，数据带噪声时会剧烈抖动；\textbf{最小二乘 / 最佳平方逼近}只要求整体误差平方和（或积分）最小。
+
+\subsection{连续函数最佳平方逼近（法方程）}
+\begin{formula}[法方程与正交误差公式]
+在 $[a,b]$ 上用基函数 $\{\varphi_0,\dots,\varphi_n\}$ 线性组合 $p^*(x)=\sum_{j=0}^{n}a_j\varphi_j(x)$ 逼近 $f(x)$，内积 $(u,v)=\int_a^b u(x)v(x)\,\mathrm{d}x$：
+\begin{enumerate}
+  \item \textbf{法方程}：$\displaystyle\sum_{j=0}^{n} (\varphi_i,\varphi_j)a_j = (f,\varphi_i)\quad (i=0,\dots,n)$。
+  \item \textbf{最小均方误差}（利用正交性，无需展开平方再积分）：
+  \[
+  \norm{f - p^*}_2^2 = (f,f) - \sum_{j=0}^{n} a_j (f, \varphi_j).
+  \]
+\end{enumerate}
+\end{formula}
+
+\begin{example}[{$[0,2]$ 上 $e^x$ 的一次最佳平方逼近}]
+取 $\varphi_0=1,\;\varphi_1=x$，算 5 个内积：
+\begin{align*}
+(1,1) &= \int_0^2 1\,\mathrm{d}x = 2, & (1,x) &= \int_0^2 x\,\mathrm{d}x = 2, & (x,x) &= \int_0^2 x^2\,\mathrm{d}x = \frac{8}{3},\\
+(e^x,1) &= \int_0^2 e^x\,\mathrm{d}x = e^2 - 1, & (e^x,x) &= \big[(x-1)e^x\big]_0^2 = e^2 + 1.
+\end{align*}
+列法方程组：
+\[
+\begin{cases}
+2a_0 + 2a_1 = e^2 - 1,\\
+2a_0 + \frac{8}{3}a_1 = e^2 + 1.
+\end{cases}
+\]
+下式减上式直接消去 $e^2$：$\dfrac{2}{3}a_1 = 2 \implies a_1 = 3$；代回得 $a_0 = \dfrac{e^2-7}{2}\approx 0.1945$。故 $p_1^*(x) = \dfrac{e^2-7}{2} + 3x$。
+
+算均方误差：$(e^x,e^x) = \frac{e^4-1}{2}$，代入误差公式：
+\[
+\norm{e^x - p_1^*}_2^2 = \frac{e^4-1}{2} - \frac{e^2-7}{2}(e^2-1) - 3(e^2+1) = e^2 - 7 \approx 0.3891 \implies \norm{e^x - p_1^*}_2 \approx 0.6237.
+\]
+\end{example}
+
+\subsection{离散最小二乘直线拟合与指数模型线性化}
+给定 $n$ 组数据 $(x_i, y_i)$，拟合直线 $y = b + ax$ 的法方程为：
+\[
+\begin{cases}
+n\,b + \left(\sum x_i\right)a = \sum y_i,\\
+\left(\sum x_i\right)b + \left(\sum x_i^2\right)a = \sum x_i y_i.
+\end{cases}
+\]
+\textbf{2 秒防错自检}：所有残差 $r_i = y_i - (b+ax_i)$ 之和必满足 $\sum r_i = 0$。
+
+\begin{example}[指数模型 $y = ce^{ax}$ 取对数线性化]
+拟合 5 组数据 $(0,1.5),(1,2.5),(2,3.5),(3,5.0),(4,7.5)$。
+
+\begin{enumerate}
+  \item 两边取自然对数：令 $z = \ln y$，$b = \ln c$，化为线性模型 $z = b + ax$。
+  \item 算 $z_i = \ln y_i$：$0.405465,\; 0.916291,\; 1.252763,\; 1.609438,\; 2.014903$。
+  \item 汇总求和（$n=5$）：$\sum x_i = 10$，$\sum x_i^2 = 30$，$\sum z_i = 6.198860$，$\sum x_i z_i = 16.309743$。
+  \item 解法方程 $\begin{cases}5b+10a=6.198860\\10b+30a=16.309743\end{cases}$：由 $(2)-2\times(1)$ 得 $10a = 3.912023 \implies a = 0.391202$；代回得 $b = 0.457367$。
+  \item \textbf{还原 $c$}：$c = e^b = e^{0.457367} \approx 1.5799$。最终曲线：$y \approx 1.5799\,e^{0.3912 x}$。
+\end{enumerate}
+\end{example}
+
+\begin{pitfall}
+指数/幂函数取对数线性化后，求出的截距 $b = \ln c$ \textbf{不是}最终系数，务必做最后一步 $c = e^b$ 还原！
+\end{pitfall}

@@ -1,0 +1,123 @@
+%!TEX program = xelatex
+\documentclass[11pt, a4paper, UTF8]{ctexart}
+
+\usepackage[margin=2.2cm, headheight=15pt]{geometry}
+\usepackage{amsmath, amssymb, mathtools}
+\usepackage{booktabs, array, multirow}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{fancyhdr}
+\usepackage[colorlinks=true, linkcolor=NavyBlue, urlcolor=NavyBlue, bookmarksnumbered=true]{hyperref}
+
+% --- 字体 ---
+\setCJKmainfont{Noto Serif CJK SC}[BoldFont=Noto Serif CJK SC Bold]
+\setCJKsansfont{Noto Sans CJK SC}
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+\setmonofont{Latin Modern Mono}
+
+% --- 配色 ---
+\definecolor{NavyBlue}{RGB}{22, 66, 118}
+\definecolor{SlateGray}{RGB}{71, 85, 105}
+\definecolor{SoftBlue}{RGB}{240, 246, 255}
+\definecolor{SoftAmber}{RGB}{255, 248, 235}
+\definecolor{SoftGreen}{RGB}{240, 252, 245}
+\definecolor{WarnRed}{RGB}{185, 28, 28}
+\definecolor{DeepGreen}{RGB}{21, 128, 61}
+
+% --- 排版细节 ---
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist[enumerate]{leftmargin=1.8em, itemsep=2pt, topsep=3pt}
+\setlist[itemize]{leftmargin=1.5em, itemsep=2pt, topsep=3pt}
+\renewcommand{\arraystretch}{1.25}
+
+% --- 页眉页脚 ---
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{SlateGray}\leftmark}
+\fancyhead[R]{\small\color{SlateGray}工程数学（数值方法）手算教程}
+\fancyfoot[C]{\small\color{SlateGray}第 \thepage\ 页}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% --- 章节标题 ---
+\ctexset{
+  section = {
+    format = \Large\bfseries\sffamily\color{NavyBlue},
+    beforeskip = 16pt,
+    afterskip = 8pt
+  },
+  subsection = {
+    format = \large\bfseries\sffamily\color{black!85},
+    beforeskip = 12pt,
+    afterskip = 4pt
+  }
+}
+
+% --- 极简信息盒 ---
+\newtcolorbox{formula}[1][核心公式]{
+  breakable,
+  colback=SoftBlue, colframe=NavyBlue!75!black,
+  boxrule=0.6pt, leftrule=3pt, arc=2pt,
+  left=8pt, right=8pt, top=5pt, bottom=5pt,
+  fonttitle=\bfseries\sffamily\small, title={#1}
+}
+
+\newtcolorbox{example}[1][例题]{
+  breakable,
+  colback=white, colframe=SlateGray!45,
+  boxrule=0.5pt, leftrule=2.5pt, arc=2pt,
+  left=8pt, right=8pt, top=5pt, bottom=5pt,
+  fonttitle=\bfseries\sffamily\small\color{NavyBlue},
+  colbacktitle=SoftBlue!60, title={#1}
+}
+
+\newtcolorbox{pitfall}[1][易错点]{
+  breakable,
+  colback=SoftAmber, colframe=WarnRed!70!black,
+  boxrule=0.5pt, leftrule=3pt, arc=2pt,
+  left=8pt, right=8pt, top=4pt, bottom=4pt,
+  fonttitle=\bfseries\sffamily\small, title={#1}
+}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\T}{\mathsf{T}}
+\newcommand{\norm}[1]{\left\lVert #1 \right\rVert}
+
+\begin{document}
+
+% --- 简洁封面头 ---
+\begin{center}
+  {\LARGE\bfseries\sffamily\color{NavyBlue} 工程数学（数值方法）零基础手算教程}\\[6pt]
+  {\normalsize\color{SlateGray} 面向线性代数初学者 $\cdot$ 全步骤推导 $\cdot$ 无跳步算术展开 $\cdot$ 共 9 章}
+\end{center}
+\vspace{4pt}
+\hrule height 0.8pt
+\vspace{8pt}
+
+\textbf{使用说明}：本讲义按“一句话目标 $\to$ 核心公式与步骤 $\to$ 零跳步手算例题 $\to$ 易错点”编写。只需具备初等微积分与基础行列式知识，从第 0 章顺次阅读即可掌握全书全部核心手算方法。
+
+\tableofcontents
+\newpage
+
+\input{chapters/ch00_prereq}
+\newpage
+\input{chapters/ch01_direct}
+\newpage
+\input{chapters/ch02_iterative}
+\newpage
+\input{chapters/ch03_nonlinear}
+\newpage
+\input{chapters/ch04_eigen}
+\newpage
+\input{chapters/ch05_interp}
+\newpage
+\input{chapters/ch06_approx}
+\newpage
+\input{chapters/ch07_quadrature}
+\newpage
+\input{chapters/ch08_ode}
+
+\end{document}

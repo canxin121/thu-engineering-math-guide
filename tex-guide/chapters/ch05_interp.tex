@@ -1,0 +1,118 @@
+\section{插值法与三次样条}
+
+已知 $n+1$ 个互异节点 $(x_0,y_0),\dots,(x_n,y_n)$，存在\textbf{唯一}次数不超过 $n$ 的多项式 $P_n(x)$ 穿过所有节点。Lagrange 与 Newton 只是同一多项式的不同写法。
+
+\subsection{Lagrange 插值与总误差界}
+\begin{formula}[Lagrange 公式与双误差界]
+\[
+L_n(x) = \sum_{k=0}^{n} y_k l_k(x),\qquad l_k(x) = \prod_{\substack{j=0\\j\neq k}}^{n} \frac{x - x_j}{x_k - x_j}.
+\]
+\begin{itemize}
+  \item \textbf{截断误差}：$R_n(x) = \dfrac{f^{(n+1)}(\xi)}{(n+1)!}\prod_{k=0}^{n}(x-x_k)$。
+  \item \textbf{舍入传播误差}（设各表值 $y_k$ 误差 $\le \varepsilon$）：$|\delta L_n(x)| \le \varepsilon \sum_{k=0}^{n}|l_k(x)|$。
+  \item \textbf{总误差界} $= |R_n(x)| + |\delta L_n(x)|$。
+\end{itemize}
+\end{formula}
+
+\begin{example}[二次 Lagrange 插值与总误差界]
+已知 $e^{0.82}=2.270500$，$e^{0.83}=2.293319$，$e^{0.84}=2.316367$（舍入误差 $\varepsilon=0.5\times 10^{-6}$），求 $L_2(0.826)$ 及总误差界。
+
+\begin{enumerate}
+  \item 算 3 个基函数值（验证 $\sum l_k = 1$）：
+  \begin{align*}
+  l_0(0.826) &= \frac{(-0.004)(-0.014)}{(-0.01)(-0.02)} = +0.28,\\
+  l_1(0.826) &= \frac{(0.006)(-0.014)}{(0.01)(-0.01)} = +0.84,\\
+  l_2(0.826) &= \frac{(0.006)(-0.004)}{(0.02)(0.01)} = -0.12.
+  \end{align*}
+  \item 算插值：$L_2(0.826) = 0.28(2.270500) + 0.84(2.293319) - 0.12(2.316367) = 2.28416392$。
+  \item 算总误差界（在 $[0.82, 0.84]$ 上 $\max |f'''(x)| = e^{0.84}\approx 2.316367$）：
+  \begin{align*}
+  |R_2| &\le \frac{2.316367}{6}(0.006\times 0.004\times 0.014) = 1.2972\times 10^{-7},\\
+  |\delta L_2| &\le (0.28 + 0.84 + 0.12)\times 0.5\times 10^{-6} = 6.2000\times 10^{-7}.
+  \end{align*}
+  总误差界 $= 1.2972\times 10^{-7} + 6.2000\times 10^{-7} = 7.4972\times 10^{-7}$。
+\end{enumerate}
+\end{example}
+
+\subsection{差商表与 Newton 插值}
+\textbf{优势}：新增节点只需在表底补一行，无需重算前面结果；且节点无需按大小排序。
+\[
+f[x_i, \dots, x_{i+k}] = \frac{f[x_{i+1},\dots,x_{i+k}] - f[x_i,\dots,x_{i+k-1}]}{x_{i+k} - x_i}\quad (\text{注意分母跨 }k\text{ 步！}).
+\]
+\begin{example}[列差商表构造三次 Newton 多项式]
+求过点 $(1,3), (\frac{3}{2},\frac{13}{4}), (0,3), (2,\frac{5}{3})$ 的三次多项式 $N_3(x)$。
+
+\begin{center}
+\begin{tabular}{cccccc}
+\toprule
+$i$ & $x_i$ & $y_i$ & 一阶差商 & 二阶差商 & 三阶差商 \\
+\midrule
+0 & $1$ & $3$ & & & \\
+1 & $3/2$ & $13/4$ & $\frac{13/4-3}{3/2-1}=\mathbf{\frac{1}{2}}$ & & \\
+2 & $0$ & $3$ & $\frac{3-13/4}{0-3/2}=\frac{1}{6}$ & $\frac{1/6-1/2}{0-1}=\mathbf{\frac{1}{3}}$ & \\
+3 & $2$ & $5/3$ & $\frac{5/3-3}{2-0}=-\frac{2}{3}$ & $\frac{-2/3-1/6}{2-3/2}=-\frac{5}{3}$ & $\frac{-5/3-1/3}{2-1}=\mathbf{-2}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+读取表最上斜边系数 $(3,\; \frac{1}{2},\; \frac{1}{3},\; -2)$ 直接写出：
+\[
+N_3(x) = 3 + \frac{1}{2}(x-1) + \frac{1}{3}(x-1)\!\left(x-\frac{3}{2}\right) - 2x(x-1)\!\left(x-\frac{3}{2}\right).
+\]
+\end{example}
+
+\subsection{Hermite 插值（同时匹配函数值与导数值）}
+\begin{example}[利用重零点巧解 Hermite 插值与余项]
+求次数 $\le 3$ 的多项式 $p(x)$，使 $p(0)=p'(0)=0,\; p(1)=1,\; p(2)=1$，并写余项。
+
+\begin{enumerate}
+  \item 由 $p(0)=p'(0)=0$ 知 $x^2$ 是因式，设 $p(x)=x^2(ax+b)$。
+  \item 代入其余两点：$p(1)=a+b=1$；$p(2)=4(2a+b)=1 \implies 2a+b=\frac{1}{4}$。
+  \item 两式相减得 $a=-\frac{3}{4}$，$b=\frac{7}{4}$，故 $p(x) = -\dfrac{3}{4}x^3 + \dfrac{7}{4}x^2$。
+  \item 共有 $2+1+1=4$ 个插值条件（$x=0$ 为二重节点），余项为：
+  \[
+  R(x) = \frac{f^{(4)}(\xi)}{4!} x^2(x-1)(x-2) = \frac{f^{(4)}(\xi)}{24} x^2(x-1)(x-2).
+  \]
+\end{enumerate}
+\end{example}
+
+\subsection{自然三次样条（三弯矩方程）}
+高次多项式易出现 Runge 振荡；三次样条在每个子区间 $[x_i, x_{i+1}]$ 用独立的三次多项式拼接，保证整体 $C^2$ 光滑。
+
+\begin{formula}[自然三次样条标准步骤（$M_i = s''(x_i)$）]
+\begin{enumerate}
+  \item 算步长 $h_i = x_{i+1}-x_i$ 与割线斜率 $\delta_i = \dfrac{y_{i+1}-y_i}{h_i}$。自然边界取 $M_0 = M_n = 0$。
+  \item 对每个内节点 $i=1,\dots,n-1$ 列三弯矩方程：
+  \[
+  h_{i-1}M_{i-1} + 2(h_{i-1}+h_i)M_i + h_i M_{i+1} = 6(\delta_i - \delta_{i-1}).
+  \]
+  \item 解出 $M_i$ 后，令 $u = x - x_i$，每段表达式直接套用：
+  \[
+  s_i(x) = y_i + b_i u + \frac{M_i}{2}u^2 + \frac{M_{i+1}-M_i}{6h_i}u^3,\qquad b_i = \delta_i - \frac{h_i}{6}(2M_i + M_{i+1}).
+  \]
+\end{enumerate}
+\end{formula}
+
+\begin{example}[手算 4 节点自然三次样条]
+节点 $(-3,2), (-2,0), (1,3), (4,1)$，求自然三次样条。
+
+\textbf{1. 算 $h_i, \delta_i$}：$h_0=1, h_1=3, h_2=3$；$\delta_0 = \frac{0-2}{1}=-2$，$\delta_1 = \frac{3-0}{3}=1$，$\delta_2 = \frac{1-3}{3}=-\frac{2}{3}$；$M_0=M_3=0$。
+
+\textbf{2. 列并解三弯矩方程}：
+\[
+\begin{cases}
+2(1+3)M_1 + 3M_2 = 6(1 - (-2)) = 18 \implies 8M_1 + 3M_2 = 18,\\
+3M_1 + 2(3+3)M_2 = 6(-\frac{2}{3} - 1) = -10 \implies 3M_1 + 12M_2 = -10.
+\end{cases}
+\]
+由 $(1)\times 4 - (2)$ 得 $29M_1 = 82 \implies M_1 = \dfrac{82}{29}$；代回 $(1)$ 得 $M_2 = -\dfrac{134}{87}$。
+
+\textbf{3. 逐段写出 $s_i(x)$}：
+\begin{itemize}
+  \item $[-3,-2]$（$u=x+3$）：$b_0 = -2 - \frac{1}{6}(\frac{82}{29}) = -\frac{215}{87}$，
+  $s_0(x) = 2 - \dfrac{215}{87}(x+3) + \dfrac{41}{87}(x+3)^3$。
+  \item $[-2,1]$（$u=x+2$）：$b_1 = 1 - \frac{3}{6}(\frac{492-134}{87}) = -\frac{92}{87}$，
+  $s_1(x) = -\dfrac{92}{87}(x+2) + \dfrac{41}{29}(x+2)^2 - \dfrac{190}{783}(x+2)^3$。
+  \item $[1,4]$（$u=x-1$）：$b_2 = -\frac{2}{3} - \frac{3}{6}(-\frac{268}{87}) = \frac{76}{87}$，
+  $s_2(x) = 3 + \dfrac{76}{87}(x-1) - \dfrac{67}{87}(x-1)^2 + \dfrac{67}{783}(x-1)^3$。
+\end{itemize}
+\end{example}
