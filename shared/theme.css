@@ -1149,3 +1149,42 @@ footer.player-dock {
   .step-item { grid-template-columns: 1fr; gap: 5px; }
   .step-num { width: 64px; }
 }
+
+/* Zero-Skip Step Board: Beginner 'Why' Callout & Crisp Arithmetic */
+.ctrl-chip.active-amber {
+  background: rgba(245, 158, 11, 0.16);
+  border-color: rgba(245, 158, 11, 0.45);
+  color: #fde68a;
+}
+.ctrl-chip.active-amber:hover {
+  background: rgba(245, 158, 11, 0.25);
+  color: #fff;
+}
+.step-why {
+  margin: 4px 0 8px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: rgba(56, 189, 248, 0.08);
+  border-left: 3px solid rgba(56, 189, 248, 0.65);
+  color: #dbeafe;
+  font-size: 12.6px;
+  line-height: 1.58;
+}
+.step-why-tag {
+  display: inline-block;
+  font-weight: 700;
+  color: #7dd3fc;
+  margin-right: 7px;
+}
+.step-math {
+  white-space: pre-wrap;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "PingFang SC", "Microsoft YaHei", monospace;
+  font-size: 12.8px;
+  line-height: 1.72;
+  color: #e2e8f0;
+  background: rgba(2, 6, 23, 0.45);
+  border: 1px solid rgba(148, 163, 184, 0.12);
+  border-radius: 9px;
+  padding: 9px 12px;
+  overflow-x: auto;
+}
