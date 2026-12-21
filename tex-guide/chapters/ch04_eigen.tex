@@ -96,6 +96,24 @@
 拼出 $Q=\dfrac{1}{3}\begin{bmatrix}1&2&2\\2&1&-2\\2&-2&1\end{bmatrix}$，$R=\begin{bmatrix}3&-3&3\\0&3&-3\\0&0&3\end{bmatrix}$。验算第 3 列：$3q_1-3q_2+3q_3=(1,-1,5)^\T=a_3$ $\checkmark$！
 \end{example}
 
+
+\subsection{QR 迭代法：一口气算出矩阵的全部特征值}
+\textbf{一句话规则}：把矩阵做 QR 分解 $A_0 = Q_0 R_0$，然后\textbf{把 $Q$ 和 $R$ 颠倒过来相乘}得 $A_1 = R_0 Q_0$（因为 $A_1 = Q_0^\T A_0 Q_0$，特征值完全不变！）。反复“分解 $\to$ 倒过来乘”，矩阵会越来越接近上三角，\textbf{主对角线直接收敛到全部特征值}！
+
+\begin{example}[2×2 矩阵演示 1 轮 QR 迭代]
+对 $A_0 = \begin{bmatrix}3&1\\1&0\end{bmatrix}$（真实特征值 $\frac{3\pm\sqrt{13}}{2} \approx 3.303,\; -0.303$）做 1 轮 QR 迭代：
+\begin{enumerate}
+  \item 第 1 列 $(3,1)^\T$ 长度 $\sqrt{10}$，单位化 $q_1 = \frac{1}{\sqrt{10}}(3,1)^\T$；第 2 列正交单位化得 $q_2 = \frac{1}{\sqrt{10}}(-1,3)^\T$。
+  得 $Q_0 = \frac{1}{\sqrt{10}}\begin{bmatrix}3&-1\\1&3\end{bmatrix}$，$R_0 = Q_0^\T A_0 = \frac{1}{\sqrt{10}}\begin{bmatrix}10&3\\0&-1\end{bmatrix}$。
+  \item \textbf{颠倒相乘}：
+  \[
+  A_1 = R_0 Q_0 = \frac{1}{10}\begin{bmatrix}10&3\\0&-1\end{bmatrix}\begin{bmatrix}3&-1\\1&3\end{bmatrix}
+  = \frac{1}{10}\begin{bmatrix}33&-1\\-1&-3\end{bmatrix} = \begin{bmatrix}3.3&-0.1\\-0.1&-0.3\end{bmatrix}.
+  \]
+\end{enumerate}
+仅 1 轮，左下角从 $1$ 暴跌到 $-0.1$，对角线 $(3.3,\; -0.3)$ 已非常逼近真实特征值 $(3.303,\; -0.303)$！
+\end{example}
+
 \subsection{幂法（求最大特征值）与反幂法（求最小特征值）}
 \textbf{一句话规则}：拿矩阵 $A$ 反复乘同一个向量，最大特征值 $\lambda_1$ 对应的分量长得最快；每步\textbf{除以最大分量 $m_k$}防止数字爆表，最后 $m_k$ 就是 $\lambda_1$，向量就是特征向量！
 
@@ -103,7 +121,7 @@
 \textbf{情形 1（标准幂法）}：$A=\begin{bmatrix}6&2&1\\2&3&1\\1&1&1\end{bmatrix}$，取初值 $x^{(0)}=(1,1,1)^\T$：
 \begin{itemize}
   \item $k=1$：$y^{(1)}=Ax^{(0)}=(9,6,3)^\T$，最大分量 $m_1=9$，除以 9 得 $x^{(1)}=(1,\; \frac{2}{3},\; \frac{1}{3})^\T$。
-  \item $k=2$：$y^{(2)}=Ax^{(1)}=(\frac{23}{3}, \frac{13}{3}, 2)^\T$，$m_2=\frac{23}{3}\approx 7.6667$，$x^{(2)}=(1,\; \frac{13}{23},\; \frac{6}{23})^\T$。
+  \item $k=2$：$y^{(2)}=Ax^{(1)}=\big(6+2(\frac{2}{3})+\frac{1}{3},\; 2+3(\frac{2}{3})+\frac{1}{3},\; 1+\frac{2}{3}+\frac{1}{3}\big)^\T = (\frac{23}{3}, \frac{13}{3}, 2)^\T$，$m_2=\frac{23}{3}\approx 7.6667$，$x^{(2)}=(1,\; \frac{13}{23},\; \frac{6}{23})^\T$。
   \item $k=3$：$y^{(3)}=Ax^{(2)}=(\frac{170}{23}, \frac{91}{23}, \frac{42}{23})^\T$，$m_3=\frac{170}{23}\approx 7.3913$，$x^{(3)}=(1,\; \frac{91}{170},\; \frac{42}{170})^\T$。
 \end{itemize}
 继续算到 $k=10$ 得 $\lambda_1 \approx 7.288011$，特征向量 $(1, 0.522902, 0.242193)^\T$。

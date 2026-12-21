@@ -93,7 +93,8 @@ x_3 = \frac{-4/13}{24/13} = -\frac{1}{6},\qquad
   \item 前代 $Ly=b$：$y_1=1$；$y_2 = 1 - 2(1) = -1$；$y_3 = -1 - 4(1) - 3(-1) = -2$。
   \item 回代 $Ux=y$：$2x_3=-2 \implies x_3=-1$；$x_2 = -1 - (-1) = 0$；$2x_1 = 1 - 0 - (-1) = 2 \implies x_1=1$。
 \end{itemize}
-解得 $x = (1, 0, -1)^\T$。
+解得 $x = (1, 0, -1)^\T$。\\
+\textbf{注意}：若分解中途出现对角元 $u_{kk}=0$，直接 LU 会除零失败，必须先换行（列主元 LU）。
 \end{example}
 
 \subsection{Cholesky（平方根法）分解：对称正定专属}
@@ -114,7 +115,8 @@ x_3 = \frac{-4/13}{24/13} = -\frac{1}{6},\qquad
   \item 前代 $Ly=b$：$2y_1=4\Rightarrow y_1=2$；$y_1+3y_2=14\Rightarrow y_2=4$；$-y_1+y_2+\sqrt{3}y_3=5\Rightarrow y_3=\sqrt{3}$。
   \item 回代 $L^\T x=y$：$\sqrt{3}x_3=\sqrt{3}\Rightarrow x_3=1$；$3x_2+x_3=4\Rightarrow x_2=1$；$2x_1+x_2-x_3=2\Rightarrow x_1=1$。
 \end{itemize}
-解得 $x=(1,1,1)^\T$。
+解得 $x=(1,1,1)^\T$。\\
+\textbf{注意}：若矩阵不对称或开根号里出现负数，说明非对称正定，不能用 Cholesky，改用列主元 Gauss。
 \end{example}
 
 \subsection{三对角方程组的追赶法}
@@ -142,7 +144,7 @@ x_3 = \frac{-4/13}{24/13} = -\frac{1}{6},\qquad
 \begin{itemize}
   \item \textbf{矩阵 1-范数 $\|A\|_1$}：每\textbf{列}绝对值加起来，取最大的那个数。
   \item \textbf{矩阵 $\infty$-范数 $\|A\|_\infty$}：每\textbf{行}绝对值加起来，取最大的那个数。
-  \item \textbf{矩阵 2-范数 $\|A\|_2$}：算 $A^\T A$ 的最大特征值，再开根号。
+  \item \textbf{矩阵 2-范数 $\|A\|_2$}：先算 $A^\T A$，求它的最大特征值再开根号（例如 $B=\begin{bmatrix}3&0\\0&-4\end{bmatrix}$，则 $B^\T B=\begin{bmatrix}9&0\\0&16\end{bmatrix}$，最大特征值 $16$，故 $\|B\|_2=\sqrt{16}=4$）。
   \item \textbf{条件数} $\operatorname{cond}(A) = \|A\|\cdot\|A^{-1}\|$：它越大，方程组越\textbf{病态}（右端改一点点，解就会偏很多）。
 \end{itemize}
 

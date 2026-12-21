@@ -26,6 +26,13 @@ c_{21}\text{（2行1列）} &= 3\times 5 + 4\times 7 = 43, & c_{22}\text{（2行
 \]
 \end{example}
 
+
+\textbf{补充（向量点乘与长度，后面每章都会用）}：对两个同维向量 $u=(1,2,2)^\T$ 与 $v=(2,-1,0)^\T$：
+\begin{itemize}
+  \item \textbf{点乘（内积）}：对应相乘再相加，记作 $(u,v)$ 或 $u^\T v = 1\times 2 + 2\times(-1) + 2\times 0 = 0$（点乘为 0 说明两向量互相垂直！）。
+  \item \textbf{向量长度（2-范数）}：平方和开根号，$\norm{u}_2 = \sqrt{1^2+2^2+2^2} = \sqrt{9} = 3$。
+\end{itemize}
+
 \subsection{三角方程组：从上往下（前代）与从下往上（回代）}
 \textbf{一句话规则}：矩阵左下角或右上角全是 0 时，方程组像剥洋葱一样，一次只解 1 个未知数，直接代入下一行。
 
@@ -81,7 +88,7 @@ c_{21}\text{（2行1列）} &= 3\times 5 + 4\times 7 = 43, & c_{22}\text{（2行
 \begin{example}[2 秒检验正交矩阵]
 检查 $Q=\begin{bmatrix}\frac{1}{\sqrt{2}} & -\frac{1}{\sqrt{2}}\\ \frac{1}{\sqrt{2}} & \frac{1}{\sqrt{2}}\end{bmatrix}$：
 \begin{itemize}
-  \item 第 1 列长度平方：$\left(\frac{1}{\sqrt{2}}\right)^2 + \left(\frac{1}{\sqrt{2}}\right)^2 = \frac{1}{2}+\frac{1}{2}=1$；第 2 列同理为 $1$。
+  \item 第 1 列长度平方：$\left(\frac{1}{\sqrt{2}}\right)^2 + \left(\frac{1}{\sqrt{2}}\right)^2 = \frac{1}{2}+\frac{1}{2}=1$；第 2 列长度平方：$\left(-\frac{1}{\sqrt{2}}\right)^2 + \left(\frac{1}{\sqrt{2}}\right)^2 = \frac{1}{2}+\frac{1}{2}=1$。
   \item 两列点乘：$\frac{1}{\sqrt{2}}\!\left(-\frac{1}{\sqrt{2}}\right) + \frac{1}{\sqrt{2}}\!\left(\frac{1}{\sqrt{2}}\right) = -\frac{1}{2}+\frac{1}{2}=0$。故 $Q$ 是正交矩阵。
 \end{itemize}
 \end{example}

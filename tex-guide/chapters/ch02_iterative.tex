@@ -6,7 +6,7 @@
 \textbf{一句话区别}：把每个方程的对角未知数留在左边、其余移到右边。
 \begin{itemize}
   \item \textbf{Jacobi}：一整轮右边\textbf{全用上一轮的旧值}。
-  \item \textbf{Gauss-Seidel（GS）}：刚算出的新 $x_1$ \textbf{立刻塞进下一行算 $x_2$}，以此类推，通常快一倍。
+  \item \textbf{Gauss-Seidel（GS）}：刚算出的新 $x_1$ \textbf{立刻塞进下一行算 $x_2$}，算 $x_3$ 时立刻代入刚算出的新 $x_1, x_2$，通常快一倍。
 \end{itemize}
 
 \begin{example}[同题手算 2 轮，一眼看懂两法区别]
@@ -121,32 +121,32 @@ x_i^{\text{新}} = (1-\omega)x_i^{\text{旧}} + \omega \cdot x_i^{\text{GS算出
 \end{example}
 
 \subsection{共轭梯度法（CG）：对称正定阵 \texorpdfstring{$n$}{n} 步必出精确解}
-不讲几何理论，直接记 5 行固定套路（初值 $x^{(0)}$，初始残差 $r^{(0)} = b - Ax^{(0)}$，初始方向 $p^{(0)} = r^{(0)}$）：
+不讲几何理论，用 $(u, v)$ 表示两向量点乘（对应相乘再相加），直接按 5 行固定套路算（初值 $x_0$，初始残差 $r_0 = b - Ax_0$，初始方向 $p_0 = r_0$）：
 \[
-\alpha_k = \frac{r^{(k)\T} r^{(k)}}{p^{(k)\T} Ap^{(k)}},\quad
-x^{(k+1)} = x^{(k)} + \alpha_k p^{(k)},\quad
-r^{(k+1)} = r^{(k)} - \alpha_k Ap^{(k)},
+\alpha_k = \frac{(r_k, r_k)}{(p_k, Ap_k)},\quad
+x_{k+1} = x_k + \alpha_k p_k,\quad
+r_{k+1} = r_k - \alpha_k Ap_k,
 \]
 \[
-\beta_k = \frac{r^{(k+1)\T} r^{(k+1)}}{r^{(k)\T} r^{(k)}},\quad
-p^{(k+1)} = r^{(k+1)} + \beta_k p^{(k)}.
+\beta_k = \frac{(r_{k+1}, r_{k+1})}{(r_k, r_k)},\quad
+p_{k+1} = r_{k+1} + \beta_k p_k.
 \]
-\textbf{2 秒防错自检}：每步新旧残差点乘必为 0（$r^{(k+1)\T} r^{(k)} = 0$）。
+\textbf{2 秒防错自检}：每步新旧残差点乘必为 0，即 $(r_{k+1}, r_k) = 0$。
 
 \begin{example}[CG 两步精确解 2×2 方程组]
 解 $A=\begin{bmatrix}6&3\\3&2\end{bmatrix}$，$b=\begin{bmatrix}0\\-1\end{bmatrix}$，初值 $x^{(0)}=(0,0)^\T$。
 
 \begin{itemize}
-  \item \textbf{准备}：对称且 $\Delta_1=6>0,\;\Delta_2=12-9=3>0$（正定）。$r^{(0)}=p^{(0)}=(0,-1)^\T$，$r^{(0)\T}r^{(0)}=1$。
+  \item \textbf{准备}：对称且 $\Delta_1=6>0,\;\Delta_2=12-9=3>0$（正定）。$r^{(0)}=p^{(0)}=(0,-1)^\T$，$(r_0, r_0)=1$。
   \item \textbf{第 1 步（$k=0$）}：
-  $Ap^{(0)} = (-3,-2)^\T$，$p^{(0)\T}Ap^{(0)} = 0(-3)+(-1)(-2) = 2 \implies \alpha_0 = \frac{1}{2}$。
+  $Ap^{(0)} = (-3,-2)^\T$，$(p_0, Ap_0) = 0(-3)+(-1)(-2) = 2 \implies \alpha_0 = \frac{1}{2}$。
   \[
   x^{(1)} = \begin{bmatrix}0\\0\end{bmatrix}+\frac{1}{2}\begin{bmatrix}0\\-1\end{bmatrix}=\begin{bmatrix}0\\-1/2\end{bmatrix},\quad
   r^{(1)} = \begin{bmatrix}0\\-1\end{bmatrix}-\frac{1}{2}\begin{bmatrix}-3\\-2\end{bmatrix}=\begin{bmatrix}3/2\\0\end{bmatrix}.
   \]
-  自检：$r^{(1)\T}r^{(0)} = 0$ $\checkmark$。算 $\beta_0 = \frac{(3/2)^2}{1} = \frac{9}{4}$，新方向 $p^{(1)} = \begin{bmatrix}3/2\\0\end{bmatrix}+\frac{9}{4}\begin{bmatrix}0\\-1\end{bmatrix}=\begin{bmatrix}3/2\\-9/4\end{bmatrix}$。
+  自检：$(r_1, r_0) = 0$ $\checkmark$。算 $\beta_0 = \frac{(3/2)^2}{1} = \frac{9}{4}$，新方向 $p^{(1)} = \begin{bmatrix}3/2\\0\end{bmatrix}+\frac{9}{4}\begin{bmatrix}0\\-1\end{bmatrix}=\begin{bmatrix}3/2\\-9/4\end{bmatrix}$。
   \item \textbf{第 2 步（$k=1$）}：
-  $Ap^{(1)} = \begin{bmatrix}9-27/4\\9/2-9/2\end{bmatrix}=\begin{bmatrix}9/4\\0\end{bmatrix}$，$p^{(1)\T}Ap^{(1)} = \frac{3}{2}\cdot\frac{9}{4} = \frac{27}{8} \implies \alpha_1 = \frac{9/4}{27/8} = \frac{2}{3}$。
+  $Ap^{(1)} = \begin{bmatrix}9-27/4\\9/2-9/2\end{bmatrix}=\begin{bmatrix}9/4\\0\end{bmatrix}$，$(p_1, Ap_1) = \frac{3}{2}\cdot\frac{9}{4} = \frac{27}{8} \implies \alpha_1 = \frac{9/4}{27/8} = \frac{2}{3}$。
   \[
   x^{(2)} = \begin{bmatrix}0\\-1/2\end{bmatrix}+\frac{2}{3}\begin{bmatrix}3/2\\-9/4\end{bmatrix}=\begin{bmatrix}1\\-2\end{bmatrix},\quad
   r^{(2)} = \begin{bmatrix}3/2\\0\end{bmatrix}-\frac{2}{3}\begin{bmatrix}9/4\\0\end{bmatrix}=\begin{bmatrix}0\\0\end{bmatrix}.
