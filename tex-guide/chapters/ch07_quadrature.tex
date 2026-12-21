@@ -36,7 +36,23 @@
 \end{enumerate}
 \end{example}
 
-\subsection{复合梯形 vs 复合 Simpson（切多少份才够准？）}
+\subsection{复合梯形 vs 复合 Simpson（怎么手算 + 切多少份才够准？）}
+把区间 $[a,b]$ 等分成 $N$ 小段（节点 $x_0, x_1, \dots, x_N$，步长 $h=(b-a)/N$），直接按权重加起来：
+\begin{itemize}
+  \item \textbf{复合梯形}（权重口诀 $1,\; 2, 2, \dots, 2,\; 1$）：$T_N = \dfrac{h}{2}\big[f(x_0) + 2\sum_{k=1}^{N-1}f(x_k) + f(x_N)\big]$。
+  \item \textbf{复合 Simpson}（$N$ 须为偶数，权重口诀 $1,\; 4, 2, 4, \dots, 4,\; 1$）：
+  $S_N = \dfrac{h}{3}\big[f(x_0) + 4f(x_1) + 2f(x_2) + 4f(x_3) + \dots + 4f(x_{N-1}) + f(x_N)\big]$。
+\end{itemize}
+
+\begin{example}[{手算对比：用同一组 5 个点算 $\int_0^1 \frac{1}{1+x}\,\mathrm{d}x$（精确值 $\ln 2 \approx 0.693147$）}]
+分成 $N=4$ 段（$h=0.25$），先算 5 个点的值：$f(0)=1,\; f(0.25)=0.8,\; f(0.5)\approx 0.666667,\; f(0.75)\approx 0.571429,\; f(1)=0.5$。
+\begin{itemize}
+  \item \textbf{复合梯形}：$T_4 = \dfrac{0.25}{2}\big[1 + 2(0.8 + 0.666667 + 0.571429) + 0.5\big] = \mathbf{0.697024}$（误差 $3.9\times 10^{-3}$）。
+  \item \textbf{复合 Simpson}：$S_4 = \dfrac{0.25}{3}\big[1 + 4(0.8) + 2(0.666667) + 4(0.571429) + 0.5\big] = \mathbf{0.693254}$（误差仅 $1.1\times 10^{-4}$，同样 5 个点精度高 36 倍！）。
+\end{itemize}
+\end{example}
+
+\textbf{反推要切多少份（误差界公式）}：
 把区间 $[a,b]$ 等分成 $n$ 份（每份宽 $h=(b-a)/n$）：
 \begin{align*}
 \text{复合梯形误差} &\le \frac{b-a}{12}h^2 M_2\quad (M_2=\max|f''|),\\
@@ -117,7 +133,7 @@ $j$ & 份数 & $T(j,0)$ 梯形 & $T(j,1)$ ($\div 3$) & $T(j,2)$ ($\div 15$) & $T
     \item $x_1 = \frac{1+0.577350}{2} = 0.788675 \implies f(x_1) = 0.788675^2 \cdot e^{0.788675} = 1.368717$。
   \end{itemize}
   \item \textbf{取平均}：$I \approx \dfrac{1}{2}(0.055167 + 1.368717) = \mathbf{0.711942}$。\\
-  对比精确值 $e - 2 \approx 0.718282$：只算 2 个点，相对误差仅 $0.88\%$！
+  对比精确值 $e - 2 \approx 0.718282$：只算 2 个点，相对误差仅 $0.88\%$！（\textbf{附：3 点 Gauss-Legendre} 标准节点 $t=0,\; \pm\sqrt{3/5}$，权重依次为 $\frac{8}{9},\; \frac{5}{9},\; \frac{5}{9}$，对 5 次多项式全精确！）
 \end{enumerate}
 \end{example}
 

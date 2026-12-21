@@ -71,3 +71,15 @@ $x_n$ & 精确解 & 显式 Euler & 改进 Euler & 隐式梯形 & 经典 RK4 \\
 \end{tabular}
 \end{center}
 \end{example}
+
+\subsection{防坑必看：步长 \texorpdfstring{$h$}{h} 选太大，显式法会直接算爆！（数值稳定性）}
+\textbf{一句话直觉}：显式方法步长太大时会来回剧烈震荡并爆炸；隐式方法每步多解一个方程，但步长再大也不会爆。
+
+\begin{example}[同题 $y' = -10y,\; y(0)=1$（真解 $e^{-10x}\to 0$）：取大步长 $h=0.3$]
+\begin{itemize}
+  \item \textbf{显式 Euler（彻底算爆！）}：$y_{n+1} = y_n + h(-10y_n) = (1 - 10h)y_n$。\\
+  取 $h=0.3$ 时 $y_{n+1} = -2y_n \implies 1,\; -2,\; 4,\; -8,\; 16,\; \dots$ 越算越大！（必须满足 $|1-10h|<1$，即 $h < 0.2$ 才稳定。）
+  \item \textbf{隐式梯形法（稳如泰山！）}：$y_{n+1} = y_n + \frac{h}{2}(-10y_n - 10y_{n+1}) \implies y_{n+1} = \dfrac{1-5h}{1+5h}y_n$。\\
+  同样取 $h=0.3$ 时 $y_{n+1} = \dfrac{-0.5}{2.5}y_n = -0.2y_n \implies 1,\; -0.2,\; 0.04,\; -0.008,\; \dots$ 稳稳衰减到 $0$！而且对\textbf{任意 $h>0$} 都有 $\left|\frac{1-5h}{1+5h}\right|<1$，永不爆炸。
+\end{itemize}
+\end{example}
