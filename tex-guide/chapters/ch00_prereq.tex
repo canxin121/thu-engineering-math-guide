@@ -1,97 +1,102 @@
-\section{线性代数前置基础}
+\section{线性代数前置基础（大一零基础够用版）}
 
-本章仅覆盖数值方法必须用到的 5 个线代工具：矩阵乘法、三角方程求解、特征值与谱半径、正交矩阵、对称正定矩阵。
+学数值方法只需会 5 件事：矩阵怎么乘、三角方程怎么解、特征值怎么算、正交矩阵是什么、对称正定怎么判。下面全部直接用具体数字演示。
 
 \subsection{矩阵乘法与转置}
-设 $A=(a_{ij})_{m\times p}$，$B=(b_{ij})_{p\times n}$，乘积 $C=AB$ 为 $m\times n$ 矩阵，第 $(i,j)$ 个元素为 $A$ 的第 $i$ 行与 $B$ 的第 $j$ 列对应相乘再相加：
-\[
-c_{ij} = \sum_{k=1}^{p} a_{ik} b_{kj}.
-\]
-\textbf{转置} $A^\T$ 将矩阵的行与列互换，满足 $(AB)^\T = B^\T A^\T$（顺序颠倒）。
+\textbf{一句话规则}：左边挑第 $i$ 行，右边挑第 $j$ 列，对应位置的数相乘再相加，就是结果第 $(i,j)$ 格的数。\\
+\textbf{转置} $A^\T$ 就是把矩阵沿主对角线翻个身（行变列、列变行）。
 
-\begin{example}[矩阵乘法逐格展开]
-计算 $C = AB$，其中 $A=\begin{bmatrix}1&2\\3&4\end{bmatrix}$，$B=\begin{bmatrix}5&6\\7&8\end{bmatrix}$。
-
+\begin{example}[情形 1：矩阵乘矩阵；情形 2：矩阵乘列向量]
+\textbf{情形 1（2×2 乘 2×2）}：算 $C = \begin{bmatrix}1&2\\3&4\end{bmatrix}\begin{bmatrix}5&6\\7&8\end{bmatrix}$。
 \begin{align*}
-c_{11} &= 1\times 5 + 2\times 7 = 5 + 14 = 19, & c_{12} &= 1\times 6 + 2\times 8 = 6 + 16 = 22,\\
-c_{21} &= 3\times 5 + 4\times 7 = 15 + 28 = 43, & c_{22} &= 3\times 6 + 4\times 8 = 18 + 32 = 50.
+c_{11}\text{（1行1列）} &= 1\times 5 + 2\times 7 = 19, & c_{12}\text{（1行2列）} &= 1\times 6 + 2\times 8 = 22,\\
+c_{21}\text{（2行1列）} &= 3\times 5 + 4\times 7 = 43, & c_{22}\text{（2行2列）} &= 3\times 6 + 4\times 8 = 50.
 \end{align*}
-故 $C=\begin{bmatrix}19&22\\43&50\end{bmatrix}$。注意一般 $AB \neq BA$。
+得 $C=\begin{bmatrix}19&22\\43&50\end{bmatrix}$。\textbf{注意}：交换顺序 $BA \neq AB$。
+
+\textbf{情形 2（矩阵乘列向量，迭代法天天用）}：算 $\begin{bmatrix}6&2&1\\2&3&1\\1&1&1\end{bmatrix}\begin{bmatrix}1\\2\\3\end{bmatrix}$。
+\[
+\begin{bmatrix}
+6\times 1 + 2\times 2 + 1\times 3\\
+2\times 1 + 3\times 2 + 1\times 3\\
+1\times 1 + 1\times 2 + 1\times 3
+\end{bmatrix}
+= \begin{bmatrix}6+4+3\\2+6+3\\1+2+3\end{bmatrix}
+= \begin{bmatrix}13\\11\\6\end{bmatrix}.
+\]
 \end{example}
 
-\subsection{三角线性方程组：前代法与回代法}
-直接法的最终目的都是把一般方程组 $Ax=b$ 拆成下三角 $Ly=b$（从上往下算，称\textbf{前代}）和上三角 $Ux=y$（从下往上算，称\textbf{回代}）。
+\subsection{三角方程组：从上往下（前代）与从下往上（回代）}
+\textbf{一句话规则}：矩阵左下角或右上角全是 0 时，方程组像剥洋葱一样，一次只解 1 个未知数，直接代入下一行。
 
-\begin{example}[前代 + 回代]
+\begin{example}[先前代解下三角，再回代解上三角]
 已知 $L=\begin{bmatrix}1&0&0\\2&1&0\\-1&3&1\end{bmatrix}$，$U=\begin{bmatrix}2&1&-1\\0&3&2\\0&0&4\end{bmatrix}$，$b=\begin{bmatrix}2\\10\\9\end{bmatrix}$，解 $LUx=b$。
 
-\textbf{第一步（前代解 $Ly=b$）}：
+拆成两步：先令 $y = Ux$，解 $Ly = b$；再解 $Ux = y$。
+
+\textbf{第一步（前代，从第 1 行往下算 $y$）}：
 \begin{align*}
-y_1 &= 2,\\
-2y_1 + y_2 &= 10 \implies y_2 = 10 - 2\times 2 = 6,\\
--y_1 + 3y_2 + y_3 &= 9 \implies y_3 = 9 + 2 - 3\times 6 = -7.
+\text{第1行：}\quad & y_1 = 2,\\
+\text{第2行：}\quad & 2y_1 + y_2 = 10 \implies y_2 = 10 - 2\times 2 = 6,\\
+\text{第3行：}\quad & -y_1 + 3y_2 + y_3 = 9 \implies y_3 = 9 + 2 - 3\times 6 = -7.
 \end{align*}
-\textbf{第二步（回代解 $Ux=y$）}：
+\textbf{第二步（回代，从第 3 行往上算 $x$）}：
 \begin{align*}
-4x_3 &= -7 \implies x_3 = -\frac{7}{4},\\
-3x_2 + 2x_3 &= 6 \implies 3x_2 = 6 - 2\left(-\frac{7}{4}\right) = \frac{19}{2} \implies x_2 = \frac{19}{6},\\
-2x_1 + x_2 - x_3 &= 2 \implies 2x_1 = 2 - \frac{19}{6} + \left(-\frac{7}{4}\right) = \frac{24-38-21}{12} = -\frac{35}{12} \implies x_1 = -\frac{35}{24}.
+\text{第3行：}\quad & 4x_3 = -7 \implies x_3 = -\frac{7}{4},\\
+\text{第2行：}\quad & 3x_2 + 2\left(-\frac{7}{4}\right) = 6 \implies 3x_2 = 6 + \frac{7}{2} = \frac{19}{2} \implies x_2 = \frac{19}{6},\\
+\text{第1行：}\quad & 2x_1 + \frac{19}{6} - \left(-\frac{7}{4}\right) = 2 \implies 2x_1 = \frac{24-38-21}{12} = -\frac{35}{12} \implies x_1 = -\frac{35}{24}.
 \end{align*}
 \end{example}
 
-\subsection{特征值、特征向量与谱半径}
-\begin{formula}[特征值与谱半径]
-若存在数 $\lambda$ 和非零向量 $x$ 满足 $Ax=\lambda x$，则 $\lambda$ 为特征值，$x$ 为特征向量。求解步骤：
-\begin{enumerate}
-  \item 解特征方程 $\det(\lambda I - A) = 0$ 得全部特征值 $\lambda_1,\dots,\lambda_n$（允许复数）。
-  \item \textbf{谱半径}定义为所有特征值模的最大值：$\rho(A) = \max_{1\le i\le n} |\lambda_i|$。
-  \item 对复数 $\lambda = \alpha + \beta i$，其模为 $|\lambda| = \sqrt{\alpha^2 + \beta^2}$。
-\end{enumerate}
-\textbf{两个速查性质}：$\sum \lambda_i = \operatorname{tr}(A) = \sum a_{ii}$（迹）；$\prod \lambda_i = \det(A)$；三角阵的特征值直接等于主对角元。
-\end{formula}
+\subsection{特征值与谱半径（实根、复根、三角阵三种情形）}
+\textbf{一句话规则}：算 $\det(\lambda I - A) = 0$（把 $A$ 主对角线写成 $\lambda - a_{ii}$，其余变号，求行列式为 0 的根），所有根就是\textbf{特征值}；其中\textbf{绝对值（模长）最大的那个}叫\textbf{谱半径} $\rho(A)$。
 
-\begin{example}[求特征值、特征向量与谱半径]
-求 $A=\begin{bmatrix}4&1\\2&3\end{bmatrix}$ 的特征值、特征向量与 $\rho(A)$。
+\textbf{两个速查技巧}：所有特征值相加 $=$ 主对角线之和；所有特征值相乘 $= \det(A)$。
 
-\begin{enumerate}
-  \item 特征方程：
-  \[
-  \det(\lambda I - A) = \begin{vmatrix}\lambda-4 & -1\\ -2 & \lambda-3\end{vmatrix} = (\lambda-4)(\lambda-3)-2 = \lambda^2-7\lambda+10 = (\lambda-5)(\lambda-2)=0.
-  \]
-  解得 $\lambda_1 = 5$，$\lambda_2 = 2$。验算：$\lambda_1+\lambda_2 = 7 = 4+3$，$\lambda_1\lambda_2 = 10 = 12-2$。
-  \item 谱半径：$\rho(A) = \max(|5|,|2|) = 5$。
-  \item 对应特征向量：
-  \begin{itemize}
-    \item $\lambda_1=5$：$(5I-A)x=\begin{bmatrix}1&-1\\-2&2\end{bmatrix}\begin{bmatrix}x_1\\x_2\end{bmatrix}=0 \implies x_1=x_2$，取 $v_1=(1,1)^\T$。
-    \item $\lambda_2=2$：$(2I-A)x=\begin{bmatrix}-2&-1\\-2&-1\end{bmatrix}\begin{bmatrix}x_1\\x_2\end{bmatrix}=0 \implies x_2=-2x_1$，取 $v_2=(1,-2)^\T$。
-  \end{itemize}
-\end{enumerate}
+\begin{example}[覆盖 3 种常见情形]
+\textbf{情形 1（实特征值）}：$A=\begin{bmatrix}4&1\\2&3\end{bmatrix}$。
+\[
+\begin{vmatrix}\lambda-4 & -1\\ -2 & \lambda-3\end{vmatrix}
+= (\lambda-4)(\lambda-3) - (-1)(-2) = \lambda^2 - 7\lambda + 10 = (\lambda-5)(\lambda-2) = 0.
+\]
+特征值 $\lambda_1=5,\;\lambda_2=2$（检查：$5+2=7=4+3$）。谱半径 $\rho(A) = \max(|5|,|2|) = 5$。
+
+\textbf{情形 2（复特征值，迭代法常遇到！）}：$B=\begin{bmatrix}0&-2\\2&1\end{bmatrix}$。
+\[
+\begin{vmatrix}\lambda & 2\\ -2 & \lambda-1\end{vmatrix} = \lambda(\lambda-1) + 4 = \lambda^2 - \lambda + 4 = 0
+\implies \lambda = \frac{1 \pm \sqrt{1-16}}{2} = \frac{1}{2} \pm \frac{\sqrt{15}}{2}i.
+\]
+复数 $a + bi$ 的模长是 $\sqrt{a^2+b^2}$：
+\[
+|\lambda| = \sqrt{\left(\frac{1}{2}\right)^2 + \left(\frac{\sqrt{15}}{2}\right)^2} = \sqrt{\frac{1+15}{4}} = \sqrt{4} = 2 \implies \rho(B) = 2.
+\]
+
+\textbf{情形 3（上/下三角阵，不用算！）}：$T=\begin{bmatrix}0&-2&5\\0&3&-1\\0&0&-4\end{bmatrix}$ 的特征值直接读主对角线：$0, 3, -4$，谱半径 $\rho(T) = \max(0, 3, 4) = 4$。
 \end{example}
 
 \subsection{正交矩阵}
-实方阵 $Q$ 满足 $Q^\T Q = I$（即 $Q^{-1} = Q^\T$）时称为\textbf{正交矩阵}。
-等价判定：$Q$ 的各列（或各行）长度为 $1$，且任意两列（或两行）内积为 $0$。
+\textbf{一句话规则}：矩阵 $Q$ 的\textbf{每一列长度都是 1}，且\textbf{任意两列点乘为 0（互相垂直）}，就是正交矩阵。\\
+\textbf{最大好处}：求逆不用算，直接转置 $Q^{-1} = Q^\T$；乘在向量上不改变长度，计算不放大误差。
 
-\textbf{核心优势}：正交变换不改变向量长度（$\norm{Qx}_2 = \norm{x}_2$），数值计算中不放大舍入误差，且求逆只需转置。
+\begin{example}[2 秒检验正交矩阵]
+检查 $Q=\begin{bmatrix}\frac{1}{\sqrt{2}} & -\frac{1}{\sqrt{2}}\\ \frac{1}{\sqrt{2}} & \frac{1}{\sqrt{2}}\end{bmatrix}$：
+\begin{itemize}
+  \item 第 1 列长度平方：$\left(\frac{1}{\sqrt{2}}\right)^2 + \left(\frac{1}{\sqrt{2}}\right)^2 = \frac{1}{2}+\frac{1}{2}=1$；第 2 列同理为 $1$。
+  \item 两列点乘：$\frac{1}{\sqrt{2}}\!\left(-\frac{1}{\sqrt{2}}\right) + \frac{1}{\sqrt{2}}\!\left(\frac{1}{\sqrt{2}}\right) = -\frac{1}{2}+\frac{1}{2}=0$。故 $Q$ 是正交矩阵。
+\end{itemize}
+\end{example}
 
-\subsection{对称正定矩阵（SPD）}
-实方阵 $A$ 满足 $A^\T = A$（对称），且对任意非零向量 $x$ 有 $x^\T A x > 0$（正定），称为\textbf{对称正定矩阵}。
+\subsection{对称正定矩阵（正例 + 反例）}
+\textbf{一句话判别法}：先看矩阵是否沿主对角线\textbf{左右对称}；再从左上角依次切出 $1\times 1, 2\times 2, \dots, n\times n$ 的小方块算行列式，\textbf{只要全部严格大于 0}，就是对称正定矩阵（可以用平方根分解和共轭梯度法）。
 
-\begin{formula}[Sylvester 顺序主子式判别法（手算最常用）]
-对称阵 $A$ 正定 $\iff$ 其全部 $n$ 个顺序主子式 $\Delta_1, \Delta_2, \dots, \Delta_n$ 均严格大于 $0$（$\Delta_k$ 为 $A$ 左上角 $k\times k$ 子阵的行列式）。
-\end{formula}
+\begin{example}[正例 vs 反例]
+\textbf{正例}：$A=\begin{bmatrix}4&2&0\\2&5&2\\0&2&5\end{bmatrix}$ 明显对称。依次算左上角小行列式：
+\begin{align*}
+1\times 1 &: 4 > 0,\\
+2\times 2 &: \begin{vmatrix}4&2\\2&5\end{vmatrix} = 20 - 4 = 16 > 0,\\
+3\times 3 &: 4\begin{vmatrix}5&2\\2&5\end{vmatrix} - 2\begin{vmatrix}2&2\\0&5\end{vmatrix} = 4(21) - 2(10) = 64 > 0.
+\end{align*}
+全大于 $0 \implies$ \textbf{对称正定}。
 
-\begin{example}[判别对称正定]
-判别 $A=\begin{bmatrix}4&2&0\\2&5&2\\0&2&5\end{bmatrix}$ 是否对称正定。
-
-\begin{enumerate}
-  \item 对称性：$A^\T = A$ 成立。
-  \item 算顺序主子式：
-  \begin{align*}
-  \Delta_1 &= 4 > 0,\\
-  \Delta_2 &= \begin{vmatrix}4&2\\2&5\end{vmatrix} = 4\times 5 - 2\times 2 = 16 > 0,\\
-  \Delta_3 &= 4\begin{vmatrix}5&2\\2&5\end{vmatrix} - 2\begin{vmatrix}2&2\\0&5\end{vmatrix} = 4(25-4) - 2(10-0) = 84 - 20 = 64 > 0.
-  \end{align*}
-  三者全大于 $0$，故 $A$ 对称正定（可用 Cholesky 分解与共轭梯度法）。
-\end{enumerate}
+\textbf{反例}：$B=\begin{bmatrix}2&3\\3&4\end{bmatrix}$ 虽然对称，但 $1\times 1$ 为 $2>0$，$2\times 2$ 为 $2\times 4 - 3\times 3 = -1 < 0 \implies$ \textbf{不是正定矩阵}。
 \end{example}

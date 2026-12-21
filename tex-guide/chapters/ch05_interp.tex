@@ -1,118 +1,116 @@
 \section{插值法与三次样条}
 
-已知 $n+1$ 个互异节点 $(x_0,y_0),\dots,(x_n,y_n)$，存在\textbf{唯一}次数不超过 $n$ 的多项式 $P_n(x)$ 穿过所有节点。Lagrange 与 Newton 只是同一多项式的不同写法。
+给 $n+1$ 个点，找一条光滑曲线\textbf{精确穿过每个点}。经过 $n+1$ 个点的 $n$ 次多项式\textbf{唯一}，Lagrange 和 Newton 只是写它的两种不同方式。
 
-\subsection{Lagrange 插值与总误差界}
-\begin{formula}[Lagrange 公式与双误差界]
-\[
-L_n(x) = \sum_{k=0}^{n} y_k l_k(x),\qquad l_k(x) = \prod_{\substack{j=0\\j\neq k}}^{n} \frac{x - x_j}{x_k - x_j}.
-\]
+\subsection{Lagrange 插值与总误差界（一次 vs 二次对比）}
+\textbf{一句话规则}：给每个点 $x_k$ 造一个“开关函数” $l_k(x)$——在自己点 $x_k$ 处等于 $1$，在其它所有点处等于 $0$；然后把 $y_k l_k(x)$ 全加起来！
+
+\begin{example}[一次（2 点）vs 二次（3 点）插值 + 截断与舍入双误差界]
+已知表值 $e^{0.82}=2.270500$，$e^{0.83}=2.293319$，$e^{0.84}=2.316367$（6 位小数，单点舍入误差 $\varepsilon=0.5\times 10^{-6}$），估算 $e^{0.826}$ 并算总误差界。
+
+\textbf{情形 1：一次插值 $L_1$（挑离 $0.826$ 最近的左右两点 $0.82, 0.83$）}：
 \begin{itemize}
-  \item \textbf{截断误差}：$R_n(x) = \dfrac{f^{(n+1)}(\xi)}{(n+1)!}\prod_{k=0}^{n}(x-x_k)$。
-  \item \textbf{舍入传播误差}（设各表值 $y_k$ 误差 $\le \varepsilon$）：$|\delta L_n(x)| \le \varepsilon \sum_{k=0}^{n}|l_k(x)|$。
-  \item \textbf{总误差界} $= |R_n(x)| + |\delta L_n(x)|$。
+  \item $l_0(0.826) = \dfrac{0.826-0.83}{0.82-0.83} = 0.4$，$l_1(0.826) = \dfrac{0.826-0.82}{0.83-0.82} = 0.6$（检查 $0.4+0.6=1$ $\checkmark$）。
+  \item $L_1(0.826) = 0.4(2.270500) + 0.6(2.293319) = \mathbf{2.2841914}$。
+  \item 总误差界 $=$ 截断误差 $+$ 舍入误差：
+  \[
+  \underbrace{\frac{e^{0.83}}{2!}|(0.826-0.82)(0.826-0.83)|}_{2.7520\times 10^{-5}} + \underbrace{(|0.4|+|0.6|)\times 0.5\times 10^{-6}}_{0.0500\times 10^{-5}} = 2.8020\times 10^{-5}.
+  \]
 \end{itemize}
-\end{formula}
 
-\begin{example}[二次 Lagrange 插值与总误差界]
-已知 $e^{0.82}=2.270500$，$e^{0.83}=2.293319$，$e^{0.84}=2.316367$（舍入误差 $\varepsilon=0.5\times 10^{-6}$），求 $L_2(0.826)$ 及总误差界。
-
-\begin{enumerate}
-  \item 算 3 个基函数值（验证 $\sum l_k = 1$）：
-  \begin{align*}
-  l_0(0.826) &= \frac{(-0.004)(-0.014)}{(-0.01)(-0.02)} = +0.28,\\
-  l_1(0.826) &= \frac{(0.006)(-0.014)}{(0.01)(-0.01)} = +0.84,\\
-  l_2(0.826) &= \frac{(0.006)(-0.004)}{(0.02)(0.01)} = -0.12.
-  \end{align*}
-  \item 算插值：$L_2(0.826) = 0.28(2.270500) + 0.84(2.293319) - 0.12(2.316367) = 2.28416392$。
-  \item 算总误差界（在 $[0.82, 0.84]$ 上 $\max |f'''(x)| = e^{0.84}\approx 2.316367$）：
-  \begin{align*}
-  |R_2| &\le \frac{2.316367}{6}(0.006\times 0.004\times 0.014) = 1.2972\times 10^{-7},\\
-  |\delta L_2| &\le (0.28 + 0.84 + 0.12)\times 0.5\times 10^{-6} = 6.2000\times 10^{-7}.
-  \end{align*}
-  总误差界 $= 1.2972\times 10^{-7} + 6.2000\times 10^{-7} = 7.4972\times 10^{-7}$。
-\end{enumerate}
+\textbf{情形 2：二次插值 $L_2$（3 个点全用上，精度飙升！）}：
+\begin{itemize}
+  \item $l_0 = \dfrac{(-0.004)(-0.014)}{(-0.01)(-0.02)} = +0.28$；$l_1 = \dfrac{(0.006)(-0.014)}{(0.01)(-0.01)} = +0.84$；$l_2 = \dfrac{(0.006)(-0.004)}{(0.02)(0.01)} = -0.12$（和为 $1$ $\checkmark$）。
+  \item $L_2(0.826) = 0.28(2.270500) + 0.84(2.293319) - 0.12(2.316367) = \mathbf{2.28416392}$。
+  \item 总误差界：
+  \[
+  \underbrace{\frac{e^{0.84}}{3!}(0.006\times 0.004\times 0.014)}_{1.2972\times 10^{-7}} + \underbrace{(0.28+0.84+0.12)\times 0.5\times 10^{-6}}_{6.2000\times 10^{-7}} = 7.4972\times 10^{-7}.
+  \]
+\end{itemize}
 \end{example}
 
-\subsection{差商表与 Newton 插值}
-\textbf{优势}：新增节点只需在表底补一行，无需重算前面结果；且节点无需按大小排序。
-\[
-f[x_i, \dots, x_{i+k}] = \frac{f[x_{i+1},\dots,x_{i+k}] - f[x_i,\dots,x_{i+k-1}]}{x_{i+k} - x_i}\quad (\text{注意分母跨 }k\text{ 步！}).
-\]
-\begin{example}[列差商表构造三次 Newton 多项式]
-求过点 $(1,3), (\frac{3}{2},\frac{13}{4}), (0,3), (2,\frac{5}{3})$ 的三次多项式 $N_3(x)$。
+\subsection{差商表与 Newton 插值（节点乱序也能算！）}
+\textbf{一句话规则}：逐列算“右边两数之差 $\div$ 最底下和最上面对应的 $x$ 之差”，最后沿表的\textbf{最上斜边}抄系数。
 
+\begin{example}[乱序节点列差商表 + 4 点验算]
+过点 $(1,3), (\frac{3}{2},\frac{13}{4}), (0,3), (2,\frac{5}{3})$ 求三次插值多项式 $N_3(x)$。
 \begin{center}
 \begin{tabular}{cccccc}
 \toprule
-$i$ & $x_i$ & $y_i$ & 一阶差商 & 二阶差商 & 三阶差商 \\
+$i$ & $x_i$ & $y_i$ & 一阶差商 & 二阶差商（分母跨 2 步） & 三阶差商（分母跨 3 步） \\
 \midrule
-0 & $1$ & $3$ & & & \\
+0 & $1$ & $\mathbf{3}$ & & & \\
 1 & $3/2$ & $13/4$ & $\frac{13/4-3}{3/2-1}=\mathbf{\frac{1}{2}}$ & & \\
-2 & $0$ & $3$ & $\frac{3-13/4}{0-3/2}=\frac{1}{6}$ & $\frac{1/6-1/2}{0-1}=\mathbf{\frac{1}{3}}$ & \\
-3 & $2$ & $5/3$ & $\frac{5/3-3}{2-0}=-\frac{2}{3}$ & $\frac{-2/3-1/6}{2-3/2}=-\frac{5}{3}$ & $\frac{-5/3-1/3}{2-1}=\mathbf{-2}$ \\
+2 & $0$ & $3$ & $\frac{3-13/4}{0-3/2}=\frac{1}{6}$ & $\frac{1/6-1/2}{\mathbf{0-1}}=\mathbf{\frac{1}{3}}$ & \\
+3 & $2$ & $5/3$ & $\frac{5/3-3}{2-0}=-\frac{2}{3}$ & $\frac{-2/3-1/6}{\mathbf{2-3/2}}=-\frac{5}{3}$ & $\frac{-5/3-1/3}{\mathbf{2-1}}=\mathbf{-2}$ \\
 \bottomrule
 \end{tabular}
 \end{center}
-读取表最上斜边系数 $(3,\; \frac{1}{2},\; \frac{1}{3},\; -2)$ 直接写出：
+沿加粗斜边写出：
 \[
 N_3(x) = 3 + \frac{1}{2}(x-1) + \frac{1}{3}(x-1)\!\left(x-\frac{3}{2}\right) - 2x(x-1)\!\left(x-\frac{3}{2}\right).
 \]
+\textbf{好处}：如果之后再加第 5 个点 $(x_4, y_4)$，只需在表底多算 1 行、在式子末尾多加 1 项，前面全部保留！
 \end{example}
 
-\subsection{Hermite 插值（同时匹配函数值与导数值）}
-\begin{example}[利用重零点巧解 Hermite 插值与余项]
-求次数 $\le 3$ 的多项式 $p(x)$，使 $p(0)=p'(0)=0,\; p(1)=1,\; p(2)=1$，并写余项。
-
+\subsection{Hermite 插值：不仅穿过点，连切线斜率也要对上（2 种题型）}
+\begin{example}[题型 1：重零点巧解法 + 写余项]
+求次数 $\le 3$ 的多项式 $p(x)$ 使 $p(0)=p'(0)=0,\; p(1)=1,\; p(2)=1$，并写余项。
 \begin{enumerate}
-  \item 由 $p(0)=p'(0)=0$ 知 $x^2$ 是因式，设 $p(x)=x^2(ax+b)$。
-  \item 代入其余两点：$p(1)=a+b=1$；$p(2)=4(2a+b)=1 \implies 2a+b=\frac{1}{4}$。
-  \item 两式相减得 $a=-\frac{3}{4}$，$b=\frac{7}{4}$，故 $p(x) = -\dfrac{3}{4}x^3 + \dfrac{7}{4}x^2$。
-  \item 共有 $2+1+1=4$ 个插值条件（$x=0$ 为二重节点），余项为：
+  \item $p(0)=p'(0)=0$ 说明常数项和一次项全是 0，直接设 $p(x)=x^2(ax+b)$（瞬间少一半未知数！）。
+  \item 代入 $x=1$ 得 $a+b=1$；代入 $x=2$ 得 $4(2a+b)=1 \implies 2a+b=\frac{1}{4}$。
+  \item 相减得 $a=-\frac{3}{4},\; b=\frac{7}{4}$，故 $p(x) = -\dfrac{3}{4}x^3 + \dfrac{7}{4}x^2$。
+  \item 写余项（共 4 个条件，$x=0$ 用了 2 次算二重节点，分母 $4!=24$）：
   \[
-  R(x) = \frac{f^{(4)}(\xi)}{4!} x^2(x-1)(x-2) = \frac{f^{(4)}(\xi)}{24} x^2(x-1)(x-2).
+  R(x) = \frac{f^{(4)}(\xi)}{24} x^2(x-1)(x-2).
   \]
 \end{enumerate}
 \end{example}
 
-\subsection{自然三次样条（三弯矩方程）}
-高次多项式易出现 Runge 振荡；三次样条在每个子区间 $[x_i, x_{i+1}]$ 用独立的三次多项式拼接，保证整体 $C^2$ 光滑。
+\begin{example}[题型 2：标准两点三次 Hermite（给定两端的值和导数）]
+已知 $x=0$ 处 $y=1,\; y'=0$；$x=1$ 处 $y=2,\; y'=1$，求三次多项式 $H_3(x)$。
 
-\begin{formula}[自然三次样条标准步骤（$M_i = s''(x_i)$）]
+直接设 $H_3(x) = c_0 + c_1 x + c_2 x^2 + c_3 x^3$（求导 $H_3'(x) = c_1 + 2c_2 x + 3c_3 x^2$）：
+\begin{itemize}
+  \item 代入 $x=0$：$c_0 = 1$，$c_1 = 0$（秒出 2 个！）。
+  \item 代入 $x=1$：$\begin{cases}1 + c_2 + c_3 = 2 \implies c_2 + c_3 = 1,\\ 2c_2 + 3c_3 = 1.\end{cases}$\\
+  下式减 $2\times$ 上式得 $c_3 = -1$，代回得 $c_2 = 2$。
+\end{itemize}
+故 $H_3(x) = 1 + 2x^2 - x^3$（验算：$H_3(0)=1, H_3'(0)=0, H_3(1)=2, H_3'(1)=4-3=1$ $\checkmark$！）。\\
+（若区间是 $[a,b]$，先换元 $t=\frac{x-a}{b-a}\in[0,1]$，注意对 $t$ 的导数等于原导数乘步长 $h=b-a$！）
+\end{example}
+
+\subsection{自然三次样条：分段拼接光滑曲线}
+点太多时，用一个高次多项式会在边缘剧烈上下抖动。\textbf{三次样条}把每相邻两点间用一段独立的三次多项式连起来，并要求接头处一阶、二阶导数都相等。
+
+\textbf{固定 3 步走}（记每个节点处的弯矩 $M_i = s''(x_i)$，\textbf{自然边界}即两端不弯：$M_0 = M_n = 0$）：
 \begin{enumerate}
-  \item 算步长 $h_i = x_{i+1}-x_i$ 与割线斜率 $\delta_i = \dfrac{y_{i+1}-y_i}{h_i}$。自然边界取 $M_0 = M_n = 0$。
-  \item 对每个内节点 $i=1,\dots,n-1$ 列三弯矩方程：
-  \[
-  h_{i-1}M_{i-1} + 2(h_{i-1}+h_i)M_i + h_i M_{i+1} = 6(\delta_i - \delta_{i-1}).
-  \]
-  \item 解出 $M_i$ 后，令 $u = x - x_i$，每段表达式直接套用：
-  \[
-  s_i(x) = y_i + b_i u + \frac{M_i}{2}u^2 + \frac{M_{i+1}-M_i}{6h_i}u^3,\qquad b_i = \delta_i - \frac{h_i}{6}(2M_i + M_{i+1}).
-  \]
+  \item 算每段步长 $h_i = x_{i+1}-x_i$ 和割线斜率 $\delta_i = (y_{i+1}-y_i)/h_i$；
+  \item 对每个内节点 $i$ 列方程：$h_{i-1}M_{i-1} + 2(h_{i-1}+h_i)M_i + h_i M_{i+1} = 6(\delta_i - \delta_{i-1})$，解出 $M_i$；
+  \item 每段令 $u = x - x_i$，直接代入 $s_i(x) = y_i + b_i u + \frac{M_i}{2}u^2 + \frac{M_{i+1}-M_i}{6h_i}u^3$，其中 $b_i = \delta_i - \frac{h_i}{6}(2M_i+M_{i+1})$。
 \end{enumerate}
-\end{formula}
 
-\begin{example}[手算 4 节点自然三次样条]
-节点 $(-3,2), (-2,0), (1,3), (4,1)$，求自然三次样条。
+\begin{example}[完整手算 4 节点自然三次样条 + 全部端点验算]
+节点 $(-3,2), (-2,0), (1,3), (4,1)$。
 
-\textbf{1. 算 $h_i, \delta_i$}：$h_0=1, h_1=3, h_2=3$；$\delta_0 = \frac{0-2}{1}=-2$，$\delta_1 = \frac{3-0}{3}=1$，$\delta_2 = \frac{1-3}{3}=-\frac{2}{3}$；$M_0=M_3=0$。
+\textbf{1. 算 $h_i, \delta_i$}：$h_0=1, h_1=3, h_2=3$；$\delta_0=\frac{0-2}{1}=-2$，$\delta_1=\frac{3-0}{3}=1$，$\delta_2=\frac{1-3}{3}=-\frac{2}{3}$；$M_0=M_3=0$。
 
-\textbf{2. 列并解三弯矩方程}：
+\textbf{2. 解内节点弯矩 $M_1, M_2$}：
 \[
 \begin{cases}
-2(1+3)M_1 + 3M_2 = 6(1 - (-2)) = 18 \implies 8M_1 + 3M_2 = 18,\\
-3M_1 + 2(3+3)M_2 = 6(-\frac{2}{3} - 1) = -10 \implies 3M_1 + 12M_2 = -10.
+i=1:\; 0 + 2(1+3)M_1 + 3M_2 = 6(1 - (-2)) = 18 \implies 8M_1 + 3M_2 = 18,\\
+i=2:\; 3M_1 + 2(3+3)M_2 + 0 = 6(-\frac{2}{3} - 1) = -10 \implies 3M_1 + 12M_2 = -10.
 \end{cases}
 \]
-由 $(1)\times 4 - (2)$ 得 $29M_1 = 82 \implies M_1 = \dfrac{82}{29}$；代回 $(1)$ 得 $M_2 = -\dfrac{134}{87}$。
+$(1)\times 4 - (2)$ 得 $29M_1 = 82 \implies M_1 = \dfrac{82}{29} = \dfrac{246}{87}$；代回 $(1)$ 得 $3M_2 = 18 - \frac{656}{29} = -\frac{134}{29} \implies M_2 = -\dfrac{134}{87}$。
 
-\textbf{3. 逐段写出 $s_i(x)$}：
+\textbf{3. 逐段算系数并验算右端点}：
 \begin{itemize}
-  \item $[-3,-2]$（$u=x+3$）：$b_0 = -2 - \frac{1}{6}(\frac{82}{29}) = -\frac{215}{87}$，
-  $s_0(x) = 2 - \dfrac{215}{87}(x+3) + \dfrac{41}{87}(x+3)^3$。
-  \item $[-2,1]$（$u=x+2$）：$b_1 = 1 - \frac{3}{6}(\frac{492-134}{87}) = -\frac{92}{87}$，
-  $s_1(x) = -\dfrac{92}{87}(x+2) + \dfrac{41}{29}(x+2)^2 - \dfrac{190}{783}(x+2)^3$。
-  \item $[1,4]$（$u=x-1$）：$b_2 = -\frac{2}{3} - \frac{3}{6}(-\frac{268}{87}) = \frac{76}{87}$，
-  $s_2(x) = 3 + \dfrac{76}{87}(x-1) - \dfrac{67}{87}(x-1)^2 + \dfrac{67}{783}(x-1)^3$。
+  \item \textbf{段 1 $[-3,-2]$}（$u=x+3$）：$b_0 = -2 - \frac{1}{6}(\frac{82}{29}) = -\frac{215}{87}$，$c_0=0$，$d_0 = \frac{82/29}{6} = \frac{41}{87}$。\\
+  $s_0(x) = 2 - \dfrac{215}{87}(x+3) + \dfrac{41}{87}(x+3)^3$。（验算 $x=-2\Rightarrow u=1$：$2 - \frac{215}{87} + \frac{41}{87} = 0 = y_1$ $\checkmark$）
+  \item \textbf{段 2 $[-2,1]$}（$u=x+2$）：$b_1 = 1 - \frac{3}{6}(\frac{492-134}{87}) = -\frac{92}{87}$，$c_1 = \frac{41}{29}$，$d_1 = \frac{-134/87 - 246/87}{18} = -\frac{190}{783}$。\\
+  $s_1(x) = -\dfrac{92}{87}(x+2) + \dfrac{41}{29}(x+2)^2 - \dfrac{190}{783}(x+2)^3$。（验算 $x=1\Rightarrow u=3$：结果 $=3=y_2$ $\checkmark$）
+  \item \textbf{段 3 $[1,4]$}（$u=x-1$）：$b_2 = -\frac{2}{3} - \frac{3}{6}(-\frac{268}{87}) = \frac{76}{87}$，$c_2 = -\frac{67}{87}$，$d_2 = \frac{134/87}{18} = \frac{67}{783}$。\\
+  $s_2(x) = 3 + \dfrac{76}{87}(x-1) - \dfrac{67}{87}(x-1)^2 + \dfrac{67}{783}(x-1)^3$。（验算 $x=4\Rightarrow u=3$：结果 $=1=y_3$ $\checkmark$）
 \end{itemize}
 \end{example}

@@ -1,55 +1,76 @@
 \section{数值积分与 Gauss 求积}
 
-\subsection{代数精度与待定系数法}
-若求积公式 $I(f) \approx Q(f)$ 对 $f(x)=1, x, \dots, x^m$ 均精确成立（$R(x^k)=0$），而对 $x^{m+1}$ 不成立（$R(x^{m+1})\neq 0$），则称其具有 \textbf{$m$ 次代数精度}。
+\subsection{代数精度与待定系数法（普通型 + 含导数型全覆盖）}
+\textbf{一句话规则}：把 $f(x)=1, x, x^2, \dots$ 逐个代进求积公式，让“精确积分 $=$ 公式算出的值”，解出系数；接着继续往高次测，直到\textbf{第一次不等}的那个 $x^{m+1}$，则代数精度就是 $m$。
 
-\begin{example}[含导数求积公式与余项常数 $k$]
-确定 $C_0, C_1, B_0$ 使 $\int_0^1 f(x)\,\mathrm{d}x \approx C_0 f(0) + C_1 f(1) + B_0 f'(0)$ 具最高代数精度，并求余项 $R(f)=k f'''(\xi)$ 中的 $k$。
+\begin{example}[题型 1：普通节点公式（自动推出 Simpson，注意 $x^3$ 意外精确！）]
+确定 $C_0, C_1, C_2$ 使 $\int_0^2 f(x)\,\mathrm{d}x \approx C_0 f(0) + C_1 f(1) + C_2 f(2)$ 精度最高，并判别代数精度。
 
 \begin{enumerate}
-  \item 依次代入 $f=1, x, x^2$（注意 $f'(0)$ 仅在 $f=x$ 时为 $1$）：
+  \item 依次代入 $1, x, x^2$：
   \[
   \begin{cases}
-  f=1: & C_0 + C_1 = 1,\\
-  f=x: & C_1 + B_0 = \frac{1}{2},\\
-  f=x^2: & C_1 = \frac{1}{3}.
+  f=1: & C_0 + C_1 + C_2 = \int_0^2 1\,\mathrm{d}x = 2,\\
+  f=x: & C_1 + 2C_2 = \int_0^2 x\,\mathrm{d}x = 2,\\
+  f=x^2: & C_1 + 4C_2 = \int_0^2 x^2\,\mathrm{d}x = \frac{8}{3}.
   \end{cases}
-  \implies C_1=\frac{1}{3},\quad C_0=\frac{2}{3},\quad B_0=\frac{1}{6}.
   \]
-  \item 检验 $f(x)=x^3$：精确值 $I(x^3)=\frac{1}{4}$，公式值 $Q(x^3)=\frac{2}{3}(0)+\frac{1}{3}(1)+\frac{1}{6}(0)=\frac{1}{3}$，余项 $R(x^3) = \frac{1}{4}-\frac{1}{3} = -\frac{1}{12} \neq 0$（代数精度 $=2$）。
-  \item 求 $k$：因 $(x^3)'''\equiv 6$，由 $6k = R(x^3) = -\frac{1}{12}$ 得 $k = -\dfrac{1}{72}$。
+  $(3)-(2)$ 得 $2C_2 = \frac{2}{3} \implies C_2 = \frac{1}{3}$；代回得 $C_1 = \frac{4}{3},\; C_0 = \frac{1}{3}$（就是 Simpson 公式！）。
+  \item 往高次测：
+  \begin{itemize}
+    \item 测 $f=x^3$：精确值 $\int_0^2 x^3\mathrm{d}x = 4$；公式值 $\frac{1}{3}(0 + 4\cdot 1 + 8) = 4$（\textbf{居然还精确！}因为节点对称抵消了奇次误差）。
+    \item 测 $f=x^4$：精确值 $\frac{32}{5} = 6.4$；公式值 $\frac{1}{3}(0 + 4 + 16) = \frac{20}{3} \approx 6.67$（不等！）。
+  \end{itemize}
+  结论：对 $1, x, x^2, x^3$ 全精确，对 $x^4$ 不精确 $\implies$ \textbf{代数精度 $= 3$}！
 \end{enumerate}
 \end{example}
 
-\subsection{复合求积与步长估算}
-\begin{formula}[{复合梯形与复合 Simpson 误差界（$[a,b]$ 分 $n$ 份，$h=(b-a)/n$）}]
-\[
-|R_T| \le \frac{b-a}{12}\,h^2 M_2\;\;(M_2=\max|f''|),\qquad
-|R_S| \le \frac{b-a}{2880}\,h^4 M_4\;\;(M_4=\max|f^{(4)}|).
-\]
-（注：若 Simpson 按半步长 $\tilde{h}=(b-a)/N$ 且 $N=2n$ 为偶数份记，则分母为 $180$，两者节点完全相同。）
-\end{formula}
+\begin{example}[题型 2：含导数项求积公式 + 反解余项常数 $k$]
+确定 $C_0, C_1, B_0$ 使 $\int_0^1 f(x)\,\mathrm{d}x \approx C_0 f(0) + C_1 f(1) + B_0 f'(0)$ 精度最高，并求余项 $R(f)=k f'''(\xi)$ 中的 $k$。
 
-\begin{example}[算 $\int_1^2 x\ln x\,\mathrm{d}x$ 达 $10^{-5}$ 精度所需等分数]
-求导链：$f'=\ln x+1 \to f''=x^{-1} \to f'''=-x^{-2} \to f^{(4)}=2x^{-3}$。在 $[1,2]$ 上均在左端点 $x=1$ 取最大，故 $M_2 = 1$，$M_4 = 2$。
+\begin{enumerate}
+  \item 代入 $1, x, x^2$（注意 $f'(0)$ 只在 $f=x$ 时为 $1$，其余为 $0$）：
+  $C_0+C_1=1$，$C_1+B_0=\frac{1}{2}$，$C_1=\frac{1}{3} \implies C_1=\frac{1}{3},\; C_0=\frac{2}{3},\; B_0=\frac{1}{6}$。
+  \item 代入最低不精确的 $f(x)=x^3$：精确值 $\frac{1}{4}$，公式值 $\frac{2}{3}(0)+\frac{1}{3}(1)+\frac{1}{6}(0)=\frac{1}{3}$，余项 $R(x^3) = \frac{1}{4}-\frac{1}{3} = -\frac{1}{12} \neq 0$（代数精度 $=2$）。
+  \item 因 $(x^3)'''\equiv 6$，由 $6k = -\frac{1}{12}$ 解得 $k = -\dfrac{1}{72}$。
+\end{enumerate}
+\end{example}
+
+\subsection{复合梯形 vs 复合 Simpson（切多少份才够准？）}
+把区间 $[a,b]$ 等分成 $n$ 份（每份宽 $h=(b-a)/n$）：
+\begin{align*}
+\text{复合梯形误差} &\le \frac{b-a}{12}h^2 M_2\quad (M_2=\max|f''|),\\
+\text{复合 Simpson 误差} &\le \frac{b-a}{2880}h^4 M_4\quad (M_4=\max|f^{(4)}|).
+\end{align*}
+（注：若 Simpson 按半步长切 $N=2n$ 偶数份记，分母改为 $180$，两种记号对应完全相同的节点数。）
+
+\begin{example}[算 $\int_1^2 x\ln x\,\mathrm{d}x$ 达 $10^{-5}$ 精度：92 份 vs 3 份！]
+连续求导：$f'=\ln x+1 \to f''=\frac{1}{x} \to f'''=-\frac{1}{x^2} \to f^{(4)}=\frac{2}{x^3}$。在 $[1,2]$ 上单调递减，左端点 $x=1$ 最大，得 $M_2=1,\; M_4=2$。
 \begin{itemize}
-  \item \textbf{复合梯形}：$\dfrac{1}{12n^2}\le 10^{-5} \implies n \ge \sqrt{8333.33}\approx 91.29$，向上取整得 $n = 92$。
-  \item \textbf{复合 Simpson}：$\dfrac{2}{2880n^4}\le 10^{-5} \implies n \ge (69.44)^{1/4}\approx 2.89$，向上取整得 $n = 3$（对应半步长 $N=6$，仅需 7 个节点）。
+  \item \textbf{复合梯形}：$\dfrac{1}{12n^2} \le 10^{-5} \implies n \ge \sqrt{8333.33}\approx 91.29$，向上取整得 $\mathbf{n = 92}$（要算 93 个点！）。
+  \item \textbf{复合 Simpson}：$\dfrac{2}{2880n^4} \le 10^{-5} \implies n \ge (69.44)^{1/4}\approx 2.89$，向上取整得 $\mathbf{n = 3}$（即半步长 $N=6$，仅需 7 个点！）。
 \end{itemize}
 \end{example}
 
-\subsection{Romberg 外推加速}
-每次将步长二分算梯形值 $T(j,0)$（复用旧节点），再逐列做 Richardson 外推：
+\subsection{Romberg 外推加速：步长减半 + 加权消误差}
+每次把步长减半算梯形值（旧点全部复用，只补算新中点！），然后往右逐列外推：
 \[
-T(j, m) = T(j, m-1) + \frac{T(j, m-1) - T(j-1, m-1)}{4^m - 1}\qquad (m=1,2,\dots,j).
+\text{右格} = \text{左格} + \frac{\text{左格} - \text{左上格}}{4^m - 1}\qquad (\text{第 1、2、3 列除数依次为 } 3,\; 15,\; 63).
 \]
-外推除数依次为 $3,\; 15,\; 63$，精度依次跃升至 $O(h^4),\; O(h^6),\; O(h^8)$。
 
-\begin{example}[Romberg 求 $\int_0^1 e^x\,\mathrm{d}x$（精确值 $e-1 \approx 1.7182818$）]
+\begin{example}[Romberg 求 $\int_0^1 e^x\,\mathrm{d}x$（精确值 $e-1\approx 1.7182818$，附前两行完整算式）]
+\begin{itemize}
+  \item $j=0$（1 份）：$T(0,0) = \frac{1}{2}(e^0 + e^1) = \frac{1}{2}(1+2.7182818) = 1.8591409$。
+  \item $j=1$（2 份，补中点 $e^{0.5}=1.6487213$）：$T(1,0) = \frac{1}{2}(1.8591409) + \frac{1}{2}(1.6487213) = 1.7539311$；\\
+  外推（$\div 3$）：$T(1,1) = 1.7539311 + \dfrac{1.7539311 - 1.8591409}{3} = 1.7188612$。
+  \item $j=2$（4 份，补 $e^{0.25}+e^{0.75}=3.4010254$）：$T(2,0) = \frac{1}{2}(1.7539311) + \frac{1}{4}(3.4010254) = 1.7272219$；\\
+  外推（$\div 3$）：$T(2,1) = 1.7183188$；再外推（$\div 15$）：$T(2,2) = 1.7183188 + \dfrac{1.7183188-1.7188612}{15} = 1.7182827$。
+\end{itemize}
+继续算 $j=3$（8 份），得到完整三角表，仅用 9 个点即 7 位全准：
 \begin{center}
 \begin{tabular}{cccccc}
 \toprule
-$j$ & $n=2^j$ & $T(j,0)$ 梯形 & $T(j,1)$ ($\div 3$) & $T(j,2)$ ($\div 15$) & $T(j,3)$ ($\div 63$) \\
+$j$ & 份数 & $T(j,0)$ 梯形 & $T(j,1)$ ($\div 3$) & $T(j,2)$ ($\div 15$) & $T(j,3)$ ($\div 63$) \\
 \midrule
 0 & 1 & $1.8591409$ & & & \\
 1 & 2 & $1.7539311$ & $1.7188612$ & & \\
@@ -58,38 +79,40 @@ $j$ & $n=2^j$ & $T(j,0)$ 梯形 & $T(j,1)$ ($\div 3$) & $T(j,2)$ ($\div 15$) & $
 \bottomrule
 \end{tabular}
 \end{center}
-仅用 9 个节点，$T(3,3)$ 已精确到小数点后 7 位。
 \end{example}
 
-\subsection{Gauss 型求积与 Gauss-Legendre 变换}
-$n+1$ 个节点的 Gauss 求积公式最高可达 \textbf{$2n+1$ 次代数精度}，其节点正是带权 $n+1$ 次正交多项式 $\omega_{n+1}(x)$ 的零点。
+\subsection{Gauss 求积：2 种必考题型（从零构造 + 直接套用）}
+如果连\textbf{节点位置}也自由挑选，只用 $2$ 个点就能做到 \textbf{$3$ 次代数精度}（$n+1$ 个点最高 $2n+1$ 次）！
 
-\begin{example}[{构造带权 $\rho(x)=1/\sqrt{x}$ 的 2 点 Gauss 公式（$[0,1]$）}]
-\textbf{1. 加权矩}：$\mu_k = \int_0^1 x^{k-1/2}\,\mathrm{d}x = \dfrac{2}{2k+1} \implies \mu_0=2,\;\mu_1=\frac{2}{3},\;\mu_2=\frac{2}{5},\;\mu_3=\frac{2}{7}$。
+\begin{example}[{题型 1：从零构造带权 $1/\sqrt{x}$ 的 2 点 Gauss 公式（$[0,1]$）}]
+求 $A_0, A_1, x_0, x_1$ 使 $\int_0^1 \frac{f(x)}{\sqrt{x}}\,\mathrm{d}x \approx A_0 f(x_0) + A_1 f(x_1)$ 对 $1, x, x^2, x^3$ 全精确。
 
-\textbf{2. 正交多项式与节点}：设 $\omega_2(x)=x^2+bx+c$ 与 $1, x$ 正交：
-\[
-\begin{cases}
-\mu_2 + b\mu_1 + c\mu_0 = 0 \implies 5b + 15c = -3,\\
-\mu_3 + b\mu_2 + c\mu_1 = 0 \implies 3b + 5c = -\frac{15}{7}.
-\end{cases}
-\implies b = -\frac{6}{7},\quad c = \frac{3}{35}.
-\]
-解 $35x^2 - 30x + 3 = 0$ 得 $\Delta = 900-420=480=(4\sqrt{30})^2$，故节点 $x_{0,1} = \dfrac{15 \mp 2\sqrt{30}}{35}$。
-
-\textbf{3. 权重}：由 $A_0+A_1=2$ 与 $A_0x_0+A_1x_1=\frac{2}{3}$ 解得 $A_0 = 1 + \dfrac{\sqrt{30}}{18}$，$A_1 = 1 - \dfrac{\sqrt{30}}{18}$（代数精度 $=3$）。
+\begin{enumerate}
+  \item \textbf{算 4 个带权积分}：$\mu_k = \int_0^1 x^{k-1/2}\,\mathrm{d}x = \dfrac{2}{2k+1} \implies \mu_0=2,\;\mu_1=\frac{2}{3},\;\mu_2=\frac{2}{5},\;\mu_3=\frac{2}{7}$。
+  \item \textbf{找节点方程 $\omega_2(x)=x^2+bx+c=0$}（令 $\int_0^1 \frac{\omega_2(x)\cdot 1}{\sqrt{x}}\mathrm{d}x = 0$ 与 $\int_0^1 \frac{\omega_2(x)\cdot x}{\sqrt{x}}\mathrm{d}x = 0$）：
+  \[
+  \begin{cases}
+  \frac{2}{5} + \frac{2}{3}b + 2c = 0 \implies 5b + 15c = -3,\\
+  \frac{2}{7} + \frac{2}{5}b + \frac{2}{3}c = 0 \implies 3b + 5c = -\frac{15}{7}.
+  \end{cases}
+  \]
+  $(2)\times 3 - (1)$ 得 $4b = -\frac{24}{7} \implies b = -\frac{6}{7}$；代回得 $c = \frac{3}{35}$。\\
+  解 $35x^2 - 30x + 3 = 0$：$\Delta = 900 - 420 = 480 = (4\sqrt{30})^2 \implies x_{0,1} = \dfrac{15 \mp 2\sqrt{30}}{35}$。
+  \item \textbf{解权重}（令 $f=1$ 与 $f=x$ 精确）：$A_0+A_1=2,\; A_0x_0+A_1x_1=\frac{2}{3} \implies A_0 = 1+\dfrac{\sqrt{30}}{18},\; A_1 = 1-\dfrac{\sqrt{30}}{18}$。
+\end{enumerate}
 \end{example}
 
-\begin{formula}[两点 Gauss-Legendre 区间变换公式（必背）]
-标准 $[-1,1]$ 节点 $t_{0,1}=\mp\frac{1}{\sqrt{3}}\approx \mp 0.577350$，权重 $A_0=A_1=1$。对一般区间 $[a,b]$，作线性换元：
-\[
-x = \frac{a+b}{2} + \frac{b-a}{2}\,t,\qquad \mathrm{d}x = \frac{b-a}{2}\,\mathrm{d}t,
-\]
-\[
-\int_a^b f(x)\,\mathrm{d}x \approx \frac{b-a}{2}\Big[f(x_0) + f(x_1)\Big].
-\]
-\end{formula}
+\begin{example}[{题型 2：直接套用两点 Gauss-Legendre 算 $\int_0^1 x^2 e^x\,\mathrm{d}x$（切记乘 $\frac{b-a}{2}$！）}]
+背诵标准 $[-1,1]$ 两点公式：节点 $t_{0,1} = \mp\dfrac{1}{\sqrt{3}} \approx \mp 0.577350$，权重均为 $1$。
 
-\begin{pitfall}
-用 Gauss-Legendre 算非 $[-1,1]$ 区间积分时，最常见的失误是\textbf{漏乘 Jacobian 系数 $\frac{b-a}{2}$}！例如 $[0,1]$ 上必须乘 $\frac{1}{2}$。
-\end{pitfall}
+\begin{enumerate}
+  \item \textbf{把 $[0,1]$ 变到 $[-1,1]$}：令 $x = \dfrac{0+1}{2} + \dfrac{1-0}{2}t = \dfrac{1+t}{2}$，则 $\mathrm{d}x = \mathbf{\dfrac{1}{2}}\mathrm{d}t$（\textbf{绝对不能漏这个 $\frac{1}{2}$！}）。
+  \item \textbf{算两个节点及函数值}：
+  \begin{itemize}
+    \item $x_0 = \frac{1-0.577350}{2} = 0.211325 \implies f(x_0) = 0.211325^2 \cdot e^{0.211325} = 0.055167$；
+    \item $x_1 = \frac{1+0.577350}{2} = 0.788675 \implies f(x_1) = 0.788675^2 \cdot e^{0.788675} = 1.368717$。
+  \end{itemize}
+  \item \textbf{取平均}：$I \approx \dfrac{1}{2}(0.055167 + 1.368717) = \mathbf{0.711942}$。\\
+  对比精确值 $e - 2 \approx 0.718282$：只算 2 个点，相对误差仅 $0.88\%$！
+\end{enumerate}
+\end{example}

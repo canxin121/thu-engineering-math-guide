@@ -1,34 +1,67 @@
 \section{线性方程组迭代法}
 
-对于大型稀疏方程组 $Ax=b$，把 $A$ 分裂为 $A = D - L - U$（$D$ 为对角阵，$-L$ 为严格下三角，$-U$ 为严格上三角），构造定常迭代 $x^{(k+1)} = Bx^{(k)} + g$。
+直接法一步到位，但矩阵很大且大部分是 0 时太慢。\textbf{迭代法}先随便猜一个初值 $x^{(0)}$，反复代入公式更新，让它一步步逼近真解。
 
-\subsection{Jacobi 与 Gauss-Seidel 迭代}
-\begin{formula}[两类基本迭代格式与收敛判定]
+\subsection{Jacobi 与 Gauss-Seidel：手算对比（旧值 vs 新值）}
+\textbf{一句话区别}：把每个方程的对角未知数留在左边、其余移到右边。
 \begin{itemize}
-  \item \textbf{Jacobi（全用旧值）}：$B_J = D^{-1}(L+U)$，分量式 $x_i^{(k+1)} = \dfrac{1}{a_{ii}}\!\left(b_i - \sum_{j\neq i}a_{ij}x_j^{(k)}\right)$。
-  \item \textbf{Gauss-Seidel（新值即刻代入）}：$B_G = (D-L)^{-1}U$，分量式 $x_i^{(k+1)} = \dfrac{1}{a_{ii}}\!\left(b_i - \sum_{j<i}a_{ij}x_j^{(k+1)} - \sum_{j>i}a_{ij}x_j^{(k)}\right)$。
-  \item \textbf{收敛充要条件}：对任意初值 $x^{(0)}$ 收敛 $\iff \rho(B) < 1$。
-  \item \textbf{常用充分条件}：(1) 严格对角占优（$|a_{ii}| > \sum_{j\neq i}|a_{ij}|$）$\implies$ 两法均收敛；(2) $A$ 对称正定 $\implies$ Gauss-Seidel 必收敛。
-  \item \textbf{渐近收敛速度}：$R(B) = -\ln \rho(B)$（越大越快）。
+  \item \textbf{Jacobi}：一整轮右边\textbf{全用上一轮的旧值}。
+  \item \textbf{Gauss-Seidel（GS）}：刚算出的新 $x_1$ \textbf{立刻塞进下一行算 $x_2$}，以此类推，通常快一倍。
 \end{itemize}
-\end{formula}
 
-\begin{example}[逐行代换法求 $B_J, B_G$ 并判定收敛（零求逆技巧）]
-考察 $A=\begin{bmatrix}1&2&-2\\1&1&1\\2&1&1\end{bmatrix}$，判断 Jacobi 与 Gauss-Seidel 的收敛性。
+\begin{example}[同题手算 2 轮，一眼看懂两法区别]
+解 $\begin{cases}10x_1 - x_2 = 9,\\ -x_1 + 10x_2 - 2x_3 = 7,\\ -2x_2 + 10x_3 = 6,\end{cases}$ 取初值 $x^{(0)}=(0,0,0)^\T$。
 
-\textbf{1. Jacobi 矩阵与谱半径}：$D=I$，将对角元清零、非对角元变号即得
+先把对角未知数留在左边并除以 10：
+\[
+x_1 = 0.9 + 0.1x_2,\qquad x_2 = 0.7 + 0.1x_1 + 0.2x_3,\qquad x_3 = 0.6 + 0.2x_2.
+\]
+（每行对角元 $10$ 都大于其余系数绝对值之和，称\textbf{严格对角占优}，两法一定收敛！）
+
+\textbf{1. Jacobi（全用旧值）}：
+\begin{itemize}
+  \item 第 1 轮（全代 $0,0,0$）：$x_1^{(1)}=0.9,\; x_2^{(1)}=0.7,\; x_3^{(1)}=0.6$。
+  \item 第 2 轮（全代 $0.9, 0.7, 0.6$）：
+  $x_1^{(2)} = 0.9 + 0.1(0.7) = 0.97$；
+  $x_2^{(2)} = 0.7 + 0.1(0.9) + 0.2(0.6) = 0.91$；
+  $x_3^{(2)} = 0.6 + 0.2(0.7) = 0.74$。
+\end{itemize}
+
+\textbf{2. Gauss-Seidel（新值立刻代入）}：
+\begin{itemize}
+  \item 第 1 轮：$x_1^{(1)} = 0.9 + 0.1(0) = \mathbf{0.9}$；\\
+  $x_2^{(1)} = 0.7 + 0.1(\mathbf{0.9}) + 0.2(0) = \mathbf{0.79}$（立刻用刚算出的 $0.9$！）；\\
+  $x_3^{(1)} = 0.6 + 0.2(\mathbf{0.79}) = \mathbf{0.758}$（立刻用刚算出的 $0.79$！）。
+  \item 第 2 轮：$x_1^{(2)} = 0.9 + 0.1(0.79) = \mathbf{0.979}$；\\
+  $x_2^{(2)} = 0.7 + 0.1(\mathbf{0.979}) + 0.2(0.758) = \mathbf{0.9495}$；\\
+  $x_3^{(2)} = 0.6 + 0.2(\mathbf{0.9495}) = \mathbf{0.7899}$。
+\end{itemize}
+对比真解 $(0.9958, 0.9579, 0.7916)$：才算 2 轮，GS 已经比 Jacobi 准得多！
+\end{example}
+
+\subsection{怎么严格判断迭代收敛还是发散？（覆盖 3 种情形）}
+\textbf{唯一充要铁律}：把迭代写成 $x^{(k+1)} = B x^{(k)} + g$，算矩阵 $B$ 的最大特征值模长 $\rho(B)$：
+\begin{itemize}
+  \item $\rho(B) < 1 \implies$ \textbf{必收敛}（且 $\rho(B)$ 越小越快，收敛速度用 $-\ln\rho(B)$ 衡量）；
+  \item $\rho(B) \ge 1 \implies$ \textbf{发散}。
+\end{itemize}
+\textbf{两个免算快捷条件}：(1) 严格对角占优 $\implies$ 两法都收敛；(2) $A$ 对称正定 $\implies$ GS 必收敛。
+
+\begin{example}[情形 A：非对角占优、复特征值导致两法均发散（逐行代换求 $B_G$，绝不求逆！）]
+判断 $A=\begin{bmatrix}1&2&-2\\1&1&1\\2&1&1\end{bmatrix}$ 的 Jacobi 与 GS 是否收敛。
+
+\textbf{1. 算 Jacobi 矩阵 $B_J$}：对角元全为 1，直接对角清零、非对角变号：
 \[
 B_J = \begin{bmatrix}0&-2&2\\-1&0&-1\\-2&-1&0\end{bmatrix}.
 \]
-展开特征多项式（按第 1 行）：
-\begin{align*}
-\det(\lambda I - B_J) &= \begin{vmatrix}\lambda&2&-2\\1&\lambda&1\\2&1&\lambda\end{vmatrix}
-= \lambda(\lambda^2-1) - 2(\lambda-2) - 2(1-2\lambda) \\
-&= \lambda^3 + \lambda + 2 = (\lambda+1)(\lambda^2-\lambda+2) = 0.
-\end{align*}
-特征值 $\lambda_1 = -1$，$\lambda_{2,3} = \dfrac{1\pm i\sqrt{7}}{2}$，模长 $|\lambda_{2,3}| = \sqrt{\frac{1+7}{4}} = \sqrt{2}$。故 $\rho(B_J) = \sqrt{2} > 1$，\textbf{Jacobi 发散}。
+算特征方程（按第 1 行展开）：
+\[
+\begin{vmatrix}\lambda&2&-2\\1&\lambda&1\\2&1&\lambda\end{vmatrix}
+= \lambda(\lambda^2-1) - 2(\lambda-2) - 2(1-2\lambda) = \lambda^3 + \lambda + 2 = (\lambda+1)(\lambda^2-\lambda+2)=0.
+\]
+根为 $-1$ 和 $\frac{1\pm i\sqrt{7}}{2}$（模长 $\sqrt{\frac{1+7}{4}}=\sqrt{2}$）。故 $\rho(B_J) = \sqrt{2} > 1$，\textbf{Jacobi 发散}。
 
-\textbf{2. 逐行代换求 $B_G$（避免手算 $(D-L)^{-1}$）}：写齐次 Gauss-Seidel 分量式：
+\textbf{2. 逐行代换求 $B_G$（比算矩阵求逆简单 10 倍！）}：把常数项置 0，写出 GS 分量式：
 \[
 \begin{cases}
 x_1^{(k+1)} = -2x_2^{(k)} + 2x_3^{(k)},\\
@@ -36,95 +69,88 @@ x_2^{(k+1)} = -x_1^{(k+1)} - x_3^{(k)},\\
 x_3^{(k+1)} = -2x_1^{(k+1)} - x_2^{(k+1)}.
 \end{cases}
 \]
-自上而下把右端的 $(k+1)$ 消成 $(k)$：
+从上往下把右边的 $(k+1)$ 换成 $(k)$：
 \begin{align*}
 x_1^{(k+1)} &= 0\cdot x_1^{(k)} - 2x_2^{(k)} + 2x_3^{(k)},\\
 x_2^{(k+1)} &= -(-2x_2^{(k)} + 2x_3^{(k)}) - x_3^{(k)} = 2x_2^{(k)} - 3x_3^{(k)},\\
 x_3^{(k+1)} &= -2(-2x_2^{(k)} + 2x_3^{(k)}) - (2x_2^{(k)} - 3x_3^{(k)}) = 2x_2^{(k)} - x_3^{(k)}.
 \end{align*}
-直接读出矩阵 $B_G = \begin{bmatrix}0&-2&2\\0&2&-3\\0&2&-1\end{bmatrix}$。按第 1 列展开特征行列式：
+抄系数得 $B_G = \begin{bmatrix}0&-2&2\\0&2&-3\\0&2&-1\end{bmatrix}$。按第 1 列展开特征行列式：
 \[
-\det(\lambda I - B_G) = \lambda\begin{vmatrix}\lambda-2&3\\-2&\lambda+1\end{vmatrix} = \lambda(\lambda^2-\lambda+4)=0.
+\lambda\begin{vmatrix}\lambda-2&3\\-2&\lambda+1\end{vmatrix} = \lambda(\lambda^2-\lambda+4)=0
+\implies \lambda = 0,\; \frac{1\pm i\sqrt{15}}{2}\;\text{（模长 }2\text{）}.
 \]
-特征值 $\lambda_1 = 0$，$\lambda_{2,3} = \dfrac{1\pm i\sqrt{15}}{2}$，模长 $\sqrt{\frac{1+15}{4}}=2$。故 $\rho(B_G) = 2 > 1$，\textbf{Gauss-Seidel 同样发散}。
+故 $\rho(B_G) = 2 > 1$，\textbf{GS 也发散}！
 \end{example}
 
-\begin{example}[三对角含参矩阵的收敛范围]
-求 $A=\begin{bmatrix}1&a&0\\a&1&a\\0&a&1\end{bmatrix}$ 使 Jacobi 与 Gauss-Seidel 均收敛的 $a$ 范围。
-
+\begin{example}[情形 B：含参数 $a$ 求收敛范围]
+求 $A=\begin{bmatrix}1&a&0\\a&1&a\\0&a&1\end{bmatrix}$ 使两法均收敛的 $a$ 范围。
 \begin{itemize}
-  \item $B_J=\begin{bmatrix}0&-a&0\\-a&0&-a\\0&-a&0\end{bmatrix}$，$\det(\lambda I - B_J) = \lambda(\lambda^2-a^2) - a(a\lambda) = \lambda(\lambda^2-2a^2)=0 \implies \rho(B_J)=\sqrt{2}|a|$。
+  \item $B_J=\begin{bmatrix}0&-a&0\\-a&0&-a\\0&-a&0\end{bmatrix}$，特征方程 $\lambda(\lambda^2-a^2) - a^2\lambda = \lambda(\lambda^2-2a^2)=0 \implies \rho(B_J)=\sqrt{2}|a|$。
   \item 逐行代换：$x_1^{(k+1)}=-ax_2^{(k)}$，$x_2^{(k+1)}=a^2x_2^{(k)}-ax_3^{(k)}$，$x_3^{(k+1)}=-a^3x_2^{(k)}+a^2x_3^{(k)}$。
-  \begin{align*}
-  B_G &= \begin{bmatrix}0&-a&0\\0&a^2&-a\\0&-a^3&a^2\end{bmatrix},\\
-  \det(\lambda I - B_G) &= \lambda\big[(\lambda-a^2)^2 - a^4\big] = \lambda^2(\lambda - 2a^2) = 0 \implies \rho(B_G) = 2a^2.
-  \end{align*}
-  \item 收敛条件：$\sqrt{2}|a|<1$ 且 $2a^2<1 \iff |a| < \dfrac{\sqrt{2}}{2}$。此时 $\rho(B_G) = [\rho(B_J)]^2$，$R(B_G) = 2R(B_J)$。
+  $B_G=\begin{bmatrix}0&-a&0\\0&a^2&-a\\0&-a^3&a^2\end{bmatrix}$，特征方程 $\lambda[(\lambda-a^2)^2-a^4] = \lambda^2(\lambda-2a^2)=0 \implies \rho(B_G)=2a^2$。
+  \item 令 $\sqrt{2}|a|<1$ 且 $2a^2<1$，均解得 $-\dfrac{\sqrt{2}}{2} < a < \dfrac{\sqrt{2}}{2}$。此时 $\rho(B_G) = [\rho(B_J)]^2$，GS 速度恰好是 Jacobi 的 2 倍！
 \end{itemize}
 \end{example}
 
-\subsection{逐次超松弛法（SOR）与最优松弛因子 $\omega_b$}
-\begin{formula}[SOR 格式与 Young 最优公式]
-SOR 在旧值与 Gauss-Seidel 新值之间做加权平均：
+\subsection{SOR（超松弛法）与最优步长 \texorpdfstring{$\omega_b$}{omega-b}}
+\textbf{一句话直觉}：把 GS 新值再多往前迈一点（或少迈一点）：
 \[
-x_i^{(k+1)} = (1-\omega)x_i^{(k)} + \frac{\omega}{a_{ii}}\left(b_i - \sum_{j<i}a_{ij}x_j^{(k+1)} - \sum_{j>i}a_{ij}x_j^{(k)}\right).
+x_i^{\text{新}} = (1-\omega)x_i^{\text{旧}} + \omega \cdot x_i^{\text{GS算出的值}}.
 \]
-\begin{itemize}
-  \item 收敛必要条件：$0 < \omega < 2$（若 $A$ 对称正定，则 $0<\omega<2$ 同时是充分条件）。
-  \item \textbf{最优松弛因子}（前提：$A$ 对称正定且为相容次序阵，如三对角阵，且 $B_J$ 特征值全实）：
-  \[
-  \omega_b = \frac{2}{1 + \sqrt{1 - \rho(B_J)^2}},\qquad \rho(B_{\omega_b}) = \omega_b - 1.
-  \]
-\end{itemize}
-\end{formula}
+($\omega=1$ 就是 GS；收敛必须 $0<\omega<2$。) 对\textbf{三对角且对称正定}矩阵，最优参数有现成公式：
+\[
+\omega_b = \frac{2}{1 + \sqrt{1 - \rho(B_J)^2}},\qquad \rho(B_{\omega_b}) = \omega_b - 1.
+\]
 
-\begin{example}[求三对角对称正定阵的最优 $\omega_b$]
-已知 $A=\begin{bmatrix}10&-1&0\\-1&10&-2\\0&-2&10\end{bmatrix}$，求 $\omega_b$ 与最优谱半径。
-
+\begin{example}[求最优 $\omega_b$ 并手算第 1 轮 SOR]
+对本节第 1 题矩阵 $A=\begin{bmatrix}10&-1&0\\-1&10&-2\\0&-2&10\end{bmatrix}$，$b=(9,7,6)^\T$：
 \begin{enumerate}
-  \item 验对称正定：$\Delta_1=10>0$，$\Delta_2=100-1=99>0$，$\Delta_3=10(100-4)-10=950>0$，且为三对角阵，适用 Young 公式。
-  \item 算 $\rho(B_J)$：$B_J = \begin{bmatrix}0&\frac{1}{10}&0\\\frac{1}{10}&0&\frac{1}{5}\\0&\frac{1}{5}&0\end{bmatrix}$，特征方程 $\lambda\left(\lambda^2-\frac{1}{25}\right) - \frac{1}{100}\lambda = \lambda\left(\lambda^2-\frac{1}{20}\right)=0$，故 $\rho(B_J)=\dfrac{1}{\sqrt{20}}$。
-  \item 代入公式并有理化：
+  \item 验对称正定：$\Delta_1=10,\;\Delta_2=99,\;\Delta_3=950$ 全 $>0$，且为三对角，套公式。
+  \item 算 $B_J$：$B_J=\begin{bmatrix}0&\frac{1}{10}&0\\\frac{1}{10}&0&\frac{1}{5}\\0&\frac{1}{5}&0\end{bmatrix}$，特征方程 $\lambda(\lambda^2-\frac{1}{25})-\frac{1}{100}\lambda=\lambda(\lambda^2-\frac{1}{20})=0 \implies \rho(B_J)=\frac{1}{\sqrt{20}}$。
+  \item 算 $\omega_b$（分母有理化）：
   \[
-  \omega_b = \frac{2}{1+\sqrt{1-\frac{1}{20}}} = \frac{2}{1+\frac{\sqrt{95}}{10}} = \frac{20}{10+\sqrt{95}} = \frac{20(10-\sqrt{95})}{100-95} = 40 - 4\sqrt{95} \approx 1.012823.
+  \omega_b = \frac{2}{1+\sqrt{1-\frac{1}{20}}} = \frac{20}{10+\sqrt{95}} = \frac{20(10-\sqrt{95})}{100-95} = 40 - 4\sqrt{95} \approx 1.012823.
   \]
-  最优谱半径 $\rho(B_{\omega_b}) = \omega_b - 1 = 39 - 4\sqrt{95} \approx 0.012823$，收敛速度 $R = -\ln(39-4\sqrt{95}) = \ln(39+4\sqrt{95}) \approx 4.3565$。
+  最优谱半径 $\rho(B_{\omega_b}) = 39 - 4\sqrt{95} \approx 0.012823$（比 Jacobi 的 $0.2236$ 小 17 倍！）。
+  \item 手算第 1 轮（从 $0,0,0$ 出发，$\omega = 1.012823$）：
+  $x_1^{(1)} = 1.012823\times 0.9 = 0.911540$；
+  $x_2^{(1)} = 1.012823\times(0.7+0.091154) = 0.801299$；
+  $x_3^{(1)} = 1.012823\times(0.6+0.160260) = 0.770008$。仅 3 步就能准到 $10^{-4}$！
 \end{enumerate}
 \end{example}
 
-\subsection{共轭梯度法（CG）}
-适用于\textbf{对称正定}方程组 $Ax=b$。理论上 $n$ 维问题至多 $n$ 步必得精确解。
-
-\begin{formula}[CG 标准迭代步骤]
-取初值 $x^{(0)}$，置 $r^{(0)} = b - Ax^{(0)}$，$p^{(0)} = r^{(0)}$。对 $k=0,1,\dots$（若 $r^{(k)}=0$ 停机）：
+\subsection{共轭梯度法（CG）：对称正定阵 \texorpdfstring{$n$}{n} 步必出精确解}
+不讲几何理论，直接记 5 行固定套路（初值 $x^{(0)}$，初始残差 $r^{(0)} = b - Ax^{(0)}$，初始方向 $p^{(0)} = r^{(0)}$）：
 \[
-\alpha_k = \frac{(r^{(k)}, r^{(k)})}{(p^{(k)}, Ap^{(k)})},\quad
+\alpha_k = \frac{r^{(k)\T} r^{(k)}}{p^{(k)\T} Ap^{(k)}},\quad
 x^{(k+1)} = x^{(k)} + \alpha_k p^{(k)},\quad
 r^{(k+1)} = r^{(k)} - \alpha_k Ap^{(k)},
 \]
 \[
-\beta_k = \frac{(r^{(k+1)}, r^{(k+1)})}{(r^{(k)}, r^{(k)})},\quad
+\beta_k = \frac{r^{(k+1)\T} r^{(k+1)}}{r^{(k)\T} r^{(k)}},\quad
 p^{(k+1)} = r^{(k+1)} + \beta_k p^{(k)}.
 \]
-\textbf{2 秒自检}：每步必满足 $(r^{(k+1)}, r^{(k)}) = 0$（残差正交）与 $(p^{(k+1)}, Ap^{(k)}) = 0$（方向 $A$-共轭）。
-\end{formula}
+\textbf{2 秒防错自检}：每步新旧残差点乘必为 0（$r^{(k+1)\T} r^{(k)} = 0$）。
 
-\begin{example}[CG 两步精确解 2 阶方程组]
-用 CG 解 $A=\begin{bmatrix}6&3\\3&2\end{bmatrix}$，$b=\begin{bmatrix}0\\-1\end{bmatrix}$，取 $x^{(0)}=(0,0)^\T$。
+\begin{example}[CG 两步精确解 2×2 方程组]
+解 $A=\begin{bmatrix}6&3\\3&2\end{bmatrix}$，$b=\begin{bmatrix}0\\-1\end{bmatrix}$，初值 $x^{(0)}=(0,0)^\T$。
 
 \begin{itemize}
-  \item \textbf{初始化}：$\Delta_1=6>0,\;\Delta_2=12-9=3>0$（对称正定）。$r^{(0)} = p^{(0)} = (0,-1)^\T$，$(r^{(0)},r^{(0)})=1$。
-  \item \textbf{$k=0$}：$Ap^{(0)} = (-3,-2)^\T$，$(p^{(0)},Ap^{(0)}) = 2 \implies \alpha_0 = \frac{1}{2}$。
+  \item \textbf{准备}：对称且 $\Delta_1=6>0,\;\Delta_2=12-9=3>0$（正定）。$r^{(0)}=p^{(0)}=(0,-1)^\T$，$r^{(0)\T}r^{(0)}=1$。
+  \item \textbf{第 1 步（$k=0$）}：
+  $Ap^{(0)} = (-3,-2)^\T$，$p^{(0)\T}Ap^{(0)} = 0(-3)+(-1)(-2) = 2 \implies \alpha_0 = \frac{1}{2}$。
   \[
-  x^{(1)} = \begin{bmatrix}0\\0\end{bmatrix} + \frac{1}{2}\begin{bmatrix}0\\-1\end{bmatrix} = \begin{bmatrix}0\\-1/2\end{bmatrix},\qquad
-  r^{(1)} = \begin{bmatrix}0\\-1\end{bmatrix} - \frac{1}{2}\begin{bmatrix}-3\\-2\end{bmatrix} = \begin{bmatrix}3/2\\0\end{bmatrix}.
+  x^{(1)} = \begin{bmatrix}0\\0\end{bmatrix}+\frac{1}{2}\begin{bmatrix}0\\-1\end{bmatrix}=\begin{bmatrix}0\\-1/2\end{bmatrix},\quad
+  r^{(1)} = \begin{bmatrix}0\\-1\end{bmatrix}-\frac{1}{2}\begin{bmatrix}-3\\-2\end{bmatrix}=\begin{bmatrix}3/2\\0\end{bmatrix}.
   \]
-  自检 $(r^{(1)}, r^{(0)}) = 0$。算 $\beta_0 = \frac{9/4}{1} = \frac{9}{4}$，新方向 $p^{(1)} = \begin{bmatrix}3/2\\0\end{bmatrix} + \frac{9}{4}\begin{bmatrix}0\\-1\end{bmatrix} = \begin{bmatrix}3/2\\-9/4\end{bmatrix}$。
-  \item \textbf{$k=1$}：$Ap^{(1)} = \begin{bmatrix}9 - 27/4\\9/2 - 9/2\end{bmatrix} = \begin{bmatrix}9/4\\0\end{bmatrix}$，$(p^{(1)},Ap^{(1)}) = \frac{27}{8} \implies \alpha_1 = \frac{9/4}{27/8} = \frac{2}{3}$。
+  自检：$r^{(1)\T}r^{(0)} = 0$ $\checkmark$。算 $\beta_0 = \frac{(3/2)^2}{1} = \frac{9}{4}$，新方向 $p^{(1)} = \begin{bmatrix}3/2\\0\end{bmatrix}+\frac{9}{4}\begin{bmatrix}0\\-1\end{bmatrix}=\begin{bmatrix}3/2\\-9/4\end{bmatrix}$。
+  \item \textbf{第 2 步（$k=1$）}：
+  $Ap^{(1)} = \begin{bmatrix}9-27/4\\9/2-9/2\end{bmatrix}=\begin{bmatrix}9/4\\0\end{bmatrix}$，$p^{(1)\T}Ap^{(1)} = \frac{3}{2}\cdot\frac{9}{4} = \frac{27}{8} \implies \alpha_1 = \frac{9/4}{27/8} = \frac{2}{3}$。
   \[
-  x^{(2)} = \begin{bmatrix}0\\-1/2\end{bmatrix} + \frac{2}{3}\begin{bmatrix}3/2\\-9/4\end{bmatrix} = \begin{bmatrix}1\\-2\end{bmatrix},\qquad
-  r^{(2)} = \begin{bmatrix}3/2\\0\end{bmatrix} - \frac{2}{3}\begin{bmatrix}9/4\\0\end{bmatrix} = \begin{bmatrix}0\\0\end{bmatrix}.
+  x^{(2)} = \begin{bmatrix}0\\-1/2\end{bmatrix}+\frac{2}{3}\begin{bmatrix}3/2\\-9/4\end{bmatrix}=\begin{bmatrix}1\\-2\end{bmatrix},\quad
+  r^{(2)} = \begin{bmatrix}3/2\\0\end{bmatrix}-\frac{2}{3}\begin{bmatrix}9/4\\0\end{bmatrix}=\begin{bmatrix}0\\0\end{bmatrix}.
   \]
 \end{itemize}
-精确解 $x^* = (1,-2)^\T$。
+残差归零，精确解 $x^*=(1,-2)^\T$！
 \end{example}
