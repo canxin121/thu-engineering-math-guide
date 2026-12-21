@@ -1,7 +1,7 @@
 \section{误差基础与线性方程组直接法}
 
 \subsection{有效数字与数值稳定性（为什么有的算法会算崩？）}
-\textbf{有效数字怎么数}：从左边\textbf{第一个不是 0 的数字}开始数，数到最后一位（含末尾的 0）。
+\textbf{有效数字是什么}：对一个近似数，如果它与真值的误差不超过末位数字的半个单位（即按四舍五入得到的可靠位数），那么从左边\textbf{第一个不是 0 的数字}开始数到最后一位（含末尾的 0），共有几位就称有几位有效数字。
 \begin{itemize}
   \item $3.1416$（5 位）；$0.00250$（从 $2$ 开始数，$2,5,0$ 共 3 位）；$120.5$（4 位）。
   \item \textbf{核心忌讳}：避免两个很接近的数相减（例如 5 位有效数字下直接算 $\sqrt{10001}-\sqrt{10000} \approx 100.00 - 100.00 = 0$，有效数字全丢！\textbf{解法：分子有理化}变成加法 $\dfrac{1}{\sqrt{10001}+\sqrt{10000}} \approx \dfrac{1}{200.00} = 0.0050000$，5 位全保住！）；递推公式中每步误差不能被放大。
@@ -26,7 +26,7 @@ $I_0$ 保留 8 位小数有一点点舍入误差（约 $3\times 10^{-9}$）。�
 \end{example}
 
 \subsection{列主元 Gauss 消去法（为什么要换行？）}
-\textbf{一句话规则}：消第 $k$ 列前，先看第 $k$ 列当前行及下面的数，把\textbf{绝对值最大的那一行换到第 $k$ 行}，再往下消。这样乘子绝对值永远 $\le 1$，误差绝不爆炸。
+\textbf{是什么}：矩阵范数 $\|A\|$ 用来衡量矩阵的“大小”（把向量乘上去最多能放大多少倍）；\textbf{条件数} $\operatorname{cond}(A) = \|A\|\cdot\|A^{-1}\|$（仅对可逆方阵定义，且恒有 $\operatorname{cond}(A)\ge 1$）衡量方程组对输入误差有多敏感。消第 $k$ 列前，先看第 $k$ 列当前行及下面的数，把\textbf{绝对值最大的那一行换到第 $k$ 行}，再往下消。这样乘子绝对值永远 $\le 1$，误差绝不爆炸。
 
 \begin{example}[情形 1：不换行 vs 换行（为什么小主元致命？，保留 3 位有效数字）]
 解 $\begin{cases}0.001x_1 + x_2 = 1,\\ x_1 + x_2 = 2.\end{cases}$（精确解 $x_1\approx 1.001,\; x_2\approx 0.999$）。
@@ -73,7 +73,7 @@ x_3 = \frac{-4/13}{24/13} = -\frac{1}{6},\qquad
 \end{example}
 
 \subsection{Doolittle（LU）分解：一行 U、一列 L 填表法}
-\textbf{一句话规则}：把 $A$ 拆成 $L$（下三角，对角全为 $1$）乘 $U$（上三角）。不用背公式，直接按「\textbf{算 $U$ 第 1 行 $\to$ 算 $L$ 第 1 列 $\to$ 算 $U$ 第 2 行 $\to$ 算 $L$ 第 2 列 $\dots$}」逐格对比 $LU=A$ 填数！
+\textbf{一句话规则}：把 \textbf{$n\times n$ 方阵} $A$ 拆成 $L$（下三角方阵，主对角全为 $1$）乘 $U$（上三角方阵）。不用背公式，直接按「\textbf{算 $U$ 第 1 行 $\to$ 算 $L$ 第 1 列 $\to$ 算 $U$ 第 2 行 $\to$ 算 $L$ 第 2 列 $\dots$}」逐格对比 $LU=A$ 填数！
 
 \begin{example}[完整 LU 分解 + 解方程 $Ax=b$]
 分解 $A=\begin{bmatrix}2&1&1\\4&3&3\\8&7&9\end{bmatrix}$，并解 $Ax = \begin{bmatrix}1\\1\\-1\end{bmatrix}$。
@@ -98,7 +98,7 @@ x_3 = \frac{-4/13}{24/13} = -\frac{1}{6},\qquad
 \end{example}
 
 \subsection{Cholesky（平方根法）分解：对称正定专属}
-\textbf{一句话规则}：当 $A$ 对称正定时，拆成 $A = LL^\T$（$L$ 是下三角）。按\textbf{第 1 列 $\to$ 第 2 列 $\to$ 第 3 列}填数：对角格开根号（减去同行左边平方和），下面格除以刚算出的对角格。
+\textbf{一句话规则}：当 $n\times n$ 方阵 $A$ 对称正定时，可唯一拆成 $A = LL^\T$（$L$ 是\textbf{主对角元全为正数}的下三角方阵）。按\textbf{第 1 列 $\to$ 第 2 列 $\to$ 第 3 列}填数：对角格开根号（减去同行左边平方和），下面格除以刚算出的对角格。
 
 \begin{example}[Cholesky 分解 + 解方程]
 对对称正定阵 $A=\begin{bmatrix}4&2&-2\\2&10&2\\-2&2&5\end{bmatrix}$ 做 $A=LL^\T$，并解 $Ax=(4, 14, 5)^\T$。
@@ -145,7 +145,7 @@ x_3 = \frac{-4/13}{24/13} = -\frac{1}{6},\qquad
   \item \textbf{矩阵 1-范数 $\|A\|_1$}：每\textbf{列}绝对值加起来，取最大的那个数。
   \item \textbf{矩阵 $\infty$-范数 $\|A\|_\infty$}：每\textbf{行}绝对值加起来，取最大的那个数。
   \item \textbf{矩阵 2-范数 $\|A\|_2$}：先算 $A^\T A$，求它的最大特征值再开根号（例如 $B=\begin{bmatrix}3&0\\0&-4\end{bmatrix}$，则 $B^\T B=\begin{bmatrix}9&0\\0&16\end{bmatrix}$，最大特征值 $16$，故 $\|B\|_2=\sqrt{16}=4$）。
-  \item \textbf{条件数} $\operatorname{cond}(A) = \|A\|\cdot\|A^{-1}\|$：它越大，方程组越\textbf{病态}（右端改一点点，解就会偏很多）。
+  \item \textbf{条件数怎么看}：越接近 $1$ 越健康（良态）；数值很大时称\textbf{病态}（右端改一点点，解就会偏很多）。
 \end{itemize}
 
 \begin{example}[算 3 种范数 + 直观感受病态条件数]

@@ -3,7 +3,7 @@
 直接法一步到位，但矩阵很大且大部分是 0 时太慢。\textbf{迭代法}先随便猜一个初值 $x^{(0)}$，反复代入公式更新，让它一步步逼近真解。
 
 \subsection{Jacobi 与 Gauss-Seidel：手算对比（旧值 vs 新值）}
-\textbf{一句话区别}：把每个方程的对角未知数留在左边、其余移到右边。
+\textbf{一句话区别}（前提：主对角元 $a_{ii}\neq 0$；若有 $0$ 需先换行）：把每个方程的对角未知数留在左边、其余移到右边。
 \begin{itemize}
   \item \textbf{Jacobi}：一整轮右边\textbf{全用上一轮的旧值}。
   \item \textbf{Gauss-Seidel（GS）}：刚算出的新 $x_1$ \textbf{立刻塞进下一行算 $x_2$}，算 $x_3$ 时立刻代入刚算出的新 $x_1, x_2$，通常快一倍。
@@ -45,7 +45,7 @@ x_1 = 0.9 + 0.1x_2,\qquad x_2 = 0.7 + 0.1x_1 + 0.2x_3,\qquad x_3 = 0.6 + 0.2x_2.
   \item $\rho(B) < 1 \implies$ \textbf{必收敛}（且 $\rho(B)$ 越小越快，收敛速度用 $-\ln\rho(B)$ 衡量）；
   \item $\rho(B) \ge 1 \implies$ \textbf{发散}。
 \end{itemize}
-\textbf{两个免算快捷条件}：(1) 严格对角占优 $\implies$ 两法都收敛；(2) $A$ 对称正定 $\implies$ GS 必收敛。\\ \textbf{常见误区}：不对角占优\textbf{不一定}发散！例如 $A=\begin{bmatrix}1&2\\0&1\end{bmatrix}$ 不对角占优，但 $B_J=\begin{bmatrix}0&-2\\0&0\end{bmatrix}$ 特征值全为 $0$，$\rho(B_J)=0<1$，照样收敛。
+\textbf{两个免算快捷条件}：(1) \textbf{严格对角占优}（每一行主对角元的绝对值都严格大于同行其余元素绝对值之和）$\implies$ 两法都收敛；(2) $A$ 对称正定 $\implies$ GS 必收敛。\\ \textbf{常见误区}：不对角占优\textbf{不一定}发散！例如 $A=\begin{bmatrix}1&2\\0&1\end{bmatrix}$ 不对角占优，但 $B_J=\begin{bmatrix}0&-2\\0&0\end{bmatrix}$ 特征值全为 $0$，$\rho(B_J)=0<1$，照样收敛。
 
 \begin{example}[情形 A：非对角占优、复特征值导致两法均发散（逐行代换求 $B_G$，绝不求逆！）]
 判断 $A=\begin{bmatrix}1&2&-2\\1&1&1\\2&1&1\end{bmatrix}$ 的 Jacobi 与 GS 是否收敛。
@@ -121,7 +121,7 @@ x_i^{\text{新}} = (1-\omega)x_i^{\text{旧}} + \omega \cdot x_i^{\text{GS算出
 \end{example}
 
 \subsection{共轭梯度法（CG）：对称正定阵 \texorpdfstring{$n$}{n} 步必出精确解}
-不讲几何理论，用 $(u, v)$ 表示两向量点乘（对应相乘再相加），直接按 5 行固定套路算（初值 $x_0$，初始残差 $r_0 = b - Ax_0$，初始方向 $p_0 = r_0$）：
+\textbf{前提}：系数矩阵 $A$ 必须是 \textbf{$n\times n$ 对称正定方阵}（无舍入误差时至多 $n$ 步必出精确解）。用 $(u, v)$ 表示向量点乘，按 5 行固定套路算（任取初值 $x_0$，初始残差 $r_0 = b - Ax_0$，初始方向 $p_0 = r_0$）：
 \[
 \alpha_k = \frac{(r_k, r_k)}{(p_k, Ap_k)},\quad
 x_{k+1} = x_k + \alpha_k p_k,\quad

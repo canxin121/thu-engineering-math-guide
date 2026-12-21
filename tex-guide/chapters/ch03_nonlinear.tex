@@ -4,7 +4,7 @@
 
 
 \subsection{二分法：最稳的保底方法（永远收敛）}
-\textbf{一句话规则}：已知 $f(a)$ 与 $f(b)$ 一正一负，取中点 $c=\frac{a+b}{2}$ 算 $f(c)$，\textbf{扔掉与 $f(c)$ 同号的那一半}，区间每次砍半。\\
+\textbf{一句话规则}（前提：$f(x)$ 在 $[a,b]$ 上\textbf{连续}，且 $f(a)$ 与 $f(b)$ 一正一负）：取中点 $c=\frac{a+b}{2}$ 算 $f(c)$，\textbf{扔掉与 $f(c)$ 同号的那一半}，区间每次砍半（如果不连续，如 $1/x$ 在 $[-1,1]$，一负一正中间也可能无根！）。\\
 \textbf{提前算步数}：要使误差 $\le \varepsilon$，二分次数 $n$ 满足 $\dfrac{b-a}{2^n} \le \varepsilon$，即 $2^n \ge \dfrac{b-a}{\varepsilon}$。
 
 \begin{example}[{二分法求 $f(x) = x^3 - x - 1 = 0$ 在 $[1,2]$ 内的根（算前 3 步 + 估步数）}]
@@ -18,7 +18,7 @@
 \end{example}
 
 \subsection{不动点迭代：什么时候收敛，什么时候发散？}
-把 $f(x)=0$ 改写成 $x = \varphi(x)$，从初值 $x_0$ 开始不断代入 $x_{k+1} = \varphi(x_k)$。
+把 $f(x)=0$ 改写成 $x = \varphi(x)$（满足 $x^*=\varphi(x^*)$ 的根叫\textbf{不动点}），从初值 $x_0$ 开始反复代入 $x_{k+1} = \varphi(x_k)$。
 
 \textbf{一句话判别（看斜率大小）}：
 \begin{itemize}
@@ -87,7 +87,7 @@ x_{k+1} = x_k - \frac{(y_k - x_k)^2}{z_k - 2y_k + x_k}.
 
 \subsection{牛顿法、弦截法与重根修正（单根 + 重根全覆盖）}
 \begin{itemize}
-  \item \textbf{牛顿法}（单根极快，每步准确位数翻倍）：$x_{k+1} = x_k - \dfrac{f(x_k)}{f'(x_k)}$。
+  \item \textbf{牛顿法}（对单根即 $f(x^*)=0,\; f'(x^*)\neq 0$ 极快，每步准确位数翻倍）：$x_{k+1} = x_k - \dfrac{f(x_k)}{f'(x_k)}$。
   \item \textbf{弦截法}（不想求导时用，用前两点连线斜率代替导数）：$x_{k+1} = x_k - \dfrac{f(x_k)(x_k - x_{k-1})}{f(x_k) - f(x_{k-1})}$。
   \item \textbf{停机检查}：若区间上 $|f'(x)|\ge m > 0$，只要 $|f(x_k)|/m < \varepsilon$ 即可停机。
 \end{itemize}

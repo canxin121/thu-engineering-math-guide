@@ -3,7 +3,7 @@
 学数值方法只需会 5 件事：矩阵怎么乘、三角方程怎么解、特征值怎么算、正交矩阵是什么、对称正定怎么判。下面全部直接用具体数字演示。
 
 \subsection{矩阵乘法与转置}
-\textbf{一句话规则}：左边挑第 $i$ 行，右边挑第 $j$ 列，对应位置的数相乘再相加，就是结果第 $(i,j)$ 格的数。\\
+\textbf{一句话规则}（前提：\textbf{左矩阵的列数 $=$ 右矩阵的行数}，如 $m\times k$ 乘 $k\times n$ 得 $m\times n$）：左边挑第 $i$ 行，右边挑第 $j$ 列，对应位置的数相乘再相加，就是结果第 $(i,j)$ 格的数。\\
 \textbf{转置} $A^\T$ 就是把矩阵沿主对角线翻个身（行变列、列变行）。
 
 \begin{example}[情形 1：矩阵乘矩阵；情形 2：矩阵乘列向量]
@@ -58,7 +58,7 @@ c_{21}\text{（2行1列）} &= 3\times 5 + 4\times 7 = 43, & c_{22}\text{（2行
 \end{example}
 
 \subsection{特征值与谱半径（实根、复根、三角阵三种情形）}
-\textbf{一句话规则}：算 $\det(\lambda I - A) = 0$（把 $A$ 主对角线写成 $\lambda - a_{ii}$，其余变号，求行列式为 0 的根），所有根就是\textbf{特征值}；其中\textbf{绝对值（模长）最大的那个}叫\textbf{谱半径} $\rho(A)$。
+\textbf{是什么}：对 \textbf{$n\times n$ 方阵} $A$，如果存在非零列向量 $v$ 使得 $Av = \lambda v$（矩阵乘上去只把向量伸缩 $\lambda$ 倍而不改变方向），那么数 $\lambda$ 就叫\textbf{特征值}，$v$ 叫\textbf{特征向量}。\\ \textbf{怎么算}：解 $\det(\lambda I - A) = 0$（主对角线写成 $\lambda - a_{ii}$，其余变号，求行列式为 0 的全部根）；所有特征值里\textbf{绝对值（复数取模长）最大的那个}叫\textbf{谱半径} $\rho(A)$。
 
 \textbf{两个速查技巧}：所有特征值相加 $=$ 主对角线之和；所有特征值相乘 $= \det(A)$。
 
@@ -84,7 +84,7 @@ c_{21}\text{（2行1列）} &= 3\times 5 + 4\times 7 = 43, & c_{22}\text{（2行
 \end{example}
 
 \subsection{正交矩阵}
-\textbf{一句话规则}：矩阵 $Q$ 的\textbf{每一列长度都是 1}，且\textbf{任意两列点乘为 0（互相垂直）}，就是正交矩阵。\\
+\textbf{是什么}：指满足 $Q^\T Q = Q Q^\T = I$ 的 \textbf{$n\times n$ 实方阵}（注意：\textbf{必须是行数 $=$ 列数的方阵}，瘦高矩阵哪怕列正交也不是正交矩阵！）。\\ \textbf{怎么判}：把 $Q$ 的每一列看成一个向量，\textbf{每一列的长度（该列所有数的平方和开根号）都是 1}，且\textbf{任意两列点乘为 0（互相垂直）}，就是正交矩阵。\\
 \textbf{最大好处}：求逆不用算，直接转置 $Q^{-1} = Q^\T$；乘在向量上不改变长度，计算不放大误差。
 
 \begin{example}[2 秒检验正交矩阵]
@@ -96,7 +96,7 @@ c_{21}\text{（2行1列）} &= 3\times 5 + 4\times 7 = 43, & c_{22}\text{（2行
 \end{example}
 
 \subsection{对称正定矩阵（正例 + 反例）}
-\textbf{一句话判别法}：先看矩阵是否沿主对角线\textbf{左右对称}；再从左上角依次切出 $1\times 1, 2\times 2, \dots, n\times n$ 的小方块算行列式，\textbf{只要全部严格大于 0}，就是对称正定矩阵（可以用平方根分解和共轭梯度法）。
+\textbf{是什么}：指满足两个条件的 \textbf{$n\times n$ 实方阵} $A$：(1) 对称（$A^\T=A$，沿主对角线镜像相等）；(2) 对任意非零实向量 $x$ 都有 $x^\T A x > 0$。\\ \textbf{怎么判（不用试所有 $x$！）}：确认对称后，从左上角依次切出 $1\times 1, 2\times 2, \dots, n\times n$ 的小方块算行列式 $\Delta_1,\dots,\Delta_n$，\textbf{只要全部严格大于 0}，就是对称正定矩阵（可用 Cholesky 分解和共轭梯度法）。
 
 \begin{example}[正例 vs 反例]
 \textbf{正例}：$A=\begin{bmatrix}4&2&0\\2&5&2\\0&2&5\end{bmatrix}$ 明显对称。依次算左上角小行列式：
