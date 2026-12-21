@@ -133,7 +133,7 @@ $j$ & 份数 & $T(j,0)$ 梯形 & $T(j,1)$ ($\div 3$) & $T(j,2)$ ($\div 15$) & $T
     \item $x_1 = \frac{1+0.577350}{2} = 0.788675 \implies f(x_1) = 0.788675^2 \cdot e^{0.788675} = 1.368717$。
   \end{itemize}
   \item \textbf{取平均}：$I \approx \dfrac{1}{2}(0.055167 + 1.368717) = \mathbf{0.711942}$。\\
-  对比精确值 $e - 2 \approx 0.718282$：只算 2 个点，相对误差仅 $0.88\%$！（\textbf{附：3 点 Gauss-Legendre} 标准节点 $t=0,\; \pm\sqrt{3/5}$，权重依次为 $\frac{8}{9},\; \frac{5}{9},\; \frac{5}{9}$，对 5 次多项式全精确！）
+  对比精确值 $e - 2 \approx 0.718282$：只算 2 个点，相对误差仅 $0.88\%$！（\textbf{附：3 点 Gauss-Legendre} 节点 $t=0,\; \pm\sqrt{3/5}$，权重 $\frac{8}{9},\; \frac{5}{9},\; \frac{5}{9}$。例如算 $\int_{-1}^1 x^4\,\mathrm{d}x=\frac{2}{5}$：代入得 $\frac{8}{9}(0)^4 + \frac{5}{9}(\frac{3}{5})^2 + \frac{5}{9}(\frac{3}{5})^2 = \frac{2}{5}$，一丝不差！）
 \end{enumerate}
 \end{example}
 

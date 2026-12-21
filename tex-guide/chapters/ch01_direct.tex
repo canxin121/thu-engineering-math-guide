@@ -94,7 +94,7 @@ x_3 = \frac{-4/13}{24/13} = -\frac{1}{6},\qquad
   \item 回代 $Ux=y$：$2x_3=-2 \implies x_3=-1$；$x_2 = -1 - (-1) = 0$；$2x_1 = 1 - 0 - (-1) = 2 \implies x_1=1$。
 \end{itemize}
 解得 $x = (1, 0, -1)^\T$。\\
-\textbf{注意}：若分解中途出现对角元 $u_{kk}=0$，直接 LU 会除零失败，必须先换行（列主元 LU）。
+\textbf{失败例子}：对 $A=\begin{bmatrix}0&1\\1&1\end{bmatrix}$ 直接做 LU，第 1 格 $u_{11}=0$，算 $l_{21}=1/0$ 直接除零失败！必须先换两行变成 $\begin{bmatrix}1&1\\0&1\end{bmatrix}$（列主元 LU）。
 \end{example}
 
 \subsection{Cholesky（平方根法）分解：对称正定专属}
@@ -116,7 +116,7 @@ x_3 = \frac{-4/13}{24/13} = -\frac{1}{6},\qquad
   \item 回代 $L^\T x=y$：$\sqrt{3}x_3=\sqrt{3}\Rightarrow x_3=1$；$3x_2+x_3=4\Rightarrow x_2=1$；$2x_1+x_2-x_3=2\Rightarrow x_1=1$。
 \end{itemize}
 解得 $x=(1,1,1)^\T$。\\
-\textbf{注意}：若矩阵不对称或开根号里出现负数，说明非对称正定，不能用 Cholesky，改用列主元 Gauss。
+\textbf{失败例子}：对第 0 章反例 $B=\begin{bmatrix}2&3\\3&4\end{bmatrix}$ 硬做 Cholesky：$l_{11}=\sqrt{2},\; l_{21}=\frac{3}{\sqrt{2}}$，下一步 $l_{22}=\sqrt{4-\frac{9}{2}}=\sqrt{-0.5}$ 开出负数，说明非对称正定，改用列主元 Gauss。
 \end{example}
 
 \subsection{三对角方程组的追赶法}

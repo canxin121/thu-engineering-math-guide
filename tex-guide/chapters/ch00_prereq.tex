@@ -12,7 +12,7 @@
 c_{11}\text{（1行1列）} &= 1\times 5 + 2\times 7 = 19, & c_{12}\text{（1行2列）} &= 1\times 6 + 2\times 8 = 22,\\
 c_{21}\text{（2行1列）} &= 3\times 5 + 4\times 7 = 43, & c_{22}\text{（2行2列）} &= 3\times 6 + 4\times 8 = 50.
 \end{align*}
-得 $C=\begin{bmatrix}19&22\\43&50\end{bmatrix}$。\textbf{注意}：交换顺序 $BA \neq AB$。
+得 $C=\begin{bmatrix}19&22\\43&50\end{bmatrix}$。\textbf{注意}：反过来算 $BA=\begin{bmatrix}5&6\\7&8\end{bmatrix}\begin{bmatrix}1&2\\3&4\end{bmatrix}=\begin{bmatrix}23&34\\31&46\end{bmatrix}\neq AB$，顺序不能换！
 
 \textbf{情形 2（矩阵乘列向量，迭代法天天用）}：算 $\begin{bmatrix}6&2&1\\2&3&1\\1&1&1\end{bmatrix}\begin{bmatrix}1\\2\\3\end{bmatrix}$。
 \[
