@@ -105,7 +105,7 @@ $j$ & 份数 & $T(j,0)$ 梯形 & $T(j,1)$ ($\div 3$) & $T(j,2)$ ($\div 15$) & $T
 
 \begin{enumerate}
   \item \textbf{算 4 个带权积分}：$\mu_k = \int_0^1 x^{k-1/2}\,\mathrm{d}x = \dfrac{2}{2k+1} \implies \mu_0=2,\;\mu_1=\frac{2}{3},\;\mu_2=\frac{2}{5},\;\mu_3=\frac{2}{7}$。
-  \item \textbf{找节点方程 $\omega_2(x)=x^2+bx+c=0$}（令 $\int_0^1 \frac{\omega_2(x)\cdot 1}{\sqrt{x}}\mathrm{d}x = 0$ 与 $\int_0^1 \frac{\omega_2(x)\cdot x}{\sqrt{x}}\mathrm{d}x = 0$）：
+  \item \textbf{找最优节点}（固定套路：设以两节点为根的二次式 $\omega_2(x)=x^2+bx+c$，令它分别乘 $1$ 和 $x$ 后的带权积分为 0，即 $\mu_2+b\mu_1+c\mu_0=0$ 与 $\mu_3+b\mu_2+c\mu_1=0$）：
   \[
   \begin{cases}
   \frac{2}{5} + \frac{2}{3}b + 2c = 0 \implies 5b + 15c = -3,\\

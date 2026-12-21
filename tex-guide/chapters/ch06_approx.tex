@@ -19,7 +19,7 @@
 \textbf{1. 算 5 个定积分}：
 \begin{align*}
 (1,1) &= \int_0^2 1\,\mathrm{d}x = 2, & (1,x) &= \int_0^2 x\,\mathrm{d}x = 2, & (x,x) &= \int_0^2 x^2\,\mathrm{d}x = \frac{8}{3},\\
-(e^x,1) &= \int_0^2 e^x\,\mathrm{d}x = e^2 - 1, & (e^x,x) &= \big[(x-1)e^x\big]_0^2 = e^2 + 1.
+(e^x,1) &= \int_0^2 e^x\,\mathrm{d}x = e^2 - 1, & (e^x,x) &\overset{\text{分部积分}}{=} \big[(x-1)e^x\big]_0^2 = e^2 + 1.
 \end{align*}
 \textbf{2. 列并解法方程}：
 \[
@@ -33,7 +33,8 @@
 
 \textbf{3. 算均方误差}：先算 $(e^x, e^x) = \int_0^2 e^{2x}\,\mathrm{d}x = \dfrac{e^4-1}{2}$，代入快捷公式：
 \begin{align*}
-\text{误差平方} &= \frac{e^4-1}{2} - \frac{e^2-7}{2}(e^2-1) - 3(e^2+1) = e^2 - 7 \approx 0.3891,\\
+\text{误差平方} &= \frac{e^4-1}{2} - \frac{e^2-7}{2}(e^2-1) - 3(e^2+1) \\
+  &= \frac{(e^4-1) - (e^4-8e^2+7) - (6e^2+6)}{2} = \frac{2e^2-14}{2} = e^2 - 7 \approx 0.3891,\\
 \text{均方误差} &= \sqrt{e^2-7} \approx 0.6237.
 \end{align*}
 \end{example}

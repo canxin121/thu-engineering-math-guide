@@ -101,10 +101,11 @@ c_{21}\text{（2行1列）} &= 3\times 5 + 4\times 7 = 43, & c_{22}\text{（2行
 \begin{example}[正例 vs 反例]
 \textbf{正例}：$A=\begin{bmatrix}4&2&0\\2&5&2\\0&2&5\end{bmatrix}$ 明显对称。依次算左上角小行列式：
 \begin{align*}
-1\times 1 &: 4 > 0,\\
-2\times 2 &: \begin{vmatrix}4&2\\2&5\end{vmatrix} = 20 - 4 = 16 > 0,\\
-3\times 3 &: 4\begin{vmatrix}5&2\\2&5\end{vmatrix} - 2\begin{vmatrix}2&2\\0&5\end{vmatrix} = 4(21) - 2(10) = 64 > 0.
+\Delta_1\text{（左上 }1\times 1\text{）} &= 4 > 0,\\
+\Delta_2\text{（左上 }2\times 2\text{）} &= \begin{vmatrix}4&2\\2&5\end{vmatrix} = 20 - 4 = 16 > 0,\\
+\Delta_3\text{（整张 }3\times 3\text{）} &= 4\begin{vmatrix}5&2\\2&5\end{vmatrix} - 2\begin{vmatrix}2&2\\0&5\end{vmatrix} + 0 = 4(21) - 2(10) = 64 > 0.
 \end{align*}
+（3×3 行列式按第 1 行展开口诀：$+a_{11}\cdot\text{去1行1列} - a_{12}\cdot\text{去1行2列} + a_{13}\cdot\text{去1行3列}$。）
 全大于 $0 \implies$ \textbf{对称正定}。
 
 \textbf{反例}：$B=\begin{bmatrix}2&3\\3&4\end{bmatrix}$ 虽然对称，但 $1\times 1$ 为 $2>0$，$2\times 2$ 为 $2\times 4 - 3\times 3 = -1 < 0 \implies$ \textbf{不是正定矩阵}。

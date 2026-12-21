@@ -106,7 +106,7 @@ x_i^{\text{新}} = (1-\omega)x_i^{\text{旧}} + \omega \cdot x_i^{\text{GS算出
 \begin{example}[求最优 $\omega_b$ 并手算第 1 轮 SOR]
 对本节第 1 题矩阵 $A=\begin{bmatrix}10&-1&0\\-1&10&-2\\0&-2&10\end{bmatrix}$，$b=(9,7,6)^\T$：
 \begin{enumerate}
-  \item 验对称正定：$\Delta_1=10,\;\Delta_2=99,\;\Delta_3=950$ 全 $>0$，且为三对角，套公式。
+  \item 验对称正定：左上角各阶行列式 $\Delta_1=10,\;\Delta_2=99,\;\Delta_3=950$ 全 $>0$，且为三对角，套公式。
   \item 算 $B_J$：$B_J=\begin{bmatrix}0&\frac{1}{10}&0\\\frac{1}{10}&0&\frac{1}{5}\\0&\frac{1}{5}&0\end{bmatrix}$，特征方程 $\lambda(\lambda^2-\frac{1}{25})-\frac{1}{100}\lambda=\lambda(\lambda^2-\frac{1}{20})=0 \implies \rho(B_J)=\frac{1}{\sqrt{20}}$。
   \item 算 $\omega_b$（分母有理化）：
   \[

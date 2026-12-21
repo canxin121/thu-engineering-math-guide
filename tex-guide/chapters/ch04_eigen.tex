@@ -39,7 +39,7 @@
     - \frac{1}{2}\begin{bmatrix}1&-1&-1&-1\\-1&1&1&1\\-1&1&1&1\\-1&1&1&1\end{bmatrix}
     = \frac{1}{2}\begin{bmatrix}1&1&1&1\\1&1&-1&-1\\1&-1&1&-1\\1&-1&-1&1\end{bmatrix}.
   \]
-  验算：$Pb = \frac{1}{2}(4, 0, 0, 0)^\T = (2,0,0,0)^\T$ $\checkmark$。（\textbf{防坑选号}：通用计算中选 $y_1$ 与 $b_1$ \textbf{异号}，即 $y_1 = -\operatorname{sign}(b_1)\|b\|_2$，让 $u_1 = b_1 - y_1$ 变成同号相加，避免像 $b=(1,10^{-5})^\T$ 时出现 $1-1\approx 0$ 丢精度！）
+  验算：$Pb = \frac{1}{2}(4, 0, 0, 0)^\T = (2,0,0,0)^\T$ $\checkmark$。（\textbf{防坑选号}：通用计算中选 $y_1$ 与 $b_1$ \textbf{异号}——$b_1\ge 0$ 取 $-\|b\|_2$，$b_1<0$ 取 $+\|b\|_2$，让 $u_1 = b_1 - y_1$ 变成同号相加，避免像 $b=(1,10^{-5})^\T$ 时出现 $1-1\approx 0$ 丢精度！）
 \end{enumerate}
 
 \textbf{方法 2：Givens（每次只把 1 个数旋成 0，共转 3 次）}：
@@ -62,7 +62,7 @@
 \end{example}
 
 \begin{example}[Givens 相似变换把矩阵化为上 Hessenberg 阵（切记左右都要乘！）]
-把 $A=\begin{bmatrix}2&-1&3\\2&0&1\\-2&1&4\end{bmatrix}$ 化成上 Hessenberg 形（左下角 $a_{31}$ 变 0，且\textbf{特征值不变}）。
+把 $A=\begin{bmatrix}2&-1&3\\2&0&1\\-2&1&4\end{bmatrix}$ 化成\textbf{上 Hessenberg 阵}（即“几乎上三角”：主对角线下面只留 1 条斜线，再往左下的 $a_{31}$ 变 0，且\textbf{特征值不变}，方便后续做 QR 迭代）。
 
 \begin{enumerate}
   \item 动用第 2、3 行消 $a_{31}=-2$：对 $(2, -2)$ 算 $r=2\sqrt{2},\; c=\frac{1}{\sqrt{2}},\; s=-\frac{1}{\sqrt{2}}$，得
