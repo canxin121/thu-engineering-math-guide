@@ -45,7 +45,7 @@ x_1 = 0.9 + 0.1x_2,\qquad x_2 = 0.7 + 0.1x_1 + 0.2x_3,\qquad x_3 = 0.6 + 0.2x_2.
   \item $\rho(B) < 1 \implies$ \textbf{必收敛}（且 $\rho(B)$ 越小越快，收敛速度用 $-\ln\rho(B)$ 衡量）；
   \item $\rho(B) \ge 1 \implies$ \textbf{发散}。
 \end{itemize}
-\textbf{两个免算快捷条件}：(1) \textbf{严格对角占优}（每一行主对角元的绝对值都严格大于同行其余元素绝对值之和）$\implies$ 两法都收敛；(2) $A$ 对称正定 $\implies$ GS 必收敛（例如 $A=\begin{bmatrix}1&0.8&0.8\\0.8&1&0.8\\0.8&0.8&1\end{bmatrix}$ 对称正定，其 $B_J(1,1,1)^\T=-1.6(1,1,1)^\T$ 故 $\rho(B_J)=1.6>1$ Jacobi 发散，但 GS 依然收敛，$\rho(B_G)\approx 0.72<1$！）。\\ \textbf{常见误区}：不对角占优\textbf{不一定}发散！例如 $A=\begin{bmatrix}1&2\\0&1\end{bmatrix}$ 不对角占优，但 $B_J=\begin{bmatrix}0&-2\\0&0\end{bmatrix}$ 特征值全为 $0$，$\rho(B_J)=0<1$，照样收敛。
+\textbf{两个免算快捷条件}：(1) \textbf{严格对角占优}（每行满足 $|a_{ii}| > \sum_{j\neq i}|a_{ij}|$，即主对角元绝对值严格大于同行其余元素绝对值之和）$\implies$ 两法都收敛；(2) $A$ 对称正定 $\implies$ GS 必收敛（例如 $A=\begin{bmatrix}1&0.8&0.8\\0.8&1&0.8\\0.8&0.8&1\end{bmatrix}$ 对称正定，其 $B_J(1,1,1)^\T=-1.6(1,1,1)^\T$ 故 $\rho(B_J)=1.6>1$ Jacobi 发散，但 GS 依然收敛，$\rho(B_G)\approx 0.72<1$！）。\\ \textbf{常见误区}：不对角占优\textbf{不一定}发散！例如 $A=\begin{bmatrix}1&2\\0&1\end{bmatrix}$ 不对角占优，但 $B_J=\begin{bmatrix}0&-2\\0&0\end{bmatrix}$ 特征值全为 $0$，$\rho(B_J)=0<1$，照样收敛。
 
 \begin{example}[情形 A：非对角占优、复特征值导致两法均发散（逐行代换求 $B_G$，绝不求逆！）]
 判断 $A=\begin{bmatrix}1&2&-2\\1&1&1\\2&1&1\end{bmatrix}$ 的 Jacobi 与 GS 是否收敛。

@@ -40,7 +40,7 @@
 \end{example}
 
 \subsection{情形 2：离散散点的最小二乘直线拟合}
-给 $n$ 组散点 $(x_i, y_i)$，找拟合直线 $y = b + ax$，只需算 4 个和，解 2×2 方程：
+给 $n$ 组散点 $(x_i, y_i)$，要找拟合直线 $y = b + ax$ 使残差平方和 $S = \sum_{i=1}^n (y_i - b - ax_i)^2$ 最小，只需算 4 个和，解 2×2 法方程：
 \[
 \begin{cases}
 n\,b + \left(\sum x_i\right)a = \sum y_i,\\

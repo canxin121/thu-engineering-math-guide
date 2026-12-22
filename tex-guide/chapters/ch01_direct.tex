@@ -142,9 +142,9 @@ x_3 = \frac{-4/13}{24/13} = -\frac{1}{6},\qquad
 \subsection{范数与条件数（判断方程组是不是“一碰就歪”）}
 \textbf{是什么}：矩阵范数 $\|A\|$ 衡量矩阵对向量的最大放大倍数（比如把向量乘上 $2I$ 长度变 2 倍，范数就是 $2$）；\textbf{条件数} $\operatorname{cond}(A) = \|A\|\cdot\|A^{-1}\|$（要求方阵 $A$ 有逆矩阵，且恒 $\ge 1$）衡量方程组有多“脆弱”：
 \begin{itemize}
-  \item \textbf{矩阵 1-范数 $\|A\|_1$}：每\textbf{列}绝对值加起来，取最大的那个数。
-  \item \textbf{矩阵 $\infty$-范数 $\|A\|_\infty$}：每\textbf{行}绝对值加起来，取最大的那个数。
-  \item \textbf{矩阵 2-范数 $\|A\|_2$}：先算 $A^\T A$，求它的最大特征值再开根号（例如 $B=\begin{bmatrix}3&0\\0&-4\end{bmatrix}$，则 $B^\T B=\begin{bmatrix}9&0\\0&16\end{bmatrix}$，最大特征值 $16$，故 $\|B\|_2=\sqrt{16}=4$）。
+  \item \textbf{矩阵 1-范数} $\|A\|_1 = \max_j \sum_i |a_{ij}|$（每\textbf{列}绝对值加起来，取最大的那个数）。
+  \item \textbf{矩阵 $\infty$-范数} $\|A\|_\infty = \max_i \sum_j |a_{ij}|$（每\textbf{行}绝对值加起来，取最大的那个数）。
+  \item \textbf{矩阵 2-范数} $\|A\|_2 = \sqrt{\rho(A^\T A)}$（先算 $A^\T A$，求它的最大特征值再开根号，例如 $B=\begin{bmatrix}3&0\\0&-4\end{bmatrix}$，则 $B^\T B=\begin{bmatrix}9&0\\0&16\end{bmatrix}$，最大特征值 $16$，故 $\|B\|_2=\sqrt{16}=4$）。
   \item \textbf{条件数怎么看}：越接近 $1$ 越健康（良态）；数值很大时称\textbf{病态}（右端改一点点，解就会偏很多）。
 \end{itemize}
 

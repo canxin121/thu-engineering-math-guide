@@ -98,7 +98,7 @@ $j$ & 份数 & $T(j,0)$ 梯形 & $T(j,1)$ ($\div 3$) & $T(j,2)$ ($\div 15$) & $T
 \end{example}
 
 \subsection{Gauss 求积：2 种必考题型（从零构造 + 直接套用）}
-如果连\textbf{节点位置}也自由挑选，只用 $2$ 个点就能做到 \textbf{$3$ 次代数精度}（$n+1$ 个点最高 $2n+1$ 次）！
+对求积公式 $\int_a^b w(x)f(x)\,\mathrm{d}x \approx \sum_{k=0}^n A_k f(x_k)$，如果连\textbf{节点位置 $x_k$ 和权重 $A_k$} 一起自由挑选，只用 $2$ 个点就能做到 \textbf{$3$ 次代数精度}（$n+1$ 个点最高 $2n+1$ 次）！
 
 \begin{example}[{题型 1：从零构造带权 $1/\sqrt{x}$ 的 2 点 Gauss 公式（$[0,1]$）}]
 求 $A_0, A_1, x_0, x_1$ 使 $\int_0^1 \frac{f(x)}{\sqrt{x}}\,\mathrm{d}x \approx A_0 f(x_0) + A_1 f(x_1)$ 对 $1, x, x^2, x^3$ 全精确。

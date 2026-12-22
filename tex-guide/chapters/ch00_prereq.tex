@@ -27,10 +27,10 @@ c_{21}\text{（2行1列）} &= 3\times 5 + 4\times 7 = 43, & c_{22}\text{（2行
 \end{example}
 
 
-\textbf{补充（向量点乘与长度，后面每章都会用）}：对两个同维向量 $u=(1,2,2)^\T$ 与 $v=(2,-1,0)^\T$：
+\textbf{补充（向量点乘与长度，后面每章都会用）}：对两个同维列向量 $u=(u_1,\dots,u_n)^\T$ 与 $v=(v_1,\dots,v_n)^\T$：
 \begin{itemize}
-  \item \textbf{点乘（内积）}：对应相乘再相加，记作 $(u,v)$ 或 $u^\T v = 1\times 2 + 2\times(-1) + 2\times 0 = 0$（点乘为 0 说明两向量互相垂直！）。
-  \item \textbf{向量长度（2-范数）}：平方和开根号，$\norm{u}_2 = \sqrt{1^2+2^2+2^2} = \sqrt{9} = 3$。
+  \item \textbf{点乘（内积）}：$(u,v) = u^\T v = u_1v_1 + u_2v_2 + \dots + u_nv_n$（对应相乘再相加）。例如 $u=(1,2,2)^\T,\; v=(2,-1,0)^\T$，则 $(u,v) = 1\times 2 + 2\times(-1) + 2\times 0 = 0$（点乘为 0 说明两向量互相垂直！）。
+  \item \textbf{向量长度（2-范数）}：$\norm{u}_2 = \sqrt{u_1^2 + u_2^2 + \dots + u_n^2}$（平方和开根号）。例如 $\norm{u}_2 = \sqrt{1^2+2^2+2^2} = \sqrt{9} = 3$。
   \item \textbf{2×2 逆矩阵口诀}（主对角互换、副对角变号、再除以行列式，第 1 章算条件数直接用）：
   $\begin{bmatrix}a&b\\c&d\end{bmatrix}^{-1} = \dfrac{1}{ad-bc}\begin{bmatrix}d&-b\\-c&a\end{bmatrix}$（需 $ad-bc\neq 0$）。例如 $\begin{bmatrix}2&1\\1&3\end{bmatrix}^{-1} = \dfrac{1}{5}\begin{bmatrix}3&-1\\-1&2\end{bmatrix}$。
 \end{itemize}
@@ -58,7 +58,7 @@ c_{21}\text{（2行1列）} &= 3\times 5 + 4\times 7 = 43, & c_{22}\text{（2行
 \end{example}
 
 \subsection{特征值与谱半径（实根、复根、三角阵三种情形）}
-\textbf{是什么}：对 \textbf{$n\times n$ 方阵} $A$，如果把某个非零列向量 $v$ 乘上去后方向不变、只是整体缩放 $\lambda$ 倍（例如 $\begin{bmatrix}4&1\\2&3\end{bmatrix}\begin{bmatrix}1\\1\end{bmatrix}=\begin{bmatrix}5\\5\end{bmatrix}=5\begin{bmatrix}1\\1\end{bmatrix}$），这个缩放倍数 $5$ 就叫\textbf{特征值}，$(1,1)^\T$ 就叫\textbf{特征向量}。\\ \textbf{怎么算}：解 $\det(\lambda I - A) = 0$（主对角线写成 $\lambda - a_{ii}$，其余变号，求行列式为 0 的全部根）；所有特征值里\textbf{绝对值（复数取模长）最大的那个}叫\textbf{谱半径} $\rho(A)$。
+\textbf{是什么}：对 \textbf{$n\times n$ 方阵} $A$，若存在非零列向量 $v$ 和数 $\lambda$ 满足 $Av = \lambda v$（乘上 $A$ 后方向不变、只是整体缩放 $\lambda$ 倍），就把 $\lambda$ 叫\textbf{特征值}、$v$ 叫\textbf{特征向量}。例如 $\begin{bmatrix}4&1\\2&3\end{bmatrix}\begin{bmatrix}1\\1\end{bmatrix}=\begin{bmatrix}5\\5\end{bmatrix}=5\begin{bmatrix}1\\1\end{bmatrix}$，这里 $\lambda=5$ 是特征值，$v=(1,1)^\T$ 是特征向量。\\ \textbf{怎么算}：解 $\det(\lambda I - A) = 0$（主对角线写成 $\lambda - a_{ii}$，其余变号，求行列式为 0 的全部根）；\textbf{谱半径} $\rho(A) = \max_i |\lambda_i|$ 就是所有特征值里绝对值（复数取模长）最大的那个。
 
 \textbf{两个速查技巧}：所有特征值相加 $=$ 主对角线之和；所有特征值相乘 $= \det(A)$。
 
