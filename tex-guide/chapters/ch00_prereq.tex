@@ -1,6 +1,6 @@
 \section{线性代数前置基础（大一零基础够用版）}
 
-学数值方法只需会 5 件事：矩阵怎么乘、三角方程怎么解、特征值怎么算、正交矩阵是什么、对称正定怎么判。下面全部直接用具体数字演示。
+学数值方法只需会 6 件事：矩阵怎么乘、初等变换与行列式怎么变号、三角方程怎么解、特征值怎么算、正交矩阵是什么、对称正定怎么判。下面全部直接用具体数字演示。
 
 \subsection{矩阵乘法与转置}
 \textbf{一句话规则}（前提：\textbf{左矩阵的列数 $=$ 右矩阵的行数}，如 $m\times k$ 乘 $k\times n$ 得 $m\times n$）：左边挑第 $i$ 行，右边挑第 $j$ 列，对应位置的数相乘再相加，就是结果第 $(i,j)$ 格的数。\\
@@ -34,6 +34,29 @@ c_{21}\text{（2行1列）} &= 3\times 5 + 4\times 7 = 43, & c_{22}\text{（2行
   \item \textbf{2×2 逆矩阵口诀}（主对角互换、副对角变号、再除以行列式，第 1 章算条件数直接用）：
   $\begin{bmatrix}a&b\\c&d\end{bmatrix}^{-1} = \dfrac{1}{ad-bc}\begin{bmatrix}d&-b\\-c&a\end{bmatrix}$（需 $ad-bc\neq 0$）。例如 $\begin{bmatrix}2&1\\1&3\end{bmatrix}^{-1} = \dfrac{1}{5}\begin{bmatrix}3&-1\\-1&2\end{bmatrix}$。
 \end{itemize}
+
+\subsection{矩阵运算性质、初等变换与行列式变号规则}
+\textbf{1. 矩阵运算 3 条铁律}：
+\begin{itemize}
+  \item \textbf{加减与数乘}：同尺寸矩阵对应格相加减；数 $k$ 乘矩阵就是\textbf{每一格都乘 $k$}（例如 $2\begin{bmatrix}1&2\\3&4\end{bmatrix}=\begin{bmatrix}2&4\\6&8\end{bmatrix}$）。
+  \item \textbf{乘积转置/求逆要颠倒顺序（“穿脱鞋”）}：$(AB)^\T = B^\T A^\T$，$(AB)^{-1} = B^{-1}A^{-1}$。\\
+  用上例 $A=\begin{bmatrix}1&2\\3&4\end{bmatrix},\; B=\begin{bmatrix}5&6\\7&8\end{bmatrix}$ 验算：$(AB)^\T = \begin{bmatrix}19&43\\22&50\end{bmatrix}$，而 $B^\T A^\T = \begin{bmatrix}5&7\\6&8\end{bmatrix}\begin{bmatrix}1&3\\2&4\end{bmatrix} = \begin{bmatrix}19&43\\22&50\end{bmatrix}$ $\checkmark$！
+  \item \textbf{三种初等行变换（解方程组天天用）}：(a) 交换两行；(b) 某行乘非零数 $k$；(c) 把某行的 $k$ 倍加到另一行。把增广矩阵 $[A\mid b]$ 左右一起做这 3 种行变换，\textbf{方程组的解完全不变}。（注意：解方程时只做行变换；若交换 $A$ 的两列，相当于调换了未知数 $x_i, x_j$ 的顺序！）
+\end{itemize}
+
+\textbf{2. 行列式变号与运算 5 条规则（拿同一个 $A=\begin{bmatrix}1&2\\3&4\end{bmatrix},\;\det(A)=-2$ 一次演完）}：
+\begin{example}[交换行/列、数乘、消元、转置与乘积对行列式的影响]
+\begin{enumerate}
+  \item \textbf{交换任意两行（或两列），行列式变号}：\\
+  换两行 $\begin{vmatrix}3&4\\1&2\end{vmatrix} = 6-4 = +2 = -\det(A)$；换两列 $\begin{vmatrix}2&1\\4&3\end{vmatrix} = 6-4 = +2 = -\det(A)$。
+  \item \textbf{单行（或单列）乘 $k$，行列式乘 $k$；整张 $n\times n$ 矩阵乘 $k$，行列式乘 $k^n$}：\\
+  第 1 行乘 $2$：$\begin{vmatrix}2&4\\3&4\end{vmatrix} = 8-12 = -4 = 2\det(A)$；整张 $2\times 2$ 乘 $2$：$\det(2A)=\begin{vmatrix}2&4\\6&8\end{vmatrix} = -8 = 2^2\det(A)$。
+  \item \textbf{某行的 $k$ 倍加到另一行（消元操作），行列式不变}：\\
+  行 2 减 $3\times$ 行 1 得 $\begin{vmatrix}1&2\\0&-2\end{vmatrix} = 1\times(-2) = -2 = \det(A)$（上/下三角阵的行列式直接等于主对角元连乘！）。
+  \item \textbf{转置不变、乘积拆开}：$\det(A^\T) = \begin{vmatrix}1&3\\2&4\end{vmatrix} = -2 = \det(A)$；$\det(AB) = \det(A)\det(B)$（如上例 $\det(B)=40-42=-2$，而 $\det(AB)=19\times 50-22\times 43=4=(-2)(-2)$ $\checkmark$）。
+  \item \textbf{两行（或两列）相同、成比例，或整行全为 0 $\implies \det(A)=0$}（矩阵不可逆，方程组无唯一解；例如 $\begin{vmatrix}1&2\\2&4\end{vmatrix}=4-4=0$）。
+\end{enumerate}
+\end{example}
 
 \subsection{三角方程组：从上往下（前代）与从下往上（回代）}
 \textbf{一句话规则}：矩阵左下角或右上角全是 0 时，方程组像剥洋葱一样，一次只解 1 个未知数，直接代入下一行。
