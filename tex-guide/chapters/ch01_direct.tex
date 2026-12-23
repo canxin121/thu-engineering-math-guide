@@ -240,26 +240,76 @@ I_n + 5I_{n-1} = \int_0^1 \frac{x^n + 5x^{n-1}}{x+5}\,\mathrm{d}x
 \textbf{失败例子}：对 $A=\begin{bmatrix}0&1\\1&1\end{bmatrix}$ 直接做 LU，第 1 步得 $u_{11}=0$，第 2 步 $l_{21}\cdot 0 = 1$ 无解（除零失败），必须先换两行变成 $\begin{bmatrix}1&1\\0&1\end{bmatrix}$ 再分解（列主元 LU）。
 \end{example}
 
-\subsection{Cholesky（平方根法）分解：对称正定专属}
-\textbf{一句话规则}：当 $n\times n$ 方阵 $A$ 对称正定时，可唯一拆成 $A = LL^\T$（$L$ 是\textbf{主对角元全为正数}的下三角方阵）。按\textbf{第 1 列 $\to$ 第 2 列 $\to$ 第 3 列}填数：对角格开根号（减去同行左边平方和），下面格除以刚算出的对角格。
-
-\begin{example}[Cholesky 分解 + 解方程]
-对对称正定阵 $A=\begin{bmatrix}4&2&-2\\2&10&2\\-2&2&5\end{bmatrix}$ 做 $A=LL^\T$，并解 $Ax=(4, 14, 5)^\T$。
-
-\begin{enumerate}
-  \item \textbf{第 1 列}：$l_{11} = \sqrt{4} = 2$；$l_{21} = 2/2 = 1$；$l_{31} = -2/2 = -1$。
-  \item \textbf{第 2 列}：$l_{22} = \sqrt{10 - 1^2} = \sqrt{9} = 3$；$l_{32} = \dfrac{2 - (-1)(1)}{3} = \dfrac{3}{3} = 1$。
-  \item \textbf{第 3 列}：$l_{33} = \sqrt{5 - (-1)^2 - 1^2} = \sqrt{3}$。
-\end{enumerate}
-得 $L=\begin{bmatrix}2&0&0\\1&3&0\\-1&1&\sqrt{3}\end{bmatrix}$，$L^\T=\begin{bmatrix}2&1&-1\\0&3&1\\0&0&\sqrt{3}\end{bmatrix}$。
-
-\textbf{解 $LL^\T x = (4,14,5)^\T$}：
+\subsection{Cholesky（平方根法）分解：对称正定矩阵的“省一半”LU}
+\textbf{1. 是什么、为什么比普通 LU 好？}
 \begin{itemize}
-  \item 前代 $Ly=b$：$2y_1=4\Rightarrow y_1=2$；$y_1+3y_2=14\Rightarrow y_2=4$；$-y_1+y_2+\sqrt{3}y_3=5\Rightarrow y_3=\sqrt{3}$。
-  \item 回代 $L^\T x=y$：$\sqrt{3}x_3=\sqrt{3}\Rightarrow x_3=1$；$3x_2+x_3=4\Rightarrow x_2=1$；$2x_1+x_2-x_3=2\Rightarrow x_1=1$。
+  \item \textbf{定义与前提}：当 $n\times n$ 方阵 $A$ \textbf{对称正定}（$A^\T=A$ 且 $x^\T A x > 0$，见第 0 章）时，可唯一分解为
+  \[
+  A = L L^\T,
+  \]
+  其中 $L$ 是\textbf{主对角元全为正数}的下三角方阵，$L^\T$ 就是把 $L$ 沿对角线翻过来的上三角方阵（\textbf{注意}：这里 $L$ 的主对角元不再是 $1$，而是靠开根号算出的正数）。
+  \item \textbf{两大好处}：(1) 上三角 $U$ 直接就是 $L^\T$，\textbf{只需算一个矩阵 $L$，计算量省一半}；(2) 对称正定保证开根号时里面永远是正数，\textbf{绝不会出现零主元，不用换行也天然稳定}。
+  \item \textbf{怎么解 $Ax=b$}：和 LU 完全一样，把 $L^\T x$ 记作 $y$，拆成两步三角方程：
+  \[
+  Ax = b \iff L\underbrace{(L^\T x)}_{y} = b \iff
+  \begin{cases}
+  Ly = b & \text{（下三角，从上往下前代算 } y\text{）},\\
+  L^\T x = y & \text{（上三角，从下往上回代算 } x\text{）}.
+  \end{cases}
+  \]
 \end{itemize}
-解得 $x=(1,1,1)^\T$。\\
-\textbf{失败例子}：对第 0 章反例 $B=\begin{bmatrix}2&3\\3&4\end{bmatrix}$ 硬做 Cholesky：$l_{11}=\sqrt{2},\; l_{21}=\frac{3}{\sqrt{2}}$，下一步 $l_{22}=\sqrt{4-\frac{9}{2}}=\sqrt{-0.5}$ 开出负数，说明非对称正定，改用列主元 Gauss。
+
+\textbf{2. 手算口诀（同样不用背公式）}：把 $LL^\T = A$ 写出来，按「\textbf{第 1 列 $\to$ 第 2 列 $\to$ 第 3 列 $\dots$}」从左到右逐列填数。每填一格，只用矩阵乘法“\textbf{$L$ 第 $i$ 行 $\times$ $L^\T$ 第 $j$ 列 $= a_{ij}$}”：
+\begin{itemize}
+  \item 填\textbf{主对角格 $l_{jj}$} 时，等式里出现 $l_{jj}^2$，移项后\textbf{开正平方根}即可；
+  \item 填\textbf{对角线下面格 $l_{ij}$（$i>j$）} 时，等式里只有 $l_{ij}\cdot l_{jj}$ 这一项未知，直接移项\textbf{除以刚算出的 $l_{jj}$}。
+\end{itemize}
+
+\begin{example}[完整 4×4 Cholesky 分解 + 解方程（含正负数与 0，每格写出矩阵乘法过程）]
+对对称正定阵 $A=\begin{bmatrix}4&-2&0&6\\-2&10&-6&0\\0&-6&8&-4\\6&0&-4&15\end{bmatrix}$ 做 $A=LL^\T$，并解 $Ax=\begin{bmatrix}-6\\-24\\30\\-32\end{bmatrix}$。
+
+\textbf{第 1 步（写出 $LL^\T=A$，逐列用“$L$ 第 $i$ 行 $\times$ $L^\T$ 第 $j$ 列 $=a_{ij}$”填数）}：
+\[
+\begin{bmatrix}l_{11}&0&0&0\\l_{21}&l_{22}&0&0\\l_{31}&l_{32}&l_{33}&0\\l_{41}&l_{42}&l_{43}&l_{44}\end{bmatrix}
+\begin{bmatrix}l_{11}&l_{21}&l_{31}&l_{41}\\0&l_{22}&l_{32}&l_{42}\\0&0&l_{33}&l_{43}\\0&0&0&l_{44}\end{bmatrix}
+=
+\begin{bmatrix}4&-2&0&6\\-2&10&-6&0\\0&-6&8&-4\\6&0&-4&15\end{bmatrix}.
+\]
+\begin{enumerate}
+  \item \textbf{算第 1 列}（$L$ 第 1$\sim$4 行乘 $L^\T$ 第 1 列 $[l_{11},0,0,0]^\T$，等于 $A$ 第 1 列 $[4,-2,0,6]^\T$）：
+  \begin{align*}
+  l_{11}^2 &= 4 \implies \mathbf{l_{11}=2},\\
+  2l_{21} &= -2 \implies \mathbf{l_{21}=-1},\quad
+  2l_{31} = 0 \implies \mathbf{l_{31}=0},\quad
+  2l_{41} = 6 \implies \mathbf{l_{41}=3}.
+  \end{align*}
+  \item \textbf{算第 2 列}（$L$ 第 2$\sim$4 行乘 $L^\T$ 第 2 列 $[-1,l_{22},0,0]^\T$，等于 $a_{22},a_{32},a_{42}$）：
+  \begin{align*}
+  (-1)^2 + l_{22}^2 &= 10 \implies l_{22}^2 = 9 \implies \mathbf{l_{22}=3},\\
+  0(-1) + 3l_{32} &= -6 \implies \mathbf{l_{32}=-2},\\
+  3(-1) + 3l_{42} &= 0 \implies 3l_{42} = 3 \implies \mathbf{l_{42}=1}.
+  \end{align*}
+  \item \textbf{算第 3 列}（$L$ 第 3、4 行乘 $L^\T$ 第 3 列 $[0,-2,l_{33},0]^\T$，等于 $a_{33},a_{43}$）：
+  \begin{align*}
+  0^2 + (-2)^2 + l_{33}^2 &= 8 \implies l_{33}^2 = 4 \implies \mathbf{l_{33}=2},\\
+  3(0) + 1(-2) + 2l_{43} &= -4 \implies 2l_{43} = -2 \implies \mathbf{l_{43}=-1}.
+  \end{align*}
+  \item \textbf{算第 4 列}（$L$ 第 4 行乘 $L^\T$ 第 4 列 $[3,1,-1,l_{44}]^\T$，等于 $a_{44}=15$）：
+  \[
+  3^2 + 1^2 + (-1)^2 + l_{44}^2 = 15 \implies 11 + l_{44}^2 = 15 \implies \mathbf{l_{44}=2}.
+  \]
+\end{enumerate}
+得 $L=\begin{bmatrix}2&0&0&0\\-1&3&0&0\\0&-2&2&0\\3&1&-1&2\end{bmatrix}$，$L^\T=\begin{bmatrix}2&-1&0&3\\0&3&-2&1\\0&0&2&-1\\0&0&0&2\end{bmatrix}$（乘回去恰好等于 $A$）。
+
+\textbf{第 2 步（两步三角方程解 $LL^\T x = b$）}：
+\begin{itemize}
+  \item \textbf{前代 $Ly=b$}：$\begin{bmatrix}2&0&0&0\\-1&3&0&0\\0&-2&2&0\\3&1&-1&2\end{bmatrix}\begin{bmatrix}y_1\\y_2\\y_3\\y_4\end{bmatrix}=\begin{bmatrix}-6\\-24\\30\\-32\end{bmatrix}$，从上往下算：
+  $2y_1=-6\Rightarrow y_1=-3$；$-(-3)+3y_2=-24\Rightarrow y_2=-9$；$-2(-9)+2y_3=30\Rightarrow y_3=6$；$3(-3)+(-9)-6+2y_4=-32\Rightarrow y_4=-4$。
+  \item \textbf{回代 $L^\T x=y$}：$\begin{bmatrix}2&-1&0&3\\0&3&-2&1\\0&0&2&-1\\0&0&0&2\end{bmatrix}\begin{bmatrix}x_1\\x_2\\x_3\\x_4\end{bmatrix}=\begin{bmatrix}-3\\-9\\6\\-4\end{bmatrix}$，从下往上算：
+  $2x_4=-4\Rightarrow x_4=-2$；$2x_3-(-2)=6\Rightarrow x_3=2$；$3x_2-2(2)+(-2)=-9\Rightarrow x_2=-1$；$2x_1-(-1)+3(-2)=-3\Rightarrow x_1=1$。
+\end{itemize}
+解得 $x=(1,-1,2,-2)^\T$。\\
+\textbf{失败例子}：对第 0 章反例 $B=\begin{bmatrix}2&3\\3&4\end{bmatrix}$ 硬做 Cholesky：第 1 列 $l_{11}=\sqrt{2},\; l_{21}=\frac{3}{\sqrt{2}}$；第 2 列 $l_{21}^2 + l_{22}^2 = 4 \implies l_{22}^2 = 4-\frac{9}{2}=-0.5 < 0$，开出负数失败！说明 $B$ 非对称正定，改用列主元 Gauss。
 \end{example}
 
 \subsection{三对角方程组的追赶法}
