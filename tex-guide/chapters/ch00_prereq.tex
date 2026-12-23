@@ -181,7 +181,7 @@ $\begin{bmatrix}a&b\\c&d\end{bmatrix}^{-1} = \dfrac{1}{ad-bc}\begin{bmatrix}d&-b
 \end{example}
 
 \subsection{对称正定矩阵（正例 + 反例）}
-\textbf{是什么}：指满足两个条件的 \textbf{$n\times n$ 实方阵} $A$：(1) 对称（$A^\T=A$，沿主对角线镜像相等）；(2) 随便代一个非零实向量 $x$，算出的数 $x^\T A x$ 永远 $>0$（例如 $A=\begin{bmatrix}2&0\\0&3\end{bmatrix}$ 算出 $2x_1^2+3x_2^2>0$；而下面反例 $B=\begin{bmatrix}2&3\\3&4\end{bmatrix}$ 代 $x=(3,-2)^\T$ 得 $18-36+16=-2<0$，就不正定）。\\ \textbf{怎么判（不用试所有 $x$！）}：确认对称后，从左上角依次切出 $1\times 1, 2\times 2, \dots, n\times n$ 的小方块算行列式 $\Delta_1,\dots,\Delta_n$，\textbf{只要全部严格大于 0}，就是对称正定矩阵（可用 Cholesky 分解和共轭梯度法）。
+\textbf{是什么}：指满足两个条件的 \textbf{$n\times n$ 实方阵} $A$：(1) 对称（$A^\T=A$，沿主对角线镜像相等）；(2) 随便代一个非零实向量 $x$，算出的数 $x^\T A x$（叫\textbf{二次型}，即行向量 $\times$ 矩阵 $\times$ 列向量，是一维 $ax^2$ 的高维版）永远 $>0$。例如 $B=\begin{bmatrix}2&3\\3&4\end{bmatrix}$ 展开为 $\begin{bmatrix}x_1&x_2\end{bmatrix}\begin{bmatrix}2&3\\3&4\end{bmatrix}\begin{bmatrix}x_1\\x_2\end{bmatrix}=2x_1^2+6x_1x_2+4x_2^2$，代 $x=(3,-2)^\T$ 得 $18-36+16=-2<0$ 就不正定；而 $A=\begin{bmatrix}2&0\\0&3\end{bmatrix}$ 展开为 $2x_1^2+3x_2^2$，只要 $x\neq 0$ 必 $>0$。\\ \textbf{怎么判（不用试所有 $x$！）}：确认对称后，从左上角依次切出 $1\times 1, 2\times 2, \dots, n\times n$ 的小方块算行列式 $\Delta_1,\dots,\Delta_n$，\textbf{只要全部严格大于 0}，就是对称正定矩阵（可用 Cholesky 分解和共轭梯度法）。
 
 \begin{example}[正例 vs 反例]
 \textbf{正例}：$A=\begin{bmatrix}4&2&0\\2&5&2\\0&2&5\end{bmatrix}$ 明显对称。依次算左上角小行列式：
