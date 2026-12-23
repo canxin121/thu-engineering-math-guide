@@ -395,7 +395,8 @@ y_1 = \mathbf{6},\\
 \begin{itemize}
   \item \textbf{矩阵 1-范数（列和最大）}：$\|A\|_1 = \max_j \sum_{i=1}^n |a_{ij}|$（每\textbf{列}绝对值之和取最大）。
   \item \textbf{矩阵 $\infty$-范数（行和最大）}：$\|A\|_\infty = \max_i \sum_{j=1}^n |a_{ij}|$（每\textbf{行}绝对值之和取最大）。
-  \item \textbf{矩阵 2-范数（谱范数）}：$\|A\|_2 = \sqrt{\rho(A^\T A)}$（算 $A^\T A$ 最大特征值再开根号；例：$B=\begin{bmatrix}3&0\\0&-4\end{bmatrix}$ 有 $B^\T B=\begin{bmatrix}9&0\\0&16\end{bmatrix}$，故 $\|B\|_2=\sqrt{16}=4$）。
+  \item \textbf{矩阵 2-范数（谱范数）}：$\|A\|_2 = \sqrt{\rho(A^\T A)}$（先算 $A^\T A$ 的谱半径再开根号）。\\
+  \textbf{两个关键细节}：(1) 对任意实矩阵 $A$，$A^\T A$ 的特征值天然都 $\ge 0$，所以无需再加绝对值、开根号绝不出错；(2) \textbf{一般矩阵 $\|A\|_2 \neq \rho(A)$}（例：$C=\begin{bmatrix}0&2\\0&0\end{bmatrix}$ 有 $\rho(C)=0$，但 $C^\T C=\begin{bmatrix}0&0\\0&4\end{bmatrix}\implies \|C\|_2=2$）；仅当 $A$ \textbf{实对称}（$A^\T=A$）时才有 $\|A\|_2=\rho(A)=\max_i|\lambda_i(A)|$（如 $B=\begin{bmatrix}3&0\\0&-4\end{bmatrix}$ 对称，直接取特征值绝对值最大得 $\|B\|_2=|-4|=4$，与 $\sqrt{\rho(B^\T B)}=\sqrt{16}=4$ 一致）。
   \item \textbf{易混补充（Frobenius 范数）}：$\|A\|_F = \sqrt{\sum_{i,j} a_{ij}^2}$（所有元素平方和开根号，它\textbf{不是}矩阵 2-范数）。
 \end{itemize}
 
