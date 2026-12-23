@@ -104,37 +104,70 @@ I_n + 5I_{n-1} = \int_0^1 \frac{x^n + 5x^{n-1}}{x+5}\,\mathrm{d}x
 \end{itemize}
 \end{example}
 
-\begin{example}[情形 2：完整 3×3 列主元 Gauss 消去法（含换行与不换行）]
-解 $\begin{cases}x_1 + 2x_2 + 3x_3 = 1,\\ 2x_1 + 5x_2 + 2x_3 = 3,\\ 3x_1 + x_2 + 5x_3 = 2.\end{cases}$
-增广矩阵 $\left[\begin{array}{ccc|c}1&2&3&1\\2&5&2&3\\3&1&5&2\end{array}\right]$。
-
-\textbf{第 1 列消元}：第 1 列绝对值最大是第 3 行的 $3$，交换第 1、3 行：
+\begin{example}[情形 2：完整 4×4 列主元 Gauss 消去法（含正负数、0、负主元、换行与不换行）]
+解 $Ax=b$，增广矩阵为
 \[
-\left[\begin{array}{ccc|c}3&1&5&2\\2&5&2&3\\1&2&3&1\end{array}\right]
-\xrightarrow[\text{行3}-\frac{1}{3}\text{行1}]{\text{行2}-\frac{2}{3}\text{行1}}
-\left[\begin{array}{ccc|c}
-3 & 1 & 5 & 2\\
-0 & \frac{13}{3} & -\frac{4}{3} & \frac{5}{3}\\
-0 & \frac{5}{3} & \frac{4}{3} & \frac{1}{3}
+[A\mid b] = \left[\begin{array}{cccc|c}
+ 2 &  3 & -2 &  3 & -13\\
+-4 &  2 &  0 & -2 &  -6\\
+ 0 &  2 & -2 &  5 & -15\\
+-2 & -1 & -2 &  4 & -10
 \end{array}\right].
 \]
-（具体算术：$5-\frac{2}{3}=\frac{13}{3}$，$2-\frac{10}{3}=-\frac{4}{3}$，$3-\frac{4}{3}=\frac{5}{3}$；$2-\frac{1}{3}=\frac{5}{3}$，$3-\frac{5}{3}=\frac{4}{3}$，$1-\frac{2}{3}=\frac{1}{3}$。）
 
-\textbf{第 2 列消元}：看第 2 列第 2、3 行，$|\frac{13}{3}| > |\frac{5}{3}|$，\textbf{不用换行}。乘子 $= \frac{5/3}{13/3} = \frac{5}{13}$：
+\textbf{第 1 列消元}：看第 1 列 $2,-4,0,-2$，绝对值最大是第 2 行的 $\mathbf{-4}$（$|-4|=4$），\textbf{交换第 1、2 行}；第 3 行已是 $0$ 直接跳过，乘子 $l_{21}=\frac{2}{-4}=-\frac{1}{2}$，$l_{41}=\frac{-2}{-4}=\frac{1}{2}$：
 \[
-\text{行3} - \frac{5}{13}\text{行2}:\quad\quad
-a_{33} = \frac{4}{3} - \frac{5}{13}\!\left(-\frac{4}{3}\right) = \frac{4}{3}\cdot\frac{18}{13} = \frac{24}{13},\quad
-b_3 = \frac{1}{3} - \frac{5}{13}\cdot\frac{5}{3} = \frac{13-25}{39} = -\frac{4}{13}.
+\left[\begin{array}{cccc|c}
+-4 &  2 &  0 & -2 &  -6\\
+ 2 &  3 & -2 &  3 & -13\\
+ 0 &  2 & -2 &  5 & -15\\
+-2 & -1 & -2 &  4 & -10
+\end{array}\right]
+\xrightarrow[\text{行4}-\frac{1}{2}\text{行1}]{\text{行2}+\frac{1}{2}\text{行1}}
+\left[\begin{array}{cccc|c}
+-4 &  2 &  0 & -2 &  -6\\
+ 0 &  4 & -2 &  2 & -16\\
+ 0 &  2 & -2 &  5 & -15\\
+ 0 & -2 & -2 &  5 &  -7
+\end{array}\right].
 \]
-\textbf{回代（从下往上）}：
+
+\textbf{第 2 列消元}：看第 2 列第 2$\sim$4 行 $4, 2, -2$，$|4|$ 已最大，\textbf{不用换行}。乘子 $l_{32}=\frac{2}{4}=\frac{1}{2}$，$l_{42}=\frac{-2}{4}=-\frac{1}{2}$：
 \[
-x_3 = \frac{-4/13}{24/13} = -\frac{1}{6},\qquad
-\frac{13}{3}x_2 = \frac{5}{3} + \frac{4}{3}\!\left(-\frac{1}{6}\right) = \frac{13}{9} \implies x_2 = \frac{1}{3},
+\xrightarrow[\text{行4}+\frac{1}{2}\text{行2}]{\text{行3}-\frac{1}{2}\text{行2}}
+\left[\begin{array}{cccc|c}
+-4 &  2 &  0 & -2 &  -6\\
+ 0 &  4 & -2 &  2 & -16\\
+ 0 &  0 & -1 &  4 &  -7\\
+ 0 &  0 & -3 &  6 & -15
+\end{array}\right].
 \]
+
+\textbf{第 3 列消元}：看第 3 列第 3、4 行 $-1, -3$，绝对值最大是第 4 行的 $\mathbf{-3}$，\textbf{交换第 3、4 行}，再做乘子 $l_{43}=\frac{-1}{-3}=\frac{1}{3}$：
 \[
-3x_1 = 2 - \frac{1}{3} - 5\!\left(-\frac{1}{6}\right) = \frac{12-2+5}{6} = \frac{5}{2} \implies x_1 = \frac{5}{6}.
+\left[\begin{array}{cccc|c}
+-4 &  2 &  0 & -2 &  -6\\
+ 0 &  4 & -2 &  2 & -16\\
+ 0 &  0 & -3 &  6 & -15\\
+ 0 &  0 & -1 &  4 &  -7
+\end{array}\right]
+\xrightarrow{\text{行4}-\frac{1}{3}\text{行3}}
+\left[\begin{array}{cccc|c}
+-4 &  2 &  0 & -2 &  -6\\
+ 0 &  4 & -2 &  2 & -16\\
+ 0 &  0 & -3 &  6 & -15\\
+ 0 &  0 &  0 &  2 &  -2
+\end{array}\right].
 \]
-\textbf{验算}：代回原第 1 式 $\frac{5}{6} + \frac{2}{3} - \frac{3}{6} = 1$，完全准确。（\textbf{特殊情形}：若某列当前行及以下全是 $0$，说明矩阵不可逆（行列式为 0），方程组无唯一解。）
+
+\textbf{回代（从第 4 行往上逐行解）}：
+\begin{align*}
+2x_4 &= -2 \implies \mathbf{x_4 = -1},\\
+-3x_3 + 6(-1) &= -15 \implies -3x_3 = -9 \implies \mathbf{x_3 = 3},\\
+4x_2 - 2(3) + 2(-1) &= -16 \implies 4x_2 = -8 \implies \mathbf{x_2 = -2},\\
+-4x_1 + 2(-2) - 2(-1) &= -6 \implies -4x_1 = -4 \implies \mathbf{x_1 = 1}.
+\end{align*}
+解得 $x=(1,-2,3,-1)^\T$（代回原第 1 行：$2(1)+3(-2)-2(3)+3(-1)=-13$ $\checkmark$）。（\textbf{特殊情形}：若某列当前行及以下全是 $0$，说明矩阵不可逆，方程组无唯一解。）
 \end{example}
 
 \subsection{Doolittle（LU）分解：把矩阵拆成“下三角 × 上三角”}
@@ -155,52 +188,56 @@ x_3 = \frac{-4/13}{24/13} = -\frac{1}{6},\qquad
 
 \textbf{2. 手算口诀（完全不用背公式）}：把 $LU=A$ 写出来，按「\textbf{$U$ 第 1 行 $\to$ $L$ 第 1 列 $\to$ $U$ 第 2 行 $\to$ $L$ 第 2 列 $\dots$}」交替填数。每填一格，只用第 0 章的\textbf{矩阵乘法规则“$L$ 第 $i$ 行 $\times$ $U$ 第 $j$ 列 $= a_{ij}$”}，前面已经算出的数直接代入，每条等式里永远只剩 \textbf{1 个未知数}！
 
-\begin{example}[完整 LU 分解 + 解方程 $Ax=b$（每格写出矩阵乘法过程）]
-分解 $A=\begin{bmatrix}2&1&1\\4&3&3\\8&7&9\end{bmatrix}$，并解 $Ax = \begin{bmatrix}1\\1\\-1\end{bmatrix}$。
+\begin{example}[完整 4×4 LU 分解 + 解方程 $Ax=b$（含正负数与 0，每格写出矩阵乘法过程）]
+分解 $A=\begin{bmatrix}2&-1&0&3\\-4&4&-1&-5\\0&6&-6&5\\2&-3&7&2\end{bmatrix}$，并解 $Ax = \begin{bmatrix}-3\\0\\-28\\15\end{bmatrix}$。
 
-\textbf{第 1 步（写出 $LU=A$，逐格用“行 $\times$ 列”解出唯一未知数）}：
+\textbf{第 1 步（写出 $LU=A$，交替用“$L$ 第 $i$ 行 $\times$ $U$ 第 $j$ 列 $=a_{ij}$”填数）}：
 \[
-\begin{bmatrix}1&0&0\\l_{21}&1&0\\l_{31}&l_{32}&1\end{bmatrix}
-\begin{bmatrix}u_{11}&u_{12}&u_{13}\\0&u_{22}&u_{23}\\0&0&u_{33}\end{bmatrix}
+\begin{bmatrix}1&0&0&0\\l_{21}&1&0&0\\l_{31}&l_{32}&1&0\\l_{41}&l_{42}&l_{43}&1\end{bmatrix}
+\begin{bmatrix}u_{11}&u_{12}&u_{13}&u_{14}\\0&u_{22}&u_{23}&u_{24}\\0&0&u_{33}&u_{34}\\0&0&0&u_{44}\end{bmatrix}
 =
-\begin{bmatrix}2&1&1\\4&3&3\\8&7&9\end{bmatrix}.
+\begin{bmatrix}2&-1&0&3\\-4&4&-1&-5\\0&6&-6&5\\2&-3&7&2\end{bmatrix}.
 \]
 \begin{enumerate}
-  \item \textbf{算 $U$ 第 1 行}（$L$ 第 1 行 $[1,0,0]$ 分别乘 $U$ 第 1、2、3 列，等于 $A$ 第 1 行）：
-  \[
-  1\cdot u_{11}=2,\quad 1\cdot u_{12}=1,\quad 1\cdot u_{13}=1
-  \implies \mathbf{u_{11}=2,\; u_{12}=1,\; u_{13}=1}.
-  \]
-  \item \textbf{算 $L$ 第 1 列}（$L$ 第 2、3 行乘 $U$ 第 1 列 $[u_{11},0,0]^\T=[2,0,0]^\T$，等于 $A$ 第 1 列）：
-  \[
-  l_{21}\cdot 2 = 4 \implies \mathbf{l_{21}=2};\qquad
-  l_{31}\cdot 2 = 8 \implies \mathbf{l_{31}=4}.
-  \]
-  \item \textbf{算 $U$ 第 2 行}（$L$ 第 2 行 $[2,1,0]$ 分别乘 $U$ 第 2、3 列，等于 $a_{22},a_{23}$）：
+  \item \textbf{$U$ 第 1 行}（$L$ 第 1 行是 $[1,0,0,0]$，直接照抄 $A$ 第 1 行）：$\mathbf{u_{11}=2,\; u_{12}=-1,\; u_{13}=0,\; u_{14}=3}$。
+  \item \textbf{$L$ 第 1 列}（$L$ 第 2、3、4 行乘 $U$ 第 1 列 $[2,0,0,0]^\T$）：
+  $2l_{21}=-4 \Rightarrow \mathbf{l_{21}=-2}$；$2l_{31}=0 \Rightarrow \mathbf{l_{31}=0}$；$2l_{41}=2 \Rightarrow \mathbf{l_{41}=1}$。
+  \item \textbf{$U$ 第 2 行}（$L$ 第 2 行 $[-2,1,0,0]$ 分别乘 $U$ 第 2、3、4 列）：
   \begin{align*}
-  2\cdot 1 + 1\cdot u_{22} &= 3 \implies \mathbf{u_{22}=1},\\
-  2\cdot 1 + 1\cdot u_{23} &= 3 \implies \mathbf{u_{23}=1}.
+  (-2)(-1) + u_{22} &= 4 \implies \mathbf{u_{22}=2},\\
+  (-2)(0) + u_{23} &= -1 \implies \mathbf{u_{23}=-1},\\
+  (-2)(3) + u_{24} &= -5 \implies \mathbf{u_{24}=1}.
   \end{align*}
-  \item \textbf{算 $L$ 第 2 列}（$L$ 第 3 行 $[4,l_{32},1]$ 乘 $U$ 第 2 列 $[1,1,0]^\T$，等于 $a_{32}=7$）：
+  \item \textbf{$L$ 第 2 列}（$L$ 第 3、4 行乘 $U$ 第 2 列 $[-1,2,0,0]^\T$）：
   \[
-  4\cdot 1 + l_{32}\cdot 1 + 1\cdot 0 = 7 \implies \mathbf{l_{32}=3}.
+  0(-1) + 2l_{32} = 6 \implies \mathbf{l_{32}=3};\qquad
+  1(-1) + 2l_{42} = -3 \implies \mathbf{l_{42}=-1}.
   \]
-  \item \textbf{算 $U$ 第 3 行}（$L$ 第 3 行 $[4,3,1]$ 乘 $U$ 第 3 列 $[1,1,u_{33}]^\T$，等于 $a_{33}=9$）：
+  \item \textbf{$U$ 第 3 行}（$L$ 第 3 行 $[0,3,1,0]$ 乘 $U$ 第 3、4 列）：
   \[
-  4\cdot 1 + 3\cdot 1 + 1\cdot u_{33} = 9 \implies \mathbf{u_{33}=2}.
+  0(0)+3(-1)+u_{33}=-6 \implies \mathbf{u_{33}=-3};\qquad
+  0(3)+3(1)+u_{34}=5 \implies \mathbf{u_{34}=2}.
+  \]
+  \item \textbf{$L$ 第 3 列}（$L$ 第 4 行 $[1,-1,l_{43},1]$ 乘 $U$ 第 3 列 $[0,-1,-3,0]^\T$）：
+  \[
+  1(0)+(-1)(-1)+(-3)l_{43}=7 \implies 1-3l_{43}=7 \implies \mathbf{l_{43}=-2}.
+  \]
+  \item \textbf{$U$ 第 4 行}（$L$ 第 4 行 $[1,-1,-2,1]$ 乘 $U$ 第 4 列 $[3,1,2,u_{44}]^\T$）：
+  \[
+  1(3)+(-1)(1)+(-2)(2)+u_{44}=2 \implies -2+u_{44}=2 \implies \mathbf{u_{44}=4}.
   \]
 \end{enumerate}
-得到 $L=\begin{bmatrix}1&0&0\\2&1&0\\4&3&1\end{bmatrix}$，$U=\begin{bmatrix}2&1&1\\0&1&1\\0&0&2\end{bmatrix}$（可把 $LU$ 乘回去验算，恰好等于 $A$）。
+得到 $L=\begin{bmatrix}1&0&0&0\\-2&1&0&0\\0&3&1&0\\1&-1&-2&1\end{bmatrix}$，$U=\begin{bmatrix}2&-1&0&3\\0&2&-1&1\\0&0&-3&2\\0&0&0&4\end{bmatrix}$（乘回去恰好等于 $A$）。
 
 \textbf{第 2 步（两步三角方程解 $Ax=b$）}：
 \begin{itemize}
-  \item \textbf{前代解 $Ly=b$}：$\begin{bmatrix}1&0&0\\2&1&0\\4&3&1\end{bmatrix}\begin{bmatrix}y_1\\y_2\\y_3\end{bmatrix}=\begin{bmatrix}1\\1\\-1\end{bmatrix}$，从上往下逐行算：\\
-  第 1 行 $y_1=1$；第 2 行 $2(1)+y_2=1 \implies y_2=-1$；第 3 行 $4(1)+3(-1)+y_3=-1 \implies y_3=-2$。
-  \item \textbf{回代解 $Ux=y$}：$\begin{bmatrix}2&1&1\\0&1&1\\0&0&2\end{bmatrix}\begin{bmatrix}x_1\\x_2\\x_3\end{bmatrix}=\begin{bmatrix}1\\-1\\-2\end{bmatrix}$，从下往上逐行算：\\
-  第 3 行 $2x_3=-2 \implies x_3=-1$；第 2 行 $x_2+(-1)=-1 \implies x_2=0$；第 1 行 $2x_1+0+(-1)=1 \implies x_1=1$。
+  \item \textbf{前代 $Ly=b$}：$\begin{bmatrix}1&0&0&0\\-2&1&0&0\\0&3&1&0\\1&-1&-2&1\end{bmatrix}\begin{bmatrix}y_1\\y_2\\y_3\\y_4\end{bmatrix}=\begin{bmatrix}-3\\0\\-28\\15\end{bmatrix}$，从上往下算：
+  $y_1=-3$；$-2(-3)+y_2=0 \Rightarrow y_2=-6$；$3(-6)+y_3=-28 \Rightarrow y_3=-10$；$-3-(-6)-2(-10)+y_4=15 \Rightarrow y_4=-8$。
+  \item \textbf{回代 $Ux=y$}：$\begin{bmatrix}2&-1&0&3\\0&2&-1&1\\0&0&-3&2\\0&0&0&4\end{bmatrix}\begin{bmatrix}x_1\\x_2\\x_3\\x_4\end{bmatrix}=\begin{bmatrix}-3\\-6\\-10\\-8\end{bmatrix}$，从下往上算：
+  $4x_4=-8 \Rightarrow x_4=-2$；$-3x_3+2(-2)=-10 \Rightarrow x_3=2$；$2x_2-2+(-2)=-6 \Rightarrow x_2=-1$；$2x_1-(-1)+3(-2)=-3 \Rightarrow x_1=1$。
 \end{itemize}
-解得 $x = (1, 0, -1)^\T$。\\
-\textbf{失败例子}：对 $A=\begin{bmatrix}0&1\\1&1\end{bmatrix}$ 直接做 LU，第 1 步得 $u_{11}=0$，第 2 步 $l_{21}\cdot 0 = 1$ 无解（除零失败）。此时必须先交换两行变成 $\begin{bmatrix}1&1\\0&1\end{bmatrix}$ 再分解（即列主元 LU）。
+解得 $x = (1, -1, 2, -2)^\T$。\\
+\textbf{失败例子}：对 $A=\begin{bmatrix}0&1\\1&1\end{bmatrix}$ 直接做 LU，第 1 步得 $u_{11}=0$，第 2 步 $l_{21}\cdot 0 = 1$ 无解（除零失败），必须先换两行变成 $\begin{bmatrix}1&1\\0&1\end{bmatrix}$ 再分解（列主元 LU）。
 \end{example}
 
 \subsection{Cholesky（平方根法）分解：对称正定专属}
@@ -228,21 +265,23 @@ x_3 = \frac{-4/13}{24/13} = -\frac{1}{6},\qquad
 \subsection{三对角方程组的追赶法}
 矩阵只有主对角线和紧挨着它的上下两条线有数时，\textbf{追赶法其实就是三对角矩阵的专属 LU 分解}（$L$ 只有对角 $1$ 和下对角 $l_i$，$U$ 只有对角 $u_i$ 和上对角 $c_i$）：直接“分解（算 $L,U$） $\to$ 追（前代 $Ly=f$） $\to$ 赶（回代 $Ux=y$）”，不用画整张矩阵。
 
-\begin{example}[追赶法解 3 阶三对角方程组]
-解 $\begin{bmatrix}2&-1&0\\-1&2&-1\\0&-1&2\end{bmatrix}\begin{bmatrix}x_1\\x_2\\x_3\end{bmatrix}=\begin{bmatrix}1\\0\\1\end{bmatrix}$（主对角 $b=(2,2,2)$，下对角 $a=(-1,-1)$，上对角 $c=(-1,-1)$）。
-
+\begin{example}[追赶法解 4 阶非对称三对角方程组（上下对角不同、含正负数）]
+解 $\begin{bmatrix}4&-2&0&0\\-2&4&2&0\\0&3&4&-1\\0&0&-4&7\end{bmatrix}\begin{bmatrix}x_1\\x_2\\x_3\\x_4\end{bmatrix}=\begin{bmatrix}6\\-2\\7\\-22\end{bmatrix}$。\\
+读出三条对角线：主对角 $b=(4,4,4,7)$，下对角 $a_2=-2,a_3=3,a_4=-4$，上对角 $c_1=-2,c_2=2,c_3=-1$。
 \begin{enumerate}
   \item \textbf{分解}（$u_1=b_1$；$l_i=a_i/u_{i-1}$，$u_i=b_i-l_i c_{i-1}$）：
   \begin{align*}
-  u_1 &= 2,\\
-  l_2 &= \frac{-1}{2} = -\frac{1}{2}, & u_2 &= 2 - \left(-\frac{1}{2}\right)(-1) = \frac{3}{2},\\
-  l_3 &= \frac{-1}{3/2} = -\frac{2}{3}, & u_3 &= 2 - \left(-\frac{2}{3}\right)(-1) = \frac{4}{3}.
+  u_1 &= 4,\\
+  l_2 &= \frac{-2}{4} = -\frac{1}{2}, & u_2 &= 4 - \left(-\frac{1}{2}\right)(-2) = 3,\\
+  l_3 &= \frac{3}{3} = 1, & u_3 &= 4 - 1\cdot 2 = 2,\\
+  l_4 &= \frac{-4}{2} = -2, & u_4 &= 7 - (-2)(-1) = 5.
   \end{align*}
-  \item \textbf{追}（$y_1=f_1$；$y_i=f_i-l_i y_{i-1}$）：
-  $y_1=1$；$y_2 = 0 - (-\frac{1}{2})(1) = \frac{1}{2}$；$y_3 = 1 - (-\frac{2}{3})(\frac{1}{2}) = \frac{4}{3}$。
-  \item \textbf{赶}（$x_3=y_3/u_3$；$x_i=(y_i-c_i x_{i+1})/u_i$）：
-  $x_3 = \frac{4/3}{4/3}=1$；$x_2 = \frac{1/2 - (-1)(1)}{3/2}=1$；$x_1 = \frac{1 - (-1)(1)}{2}=1$。
+  \item \textbf{追（前代 $Ly=f$）}（$y_1=f_1$；$y_i=f_i-l_i y_{i-1}$）：
+  $y_1=6$；$y_2 = -2 - (-\frac{1}{2})(6) = 1$；$y_3 = 7 - 1(1) = 6$；$y_4 = -22 - (-2)(6) = -10$。
+  \item \textbf{赶（回代 $Ux=y$）}（$x_4=y_4/u_4$；$x_i=(y_i-c_i x_{i+1})/u_i$）：
+  $x_4 = \frac{-10}{5}=-2$；$x_3 = \frac{6 - (-1)(-2)}{2}=2$；$x_2 = \frac{1 - 2(2)}{3}=-1$；$x_1 = \frac{6 - (-2)(-1)}{4}=1$。
 \end{enumerate}
+解得 $x=(1,-1,2,-2)^\T$（代回第 3 行：$3(-1)+4(2)-1(-2)=7$ $\checkmark$）。
 \end{example}
 
 \subsection{范数与条件数（判断方程组是不是“一碰就歪”）}
@@ -254,13 +293,18 @@ x_3 = \frac{-4/13}{24/13} = -\frac{1}{6},\qquad
   \item \textbf{条件数怎么看}：越接近 $1$ 越健康（良态）；数值很大时称\textbf{病态}（右端改一点点，解就会偏很多）。
 \end{itemize}
 
-\begin{example}[算 3 种范数 + 直观感受病态条件数]
-对 $A=\begin{bmatrix}1&1\\1&1.01\end{bmatrix}$：
+\begin{example}[含负号非对称矩阵：区分 1-范数与 $\infty$-范数 + 病态条件数]
+对 $A=\begin{bmatrix}1&-2\\1&-2.01\end{bmatrix}$：
 \begin{enumerate}
-  \item 算范数：行和分别为 $1+1=2$ 与 $1+1.01=2.01 \implies \|A\|_\infty = 2.01$；列和同样得 $\|A\|_1 = 2.01$。
-  \item 算逆矩阵：$\det(A) = 1.01 - 1 = 0.01$，故 $A^{-1} = \frac{1}{0.01}\begin{bmatrix}1.01&-1\\-1&1\end{bmatrix} = \begin{bmatrix}101&-100\\-100&100\end{bmatrix}$。\\
-  行和最大为 $101 + 100 = 201 \implies \|A^{-1}\|_\infty = 201$。
-  \item 条件数：$\operatorname{cond}_\infty(A) = 2.01 \times 201 = \mathbf{404.01}$（很大，病态！）。\\
-  \textbf{直观后果}：解 $Ax=(2, 2.01)^\T$ 得 $x=(1,1)^\T$；把右端微调 $0.01$ 改成 $(2, 2.02)^\T$，解瞬间变成 $(0, 2)^\T$，解偏差了 100 倍！
+  \item \textbf{算范数（切记先取绝对值！）}：
+  行和分别为 $|1|+|-2|=3$ 与 $|1|+|-2.01|=3.01 \implies \mathbf{\|A\|_\infty = 3.01}$；\\
+  列和分别为 $|1|+|1|=2$ 与 $|-2|+|-2.01|=4.01 \implies \mathbf{\|A\|_1 = 4.01}$（行和与列和并不相等）。
+  \item \textbf{算逆矩阵}：$\det(A) = 1(-2.01) - (-2)(1) = -0.01$，故
+  \[
+  A^{-1} = \frac{1}{-0.01}\begin{bmatrix}-2.01&2\\-1&1\end{bmatrix} = \begin{bmatrix}201&-200\\100&-100\end{bmatrix}.
+  \]
+  行和最大为 $|201|+|-200|=401 \implies \|A^{-1}\|_\infty = 401$。
+  \item \textbf{算条件数}：$\operatorname{cond}_\infty(A) = 3.01 \times 401 = \mathbf{1207.01}$（很大，严重病态）。\\
+  \textbf{直观后果}：解 $Ax=(-1, -1.01)^\T$ 得 $x=(1,1)^\T$；把右端微调 $0.01$ 改成 $(-1, -1.02)^\T$，解瞬间变成 $(3, 2)^\T$，右端差 $0.01$ 导致解偏差超过 $2$！
 \end{enumerate}
 \end{example}
