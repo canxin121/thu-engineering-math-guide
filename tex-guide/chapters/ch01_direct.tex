@@ -324,13 +324,13 @@ I_n + 5I_{n-1} = \int_0^1 \frac{x^n + 5x^{n-1}}{x+5}\,\mathrm{d}x
 \underbrace{\begin{bmatrix}1&0&0&0\\l_2&1&0&0\\0&l_3&1&0\\0&0&l_4&1\end{bmatrix}}_{L}
 \underbrace{\begin{bmatrix}u_1&c_1&0&0\\0&u_2&c_2&0\\0&0&u_3&c_3\\0&0&0&u_4\end{bmatrix}}_{U}.
 \]
-把右边 $LU$ 按“$L$ 第 $i$ 行 $\times$ $U$ 第 $j$ 列 $=a_{ij}$”乘出来对比，立刻得到全部公式（根本不用死记）：
+完全照搬 2.3 节 Doolittle 的填数顺序「\textbf{$U$ 第 1 行 $\to$ $L$ 第 1 列 $\to$ $U$ 第 2 行 $\to$ $L$ 第 2 列 $\dots$}」，用“$L$ 第 $i$ 行 $\times$ $U$ 第 $j$ 列 $=a_{ij}$”逐格对比，因为其余位置全是 $0$，每行每列只剩 \textbf{1 个未知数}（记原式最顺手）：
 \begin{itemize}
-  \item \textbf{第 1 行}：$\mathbf{1\cdot u_1 = b_1}$（即 $u_1 = b_1$，上对角 $c_1$ 原样照抄）。
-  \item \textbf{第 $i$ 行（$i=2,\dots,n$，记原式最顺手）}：
+  \item \textbf{$U$ 第 1 行}（直接照抄 $A$ 第 1 行）：$\mathbf{1\cdot u_1 = b_1}$（即 $u_1 = b_1$，上对角 $c_1$ 原样照抄）。
+  \item \textbf{交替算 $L$ 第 $i-1$ 列 $\to$ $U$ 第 $i$ 行}（$i=2,\dots,n$）：
   \begin{itemize}
-    \item 乘 $U$ 第 $i-1$ 列：$\mathbf{l_i u_{i-1} = a_i} \implies l_i = \dfrac{a_i}{u_{i-1}}$；
-    \item 乘 $U$ 第 $i$ 列：$\mathbf{l_i c_{i-1} + u_i = b_i} \implies u_i = b_i - l_i c_{i-1}$（上对角 $c_i$ 同样原样照抄）。
+    \item \textbf{$L$ 第 $i-1$ 列}（$L$ 第 $i$ 行 $\times$ $U$ 第 $i-1$ 列）：$\mathbf{l_i u_{i-1} = a_i} \implies l_i = \dfrac{a_i}{u_{i-1}}$；
+    \item \textbf{$U$ 第 $i$ 行}（$L$ 第 $i$ 行 $\times$ $U$ 第 $i$ 列）：$\mathbf{l_i c_{i-1} + u_i = b_i} \implies u_i = b_i - l_i c_{i-1}$（上对角 $c_i$ 同样原样照抄）。
   \end{itemize}
   \item \textbf{解 $Ax=f$ 分两步}（和 Doolittle 完全一样）：先从上往下前代解 $Ly=f$（称\textbf{追}），再从下往上回代解 $Ux=y$（称\textbf{赶}）。\\
   （\textbf{稳定条件}：若严格对角占优 $|b_i| > |a_i| + |c_i|$，可保证所有 $u_i\neq 0$，无需换行。）
@@ -340,12 +340,12 @@ I_n + 5I_{n-1} = \int_0^1 \frac{x^n + 5x^{n-1}}{x+5}\,\mathrm{d}x
 解 $\begin{bmatrix}4&-2&0&0\\-2&4&2&0\\0&3&4&-1\\0&0&-4&7\end{bmatrix}\begin{bmatrix}x_1\\x_2\\x_3\\x_4\end{bmatrix}=\begin{bmatrix}6\\-2\\7\\-22\end{bmatrix}$。\\
 先读出三条对角线：主对角 $b=(4,4,4,7)$，下对角 $a_2=-2,\; a_3=3,\; a_4=-4$，上对角 $c_1=-2,\; c_2=2,\; c_3=-1$。
 
-\textbf{第 1 步（分解：逐行算 $l_i = a_i/u_{i-1}$ 和 $u_i = b_i - l_i c_{i-1}$）}：
+\textbf{第 1 步（按 Doolittle 顺序分解：$U$ 第 1 行 $\to$ $L$ 第 1 列 $\to$ $U$ 第 2 行 $\to\dots$）}：
 \begin{align*}
-\text{第 1 行：}&& u_1 &= b_1 = \mathbf{4},\\
-\text{第 2 行：}&& l_2 &= \frac{a_2}{u_1} = \frac{-2}{4} = \mathbf{-\frac{1}{2}}, & u_2 &= b_2 - l_2 c_1 = 4 - \left(-\frac{1}{2}\right)(-2) = \mathbf{3},\\
-\text{第 3 行：}&& l_3 &= \frac{a_3}{u_2} = \frac{3}{3} = \mathbf{1}, & u_3 &= b_3 - l_3 c_2 = 4 - 1\cdot 2 = \mathbf{2},\\
-\text{第 4 行：}&& l_4 &= \frac{a_4}{u_3} = \frac{-4}{2} = \mathbf{-2}, & u_4 &= b_4 - l_4 c_3 = 7 - (-2)(-1) = \mathbf{5}.
+U\text{ 第 1 行：}&& u_1 &= b_1 = \mathbf{4},\\
+L\text{ 第 1 列}\to U\text{ 第 2 行：}&& 4l_2 &= -2 \Rightarrow \mathbf{l_2=-\frac{1}{2}}, & \left(-\frac{1}{2}\right)(-2) + u_2 &= 4 \Rightarrow \mathbf{u_2=3},\\
+L\text{ 第 2 列}\to U\text{ 第 3 行：}&& 3l_3 &= 3 \Rightarrow \mathbf{l_3=1}, & 1\cdot 2 + u_3 &= 4 \Rightarrow \mathbf{u_3=2},\\
+L\text{ 第 3 列}\to U\text{ 第 4 行：}&& 2l_4 &= -4 \Rightarrow \mathbf{l_4=-2}, & (-2)(-1) + u_4 &= 7 \Rightarrow \mathbf{u_4=5}.
 \end{align*}
 即得到 $L=\begin{bmatrix}1&0&0&0\\-\frac{1}{2}&1&0&0\\0&1&1&0\\0&0&-2&1\end{bmatrix}$，$U=\begin{bmatrix}4&-2&0&0\\0&3&2&0\\0&0&2&-1\\0&0&0&5\end{bmatrix}$。
 
