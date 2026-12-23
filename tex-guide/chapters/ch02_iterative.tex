@@ -280,14 +280,15 @@ p^{(k+1)} &= r^{(k+1)} + \beta_k p^{(k)} &&\text{（第 5 步：生成与前面 
 
 \textbf{本章 4 种迭代法一表选型}：
 \begin{center}
-\begin{tabular}{llll}
+\small
+\begin{tabular}{lp{3.6cm}p{4.1cm}p{3.2cm}}
 \toprule
 方法 & 适用条件 & 每轮核心特点 & 收敛快慢 \\
 \midrule
 Jacobi & $a_{ii}\neq 0$，需 $\rho(B_J)<1$ & 整轮全用旧值，易并行 & 最慢 \\
 Gauss-Seidel & $a_{ii}\neq 0$，对称正定必收敛 & 算出新值立刻代入下一行 & 通常比 Jacobi 快 1 倍 \\
-SOR & 必须 $0<\omega<2$（SPD 必收敛） & 旧值与 GS 建议值按 $\omega$ 加权 & 选好 $\omega_b$ 后极快 \\
-共轭梯度（CG） & 必须 $n\times n$ 对称正定阵 & 沿 $A$-共轭方向搜索，无需猜 $\omega$ & 无舍入时 $\le n$ 步精确解 \\
+SOR & 须 $0<\omega<2$（SPD 必收敛） & 旧值与 GS 建议值按 $\omega$ 加权 & 选好 $\omega_b$ 后极快 \\
+共轭梯度（CG） & 须 $n\times n$ 对称正定阵 & 沿 $A$-共轭方向，无需猜 $\omega$ & 无舍入 $\le n$ 步精确解 \\
 \bottomrule
 \end{tabular}
 \end{center}
