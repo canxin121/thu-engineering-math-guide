@@ -40,7 +40,7 @@ x_1 = 0.9 + 0.1x_2,\qquad x_2 = 0.7 + 0.1x_1 + 0.2x_3,\qquad x_3 = 0.6 + 0.2x_2.
 \end{example}
 
 \subsection{怎么严格判断迭代收敛还是发散？（覆盖 3 种情形）}
-\textbf{唯一充要铁律}：把迭代写成 $x^{(k+1)} = B x^{(k)} + g$，算矩阵 $B$ 的最大特征值模长 $\rho(B)$：
+\textbf{唯一充要铁律}：把迭代写成 $x^{(k+1)} = B x^{(k)} + g$（\textbf{速写 Jacobi 矩阵 $B_J$ 口诀}：把 $A$ 每一行除以该行主对角元 $a_{ii}$，再把主对角线清 $0$、其余数全变号！），算矩阵 $B$ 的谱半径 $\rho(B)$：
 \begin{itemize}
   \item $\rho(B) < 1 \implies$ \textbf{必收敛}（且 $\rho(B)$ 越小越快，收敛速度用 $-\ln\rho(B)$ 衡量）；
   \item $\rho(B) \ge 1 \implies$ \textbf{发散}。
@@ -139,7 +139,7 @@ p_{k+1} = r_{k+1} + \beta_k p_k.
 \begin{itemize}
   \item \textbf{准备}：对称且 $\Delta_1=6>0,\;\Delta_2=12-9=3>0$（正定）。$r^{(0)}=p^{(0)}=(0,-1)^\T$，$(r_0, r_0)=1$。
   \item \textbf{第 1 步（$k=0$）}：
-  $Ap^{(0)} = (-3,-2)^\T$，$(p_0, Ap_0) = 0(-3)+(-1)(-2) = 2 \implies \alpha_0 = \frac{1}{2}$。
+  $Ap^{(0)} = \begin{bmatrix}6&3\\3&2\end{bmatrix}\begin{bmatrix}0\\-1\end{bmatrix} = (-3,-2)^\T$，$(p_0, Ap_0) = 0(-3)+(-1)(-2) = 2 \implies \alpha_0 = \frac{1}{2}$。
   \[
   x^{(1)} = \begin{bmatrix}0\\0\end{bmatrix}+\frac{1}{2}\begin{bmatrix}0\\-1\end{bmatrix}=\begin{bmatrix}0\\-1/2\end{bmatrix},\quad
   r^{(1)} = \begin{bmatrix}0\\-1\end{bmatrix}-\frac{1}{2}\begin{bmatrix}-3\\-2\end{bmatrix}=\begin{bmatrix}3/2\\0\end{bmatrix}.

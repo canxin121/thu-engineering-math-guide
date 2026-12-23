@@ -89,7 +89,7 @@ x_{k+1} = x_k - \frac{(y_k - x_k)^2}{z_k - 2y_k + x_k}.
 \begin{itemize}
   \item \textbf{牛顿法}（对单根即 $f(x^*)=0,\; f'(x^*)\neq 0$ 极快，每步准确位数翻倍）：$x_{k+1} = x_k - \dfrac{f(x_k)}{f'(x_k)}$。
   \item \textbf{弦截法}（不想求导时用，用前两点连线斜率代替导数）：$x_{k+1} = x_k - \dfrac{f(x_k)(x_k - x_{k-1})}{f(x_k) - f(x_{k-1})}$。
-  \item \textbf{停机检查}：若区间上 $|f'(x)|\ge m > 0$，只要 $|f(x_k)|/m < \varepsilon$ 即可停机。
+  \item \textbf{停机检查}：若区间上 $|f'(x)|\ge m > 0$，由中值定理 $|f(x_k)|=|f(x_k)-f(x^*)|=|f'(\xi)||x_k-x^*|\ge m|x_k-x^*|$，故只要 $|f(x_k)|/m < \varepsilon$ 即可确保误差 $<\varepsilon$ 停机。
 \end{itemize}
 
 \begin{example}[{情形 1（单根）：牛顿法 vs 弦截法解 $f(x)=x^3-15x^2+319=0$（$[5,6]$，精度 $10^{-4}$）}]
