@@ -135,7 +135,7 @@ B_J = \begin{bmatrix}0&-2&2\\-1&0&-1\\-2&-1&0\end{bmatrix}.
 \begin{vmatrix}\lambda&2&-2\\1&\lambda&1\\2&1&\lambda\end{vmatrix}
 = \lambda(\lambda^2-1) - 2(\lambda-2) - 2(1-2\lambda) = \lambda^3 + \lambda + 2 = (\lambda+1)(\lambda^2-\lambda+2)=0.
 \]
-根为 $-1$ 和 $\frac{1\pm i\sqrt{7}}{2}$（模长 $\sqrt{\frac{1+7}{4}}=\sqrt{2}$）。故 $\rho(B_J) = \sqrt{2} > 1$，\textbf{Jacobi 发散}。
+根为 $-1$ 和 $\frac{1\pm i\sqrt{7}}{2}$（复数 $a+bi$ 的模长为 $\sqrt{a^2+b^2}$，故模长 $\sqrt{\frac{1+7}{4}}=\sqrt{2}$）。故 $\rho(B_J) = \sqrt{2} > 1$，\textbf{Jacobi 发散}。
 
 \textbf{2. 按上面 3 步逐行代换求 $B_G$}：先写出 $b=0$ 时的 GS 逐行分量式：
 \[
@@ -162,10 +162,14 @@ x_3^{(k+1)} &= -2(-2x_2^{(k)} + 2x_3^{(k)}) - (2x_2^{(k)} - 3x_3^{(k)}) = 2x_2^{
 \begin{example}[情形 B：含参数 $a$ 求收敛范围]
 求 $A=\begin{bmatrix}1&a&0\\a&1&a\\0&a&1\end{bmatrix}$ 使两法均收敛的 $a$ 范围。
 \begin{itemize}
-  \item $B_J=\begin{bmatrix}0&-a&0\\-a&0&-a\\0&-a&0\end{bmatrix}$，特征方程 $\lambda(\lambda^2-a^2) - a^2\lambda = \lambda(\lambda^2-2a^2)=0 \implies \rho(B_J)=\sqrt{2}|a|$。
-  \item 逐行代换：$x_1^{(k+1)}=-ax_2^{(k)}$，$x_2^{(k+1)}=a^2x_2^{(k)}-ax_3^{(k)}$，$x_3^{(k+1)}=-a^3x_2^{(k)}+a^2x_3^{(k)}$。
-  $B_G=\begin{bmatrix}0&-a&0\\0&a^2&-a\\0&-a^3&a^2\end{bmatrix}$，特征方程 $\lambda[(\lambda-a^2)^2-a^4] = \lambda^2(\lambda-2a^2)=0 \implies \rho(B_G)=2a^2$。
-  \item 令 $\sqrt{2}|a|<1$ 且 $2a^2<1$，均解得 $-\dfrac{\sqrt{2}}{2} < a < \dfrac{\sqrt{2}}{2}$。此时 $\rho(B_G) = [\rho(B_J)]^2$，GS 速度恰好是 Jacobi 的 2 倍！
+  \item \textbf{算 $B_J$ 与 $\rho(B_J)$}：对角全为 $1$，对角清 $0$、其余变号得 $B_J=\begin{bmatrix}0&-a&0\\-a&0&-a\\0&-a&0\end{bmatrix}$，特征方程 $\lambda(\lambda^2-a^2) - a^2\lambda = \lambda(\lambda^2-2a^2)=0 \implies \rho(B_J)=\sqrt{2}|a|$。
+  \item \textbf{按 3 步逐行代换求 $B_G$}：令 $b=0$，GS 分量式为
+  $x_1^{(k+1)}=-ax_2^{(k)}$，
+  $x_2^{(k+1)}=-ax_1^{(k+1)}-ax_3^{(k)}$，
+  $x_3^{(k+1)}=-ax_2^{(k+1)}$。\\
+  把第 1 行代进第 2 行得 $x_2^{(k+1)}=-a(-ax_2^{(k)})-ax_3^{(k)}=a^2x_2^{(k)}-ax_3^{(k)}$；再把第 2 行代进第 3 行得 $x_3^{(k+1)}=-a(a^2x_2^{(k)}-ax_3^{(k)})=-a^3x_2^{(k)}+a^2x_3^{(k)}$。\\
+  抄系数得 $B_G=\begin{bmatrix}0&-a&0\\0&a^2&-a\\0&-a^3&a^2\end{bmatrix}$，按第 1 列展开特征方程 $\lambda[(\lambda-a^2)^2-a^4] = \lambda^2(\lambda-2a^2)=0 \implies \rho(B_G)=2a^2$。
+  \item \textbf{解不等式}：令 $\sqrt{2}|a|<1$ 且 $2a^2<1$，均解得 $-\dfrac{\sqrt{2}}{2} < a < \dfrac{\sqrt{2}}{2}$。此时 $\rho(B_G) = [\rho(B_J)]^2$（每算 1 轮 GS 相当于算 2 轮 Jacobi，收敛速度 $-\ln\rho(B_G) = 2(-\ln\rho(B_J))$ 恰好是 2 倍！）。
 \end{itemize}
 \end{example}
 
@@ -183,7 +187,12 @@ x_i^{\text{新}} = x_i^{\text{旧}} + \omega\bigl(x_i^{\text{GS}} - x_i^{\text{�
   \item \textbf{收敛条件}：任何矩阵收敛都\textbf{必须}满足 $0 < \omega < 2$（必要条件）；若 $A$ \textbf{对称正定}，则只要 $0 < \omega < 2$ 就\textbf{一定收敛}（充分条件）。
 \end{itemize}
 
-\textbf{2. 矩阵形式与最优参数公式}：把上述分量式写回 $A=D-L-U$ 的矩阵形式：
+\textbf{2. 矩阵形式怎么推出来？（2 行搞定）与最优参数公式}\\
+GS 建议值满足 $Dx^{\text{GS}} = Lx^{(k+1)} + Ux^{(k)} + b$。把加权式 $x^{(k+1)}=(1-\omega)x^{(k)}+\omega x^{\text{GS}}$ 两边左乘 $D$：
+\[
+Dx^{(k+1)} = (1-\omega)Dx^{(k)} + \omega\bigl(Lx^{(k+1)} + Ux^{(k)} + b\bigr),
+\]
+把 $\omega L x^{(k+1)}$ 移到左边即得 SOR 矩阵形式：
 \[
 (D - \omega L)x^{(k+1)} = \bigl[(1-\omega)D + \omega U\bigr]x^{(k)} + \omega b,\qquad
 B_\omega = (D-\omega L)^{-1}\bigl[(1-\omega)D + \omega U\bigr].
@@ -196,7 +205,7 @@ B_\omega = (D-\omega L)^{-1}\bigl[(1-\omega)D + \omega U\bigr].
 \begin{example}[求最优 $\omega_b$ 并手算第 1、2 轮 SOR（看清 $(1-\omega)x^{\text{旧}}+\omega x^{\text{GS}}$）]
 对 3.1 节例题 $A=\begin{bmatrix}10&-1&0\\-1&10&-2\\0&-2&10\end{bmatrix}$，$b=(9,7,6)^\T$，从 $x^{(0)}=(0,0,0)^\T$ 出发：
 \begin{enumerate}
-  \item \textbf{验前提}：三对角、对称，且左上角各阶行列式 $\Delta_1=10,\;\Delta_2=99,\;\Delta_3=950$ 全 $>0$（正定），可套最优公式。
+  \item \textbf{验前提}：三对角、对称，且各阶顺序主子式 $\Delta_1=10>0$，$\Delta_2=10\times 10-(-1)^2=99>0$，$\Delta_3=10(100-4)-(-1)(-10)=950>0$（正定），可套最优公式。
   \item \textbf{算 $\rho(B_J)$}：$B_J=\begin{bmatrix}0&\frac{1}{10}&0\\\frac{1}{10}&0&\frac{1}{5}\\0&\frac{1}{5}&0\end{bmatrix}$，特征方程 $\lambda(\lambda^2-\frac{1}{25})-\frac{1}{100}\lambda=\lambda(\lambda^2-\frac{1}{20})=0 \implies \rho(B_J)=\frac{1}{\sqrt{20}}$。
   \item \textbf{算最优 $\omega_b$}（分母有理化）：
   \[
@@ -218,11 +227,16 @@ B_\omega = (D-\omega L)^{-1}\bigl[(1-\omega)D + \omega U\bigr].
 \end{example}
 
 \subsection{共轭梯度法（CG）：对称正定阵 \texorpdfstring{$n$}{n} 步必出精确解}
-\textbf{1. 原理一眼看懂（为什么不用无限迭代，$n$ 步就精确解完？）}\\
-前面三种方法都要迭代很多轮才能逼近真解；当系数阵 $A$ 是 \textbf{$n\times n$ 对称正定方阵} 时，共轭梯度法不用猜 $\omega$，且无舍入误差时至多 $n$ 步必出精确解：
+\textbf{1. 原理与公式由来（为什么叫“梯度法”，为什么 $n$ 步必出精确解？）}\\
+前面三种方法都要迭代很多轮才能逼近真解；当系数阵 $A$ 是 \textbf{$n\times n$ 对称正定方阵} 时，解方程 $Ax=b$ 可以转化为求二次函数
+\[
+\varphi(x) = \frac{1}{2}x^\T A x - b^\T x
+\]
+的最小值点：因为 $\varphi(x)$ 的梯度是 $\nabla\varphi(x) = Ax - b$，所以最低点（梯度为 $0$）恰好就是方程的解 $Ax=b$！
 \begin{itemize}
-  \item \textbf{残差 $r_k = b - Ax_k$}：衡量当前解 $x_k$ 离满足 $Ax=b$ 还差多少；一旦 $r_k = 0$，说明 $Ax_k = b$，已经找到精确解。
-  \item \textbf{搜索方向 $p_k$（为什么不直接沿残差 $r_k$ 走？）}：每次直接沿 $r_k$ 走会反复来回折返；CG 通过组合系数 $\beta_k$ 让各步搜索方向满足\textbf{$A$-共轭}（$p_i^\T A p_j = 0,\; i\neq j$），保证每走一步就把该方向的误差彻底清零、后面绝不破坏，所以 $n$ 维空间最多走 $n$ 步必出精确解！
+  \item \textbf{残差就是负梯度}：$r^{(k)} = b - Ax^{(k)} = -\nabla\varphi(x^{(k)})$，正是函数下降最快的方向；一旦 $r^{(k)} = 0$，说明 $Ax^{(k)} = b$，已找到精确解。
+  \item \textbf{为什么不直接沿残差 $r^{(k)}$ 走，而要构造 $A$-共轭方向 $p^{(k)}$？} 每次只沿负梯度 $r^{(k)}$ 走会来回折返；CG 让各步方向满足\textbf{$A$-共轭}（$(p^{(i)})^\T A p^{(j)} = 0,\; i\neq j$），保证每步把该方向误差彻底清零且后续绝不破坏，所以 $n$ 维空间至多 $n$ 步必达精确解。
+  \item \textbf{下面 5 行公式怎么来的（1 句话串起）}：沿 $p^{(k)}$ 走 $\alpha_k$ 使 $\varphi(x^{(k)}+\alpha p^{(k)})$ 最小（对 $\alpha$ 求导置 $0$）得出步长 $\alpha_k$；新残差 $r^{(k+1)} = b - A(x^{(k)}+\alpha_k p^{(k)}) = r^{(k)} - \alpha_k A p^{(k)}$；强制新方向 $p^{(k+1)}=r^{(k+1)}+\beta_k p^{(k)}$ 满足 $(p^{(k+1)})^\T A p^{(k)}=0$ 化简即得 $\beta_k$。
 \end{itemize}
 
 \textbf{2. 5 行固定计算步骤}（任取初值 $x^{(0)}$，算初始残差 $r^{(0)} = b - Ax^{(0)}$，初始方向 $p^{(0)} = r^{(0)}$；下面 $u^\T v$ 即第 0 章向量点积）：
@@ -263,3 +277,17 @@ p^{(k+1)} &= r^{(k+1)} + \beta_k p^{(k)} &&\text{（第 5 步：生成与前面 
 \end{itemize}
 残差归零，3 步精准得到 $x^*=(3,2,1)^\T$（代回验算 $Ax^*=(6-2,-3+4-1,-2+2)^\T=(4,0,0)^\T$ $\checkmark$）！
 \end{example}
+
+\textbf{本章 4 种迭代法一表选型}：
+\begin{center}
+\begin{tabular}{llll}
+\toprule
+方法 & 适用条件 & 每轮核心特点 & 收敛快慢 \\
+\midrule
+Jacobi & $a_{ii}\neq 0$，需 $\rho(B_J)<1$ & 整轮全用旧值，易并行 & 最慢 \\
+Gauss-Seidel & $a_{ii}\neq 0$，对称正定必收敛 & 算出新值立刻代入下一行 & 通常比 Jacobi 快 1 倍 \\
+SOR & 必须 $0<\omega<2$（SPD 必收敛） & 旧值与 GS 建议值按 $\omega$ 加权 & 选好 $\omega_b$ 后极快 \\
+共轭梯度（CG） & 必须 $n\times n$ 对称正定阵 & 沿 $A$-共轭方向搜索，无需猜 $\omega$ & 无舍入时 $\le n$ 步精确解 \\
+\bottomrule
+\end{tabular}
+\end{center}
