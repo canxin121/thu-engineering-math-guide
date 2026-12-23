@@ -259,11 +259,14 @@ I_n + 5I_{n-1} = \int_0^1 \frac{x^n + 5x^{n-1}}{x+5}\,\mathrm{d}x
   \]
 \end{itemize}
 
-\textbf{2. 手算口诀（同样不用背公式）}：把 $LL^\T = A$ 写出来，按「\textbf{第 1 列 $\to$ 第 2 列 $\to$ 第 3 列 $\dots$}」从左到右逐列填数。每填一格，只用矩阵乘法“\textbf{$L$ 第 $i$ 行 $\times$ $L^\T$ 第 $j$ 列 $= a_{ij}$}”：
+\textbf{2. 只记 Doolittle 就自然会算 Cholesky（只改 1 个地方！）}：\\
+把 $LL^\T = A$ 直接看成特殊的 $LU = A$（右边 $U$ 换成了 $L^\T$），做法和上一节 Doolittle 几乎完全一样：
 \begin{itemize}
-  \item 填\textbf{主对角格 $l_{jj}$} 时，等式里出现 $l_{jj}^2$，移项后\textbf{开正平方根}即可；
-  \item 填\textbf{对角线下面格 $l_{ij}$（$i>j$）} 时，等式里只有 $l_{ij}\cdot l_{jj}$ 这一项未知，直接移项\textbf{除以刚算出的 $l_{jj}$}。
+  \item \textbf{省掉“算 $U$ 行”那一步}：Doolittle 每轮要“算 $U$ 第 $k$ 行 $\to$ 算 $L$ 第 $k$ 列”；Cholesky 因为对称，$L^\T$ 第 $k$ 行就是 $L$ 第 $k$ 列横着抄，所以每轮\textbf{只需算 $L$ 第 $k$ 列，顺手横着抄进 $L^\T$ 第 $k$ 行}即可。
+  \item \textbf{唯一改动在对角格}：Doolittle 里 $L$ 主对角固定为 $1$，对角格等式是 $(\text{前面乘积和}) + 1\cdot u_{kk} = a_{kk}$；Cholesky 要求左右对角相等，把 $1\cdot u_{kk}$ 换成 $l_{kk}\cdot l_{kk} = l_{kk}^2$，移项后\textbf{开正平方根}即可。
+  \item \textbf{其余格子 100\% 一样}：填对角线下面格 $l_{ij}$（$i>j$）时，照样用“$L$ 第 $i$ 行 $\times$ $L^\T$ 第 $j$ 列 $= a_{ij}$”，移项后除以刚算出的 $l_{jj}$。
 \end{itemize}
+（\textbf{直接转换关系}：若先用 Doolittle 算出 $A=L_0 U$，把 $L_0$ 第 $k$ 列乘以 $\sqrt{u_{kk}}$ 就是 Cholesky 的 $L$，即 $L = L_0\sqrt{D}$，其中 $D=\operatorname{diag}(u_{11},\dots,u_{nn})$。）
 
 \begin{example}[完整 4×4 Cholesky 分解 + 解方程（含正负数与 0，每格写出矩阵乘法过程）]
 对对称正定阵 $A=\begin{bmatrix}4&-2&0&6\\-2&10&-6&0\\0&-6&8&-4\\6&0&-4&15\end{bmatrix}$ 做 $A=LL^\T$，并解 $Ax=\begin{bmatrix}-6\\-24\\30\\-32\end{bmatrix}$。
