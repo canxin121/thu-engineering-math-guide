@@ -315,26 +315,70 @@ I_n + 5I_{n-1} = \int_0^1 \frac{x^n + 5x^{n-1}}{x+5}\,\mathrm{d}x
 \textbf{失败例子}：对第 0 章反例 $B=\begin{bmatrix}2&3\\3&4\end{bmatrix}$ 硬做 Cholesky：第 1 列 $l_{11}=\sqrt{2},\; l_{21}=\frac{3}{\sqrt{2}}$；第 2 列 $l_{21}^2 + l_{22}^2 = 4 \implies l_{22}^2 = 4-\frac{9}{2}=-0.5 < 0$，开出负数失败！说明 $B$ 非对称正定，改用列主元 Gauss。
 \end{example}
 
-\subsection{三对角方程组的追赶法}
-矩阵只有主对角线和紧挨着它的上下两条线有数时，\textbf{追赶法其实就是三对角矩阵的专属 LU 分解}（$L$ 只有对角 $1$ 和下对角 $l_i$，$U$ 只有对角 $u_i$ 和上对角 $c_i$）：直接“分解（算 $L,U$） $\to$ 追（前代 $Ly=f$） $\to$ 赶（回代 $Ux=y$）”，不用画整张矩阵。
+\subsection{三对角方程组的追赶法（三对角矩阵的专属 Doolittle 分解）}
+\textbf{1. 是什么、公式怎么从 Doolittle 直接推出来？}\\
+当方程组 $Ax=f$ 的系数阵 $A$ 只有\textbf{主对角线 $b_i$}、\textbf{下对角线 $a_i$}、\textbf{上对角线 $c_i$} 有数（其余全为 $0$）时，直接套 2.3 节的 Doolittle 分解 $A=LU$，其余 $0$ 位置乘完还是 $0$，所以 $L$ 和 $U$ 只剩两条线（以 4 阶为例）：
+\[
+\underbrace{\begin{bmatrix}b_1&c_1&0&0\\a_2&b_2&c_2&0\\0&a_3&b_3&c_3\\0&0&a_4&b_4\end{bmatrix}}_{A}
+=
+\underbrace{\begin{bmatrix}1&0&0&0\\l_2&1&0&0\\0&l_3&1&0\\0&0&l_4&1\end{bmatrix}}_{L}
+\underbrace{\begin{bmatrix}u_1&c_1&0&0\\0&u_2&c_2&0\\0&0&u_3&c_3\\0&0&0&u_4\end{bmatrix}}_{U}.
+\]
+把右边 $LU$ 按“$L$ 第 $i$ 行 $\times$ $U$ 第 $j$ 列 $=a_{ij}$”乘出来对比，立刻得到全部公式（根本不用死记）：
+\begin{itemize}
+  \item \textbf{第 1 行}：$1\cdot u_1 = b_1 \implies \mathbf{u_1 = b_1}$（上对角 $c_1$ 原样照抄）。
+  \item \textbf{第 $i$ 行（$i=2,\dots,n$）}：
+  \begin{itemize}
+    \item 乘 $U$ 第 $i-1$ 列：$l_i u_{i-1} = a_i \implies \mathbf{l_i = \dfrac{a_i}{u_{i-1}}}$；
+    \item 乘 $U$ 第 $i$ 列：$l_i c_{i-1} + 1\cdot u_i = b_i \implies \mathbf{u_i = b_i - l_i c_{i-1}}$（上对角 $c_i$ 同样原样照抄）。
+  \end{itemize}
+  \item \textbf{解 $Ax=f$ 分两步}（和 Doolittle 完全一样）：先从上往下前代解 $Ly=f$（称\textbf{追}），再从下往上回代解 $Ux=y$（称\textbf{赶}）。\\
+  （\textbf{稳定条件}：若严格对角占优 $|b_i| > |a_i| + |c_i|$，可保证所有 $u_i\neq 0$，无需换行。）
+\end{itemize}
 
-\begin{example}[追赶法解 4 阶非对称三对角方程组（上下对角不同、含正负数）]
+\begin{example}[追赶法完整手算 4 阶非对称三对角方程组（上下对角不同、含正负数）]
 解 $\begin{bmatrix}4&-2&0&0\\-2&4&2&0\\0&3&4&-1\\0&0&-4&7\end{bmatrix}\begin{bmatrix}x_1\\x_2\\x_3\\x_4\end{bmatrix}=\begin{bmatrix}6\\-2\\7\\-22\end{bmatrix}$。\\
-读出三条对角线：主对角 $b=(4,4,4,7)$，下对角 $a_2=-2,a_3=3,a_4=-4$，上对角 $c_1=-2,c_2=2,c_3=-1$。
-\begin{enumerate}
-  \item \textbf{分解}（$u_1=b_1$；$l_i=a_i/u_{i-1}$，$u_i=b_i-l_i c_{i-1}$）：
-  \begin{align*}
-  u_1 &= 4,\\
-  l_2 &= \frac{-2}{4} = -\frac{1}{2}, & u_2 &= 4 - \left(-\frac{1}{2}\right)(-2) = 3,\\
-  l_3 &= \frac{3}{3} = 1, & u_3 &= 4 - 1\cdot 2 = 2,\\
-  l_4 &= \frac{-4}{2} = -2, & u_4 &= 7 - (-2)(-1) = 5.
-  \end{align*}
-  \item \textbf{追（前代 $Ly=f$）}（$y_1=f_1$；$y_i=f_i-l_i y_{i-1}$）：
-  $y_1=6$；$y_2 = -2 - (-\frac{1}{2})(6) = 1$；$y_3 = 7 - 1(1) = 6$；$y_4 = -22 - (-2)(6) = -10$。
-  \item \textbf{赶（回代 $Ux=y$）}（$x_4=y_4/u_4$；$x_i=(y_i-c_i x_{i+1})/u_i$）：
-  $x_4 = \frac{-10}{5}=-2$；$x_3 = \frac{6 - (-1)(-2)}{2}=2$；$x_2 = \frac{1 - 2(2)}{3}=-1$；$x_1 = \frac{6 - (-2)(-1)}{4}=1$。
-\end{enumerate}
-解得 $x=(1,-1,2,-2)^\T$（代回第 3 行：$3(-1)+4(2)-1(-2)=7$ $\checkmark$）。
+先读出三条对角线：主对角 $b=(4,4,4,7)$，下对角 $a_2=-2,\; a_3=3,\; a_4=-4$，上对角 $c_1=-2,\; c_2=2,\; c_3=-1$。
+
+\textbf{第 1 步（分解：逐行算 $l_i = a_i/u_{i-1}$ 和 $u_i = b_i - l_i c_{i-1}$）}：
+\begin{align*}
+\text{第 1 行：}&& u_1 &= b_1 = \mathbf{4},\\
+\text{第 2 行：}&& l_2 &= \frac{a_2}{u_1} = \frac{-2}{4} = \mathbf{-\frac{1}{2}}, & u_2 &= b_2 - l_2 c_1 = 4 - \left(-\frac{1}{2}\right)(-2) = \mathbf{3},\\
+\text{第 3 行：}&& l_3 &= \frac{a_3}{u_2} = \frac{3}{3} = \mathbf{1}, & u_3 &= b_3 - l_3 c_2 = 4 - 1\cdot 2 = \mathbf{2},\\
+\text{第 4 行：}&& l_4 &= \frac{a_4}{u_3} = \frac{-4}{2} = \mathbf{-2}, & u_4 &= b_4 - l_4 c_3 = 7 - (-2)(-1) = \mathbf{5}.
+\end{align*}
+即得到 $L=\begin{bmatrix}1&0&0&0\\-\frac{1}{2}&1&0&0\\0&1&1&0\\0&0&-2&1\end{bmatrix}$，$U=\begin{bmatrix}4&-2&0&0\\0&3&2&0\\0&0&2&-1\\0&0&0&5\end{bmatrix}$。
+
+\textbf{第 2 步（追：前代解 $Ly=f$，从上往下每行只有 2 项）}：
+\[
+\begin{bmatrix}1&0&0&0\\-\frac{1}{2}&1&0&0\\0&1&1&0\\0&0&-2&1\end{bmatrix}
+\begin{bmatrix}y_1\\y_2\\y_3\\y_4\end{bmatrix}
+=
+\begin{bmatrix}6\\-2\\7\\-22\end{bmatrix}
+\implies
+\begin{cases}
+y_1 = \mathbf{6},\\
+-\frac{1}{2}(6) + y_2 = -2 \implies y_2 = \mathbf{1},\\
+1(1) + y_3 = 7 \implies y_3 = \mathbf{6},\\
+-2(6) + y_4 = -22 \implies y_4 = \mathbf{-10}.
+\end{cases}
+\]
+
+\textbf{第 3 步（赶：回代解 $Ux=y$，从下往上每行只有 2 项）}：
+\[
+\begin{bmatrix}4&-2&0&0\\0&3&2&0\\0&0&2&-1\\0&0&0&5\end{bmatrix}
+\begin{bmatrix}x_1\\x_2\\x_3\\x_4\end{bmatrix}
+=
+\begin{bmatrix}6\\1\\6\\-10\end{bmatrix}
+\implies
+\begin{cases}
+5x_4 = -10 \implies \mathbf{x_4 = -2},\\
+2x_3 - 1(-2) = 6 \implies 2x_3 = 4 \implies \mathbf{x_3 = 2},\\
+3x_2 + 2(2) = 1 \implies 3x_2 = -3 \implies \mathbf{x_2 = -1},\\
+4x_1 - 2(-1) = 6 \implies 4x_1 = 4 \implies \mathbf{x_1 = 1}.
+\end{cases}
+\]
+解得 $x=(1,-1,2,-2)^\T$（代回原第 3 行：$3(-1)+4(2)-1(-2)=7$ $\checkmark$）。
 \end{example}
 
 \subsection{范数与条件数（判断方程组是不是“一碰就歪”）}
