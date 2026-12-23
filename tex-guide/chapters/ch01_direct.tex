@@ -45,18 +45,31 @@ I_n + 5I_{n-1} = \int_0^1 \frac{x^n + 5x^{n-1}}{x+5}\,\mathrm{d}x
 \textbf{一句话结论}：递推公式里\textbf{乘大数（$\times 5$）会把误差滚雪球放大（不稳定）}；\textbf{除大数（$\div 5$）会把误差越缩越小（稳定）}。
 \end{example}
 
-\subsection{列主元 Gauss 消去法（为什么要换行？）}
-\textbf{一句话规则}：消第 $k$ 列前，先看第 $k$ 列当前行及下面的数，把\textbf{绝对值最大的那一行换到第 $k$ 行}，再往下消。这样乘子绝对值永远 $\le 1$，误差绝不爆炸。
+\subsection{列主元 Gauss 消去法（用增广矩阵消成上三角，为什么要换行？）}
+\textbf{一句话规则}：把线性方程组 $Ax=b$ 写成\textbf{增广矩阵 $[A\mid b]$}，用第 0 章的初等行变换把 $A$ 消成上三角阵再回代。消第 $k$ 列前，先看第 $k$ 列从第 $k$ 行往下的所有元素，把\textbf{绝对值最大的那一行换到第 $k$ 行}（列主元），再往下消——这样乘子绝对值永远 $\le 1$，误差绝不爆炸。
 
-\begin{example}[情形 1：不换行 vs 换行（为什么小主元致命？全程保留 3 位有效数字）]
-解 $\begin{cases}0.0001x_1 + x_2 = 1,\\ x_1 + x_2 = 2.\end{cases}$（精确解 $x_1 \approx 1.0001,\; x_2 \approx 0.9999$，保留 3 位有效数字应为 $x_1=1.00,\; x_2=1.00$）。
+\begin{example}[情形 1：增广矩阵不换行 vs 换行（为什么小主元致命？全程保留 3 位有效数字）]
+解 $Ax=b$，增广矩阵为 $\left[\begin{array}{cc|c}0.0001 & 1 & 1\\ 1 & 1 & 2\end{array}\right]$（精确解 $x_1 \approx 1.0001,\; x_2 \approx 0.9999$，3 位有效数字应为 $x=(1.00,\; 1.00)^\T$）。
 
 \begin{itemize}
-  \item \textbf{不换行（惨败）}：用第 1 行消第 2 行，乘子 $= 1/0.0001 = 10000$。第 2 行变：
-  $(1 - 10000)x_2 = 2 - 10000 \implies -9999x_2 = -9998$。\\
-  按上节规则，保留 3 位有效数字把 $-9999$ 与 $-9998$ 都四舍五入成 $-1.00\times 10^4$，方程变成 $(-1.00\times 10^4)x_2 = -1.00\times 10^4 \implies x_2 = 1.00$；代回第 1 行 $0.0001x_1 = 1 - 1.00 = 0 \implies \mathbf{x_1 = 0}$（真解是 $1.00$，彻底算错！）。
-  \item \textbf{换列主元（精准）}：$|1| > |0.0001|$，交换两行：$\begin{cases}x_1 + x_2 = 2,\\ 0.0001x_1 + x_2 = 1.\end{cases}$\\
-  乘子 $= 0.0001$。第 2 行变：$(1-0.0001)x_2 = 1-0.0002 \implies 0.9999x_2 = 0.9998$，保留 3 位有效数字得 $1.00x_2 = 1.00 \implies \mathbf{x_2 = 1.00}$；代回第 1 行 $x_1 = 2 - 1.00 = \mathbf{1.00}$（3 位全准！）。
+  \item \textbf{不换行（惨败）}：乘子 $l_{21} = 1/0.0001 = 10000$，做行变换“行 2 $- 10000\times$ 行 1”：
+  \begin{align*}
+  \left[\begin{array}{cc|c}0.0001 & 1 & 1\\ 1 & 1 & 2\end{array}\right]
+  &\xrightarrow{\text{行2}-10000\text{行1}}
+  \left[\begin{array}{cc|c}0.0001 & 1 & 1\\ 0 & -9999 & -9998\end{array}\right]\\
+  &\xrightarrow{\text{留3位}}
+  \left[\begin{array}{cc|c}0.0001 & 1 & 1\\ 0 & -1.00\times 10^4 & -1.00\times 10^4\end{array}\right].
+  \end{align*}
+  回代：第 2 行得 $x_2 = 1.00$；代回第 1 行 $0.0001x_1 + 1.00 = 1 \implies \mathbf{x_1 = 0}$（彻底算错！）。
+  \item \textbf{换列主元（精准）}：第 1 列 $|1| > |0.0001|$，先交换两行，乘子 $l_{21} = 0.0001/1 = 0.0001$：
+  \begin{align*}
+  \left[\begin{array}{cc|c}1 & 1 & 2\\ 0.0001 & 1 & 1\end{array}\right]
+  &\xrightarrow{\text{行2}-0.0001\text{行1}}
+  \left[\begin{array}{cc|c}1 & 1 & 2\\ 0 & 0.9999 & 0.9998\end{array}\right]\\
+  &\xrightarrow{\text{留3位}}
+  \left[\begin{array}{cc|c}1 & 1 & 2\\ 0 & 1.00 & 1.00\end{array}\right].
+  \end{align*}
+  回代：第 2 行得 $\mathbf{x_2 = 1.00}$；代回第 1 行 $x_1 = 2 - 1.00 = \mathbf{1.00}$（3 位全准！）。
 \end{itemize}
 \end{example}
 

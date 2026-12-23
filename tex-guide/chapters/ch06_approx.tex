@@ -3,12 +3,9 @@
 插值要求曲线强行穿过每个点；如果数据有测量误差，强行穿过反而会剧烈乱晃。\textbf{最小二乘 / 最佳平方逼近}不要求穿过每个点，只要求\textbf{整体误差平方加起来最小}。
 
 \subsection{情形 1：连续函数的最佳平方逼近（用直线逼近曲线）}
-要找直线 $p_1(x) = a_0 + a_1 x$ 在 $[a,b]$ 上离 $f(x)$ 最近，记内积 $(u,v) = \int_a^b u(x)v(x)\,\mathrm{d}x$，直接解 2×2 \textbf{法方程}：
+要找直线 $p_1(x) = a_0 + a_1 x$ 在 $[a,b]$ 上离 $f(x)$ 最近，记内积 $(u,v) = \int_a^b u(x)v(x)\,\mathrm{d}x$，直接解 2×2 对称矩阵\textbf{法方程}：
 \[
-\begin{cases}
-(1,1)a_0 + (1,x)a_1 = (f,1),\\
-(x,1)a_0 + (x,x)a_1 = (f,x).
-\end{cases}
+\begin{bmatrix}(1,1) & (1,x)\\ (x,1) & (x,x)\end{bmatrix}\begin{bmatrix}a_0\\ a_1\end{bmatrix} = \begin{bmatrix}(f,1)\\ (f,x)\end{bmatrix}.
 \]
 算均方误差时\textbf{千万别把 $(f - a_0 - a_1 x)^2$ 展开再积分}，直接套用快捷公式：
 \[
@@ -21,12 +18,9 @@
 (1,1) &= \int_0^2 1\,\mathrm{d}x = 2, & (1,x) &= \int_0^2 x\,\mathrm{d}x = 2, & (x,x) &= \int_0^2 x^2\,\mathrm{d}x = \frac{8}{3},\\
 (e^x,1) &= \int_0^2 e^x\,\mathrm{d}x = e^2 - 1, & (e^x,x) &\overset{\text{分部积分}}{=} \big[(x-1)e^x\big]_0^2 = e^2 + 1.
 \end{align*}
-\textbf{2. 列并解法方程}：
+\textbf{2. 列矩阵法方程并求解}：
 \[
-\begin{cases}
-2a_0 + 2a_1 = e^2 - 1,\\
-2a_0 + \frac{8}{3}a_1 = e^2 + 1.
-\end{cases}
+\begin{bmatrix}2 & 2\\ 2 & \frac{8}{3}\end{bmatrix}\begin{bmatrix}a_0\\ a_1\end{bmatrix} = \begin{bmatrix}e^2 - 1\\ e^2 + 1\end{bmatrix}.
 \]
 下式减上式，$e^2$ 直接抵消：$\dfrac{2}{3}a_1 = 2 \implies a_1 = 3$；代回第 1 式 $2a_0 + 2(3) = e^2 - 1$ 得 $2a_0 = e^2 - 7 \implies a_0 = \dfrac{e^2-7}{2} \approx 0.1945$。\\
 最佳直线：$p_1^*(x) = \dfrac{e^2-7}{2} + 3x$。
@@ -40,12 +34,9 @@
 \end{example}
 
 \subsection{情形 2：离散散点的最小二乘直线拟合}
-给 $n$ 组散点 $(x_i, y_i)$，要找拟合直线 $y = b + ax$ 使残差平方和 $S = \sum_{i=1}^n (y_i - b - ax_i)^2$ 最小，只需算 4 个和，解 2×2 法方程：
+给 $n$ 组散点 $(x_i, y_i)$，要找拟合直线 $y = b + ax$ 使残差平方和 $S = \sum_{i=1}^n (y_i - b - ax_i)^2$ 最小，只需算 4 个和，解 2×2 对称矩阵法方程：
 \[
-\begin{cases}
-n\,b + \left(\sum x_i\right)a = \sum y_i,\\
-\left(\sum x_i\right)b + \left(\sum x_i^2\right)a = \sum x_i y_i.
-\end{cases}
+\begin{bmatrix}n & \sum x_i\\ \sum x_i & \sum x_i^2\end{bmatrix}\begin{bmatrix}b\\ a\end{bmatrix} = \begin{bmatrix}\sum y_i\\ \sum x_i y_i\end{bmatrix}.
 \]
 \textbf{2 秒防错自检}：把每个点的残差 $r_i = y_i - (b+ax_i)$ 全加起来，\textbf{结果必为 0}！
 
@@ -71,13 +62,16 @@ n\,b + \left(\sum x_i\right)a = \sum y_i,\\
 \end{example}
 
 \subsection{情形 3：二次抛物线最小二乘拟合（\texorpdfstring{$y = a_0 + a_1 x + a_2 x^2$}{二次抛物线}）}
-多加一个 $x^2$ 项，法方程只需扩成 3×3（多算 $\sum x_i^3,\;\sum x_i^4,\;\sum x_i^2 y_i$）：
+多加一个 $x^2$ 项，法方程只需扩成 3×3 对称矩阵（多算 $\sum x_i^3,\;\sum x_i^4,\;\sum x_i^2 y_i$）：
 \[
-\begin{cases}
-n\,a_0 + (\sum x_i)a_1 + (\sum x_i^2)a_2 = \sum y_i,\\
-(\sum x_i)a_0 + (\sum x_i^2)a_1 + (\sum x_i^3)a_2 = \sum x_i y_i,\\
-(\sum x_i^2)a_0 + (\sum x_i^3)a_1 + (\sum x_i^4)a_2 = \sum x_i^2 y_i.
-\end{cases}
+\begin{bmatrix}
+n & \sum x_i & \sum x_i^2\\
+\sum x_i & \sum x_i^2 & \sum x_i^3\\
+\sum x_i^2 & \sum x_i^3 & \sum x_i^4
+\end{bmatrix}
+\begin{bmatrix}a_0\\ a_1\\ a_2\end{bmatrix}
+=
+\begin{bmatrix}\sum y_i\\ \sum x_i y_i\\ \sum x_i^2 y_i\end{bmatrix}.
 \]
 \begin{example}[对称节点抛物线拟合（奇次和全为 0，秒解！）]
 拟合 5 个点 $(-2,5),(-1,2),(0,1),(1,2),(2,6)$（$n=5$）。

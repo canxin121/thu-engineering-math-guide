@@ -3,14 +3,14 @@
 直接法一步到位，但矩阵很大且大部分是 0 时太慢。\textbf{迭代法}先随便猜一个初值 $x^{(0)}$，反复代入公式更新，让它一步步逼近真解。
 
 \subsection{Jacobi 与 Gauss-Seidel：手算对比（旧值 vs 新值）}
-\textbf{一句话区别}（前提：主对角元 $a_{ii}\neq 0$；若有 $0$ 需先换行，如 $\begin{cases}0x_1+3x_2=6,\\ 2x_1+x_2=5\end{cases}$ 先换两行让对角元变 $2$ 和 $3$）：把每个方程的对角未知数留在左边、其余移到右边。
+\textbf{矩阵写法（$Ax=b$ 拆成 $A=D-L-U$）}：把方阵 $A$ 拆成主对角阵 $D$、下三角 $-L$、上三角 $-U$（前提：对角元 $a_{ii}\neq 0$，若有 $0$ 先换行，如 $\begin{bmatrix}0&3\\2&1\end{bmatrix}$ 先换两行让对角元变 $2, 3$）：
 \begin{itemize}
-  \item \textbf{Jacobi}：一整轮右边\textbf{全用上一轮的旧值}。
-  \item \textbf{Gauss-Seidel（GS）}：刚算出的新 $x_1$ \textbf{立刻塞进下一行算 $x_2$}，算 $x_3$ 时立刻代入刚算出的新 $x_1, x_2$，通常快一倍。
+  \item \textbf{Jacobi}：$Dx^{(k+1)} = (L+U)x^{(k)} + b \implies x^{(k+1)} = B_J x^{(k)} + g_J$（手算时一整轮右边\textbf{全用上一轮旧值}）。
+  \item \textbf{Gauss-Seidel（GS）}：$(D-L)x^{(k+1)} = U x^{(k)} + b \implies x^{(k+1)} = B_G x^{(k)} + g_G$（手算时刚算出的新 $x_1$ \textbf{立刻塞进下一行算 $x_2$}，通常快一倍）。
 \end{itemize}
 
 \begin{example}[同题手算 2 轮，一眼看懂两法区别]
-解 $\begin{cases}10x_1 - x_2 = 9,\\ -x_1 + 10x_2 - 2x_3 = 7,\\ -2x_2 + 10x_3 = 6,\end{cases}$ 取初值 $x^{(0)}=(0,0,0)^\T$。
+解矩阵方程 $Ax=b$，其中 $A=\begin{bmatrix}10&-1&0\\-1&10&-2\\0&-2&10\end{bmatrix},\; b=\begin{bmatrix}9\\7\\6\end{bmatrix}$，取初值 $x^{(0)}=(0,0,0)^\T$。
 
 先把对角未知数留在左边并除以 10：
 \[
