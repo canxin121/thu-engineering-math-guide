@@ -19,6 +19,18 @@
 \end{itemize}
 \end{example}
 
+\textbf{3. 误差怎么传导、叠加、放大或缩小？（3 条算术铁律）}\\
+记近似值 $x = x^* + \varepsilon_1$、$y = y^* + \varepsilon_2$（$\varepsilon_1, \varepsilon_2$ 为误差，可能一正一负，算上限时取绝对值叠加）：
+\begin{itemize}
+  \item \textbf{加减法（绝对误差叠加）}：$|(x \pm y) - (x^* \pm y^*)| = |\varepsilon_1 \pm \varepsilon_2| \le |\varepsilon_1| + |\varepsilon_2|$。\\
+  例：$x$ 误差 $\le 0.01$、$y$ 误差 $\le 0.02$，无论是 $x+y$ 还是 $x-y$，误差上限都是 $0.01+0.02=\mathbf{0.03}$（减法不会把误差减没！）。
+  \item \textbf{乘常数 $c$（误差放大或缩小的根源！）}：$|cx - cx^*| = |c|\cdot|\varepsilon_1|$。\\
+  若 $|c|>1$（如 $\times 5$），每步放大误差；若 $|c|<1$（如 $\times\frac{1}{5}$），每步缩小误差！例：$\varepsilon_1=0.01$，算 $5x$ 误差变 $0.05$，算 $\frac{1}{5}x$ 误差缩为 $0.002$。
+  \item \textbf{乘除法与套函数 $f(x)$}：
+  乘除看\textbf{相对误差近似相加}，$e_r(xy) \approx e_r(x)+e_r(y)$、$e_r(x/y)\approx e_r(x)+e_r(y)$（长宽各偏 $1\%$，面积约偏 $2\%$）；
+  套一元函数看导数放大倍数：$|f(x)-f(x^*)| \approx |f'(x)|\cdot|\varepsilon_1|$（例如 $f(x)=x^2$ 在 $x=5$ 处 $f'(5)=10$，若 $x$ 偏 $0.01$，则 $x^2$ 偏约 $10\times 0.01=0.1$）。
+\end{itemize}
+
 \begin{example}[同个积分：正向递推崩溃 vs 反向递推精准（看懂“数值稳定性”）]
 目标：算 $I_n = \int_0^1 \frac{x^n}{x+5}\,\mathrm{d}x$（$n=0,1,\dots,14$）。直接积 $\frac{x^{14}}{x+5}$ 太麻烦，我们找相邻两项的关系来递推。
 
