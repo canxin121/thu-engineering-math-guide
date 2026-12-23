@@ -1,6 +1,6 @@
-\section{线性代数前置基础（大一零基础够用版）}
+\section{前置基础：线性代数与极简微积分（大一零基础够用版）}
 
-学数值方法只需会 7 件事：向量怎么算、矩阵怎么乘、初等变换怎么做、行列式怎么算与变号、三角方程怎么解、特征值怎么算、正交与对称正定怎么判。下面全部直接用具体数字演示。
+学数值方法只需会线性代数 7 件事（向量、矩阵乘法、初等变换、行列式、三角方程、特征值、正交与正定）外加 4 个最基础的求导/定积分公式。下面全部直接用具体数字演示。
 
 \subsection{向量基础：列向量、内积（点积）、长度与外积（\texorpdfstring{$u^\T v$ vs $uv^\T$}{内积与外积}）}
 \textbf{1. 什么是列向量？} 把一串数竖着排叫\textbf{列向量}（本讲义默认向量都是列向量）；正文里为了省地方，常横着写再加转置 $^\T$，比如 $u=(1,2,2)^\T$ 就是 $\begin{bmatrix}1\\2\\2\end{bmatrix}$。向量加减与数乘按对应格算：例如 $2(1,2,2)^\T + (2,-1,0)^\T = (4,3,4)^\T$。
@@ -194,4 +194,40 @@ $\begin{bmatrix}a&b\\c&d\end{bmatrix}^{-1} = \dfrac{1}{ad-bc}\begin{bmatrix}d&-b
 全大于 $0 \implies$ \textbf{对称正定}。
 
 \textbf{反例}：$B=\begin{bmatrix}2&3\\3&4\end{bmatrix}$ 虽然对称，但 $1\times 1$ 为 $2>0$，$2\times 2$ 为 $2\times 4 - 3\times 3 = -1 < 0 \implies$ \textbf{不是正定矩阵}。
+\end{example}
+
+\subsection{极简微积分速查（全书仅用的求导与定积分）}
+\textbf{1. 全书仅用的 5 个求导公式}（第 3、5、7 章求斜率与误差界用）：
+\[
+(x^k)' = k x^{k-1},\quad (e^{ax})' = a e^{ax},\quad (\ln x)' = \frac{1}{x},\quad (\sin x)' = \cos x,\quad (\cos x)' = -\sin x.
+\]
+\begin{itemize}
+  \item \textbf{乘法法则} $(uv)' = u'v + uv'$：例如 $(x\ln x)' = 1\cdot\ln x + x\cdot\dfrac{1}{x} = \ln x + 1$（第 7 章直接用）。
+  \item \textbf{链式法则}（外层求导 $\times$ 内层求导）：例如 $(e^{x/2})' = e^{x/2}\cdot\dfrac{1}{2} = \dfrac{1}{2}e^{x/2}$（第 3 章直接用）。
+\end{itemize}
+
+\textbf{2. 定积分怎么算？（2 步走：找原函数 $\to$ 上限代入减下限代入）}\\
+算 $\int_a^b f(x)\,\mathrm{d}x$，先找一个满足 $F'(x)=f(x)$ 的原函数 $F(x)$，再算 $\big[F(x)\big]_a^b = F(b) - F(a)$。全书手算只用下面 \textbf{4 个积分公式}：
+\[
+\int x^k\,\mathrm{d}x = \frac{x^{k+1}}{k+1}\;(k\neq -1),\quad
+\int \frac{1}{x+c}\,\mathrm{d}x = \ln|x+c|,\quad
+\int e^{ax}\,\mathrm{d}x = \frac{1}{a}e^{ax},\quad
+\int u\,\mathrm{d}v = uv - \int v\,\mathrm{d}u.
+\]
+
+\begin{example}[一次演完全书会遇到的全部 4 类定积分]
+\begin{enumerate}
+  \item \textbf{幂函数（占 90\%，第 6、7 章天天用）}：$\displaystyle\int_0^2 x^2\,\mathrm{d}x = \left[\frac{x^3}{3}\right]_0^2 = \frac{2^3}{3} - \frac{0^3}{3} = \mathbf{\frac{8}{3}}$。
+  \item \textbf{分数次幂（第 7 章带权 Gauss 用）}：先写成幂形式 $\frac{x}{\sqrt{x}} = x^{1/2}$，指数加 1 变 $\frac{3}{2}$：
+  \[
+  \int_0^1 \frac{x}{\sqrt{x}}\,\mathrm{d}x = \int_0^1 x^{1/2}\,\mathrm{d}x = \left[\frac{x^{3/2}}{3/2}\right]_0^1 = \frac{2}{3}(1 - 0) = \mathbf{\frac{2}{3}}.
+  \]
+  \item \textbf{倒数与指数（第 1、6 章用）}：
+  $\displaystyle\int_0^1 \frac{1}{x+5}\,\mathrm{d}x = \big[\ln(x+5)\big]_0^1 = \ln 6 - \ln 5 = \mathbf{\ln\frac{6}{5}}$；
+  $\displaystyle\int_0^2 e^{2x}\,\mathrm{d}x = \left[\frac{1}{2}e^{2x}\right]_0^2 = \mathbf{\frac{e^4-1}{2}}$。
+  \item \textbf{分部积分（第 6 章逼近 $e^x$ 用）}：算 $\int_0^2 x e^x\,\mathrm{d}x$，把多项式放 $u=x$、指数放 $\mathrm{d}v=e^x\,\mathrm{d}x$（则 $\mathrm{d}u=\mathrm{d}x,\; v=e^x$）：
+  \[
+  \int_0^2 x e^x\,\mathrm{d}x = \big[x e^x\big]_0^2 - \int_0^2 e^x\,\mathrm{d}x = (2e^2 - 0) - (e^2 - 1) = \mathbf{e^2 + 1}.
+  \]
+\end{enumerate}
 \end{example}
