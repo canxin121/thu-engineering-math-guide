@@ -1,6 +1,30 @@
 \section{线性代数前置基础（大一零基础够用版）}
 
-学数值方法只需会 6 件事：矩阵怎么乘、初等变换怎么做、行列式怎么算与变号、三角方程怎么解、特征值怎么算、正交与对称正定怎么判。下面全部直接用具体数字演示。
+学数值方法只需会 7 件事：向量怎么算、矩阵怎么乘、初等变换怎么做、行列式怎么算与变号、三角方程怎么解、特征值怎么算、正交与对称正定怎么判。下面全部直接用具体数字演示。
+
+\subsection{向量基础：列向量、内积（点积）、长度与外积（\texorpdfstring{$u^\T v$ vs $uv^\T$}{内积与外积}）}
+\textbf{1. 什么是列向量？} 把一串数竖着排叫\textbf{列向量}（本讲义默认向量都是列向量）；正文里为了省地方，常横着写再加转置 $^\T$，比如 $u=(1,2,2)^\T$ 就是 $\begin{bmatrix}1\\2\\2\end{bmatrix}$。向量加减与数乘按对应格算：例如 $2(1,2,2)^\T + (2,-1,0)^\T = (4,3,4)^\T$。
+
+\textbf{2. 向量的 4 个核心概念（一眼分清内积、外积、叉积，绝不搞混！）}：对两个同维列向量 $u=(u_1,\dots,u_n)^\T$ 与 $v=(v_1,\dots,v_n)^\T$：
+\begin{itemize}
+  \item \textbf{内积 / 点积（叫法不同，是同一个东西！）}：$(u,v) = u^\T v = u_1v_1 + u_2v_2 + \dots + u_nv_n$（\textbf{行乘列，结果是一个数}）。内积为 $0$ 说明两向量\textbf{互相垂直（正交）}。
+  \item \textbf{向量长度（2-范数）}：$\norm{u}_2 = \sqrt{u^\T u} = \sqrt{u_1^2 + u_2^2 + \dots + u_n^2}$；把向量除以自身长度得\textbf{单位向量} $\hat{u} = u/\norm{u}_2$（长度必为 $1$）。
+  \item \textbf{矩阵外积 $uv^\T$（第 4 章 Householder 反射 $uu^\T$ 直接用！）}：\textbf{列乘行}（$n\times 1$ 乘 $1\times n$），\textbf{结果是一张 $n\times n$ 矩阵}，第 $(i,j)$ 格就是 $u_i v_j$！（记住口诀：$^\T$ 在左边的 $u^\T v$ 是\textbf{数}，在右边的 $uv^\T$ 是\textbf{矩阵}！）
+  \item \textbf{顺带区分：三维叉积 $u\times v$（物理/高数常也叫“外积”）}：仅对三维向量定义，结果是垂直于两者的三维向量（例如 $(1,0,0)^\T\times(0,1,0)^\T=(0,0,1)^\T$）。\textbf{本课程只用上面的内积 $u^\T v$ 和矩阵外积 $uv^\T$，不用叉积}，写在此处仅防名字混淆。
+\end{itemize}
+
+\begin{example}[拿同两个向量 $u=(1,2,2)^\T,\; v=(2,-1,0)^\T$，一次对比内积、长度与矩阵外积]
+\begin{itemize}
+  \item \textbf{内积（点积）}：$u^\T v = \begin{bmatrix}1&2&2\end{bmatrix}\begin{bmatrix}2\\-1\\0\end{bmatrix} = 1\times 2 + 2\times(-1) + 2\times 0 = \mathbf{0}$（互相垂直！）。
+  \item \textbf{长度与单位化}：$\norm{u}_2 = \sqrt{1^2+2^2+2^2} = \sqrt{9} = \mathbf{3}$；单位化得 $\hat{u} = \dfrac{1}{3}(1,2,2)^\T$。
+  \item \textbf{矩阵外积（对比：$u^\T v$ 是数，$uv^\T$ 是矩阵！）}：
+  \[
+  uv^\T = \begin{bmatrix}1\\2\\2\end{bmatrix}\begin{bmatrix}2&-1&0\end{bmatrix}
+  = \begin{bmatrix}1\times 2 & 1\times(-1) & 1\times 0\\ 2\times 2 & 2\times(-1) & 2\times 0\\ 2\times 2 & 2\times(-1) & 2\times 0\end{bmatrix}
+  = \begin{bmatrix}2&-1&0\\4&-2&0\\4&-2&0\end{bmatrix}.
+  \]
+\end{itemize}
+\end{example}
 
 \subsection{矩阵乘法与转置}
 \textbf{一句话规则}（前提：\textbf{左矩阵的列数 $=$ 右矩阵的行数}，如 $m\times k$ 乘 $k\times n$ 得 $m\times n$）：左边挑第 $i$ 行，右边挑第 $j$ 列，对应位置的数相乘再相加，就是结果第 $(i,j)$ 格的数。\\
@@ -27,13 +51,8 @@ c_{21}\text{（2行1列）} &= 3\times 5 + 4\times 7 = 43, & c_{22}\text{（2行
 \end{example}
 
 
-\textbf{补充（向量点乘与长度，后面每章都会用）}：对两个同维列向量 $u=(u_1,\dots,u_n)^\T$ 与 $v=(v_1,\dots,v_n)^\T$：
-\begin{itemize}
-  \item \textbf{点乘（内积）}：$(u,v) = u^\T v = u_1v_1 + u_2v_2 + \dots + u_nv_n$（对应相乘再相加）。例如 $u=(1,2,2)^\T,\; v=(2,-1,0)^\T$，则 $(u,v) = 1\times 2 + 2\times(-1) + 2\times 0 = 0$（点乘为 0 说明两向量互相垂直！）。
-  \item \textbf{向量长度（2-范数）}：$\norm{u}_2 = \sqrt{u_1^2 + u_2^2 + \dots + u_n^2}$（平方和开根号）。例如 $\norm{u}_2 = \sqrt{1^2+2^2+2^2} = \sqrt{9} = 3$。
-  \item \textbf{2×2 逆矩阵口诀}（主对角互换、副对角变号、再除以行列式，第 1 章算条件数直接用）：
-  $\begin{bmatrix}a&b\\c&d\end{bmatrix}^{-1} = \dfrac{1}{ad-bc}\begin{bmatrix}d&-b\\-c&a\end{bmatrix}$（需 $ad-bc\neq 0$）。例如 $\begin{bmatrix}2&1\\1&3\end{bmatrix}^{-1} = \dfrac{1}{5}\begin{bmatrix}3&-1\\-1&2\end{bmatrix}$。
-\end{itemize}
+\textbf{2×2 逆矩阵速查口诀}（主对角互换、副对角变号、再除以行列式，第 1 章算条件数直接用）：
+$\begin{bmatrix}a&b\\c&d\end{bmatrix}^{-1} = \dfrac{1}{ad-bc}\begin{bmatrix}d&-b\\-c&a\end{bmatrix}$（需 $ad-bc\neq 0$）。例如 $\begin{bmatrix}2&1\\1&3\end{bmatrix}^{-1} = \dfrac{1}{5}\begin{bmatrix}3&-1\\-1&2\end{bmatrix}$。
 
 \subsection{矩阵运算性质与三种初等行变换}
 \textbf{1. 矩阵运算 3 条铁律}：
