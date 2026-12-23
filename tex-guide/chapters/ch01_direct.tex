@@ -400,24 +400,57 @@ y_1 = \mathbf{6},\\
   \item \textbf{易混补充（Frobenius 范数）}：$\|A\|_F = \sqrt{\sum_{i,j} a_{ij}^2}$（所有元素平方和开根号，它\textbf{不是}矩阵 2-范数）。
 \end{itemize}
 
-\textbf{3. 条件数与解的误差估计}：对可逆方阵 $A$，定义\textbf{条件数} $\operatorname{cond}(A) = \|A\|\cdot\|A^{-1}\| \ge 1$。当右端 $b$ 有扰动 $\Delta b$ 导致解偏移 $\Delta x$ 时，向量范数与矩阵范数配合给出相对误差上界：
-\[
-\frac{\|\Delta x\|}{\|x\|} \le \operatorname{cond}(A)\cdot\frac{\|\Delta b\|}{\|b\|}.
-\]
-$\operatorname{cond}(A)$ 越接近 $1$ 越健康（\textbf{良态}）；数值很大时称\textbf{病态}（右端改一点点，解就会偏很多）。
+\textbf{3. 条件数与解的误差估计（公式怎么来、代表什么意思？）}
+\begin{itemize}
+  \item \textbf{先看懂符号}：原方程是 $Ax = b$（真解为 $x$）。实际测量或舍入时，右端向量 $b$ 往往带有一点小误差 $\Delta b$，我们实际解的是 $A(x+\Delta x) = b + \Delta b$，算出来的解跟着偏了 $\Delta x$。\\
+  仿照 2.1 节的相对误差，用向量范数衡量两边的“差了百分之几”：
+  \[
+  \text{输入 } b \text{ 的相对误差} = \frac{\|\Delta b\|}{\|b\|},\qquad
+  \text{解 } x \text{ 的相对误差} = \frac{\|\Delta x\|}{\|x\|}.
+  \]
+  \item \textbf{3 行推出误差放大公式（为什么恰好是 $\|A\|\cdot\|A^{-1}\|$？）}：
+  \begin{enumerate}
+    \item 两方程相减得 $A\Delta x = \Delta b \implies \Delta x = A^{-1}\Delta b$；
+    \item 利用相容性 $\|Mv\|\le\|M\|\|v\|$，分别对 $b=Ax$ 和 $\Delta x=A^{-1}\Delta b$ 取范数：
+    \[
+    \|b\| \le \|A\|\cdot\|x\|,\qquad \|\Delta x\| \le \|A^{-1}\|\cdot\|\Delta b\|;
+    \]
+    \item 把上面两个不等式左右相乘得 $\|\Delta x\|\cdot\|b\| \le (\|A\|\cdot\|A^{-1}\|)\cdot\|x\|\cdot\|\Delta b\|$，两边同除以 $\|x\|\cdot\|b\|$ 即得：
+    \[
+    \frac{\|\Delta x\|}{\|x\|} \le \underbrace{(\|A\|\cdot\|A^{-1}\|)}_{\operatorname{cond}(A)}\cdot\frac{\|\Delta b\|}{\|b\|}.
+    \]
+  \end{enumerate}
+  \item \textbf{一句话读懂条件数 $\operatorname{cond}(A) = \|A\|\cdot\|A^{-1}\|$}：它就是\textbf{“输入相对误差 $\to$ 解的相对误差”的最大放大倍数}（且恒有 $\operatorname{cond}(A) = \|A\|\|A^{-1}\| \ge \|AA^{-1}\| = \|I\| = 1$）。
+  \begin{itemize}
+    \item \textbf{良态（健康）}：$\operatorname{cond}(A)$ 接近 $1$（例如单位阵 $\operatorname{cond}(I)=1$），输入错 $1\%$，解最多也只错 $1\%$。
+    \item \textbf{病态（脆弱）}：$\operatorname{cond}(A)$ 很大（如上千、上万），输入只错 $0.1\%$，解就可能错到 $100\%$ 以上。
+  \end{itemize}
+\end{itemize}
 
-\begin{example}[含负号非对称矩阵：区分 1-范数与 $\infty$-范数 + 病态条件数]
+\begin{example}[含负号非对称矩阵：区分 1-范数与 $\infty$-范数 + 完整验算病态条件数]
 对 $A=\begin{bmatrix}1&-2\\1&-2.01\end{bmatrix}$：
 \begin{enumerate}
   \item \textbf{算矩阵范数（切记先取绝对值！）}：
   行和分别为 $|1|+|-2|=3$ 与 $|1|+|-2.01|=3.01 \implies \mathbf{\|A\|_\infty = 3.01}$；\\
   列和分别为 $|1|+|1|=2$ 与 $|-2|+|-2.01|=4.01 \implies \mathbf{\|A\|_1 = 4.01}$（行和与列和并不相等）。
-  \item \textbf{算逆矩阵}：$\det(A) = 1(-2.01) - (-2)(1) = -0.01$，故
+  \item \textbf{算逆矩阵与条件数}：$\det(A) = 1(-2.01) - (-2)(1) = -0.01$，故
   \[
   A^{-1} = \frac{1}{-0.01}\begin{bmatrix}-2.01&2\\-1&1\end{bmatrix} = \begin{bmatrix}201&-200\\100&-100\end{bmatrix}.
   \]
-  行和最大为 $|201|+|-200|=401 \implies \|A^{-1}\|_\infty = 401$。
-  \item \textbf{算条件数并验证扰动}：$\operatorname{cond}_\infty(A) = 3.01 \times 401 = \mathbf{1207.01}$（很大，严重病态）。\\
-  解 $Ax=(-1, -1.01)^\T$ 得 $x=(1,1)^\T$；把右端微调 $\Delta b=(0,-0.01)^\T$ 改成 $(-1, -1.02)^\T$，解瞬间变成 $(3, 2)^\T$（$\Delta x=(2,1)^\T$）：右端相对扰动 $\frac{\|\Delta b\|_\infty}{\|b\|_\infty}=\frac{0.01}{1.01}<1\%$，解的相对误差 $\frac{\|\Delta x\|_\infty}{\|x\|_\infty}=\frac{2}{1}=200\%$，放大了 200 倍！
+  行和最大为 $|201|+|-200|=401 \implies \|A^{-1}\|_\infty = 401$，于是
+  \[
+  \operatorname{cond}_\infty(A) = \|A\|_\infty \|A^{-1}\|_\infty = 3.01 \times 401 = \mathbf{1207.01} \;\text{（严重病态，最多放大 1207 倍）}.
+  \]
+  \item \textbf{把具体数字代进误差不等式，亲眼看误差怎么放大}：
+  \begin{itemize}
+    \item 原方程 $Ax=b$，取 $b=(-1,-1.01)^\T$（$\|b\|_\infty=1.01$），解得真解 $x=(1,1)^\T$（$\|x\|_\infty=1$）；
+    \item 右端加极小误差 $\Delta b=(0,-0.01)^\T$（$\|\Delta b\|_\infty=0.01$），变成 $b+\Delta b=(-1,-1.02)^\T$，新解立刻变成 $x+\Delta x=(3,2)^\T$，解的偏移量 $\Delta x=(3,2)^\T-(1,1)^\T=(2,1)^\T$（$\|\Delta x\|_\infty=2$）；
+    \item 代入误差估计式核验：
+    \[
+    \text{解的相对误差 } \frac{\|\Delta x\|_\infty}{\|x\|_\infty}=\frac{2}{1}=\mathbf{200\%}
+    \;\le\; \underbrace{1207.01}_{\operatorname{cond}_\infty(A)} \times \underbrace{\frac{0.01}{1.01}}_{\text{输入误差 } 0.99\%} \approx 1195\%.
+    \]
+    输入只错不到 $1\%$，解就错了 $200\%$（实际放大了 200 倍，在上限 1207 倍以内）。
+  \end{itemize}
 \end{enumerate}
 \end{example}
