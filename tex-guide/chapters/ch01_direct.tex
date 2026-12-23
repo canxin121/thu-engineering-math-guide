@@ -381,19 +381,34 @@ y_1 = \mathbf{6},\\
 解得 $x=(1,-1,2,-2)^\T$（代回原第 3 行：$3(-1)+4(2)-1(-2)=7$ $\checkmark$）。
 \end{example}
 
-\subsection{范数与条件数（判断方程组是不是“一碰就歪”）}
-\textbf{是什么}：矩阵范数 $\|A\|$ 衡量矩阵对向量的最大放大倍数（比如把向量乘上 $2I$ 长度变 2 倍，范数就是 $2$）；\textbf{条件数} $\operatorname{cond}(A) = \|A\|\cdot\|A^{-1}\|$（要求方阵 $A$ 有逆矩阵，且恒 $\ge 1$）衡量方程组有多“脆弱”：
+\subsection{向量范数、矩阵范数与条件数（判断方程组是否“一碰就歪”）}
+向量和矩阵都有范数：\textbf{向量范数}衡量一个向量有多“长”，\textbf{矩阵范数}由向量范数定义出来，衡量矩阵对向量的最大放大倍数。
+
+\textbf{1. 向量范数}：对列向量 $x=(x_1,\dots,x_n)^\T$，最常用 3 种（拿 $x=(3,-4,0)^\T$ 一次对比）：
 \begin{itemize}
-  \item \textbf{矩阵 1-范数} $\|A\|_1 = \max_j \sum_i |a_{ij}|$（每\textbf{列}绝对值加起来，取最大的那个数）。
-  \item \textbf{矩阵 $\infty$-范数} $\|A\|_\infty = \max_i \sum_j |a_{ij}|$（每\textbf{行}绝对值加起来，取最大的那个数）。
-  \item \textbf{矩阵 2-范数} $\|A\|_2 = \sqrt{\rho(A^\T A)}$（先算 $A^\T A$，求它的最大特征值再开根号，例如 $B=\begin{bmatrix}3&0\\0&-4\end{bmatrix}$，则 $B^\T B=\begin{bmatrix}9&0\\0&16\end{bmatrix}$，最大特征值 $16$，故 $\|B\|_2=\sqrt{16}=4$）。
-  \item \textbf{条件数怎么看}：越接近 $1$ 越健康（良态）；数值很大时称\textbf{病态}（右端改一点点，解就会偏很多）。
+  \item \textbf{向量 1-范数（绝对值之和）}：$\|x\|_1 = \sum_{i=1}^n |x_i|$（例：$|3|+|-4|+|0|=\mathbf{7}$）。
+  \item \textbf{向量 2-范数（欧氏长度）}：$\|x\|_2 = \sqrt{\sum_{i=1}^n x_i^2}$（例：$\sqrt{3^2+(-4)^2+0^2}=\mathbf{5}$）。
+  \item \textbf{向量 $\infty$-范数（绝对值最大分量）}：$\|x\|_\infty = \max_i |x_i|$（例：$\max(3,4,0)=\mathbf{4}$）。
 \end{itemize}
+
+\textbf{2. 矩阵范数}：对 $n\times n$ 方阵 $A$，由对应向量范数诱导定义 $\|A\|_p = \max_{x\neq 0}\frac{\|Ax\|_p}{\|x\|_p}$（满足相容性 $\|Ax\|_p \le \|A\|_p\|x\|_p$）：
+\begin{itemize}
+  \item \textbf{矩阵 1-范数（列和最大）}：$\|A\|_1 = \max_j \sum_{i=1}^n |a_{ij}|$（每\textbf{列}绝对值之和取最大）。
+  \item \textbf{矩阵 $\infty$-范数（行和最大）}：$\|A\|_\infty = \max_i \sum_{j=1}^n |a_{ij}|$（每\textbf{行}绝对值之和取最大）。
+  \item \textbf{矩阵 2-范数（谱范数）}：$\|A\|_2 = \sqrt{\rho(A^\T A)}$（算 $A^\T A$ 最大特征值再开根号；例：$B=\begin{bmatrix}3&0\\0&-4\end{bmatrix}$ 有 $B^\T B=\begin{bmatrix}9&0\\0&16\end{bmatrix}$，故 $\|B\|_2=\sqrt{16}=4$）。
+  \item \textbf{易混补充（Frobenius 范数）}：$\|A\|_F = \sqrt{\sum_{i,j} a_{ij}^2}$（所有元素平方和开根号，它\textbf{不是}矩阵 2-范数）。
+\end{itemize}
+
+\textbf{3. 条件数与解的误差估计}：对可逆方阵 $A$，定义\textbf{条件数} $\operatorname{cond}(A) = \|A\|\cdot\|A^{-1}\| \ge 1$。当右端 $b$ 有扰动 $\Delta b$ 导致解偏移 $\Delta x$ 时，向量范数与矩阵范数配合给出相对误差上界：
+\[
+\frac{\|\Delta x\|}{\|x\|} \le \operatorname{cond}(A)\cdot\frac{\|\Delta b\|}{\|b\|}.
+\]
+$\operatorname{cond}(A)$ 越接近 $1$ 越健康（\textbf{良态}）；数值很大时称\textbf{病态}（右端改一点点，解就会偏很多）。
 
 \begin{example}[含负号非对称矩阵：区分 1-范数与 $\infty$-范数 + 病态条件数]
 对 $A=\begin{bmatrix}1&-2\\1&-2.01\end{bmatrix}$：
 \begin{enumerate}
-  \item \textbf{算范数（切记先取绝对值！）}：
+  \item \textbf{算矩阵范数（切记先取绝对值！）}：
   行和分别为 $|1|+|-2|=3$ 与 $|1|+|-2.01|=3.01 \implies \mathbf{\|A\|_\infty = 3.01}$；\\
   列和分别为 $|1|+|1|=2$ 与 $|-2|+|-2.01|=4.01 \implies \mathbf{\|A\|_1 = 4.01}$（行和与列和并不相等）。
   \item \textbf{算逆矩阵}：$\det(A) = 1(-2.01) - (-2)(1) = -0.01$，故
@@ -401,7 +416,7 @@ y_1 = \mathbf{6},\\
   A^{-1} = \frac{1}{-0.01}\begin{bmatrix}-2.01&2\\-1&1\end{bmatrix} = \begin{bmatrix}201&-200\\100&-100\end{bmatrix}.
   \]
   行和最大为 $|201|+|-200|=401 \implies \|A^{-1}\|_\infty = 401$。
-  \item \textbf{算条件数}：$\operatorname{cond}_\infty(A) = 3.01 \times 401 = \mathbf{1207.01}$（很大，严重病态）。\\
-  \textbf{直观后果}：解 $Ax=(-1, -1.01)^\T$ 得 $x=(1,1)^\T$；把右端微调 $0.01$ 改成 $(-1, -1.02)^\T$，解瞬间变成 $(3, 2)^\T$，右端差 $0.01$ 导致解偏差超过 $2$！
+  \item \textbf{算条件数并验证扰动}：$\operatorname{cond}_\infty(A) = 3.01 \times 401 = \mathbf{1207.01}$（很大，严重病态）。\\
+  解 $Ax=(-1, -1.01)^\T$ 得 $x=(1,1)^\T$；把右端微调 $\Delta b=(0,-0.01)^\T$ 改成 $(-1, -1.02)^\T$，解瞬间变成 $(3, 2)^\T$（$\Delta x=(2,1)^\T$）：右端相对扰动 $\frac{\|\Delta b\|_\infty}{\|b\|_\infty}=\frac{0.01}{1.01}<1\%$，解的相对误差 $\frac{\|\Delta x\|_\infty}{\|x\|_\infty}=\frac{2}{1}=200\%$，放大了 200 倍！
 \end{enumerate}
 \end{example}
