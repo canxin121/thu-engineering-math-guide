@@ -326,11 +326,11 @@ I_n + 5I_{n-1} = \int_0^1 \frac{x^n + 5x^{n-1}}{x+5}\,\mathrm{d}x
 \]
 把右边 $LU$ 按“$L$ 第 $i$ 行 $\times$ $U$ 第 $j$ 列 $=a_{ij}$”乘出来对比，立刻得到全部公式（根本不用死记）：
 \begin{itemize}
-  \item \textbf{第 1 行}：$1\cdot u_1 = b_1 \implies \mathbf{u_1 = b_1}$（上对角 $c_1$ 原样照抄）。
-  \item \textbf{第 $i$ 行（$i=2,\dots,n$）}：
+  \item \textbf{第 1 行}：$\mathbf{1\cdot u_1 = b_1}$（即 $u_1 = b_1$，上对角 $c_1$ 原样照抄）。
+  \item \textbf{第 $i$ 行（$i=2,\dots,n$，记原式最顺手）}：
   \begin{itemize}
-    \item 乘 $U$ 第 $i-1$ 列：$l_i u_{i-1} = a_i \implies \mathbf{l_i = \dfrac{a_i}{u_{i-1}}}$；
-    \item 乘 $U$ 第 $i$ 列：$l_i c_{i-1} + 1\cdot u_i = b_i \implies \mathbf{u_i = b_i - l_i c_{i-1}}$（上对角 $c_i$ 同样原样照抄）。
+    \item 乘 $U$ 第 $i-1$ 列：$\mathbf{l_i u_{i-1} = a_i} \implies l_i = \dfrac{a_i}{u_{i-1}}$；
+    \item 乘 $U$ 第 $i$ 列：$\mathbf{l_i c_{i-1} + u_i = b_i} \implies u_i = b_i - l_i c_{i-1}$（上对角 $c_i$ 同样原样照抄）。
   \end{itemize}
   \item \textbf{解 $Ax=f$ 分两步}（和 Doolittle 完全一样）：先从上往下前代解 $Ly=f$（称\textbf{追}），再从下往上回代解 $Ux=y$（称\textbf{赶}）。\\
   （\textbf{稳定条件}：若严格对角占优 $|b_i| > |a_i| + |c_i|$，可保证所有 $u_i\neq 0$，无需换行。）
