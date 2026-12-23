@@ -137,29 +137,70 @@ x_3 = \frac{-4/13}{24/13} = -\frac{1}{6},\qquad
 \textbf{验算}：代回原第 1 式 $\frac{5}{6} + \frac{2}{3} - \frac{3}{6} = 1$，完全准确。（\textbf{特殊情形}：若某列当前行及以下全是 $0$，说明矩阵不可逆（行列式为 0），方程组无唯一解。）
 \end{example}
 
-\subsection{Doolittle（LU）分解：一行 U、一列 L 填表法}
-\textbf{一句话规则}：把 \textbf{$n\times n$ 方阵} $A$ 拆成 $L$（下三角方阵，主对角全为 $1$）乘 $U$（上三角方阵）。不用背公式，直接按「\textbf{算 $U$ 第 1 行 $\to$ 算 $L$ 第 1 列 $\to$ 算 $U$ 第 2 行 $\to$ 算 $L$ 第 2 列 $\dots$}」逐格对比 $LU=A$ 填数！
+\subsection{Doolittle（LU）分解：把矩阵拆成“下三角 × 上三角”}
+\textbf{1. 是什么、为什么要用它？}
+\begin{itemize}
+  \item \textbf{定义}：把 $n\times n$ 方阵 $A$ 分解为 $A = LU$，其中 $L$ 是\textbf{单位下三角方阵}（主对角全为 $1$，右上全为 $0$），$U$ 是\textbf{上三角方阵}（左下全为 $0$）。
+  \item \textbf{和 Gauss 消元的关系}：不做换行时，Gauss 消元得到的最终上三角阵就是 $U$，消元时用过的乘子 $l_{ij}$ 填进下三角就是 $L$。
+  \item \textbf{怎么用 $A=LU$ 解 $Ax=b$（为什么要拆成两步）}：把 $Ux$ 整体记作新未知向量 $y$，原方程立刻变成两个极好解的三角方程组：
+  \[
+  Ax = b \iff L\underbrace{(Ux)}_{y} = b \iff
+  \begin{cases}
+  Ly = b & \text{（下三角，从第 1 行往下直接算 } y\text{，称前代）},\\
+  Ux = y & \text{（上三角，从最后一行往上直接算 } x\text{，称回代）}.
+  \end{cases}
+  \]
+  \textbf{好处}：若同一个矩阵 $A$ 要配很多个不同的右端向量 $b_1,b_2,\dots$，只需分解\textbf{一次} $A=LU$，后面每次换 $b$ 只需做前代和回代，不用重新消元。
+\end{itemize}
 
-\begin{example}[完整 LU 分解 + 解方程 $Ax=b$]
+\textbf{2. 手算口诀（完全不用背公式）}：把 $LU=A$ 写出来，按「\textbf{$U$ 第 1 行 $\to$ $L$ 第 1 列 $\to$ $U$ 第 2 行 $\to$ $L$ 第 2 列 $\dots$}」交替填数。每填一格，只用第 0 章的\textbf{矩阵乘法规则“$L$ 第 $i$ 行 $\times$ $U$ 第 $j$ 列 $= a_{ij}$”}，前面已经算出的数直接代入，每条等式里永远只剩 \textbf{1 个未知数}！
+
+\begin{example}[完整 LU 分解 + 解方程 $Ax=b$（每格写出矩阵乘法过程）]
 分解 $A=\begin{bmatrix}2&1&1\\4&3&3\\8&7&9\end{bmatrix}$，并解 $Ax = \begin{bmatrix}1\\1\\-1\end{bmatrix}$。
 
-设 $\begin{bmatrix}1&0&0\\l_{21}&1&0\\l_{31}&l_{32}&1\end{bmatrix}\begin{bmatrix}u_{11}&u_{12}&u_{13}\\0&u_{22}&u_{23}\\0&0&u_{33}\end{bmatrix} = \begin{bmatrix}2&1&1\\4&3&3\\8&7&9\end{bmatrix}$，逐格乘出来对比：
+\textbf{第 1 步（写出 $LU=A$，逐格用“行 $\times$ 列”解出唯一未知数）}：
+\[
+\begin{bmatrix}1&0&0\\l_{21}&1&0\\l_{31}&l_{32}&1\end{bmatrix}
+\begin{bmatrix}u_{11}&u_{12}&u_{13}\\0&u_{22}&u_{23}\\0&0&u_{33}\end{bmatrix}
+=
+\begin{bmatrix}2&1&1\\4&3&3\\8&7&9\end{bmatrix}.
+\]
 \begin{enumerate}
-  \item \textbf{$U$ 第 1 行}（$L$ 第 1 行是 $[1,0,0]$，直接照抄 $A$ 第 1 行）：$u_{11}=2,\; u_{12}=1,\; u_{13}=1$。
-  \item \textbf{$L$ 第 1 列}（$A$ 第 1 列除以 $u_{11}=2$）：$l_{21}=4/2=2$，$l_{31}=8/2=4$。
-  \item \textbf{$U$ 第 2 行}（减去 $l_{21}$ 乘 $U$ 第 1 行）：$u_{22}=3-2\times 1=1$；$u_{23}=3-2\times 1=1$。
-  \item \textbf{$L$ 第 2 列}（$a_{32}$ 减 $l_{31}u_{12}$，再除以 $u_{22}$）：$l_{32}=(7-4\times 1)/1=3$。
-  \item \textbf{$U$ 第 3 行}（$a_{33}$ 减前面两项乘积）：$u_{33}=9-(4\times 1 + 3\times 1)=2$。
+  \item \textbf{算 $U$ 第 1 行}（$L$ 第 1 行 $[1,0,0]$ 分别乘 $U$ 第 1、2、3 列，等于 $A$ 第 1 行）：
+  \[
+  1\cdot u_{11}=2,\quad 1\cdot u_{12}=1,\quad 1\cdot u_{13}=1
+  \implies \mathbf{u_{11}=2,\; u_{12}=1,\; u_{13}=1}.
+  \]
+  \item \textbf{算 $L$ 第 1 列}（$L$ 第 2、3 行乘 $U$ 第 1 列 $[u_{11},0,0]^\T=[2,0,0]^\T$，等于 $A$ 第 1 列）：
+  \[
+  l_{21}\cdot 2 = 4 \implies \mathbf{l_{21}=2};\qquad
+  l_{31}\cdot 2 = 8 \implies \mathbf{l_{31}=4}.
+  \]
+  \item \textbf{算 $U$ 第 2 行}（$L$ 第 2 行 $[2,1,0]$ 分别乘 $U$ 第 2、3 列，等于 $a_{22},a_{23}$）：
+  \begin{align*}
+  2\cdot 1 + 1\cdot u_{22} &= 3 \implies \mathbf{u_{22}=1},\\
+  2\cdot 1 + 1\cdot u_{23} &= 3 \implies \mathbf{u_{23}=1}.
+  \end{align*}
+  \item \textbf{算 $L$ 第 2 列}（$L$ 第 3 行 $[4,l_{32},1]$ 乘 $U$ 第 2 列 $[1,1,0]^\T$，等于 $a_{32}=7$）：
+  \[
+  4\cdot 1 + l_{32}\cdot 1 + 1\cdot 0 = 7 \implies \mathbf{l_{32}=3}.
+  \]
+  \item \textbf{算 $U$ 第 3 行}（$L$ 第 3 行 $[4,3,1]$ 乘 $U$ 第 3 列 $[1,1,u_{33}]^\T$，等于 $a_{33}=9$）：
+  \[
+  4\cdot 1 + 3\cdot 1 + 1\cdot u_{33} = 9 \implies \mathbf{u_{33}=2}.
+  \]
 \end{enumerate}
-得到 $L=\begin{bmatrix}1&0&0\\2&1&0\\4&3&1\end{bmatrix}$，$U=\begin{bmatrix}2&1&1\\0&1&1\\0&0&2\end{bmatrix}$。
+得到 $L=\begin{bmatrix}1&0&0\\2&1&0\\4&3&1\end{bmatrix}$，$U=\begin{bmatrix}2&1&1\\0&1&1\\0&0&2\end{bmatrix}$（可把 $LU$ 乘回去验算，恰好等于 $A$）。
 
-\textbf{接着解 $Ax=b$}：
+\textbf{第 2 步（两步三角方程解 $Ax=b$）}：
 \begin{itemize}
-  \item 前代 $Ly=b$：$y_1=1$；$y_2 = 1 - 2(1) = -1$；$y_3 = -1 - 4(1) - 3(-1) = -2$。
-  \item 回代 $Ux=y$：$2x_3=-2 \implies x_3=-1$；$x_2 = -1 - (-1) = 0$；$2x_1 = 1 - 0 - (-1) = 2 \implies x_1=1$。
+  \item \textbf{前代解 $Ly=b$}：$\begin{bmatrix}1&0&0\\2&1&0\\4&3&1\end{bmatrix}\begin{bmatrix}y_1\\y_2\\y_3\end{bmatrix}=\begin{bmatrix}1\\1\\-1\end{bmatrix}$，从上往下逐行算：\\
+  第 1 行 $y_1=1$；第 2 行 $2(1)+y_2=1 \implies y_2=-1$；第 3 行 $4(1)+3(-1)+y_3=-1 \implies y_3=-2$。
+  \item \textbf{回代解 $Ux=y$}：$\begin{bmatrix}2&1&1\\0&1&1\\0&0&2\end{bmatrix}\begin{bmatrix}x_1\\x_2\\x_3\end{bmatrix}=\begin{bmatrix}1\\-1\\-2\end{bmatrix}$，从下往上逐行算：\\
+  第 3 行 $2x_3=-2 \implies x_3=-1$；第 2 行 $x_2+(-1)=-1 \implies x_2=0$；第 1 行 $2x_1+0+(-1)=1 \implies x_1=1$。
 \end{itemize}
 解得 $x = (1, 0, -1)^\T$。\\
-\textbf{失败例子}：对 $A=\begin{bmatrix}0&1\\1&1\end{bmatrix}$ 直接做 LU，第 1 格 $u_{11}=0$，算 $l_{21}=1/0$ 直接除零失败！必须先换两行变成 $\begin{bmatrix}1&1\\0&1\end{bmatrix}$（列主元 LU）。
+\textbf{失败例子}：对 $A=\begin{bmatrix}0&1\\1&1\end{bmatrix}$ 直接做 LU，第 1 步得 $u_{11}=0$，第 2 步 $l_{21}\cdot 0 = 1$ 无解（除零失败）。此时必须先交换两行变成 $\begin{bmatrix}1&1\\0&1\end{bmatrix}$ 再分解（即列主元 LU）。
 \end{example}
 
 \subsection{Cholesky（平方根法）分解：对称正定专属}
