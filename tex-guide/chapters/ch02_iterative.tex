@@ -2,68 +2,76 @@
 
 第 2 章的直接法（Gauss、LU）一步算出精确解，但工程中遇到几万阶、大部分元素是 $0$ 的大型稀疏矩阵时，直接法太慢且占内存。\textbf{迭代法}先随便猜一个初值 $x^{(0)}$，按固定公式反复更新 $x^{(0)}\to x^{(1)}\to x^{(2)}\to\dots$，让它一步步逼近真解；当相邻两轮变化小于精度要求（如 $\|x^{(k+1)}-x^{(k)}\|_\infty < 10^{-4}$）时停机。
 
-\subsection{Jacobi 与 Gauss-Seidel：从矩阵拆分到逐行手算}
-\textbf{1. 矩阵拆分 $A = D - L - U$（注意负号！）}\\
-前提：主对角元 $a_{ii}\neq 0$（若有 $0$ 先换行，如 $\begin{bmatrix}0&3\\2&1\end{bmatrix}$ 先换两行让对角元变 $2,3$）。把方阵 $A$ 拆成三块：
-\begin{itemize}
-  \item $D$：只保留 $A$ 的\textbf{主对角线}，其余全 $0$；
-  \item $L$：只保留 $A$ 主对角线\textbf{下方}元素并\textbf{全部取负号}（所以 $A$ 里写的是 $-L$）；
-  \item $U$：只保留 $A$ 主对角线\textbf{上方}元素并\textbf{全部取负号}（所以 $A$ 里写的是 $-U$）。
-\end{itemize}
-例如 $A=\begin{bmatrix}10&-1&0\\-1&10&-2\\0&-2&10\end{bmatrix}$，则
-\[
-D=\begin{bmatrix}10&0&0\\0&10&0\\0&0&10\end{bmatrix},\quad
-L=\begin{bmatrix}0&0&0\\1&0&0\\0&2&0\end{bmatrix},\quad
-U=\begin{bmatrix}0&1&0\\0&0&2\\0&0&0\end{bmatrix}\quad
-\text{（验算：}D-L-U=A\text{）}.
-\]
+\subsection{Jacobi 与 Gauss-Seidel：先懂怎么算，再懂矩阵写法}
+\textbf{1. 核心做法（零门槛，2 步看懂）}\\
+前提：系数阵 $A$ 的主对角元 $a_{ii}\neq 0$（若有 $0$，先交换行把它换掉，如 $\begin{bmatrix}0&3\\2&1\end{bmatrix}$ 换两行让对角元变 $2,3$）。
+\begin{enumerate}
+  \item \textbf{把每个未知数解到左边}：第 $i$ 行只留下主对角那一项 $a_{ii}x_i$ 在等号左边，其余项全部移到右边，再两边同除以 $a_{ii}$。\\
+  这样就得到一组“左边是 $x_1, x_2, \dots, x_n$，右边是其他未知数”的更新公式。
+  \item \textbf{先猜初值 $x^{(0)}$，反复往右边代入更新}。两种方法的\textbf{唯一区别}在于算新一轮 $x^{(k+1)}$ 时，右边代旧数还是代刚算出的新数：
+  \begin{itemize}
+    \item \textbf{Jacobi（雅可比）}：一整轮里，算 $x_1^{(k+1)}, x_2^{(k+1)}, \dots, x_n^{(k+1)}$ 时右边\textbf{全用上一轮的旧值 $x^{(k)}$}，等整轮全算完再一起更新；
+    \item \textbf{Gauss-Seidel（高斯-赛德尔，GS）}：算完 $x_1^{(k+1)}$ 后\textbf{不等整轮结束，立刻把它代进第 2 行算 $x_2^{(k+1)}$}，算完 $x_2^{(k+1)}$ 立刻代进第 3 行算 $x_3^{(k+1)}$……用最新鲜的值，所以通常比 Jacobi 快一倍。
+  \end{itemize}
+\end{enumerate}
 
-\textbf{2. 两种迭代法的矩阵公式与手算区别}：把 $Ax = (D-L-U)x = b$ 移项：
+\textbf{2. 怎么翻译成矩阵写法 $A = D - L - U$？（考试和收敛分析必用）}\\
+把方阵 $A$ 按主对角线拆成三块：$A = D - L - U$，其中
 \begin{itemize}
-  \item \textbf{Jacobi（雅可比）迭代}：只把 $Dx$ 留在左边，其余全放右边并用\textbf{上一轮旧值 $x^{(k)}$}：
+  \item $D$：只保留 $A$ 的\textbf{主对角线}（其余全 $0$）；
+  \item $L$：只保留 $A$ 主对角线\textbf{下方}元素并\textbf{全部取负号}（所以 $A$ 中写作 $-L$）；
+  \item $U$：只保留 $A$ 主对角线\textbf{上方}元素并\textbf{全部取负号}（所以 $A$ 中写作 $-U$）。
+\end{itemize}
+把 $Ax = (D-L-U)x = b$ 对应回上面两种手算规则，立刻就看懂为什么移项方式不同：
+\begin{itemize}
+  \item \textbf{Jacobi}：只留对角项 $Dx^{(k+1)}$ 在左边，下三角 $-L$ 和上三角 $-U$ 移到右边全乘旧值 $x^{(k)}$：
   \[
   Dx^{(k+1)} = (L+U)x^{(k)} + b \implies x^{(k+1)} = \underbrace{D^{-1}(L+U)}_{B_J}\,x^{(k)} + \underbrace{D^{-1}b}_{g_J}.
   \]
-  \item \textbf{Gauss-Seidel（高斯-赛德尔，GS）迭代}：把下三角 $-Lx$ 也留在左边，算第 $i$ 行时，前面刚算出的新 $x_1^{(k+1)},\dots,x_{i-1}^{(k+1)}$ \textbf{立刻代入}：
+  \item \textbf{Gauss-Seidel}：算第 $i$ 行时，下三角 $-L$ 乘的是 $x_1,\dots,x_{i-1}$（\textbf{已经算出新值 $x^{(k+1)}$}），所以把 $-Lx^{(k+1)}$ 也留在左边；上三角 $-U$ 乘的是 $x_{i+1},\dots,x_n$（\textbf{还没算到，只能用旧值 $x^{(k)}$}），移到右边：
   \[
   (D-L)x^{(k+1)} = U x^{(k)} + b \implies x^{(k+1)} = \underbrace{(D-L)^{-1}U}_{B_G}\,x^{(k)} + \underbrace{(D-L)^{-1}b}_{g_G}.
   \]
 \end{itemize}
-\textbf{手算一句话口诀}：每行把对角未知数 $a_{ii}x_i$ 留在左边、其余移到右边再除以 $a_{ii}$。\textbf{Jacobi 一整轮全用旧值；GS 算完一个新值立刻塞进下一行用}（通常比 Jacobi 快一倍）。
 
-\begin{example}[同题写出矩阵拆分并手算 2 轮，一眼看懂 Jacobi 与 GS 区别]
+\begin{example}[同题完整示范：从矩阵拆分到 Jacobi、GS 手算 2 轮]
 解矩阵方程 $Ax=b$，其中 $A=\begin{bmatrix}10&-1&0\\-1&10&-2\\0&-2&10\end{bmatrix},\; b=\begin{bmatrix}9\\7\\6\end{bmatrix}$，取初值 $x^{(0)}=(0,0,0)^\T$。
 
-\textbf{第 1 步（写迭代矩阵与分量式）}：由上面拆出的 $D,L,U$，直接得
+\textbf{第 1 步（写出更新公式与矩阵拆分）}：\\
+每行把主对角项 $10x_i$ 留左边、其余移到右边再除以 $10$，得更新公式：
+\[
+x_1 = 0.9 + 0.1x_2,\qquad x_2 = 0.7 + 0.1x_1 + 0.2x_3,\qquad x_3 = 0.6 + 0.2x_2.
+\]
+对应矩阵拆分为 $D=\begin{bmatrix}10&0&0\\0&10&0\\0&0&10\end{bmatrix},\; L=\begin{bmatrix}0&0&0\\1&0&0\\0&2&0\end{bmatrix},\; U=\begin{bmatrix}0&1&0\\0&0&2\\0&0&0\end{bmatrix}$（验算：$D-L-U=A$），故
 \[
 B_J = D^{-1}(L+U) = \begin{bmatrix}0&0.1&0\\0.1&0&0.2\\0&0.2&0\end{bmatrix},\qquad
 g_J = D^{-1}b = \begin{bmatrix}0.9\\0.7\\0.6\end{bmatrix}.
 \]
-写成逐行分量形式（每行把 $10x_i$ 留左边，其余移右边再除以 $10$）：
-\[
-x_1 = 0.9 + 0.1x_2,\qquad x_2 = 0.7 + 0.1x_1 + 0.2x_3,\qquad x_3 = 0.6 + 0.2x_2.
-\]
-（每行对角元 $10$ 严格大于其余系数绝对值之和，满足\textbf{严格对角占优}，两法必收敛。）
 
-\textbf{第 2 步（Jacobi：整轮全用上一轮旧值）}：
+\textbf{第 2 步（Jacobi：每轮右边全代上一轮旧值，等价于算 $x^{(k+1)}=B_J x^{(k)}+g_J$）}：
 \begin{itemize}
   \item 第 1 轮（全代 $x^{(0)}=(0,0,0)^\T$）：$x_1^{(1)}=0.9,\; x_2^{(1)}=0.7,\; x_3^{(1)}=0.6$。
   \item 第 2 轮（全代 $x^{(1)}=(0.9,0.7,0.6)^\T$）：
-  $x_1^{(2)} = 0.9 + 0.1(0.7) = 0.97$；
-  $x_2^{(2)} = 0.7 + 0.1(0.9) + 0.2(0.6) = 0.91$；
-  $x_3^{(2)} = 0.6 + 0.2(0.7) = 0.74$。
+  \begin{align*}
+  x_1^{(2)} &= 0.9 + 0.1(0.7) = \mathbf{0.97},\\
+  x_2^{(2)} &= 0.7 + 0.1(0.9) + 0.2(0.6) = \mathbf{0.91},\\
+  x_3^{(2)} &= 0.6 + 0.2(0.7) = \mathbf{0.74}.
+  \end{align*}
+  （相邻两轮最大差 $\|x^{(2)}-x^{(1)}\|_\infty = \max(|0.07|,|0.21|,|0.14|) = 0.21$，说明还需继续算。）
 \end{itemize}
 
-\textbf{第 3 步（Gauss-Seidel：刚算出的新值立刻代入下一行）}：
+\textbf{第 3 步（Gauss-Seidel：刚算出的新值立刻代进下一行）}：
 \begin{itemize}
-  \item 第 1 轮：$x_1^{(1)} = 0.9 + 0.1(0) = \mathbf{0.9}$；\\
-  $x_2^{(1)} = 0.7 + 0.1(\mathbf{0.9}) + 0.2(0) = \mathbf{0.79}$（立刻用刚算出的 $0.9$）；\\
+  \item 第 1 轮：
+  $x_1^{(1)} = 0.9 + 0.1(0) = \mathbf{0.9}$；\\
+  $x_2^{(1)} = 0.7 + 0.1(\mathbf{0.9}) + 0.2(0) = \mathbf{0.79}$（立刻用刚算出的 $0.9$，不再用旧值 $0$）；\\
   $x_3^{(1)} = 0.6 + 0.2(\mathbf{0.79}) = \mathbf{0.758}$（立刻用刚算出的 $0.79$）。
-  \item 第 2 轮：$x_1^{(2)} = 0.9 + 0.1(0.79) = \mathbf{0.979}$；\\
+  \item 第 2 轮：
+  $x_1^{(2)} = 0.9 + 0.1(0.79) = \mathbf{0.979}$；\\
   $x_2^{(2)} = 0.7 + 0.1(\mathbf{0.979}) + 0.2(0.758) = \mathbf{0.9495}$；\\
   $x_3^{(2)} = 0.6 + 0.2(\mathbf{0.9495}) = \mathbf{0.7899}$。
 \end{itemize}
-对比真解 $(0.9958, 0.9579, 0.7916)^\T$：只算 2 轮，GS 已经比 Jacobi 准得多！
+对比真解 $(0.9958, 0.9579, 0.7916)^\T$：只算 2 轮，GS 已经比 Jacobi 准得多！（至于为什么这题一定会收敛、不会越算越歪，见下一节 3.2。）
 \end{example}
 
 \subsection{怎么严格判断迭代收敛还是发散？（原理 + 3 种情形）}
@@ -82,7 +90,8 @@ e^{(k+1)} = B e^{(k)} = B^2 e^{(k-1)} = \dots = B^{k+1} e^{(0)}.
 \begin{itemize}
   \item \textbf{速写 $B_J$ 口诀}：把 $A$ 每一行除以该行主对角元 $a_{ii}$，再把主对角线清 $0$、其余数全变号。
   \item \textbf{范数充分条件（衔接第 2.6 节）}：若存在任意一种矩阵范数满足 $\|B\| < 1$（如 $\|B\|_\infty < 1$ 或 $\|B\|_1 < 1$），因 $\rho(B) \le \|B\| < 1$，迭代\textbf{必收敛}！
-  \item \textbf{严格对角占优}：每行满足 $|a_{ii}| > \sum_{j\neq i}|a_{ij}|$（这其实就是 $\|B_J\|_\infty < 1$！）$\implies$ \textbf{Jacobi 与 GS 都必收敛}。
+  \item \textbf{严格对角占优（最常用的秒判条件）}：矩阵\textbf{每一行}的主对角元绝对值，都严格大于该行其余元素绝对值之和，即 $|a_{ii}| > \sum_{j\neq i}|a_{ij}|$（把每行除以 $|a_{ii}|$ 后正好等价于 $\|B_J\|_\infty < 1$）$\implies$ \textbf{Jacobi 与 GS 都必收敛}。\\
+  例：3.1 节矩阵 $A=\begin{bmatrix}10&-1&0\\-1&10&-2\\0&-2&10\end{bmatrix}$，三行分别满足 $|10|>|-1|+|0|=1$、$|10|>|-1|+|-2|=3$、$|10|>|0|+|-2|=2$，严格对角占优，所以两法必收敛。
   \item \textbf{对称正定}：若 $A$ 对称正定 $\implies$ \textbf{GS 必收敛}（注意 Jacobi 不一定，例如 $A=\begin{bmatrix}1&0.8&0.8\\0.8&1&0.8\\0.8&0.8&1\end{bmatrix}$ 对称正定，其 $B_J(1,1,1)^\T=-1.6(1,1,1)^\T$ 故 $\rho(B_J)=1.6>1$ Jacobi 发散，但 GS 仍收敛，$\rho(B_G)\approx 0.72<1$）。
 \end{itemize}
 \textbf{常见误区}：不满足对角占优\textbf{不一定}发散！例如 $A=\begin{bmatrix}1&2\\0&1\end{bmatrix}$ 不对角占优，但 $B_J=\begin{bmatrix}0&-2\\0&0\end{bmatrix}$ 特征值全为 $0$，$\rho(B_J)=0<1$，照样收敛。
