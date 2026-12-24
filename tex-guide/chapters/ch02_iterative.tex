@@ -560,20 +560,30 @@ r^{(k+1)} = b - A(x^{(k)}+\alpha_k p^{(k)}) = (b-Ax^{(k)}) - \alpha_k A p^{(k)} 
 \end{enumerate}
 （注：上面只显式强制了 $p^{(k+1)}$ 与前一个方向 $p^{(k)}$ 满足 $A$-共轭；由数学归纳法可进一步证明，它会自动与之前\textbf{全部}方向 $p^{(0)},\dots,p^{(k)}$ 都 $A$-共轭，且各步残差两两正交。）
 
-\textbf{5. 5 行固定计算步骤}（任取初值 $x^{(0)}$，算初始残差 $r^{(0)} = b - Ax^{(0)}$，初始方向 $p^{(0)} = r^{(0)}$；下面 $u^\T v$ 即第 0 章向量点积）：
-\begin{align*}
-\alpha_k &= \frac{(r^{(k)})^\T r^{(k)}}{(p^{(k)})^\T A p^{(k)}} &&\text{（第 1 步：算沿 } p^{(k)} \text{ 走的最佳步长）},\\
-x^{(k+1)} &= x^{(k)} + \alpha_k p^{(k)} &&\text{（第 2 步：更新解向量）},\\
-r^{(k+1)} &= r^{(k)} - \alpha_k A p^{(k)} &&\text{（第 3 步：更新残差，直接复用 } Ap^{(k)}\text{）},\\
-\beta_k &= \frac{(r^{(k+1)})^\T r^{(k+1)}}{(r^{(k)})^\T r^{(k)}} &&\text{（第 4 步：算组合系数；若 } r^{(k+1)}=0 \text{ 直接停机）},\\
-p^{(k+1)} &= r^{(k+1)} + \beta_k p^{(k)} &&\text{（第 5 步：生成与前面 } A\text{-共轭的新方向）}.
-\end{align*}
-\textbf{怎么 30 秒记住（不硬背纯字母，按「3 行加减 + 2 个分数」流水线记）}：
-\begin{itemize}
-  \item \textbf{3 行向量更新}（顺序 $x \to r \to p$）：$x$ 加 $\alpha_k p^{(k)}$；因 $r=b-Ax$，$r$ 自然反号减 $\alpha_k Ap^{(k)}$；最后新方向 $p^{(k+1)} = r^{(k+1)} + \beta_k p^{(k)}$（新残差加 $\beta_k$ 倍旧方向）。
-  \item \textbf{2 个分数（全是平方和 / 自己点积）}：$\alpha_k = \frac{\|r^{(k)}\|_2^2}{(p^{(k)})^\T Ap^{(k)}}$（因后面算 $r-\alpha Ap$ 需消掉 $A$，故\textbf{$A$ 必在分母}）；$\beta_k = \frac{\|r^{(k+1)}\|_2^2}{\|r^{(k)}\|_2^2}$（新残差平方和 $\div$ 旧残差平方和，分母直接复用）。
-  \item \textbf{2 秒防错自检}：每步必有 $(r^{(k+1)})^\T r^{(k)} = 0$（残差正交）与 $(p^{(k+1)})^\T A p^{(k)} = 0$（方向 $A$-共轭）；推导过程考试不用背，会用这 5 行即可。
-\end{itemize}
+\textbf{5. 实战怎么记与怎么算（别硬背纯字母，拆成「3 行加减 + 2 个分数」）}\\
+上面推导过程考试不用背，把 5 行公式拆成下面三块，30 秒就能默写出来（其中 $\|r\|_2^2 = r^\T r$ 即各分量平方和）：
+\begin{enumerate}
+  \item \textbf{先记住 3 行向量更新（全是「加/减一个系数乘向量」，固定顺序 $x \to r \to p$）}：
+  \begin{itemize}
+    \item \textbf{$x$ 加 $\alpha_k p^{(k)}$}：$x^{(k+1)} = x^{(k)} + \alpha_k p^{(k)}$；
+    \item \textbf{$r$ 减 $\alpha_k Ap^{(k)}$}：$r^{(k+1)} = r^{(k)} - \alpha_k A p^{(k)}$（不用硬背：因为 $r = b - Ax$，$x$ 加了 $\alpha_k p^{(k)}$，$r$ 自然就减 $\alpha_k Ap^{(k)}$）；
+    \item \textbf{$p$ 用新残差加 $\beta_k$ 倍旧方向}：$p^{(k+1)} = r^{(k+1)} + \beta_k p^{(k)}$。
+  \end{itemize}
+  \item \textbf{再记 2 个分数 $\alpha_k, \beta_k$（分子分母全是「平方和 / 自己点积」）}：
+  \begin{itemize}
+    \item $\alpha_k = \dfrac{\|r^{(k)}\|_2^2}{(p^{(k)})^\T A p^{(k)}}$（当前残差平方和 $\div$ 当前方向夹 $A$ 点积）。\\
+    \textbf{防写反口诀}：因为下面要算 $r^{(k)} - \alpha_k Ap^{(k)}$，$\alpha_k$ 必须把矩阵 $A$ 的量级消掉，所以 \textbf{$A$ 一定在分母}。
+    \item $\beta_k = \dfrac{\|r^{(k+1)}\|_2^2}{\|r^{(k)}\|_2^2}$（新残差平方和 $\div$ 旧残差平方和；分母就是刚才算 $\alpha_k$ 分子时算过的数，直接抄下来就行）。
+  \end{itemize}
+  \item \textbf{考场默写流水线（只记 4 个动作）}：
+  \begin{enumerate}
+    \item \textbf{起手}：算 $r^{(0)} = b - Ax^{(0)}$，抄一份当 $p^{(0)} = r^{(0)}$；
+    \item \textbf{算 $\alpha_k$}：先算 $Ap^{(k)}$，再套 $\alpha_k = \dfrac{\|r^{(k)}\|_2^2}{(p^{(k)})^\T Ap^{(k)}}$；
+    \item \textbf{改 $x, r$}：$x$ 加 $\alpha_k p^{(k)}$，$r$ 减 $\alpha_k Ap^{(k)}$（若 $r^{(k+1)}=0$ 直接结束）；
+    \item \textbf{算 $\beta_k$ 改 $p$}：$\beta_k = \dfrac{\|r^{(k+1)}\|_2^2}{\|r^{(k)}\|_2^2}$，再算 $p^{(k+1)} = r^{(k+1)} + \beta_k p^{(k)}$。
+  \end{enumerate}
+\end{enumerate}
+\textbf{2 秒防错自检}：每算完 $r^{(k+1)}$ 顺手验 $(r^{(k+1)})^\T r^{(k)} = 0$（残差正交）；每算完 $Ap^{(k+1)}$ 顺手验 $(p^{(k)})^\T A p^{(k+1)} = 0$（方向 $A$-共轭）。
 
 \begin{example}[CG 三步精确解 3×3 对称正定方程组（含自检与 $A$-共轭验算）]
 解 $A=\begin{bmatrix}2&-1&0\\-1&2&-1\\0&-1&2\end{bmatrix}$，$b=\begin{bmatrix}4\\0\\0\end{bmatrix}$，取初值 $x^{(0)}=(0,0,0)^\T$。

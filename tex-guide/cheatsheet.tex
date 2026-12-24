@@ -182,13 +182,20 @@ $2$-范数 & $\sqrt{\sum x_i^2}$ & $\sqrt{\rho(A^\T A)}$ & 算 $A^\T A$ 最大�
     \]
     （\textbf{注意}：$\rho(B_G)=\rho(B_J)^2$ 仅对三对角等特定矩阵成立，一般矩阵必须用上面 3 步法单独求 $B_G$。）
   \end{itemize}
-  \item \textbf{共轭梯度法（CG，$A$ 对称正定，至多 $n$ 步精确解）}：按\textbf{「4 动作流水线」}记（不硬背纯字母）：
+  \item \textbf{共轭梯度法（CG，$A$ 对称正定，至多 $n$ 步精确解）}：拆成\textbf{「3 行加减 + 2 个分数」}记（不硬背纯字母）：
   \begin{itemize}
-    \item \textbf{起手}：算 $r^{(0)}=b-Ax^{(0)}$，抄一份当 $p^{(0)}=r^{(0)}$。
-    \item \textbf{算 $\alpha_k$}：先算 $Ap^{(k)}$，再算 $\alpha_k = \dfrac{\|r^{(k)}\|_2^2}{(p^{(k)})^\T A p^{(k)}}$（分子是残差平方和；因下面要算 $r-\alpha Ap$ 消去 $A$，故\textbf{$A$ 必在分母}）。
-    \item \textbf{改 $x, r$}：$x^{(k+1)} = x^{(k)} + \alpha_k p^{(k)}$，$r^{(k+1)} = r^{(k)} - \alpha_k Ap^{(k)}$（由 $r=b-Ax$，$x$ 加 $\alpha p$ 则 $r$ 必减 $\alpha Ap$；$r^{(k+1)}=0$ 停机）。
-    \item \textbf{算 $\beta_k$ 改 $p$}：$\beta_k = \dfrac{\|r^{(k+1)}\|_2^2}{\|r^{(k)}\|_2^2}$（新残差平方和 $\div$ 旧残差平方和，分母直接抄上步），$p^{(k+1)} = r^{(k+1)} + \beta_k p^{(k)}$。
-    \item \textbf{2 秒自检}：每步必有 $(r^{(k+1)})^\T r^{(k)} = 0$（残差正交）与 $(p^{(k+1)})^\T A p^{(k)} = 0$（方向 $A$-共轭）。
+    \item \textbf{3 行向量更新（固定顺序 $x \to r \to p$）}：
+    \begin{itemize}
+      \item $x^{(k+1)} = x^{(k)} + \alpha_k p^{(k)}$（$x$ 加 $\alpha_k p^{(k)}$）；
+      \item $r^{(k+1)} = r^{(k)} - \alpha_k Ap^{(k)}$（因 $r=b-Ax$，$x$ 加 $\alpha_k p^{(k)}$ 则 $r$ 自然减 $\alpha_k Ap^{(k)}$）；
+      \item $p^{(k+1)} = r^{(k+1)} + \beta_k p^{(k)}$（新残差加 $\beta_k$ 倍旧方向）。
+    \end{itemize}
+    \item \textbf{2 个分数（全是平方和 / 自己点积）}：
+    \begin{itemize}
+      \item $\alpha_k = \dfrac{\|r^{(k)}\|_2^2}{(p^{(k)})^\T A p^{(k)}}$（残差平方和 $\div$ 方向夹 $A$ 点积；因要算 $r-\alpha Ap$ 消掉 $A$，故\textbf{$A$ 必在分母}）；
+      \item $\beta_k = \dfrac{\|r^{(k+1)}\|_2^2}{\|r^{(k)}\|_2^2}$（新残差平方和 $\div$ 旧残差平方和，分母直接抄刚才的 $\|r^{(k)}\|_2^2$）。
+    \end{itemize}
+    \item \textbf{考场 4 动作流水线}：(1) 起手算 $r^{(0)}=b-Ax^{(0)}$ 并抄作 $p^{(0)}$；(2) 算 $Ap^{(k)}$ 出 $\alpha_k$；(3) $x$ 加 $\alpha_k p^{(k)}$、$r$ 减 $\alpha_k Ap^{(k)}$（$r=0$ 停机）；(4) 出 $\beta_k$ 再算 $p^{(k+1)}$。\textbf{2 秒自检}：$(r^{(k+1)})^\T r^{(k)}=0$、$(p^{(k+1)})^\T Ap^{(k)}=0$。
   \end{itemize}
 \end{enumerate}
 \end{stepbox}
