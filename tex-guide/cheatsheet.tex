@@ -108,7 +108,11 @@
 
 \begin{stepbox}[4 种直接法：考场怎么动手算]
 \begin{enumerate}
-  \item \textbf{有效数字与误差限}：写成 $\pm 0.a_1a_2\cdots a_n\times 10^m$（$a_1\neq 0$），有 $n$ 位有效数字 $\iff$ 绝对误差 $\le \dfrac{1}{2}\times 10^{m-n+1}$，相对误差 $\le \dfrac{1}{2a_1}\times 10^{-(n-1)}$。
+  \item \textbf{有效数字与两个误差限}：近似数写成 $x=\pm 0.a_1a_2\cdots a_n\times 10^m$（$a_1\neq 0$，共 $n$ 位有效数字，真值 $x^*$）：
+  \begin{itemize}
+    \item \textbf{绝对误差限（不超过末位的半个单位）}：$|x-x^*| \le \dfrac{1}{2}\times 10^{m-n}$（直接看末位取一半，如 $3.14$ 末位在 $10^{-2} \implies \le 0.005$；6 位小数 $\implies \le 0.5\times 10^{-6}$）；
+    \item \textbf{相对误差限（只看首位 $a_1$ 和位数 $n$）}：$\dfrac{|x-x^*|}{|x|} \le \dfrac{1}{2a_1}\times 10^{-(n-1)}$（如 $3.14$ 首位 $a_1=3, n=3 \implies \le \frac{1}{6}\times 10^{-2}\approx 0.17\%$）。
+  \end{itemize}
   \item \textbf{列主元 Gauss 消去法}：写增广矩阵 $[A\mid b]$ $\to$ 第 $k$ 步在当前列主对角及下方找绝对值最大元换到第 $k$ 行 $\to$ 向下消成上三角 $\to$ 从下往上回代。
   \item \textbf{Doolittle LU 分解（$A=LU$，别背求和号！）}：
   \begin{itemize}
