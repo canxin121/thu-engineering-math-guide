@@ -416,19 +416,80 @@ f_\omega = \omega(D - \omega L)^{-1}b.
 \end{example}
 
 \subsection{共轭梯度法（CG）：对称正定阵 \texorpdfstring{$n$}{n} 步必出精确解}
-\textbf{1. 原理与公式由来（为什么叫“梯度法”，为什么 $n$ 步必出精确解？）}\\
-前面三种方法都要迭代很多轮才能逼近真解；当系数阵 $A$ 是 \textbf{$n\times n$ 对称正定方阵} 时，解方程 $Ax=b$ 可以转化为求二次函数
-\[
-\varphi(x) = \frac{1}{2}x^\T A x - b^\T x
-\]
-的最小值点：因为 $\varphi(x)$ 的梯度是 $\nabla\varphi(x) = Ax - b$，所以最低点（梯度为 $0$）恰好就是方程的解 $Ax=b$！
+前面三种方法都要迭代很多轮才能逼近真解；当系数阵 $A$ 是 \textbf{$n\times n$ 对称正定方阵} 时，共轭梯度法（CG）在无舍入误差下至多 $n$ 步必出精确解。下面从零把「梯度」「步长 $\alpha_k$」「$A$-共轭」「系数 $\beta_k$」全部一步步推清楚。
+
+\textbf{1. 什么是「梯度」？为什么解 $Ax=b$ 等价于求二次函数最小值？}
 \begin{itemize}
-  \item \textbf{残差就是负梯度}：$r^{(k)} = b - Ax^{(k)} = -\nabla\varphi(x^{(k)})$，正是函数下降最快的方向；一旦 $r^{(k)} = 0$，说明 $Ax^{(k)} = b$，已找到精确解。
-  \item \textbf{为什么不直接沿残差 $r^{(k)}$ 走，而要构造 $A$-共轭方向 $p^{(k)}$？} 每次只沿负梯度 $r^{(k)}$ 走会来回折返；CG 让各步方向满足\textbf{$A$-共轭}（$(p^{(i)})^\T A p^{(j)} = 0,\; i\neq j$），保证每步把该方向误差彻底清零且后续绝不破坏，所以 $n$ 维空间至多 $n$ 步必达精确解。
-  \item \textbf{下面 5 行公式怎么来的（1 句话串起）}：沿 $p^{(k)}$ 走 $\alpha_k$ 使 $\varphi(x^{(k)}+\alpha p^{(k)})$ 最小（对 $\alpha$ 求导置 $0$）得出步长 $\alpha_k$；新残差 $r^{(k+1)} = b - A(x^{(k)}+\alpha_k p^{(k)}) = r^{(k)} - \alpha_k A p^{(k)}$；强制新方向 $p^{(k+1)}=r^{(k+1)}+\beta_k p^{(k)}$ 满足 $(p^{(k+1)})^\T A p^{(k)}=0$ 化简即得 $\beta_k$。
+  \item \textbf{先看 1 维情况}：对一元二次函数 $f(x)=\frac{1}{2}ax^2 - bx$（$a>0$），求导令 $f'(x)=ax-b=0$，就得到唯一最小值点 $x=b/a$。
+  \item \textbf{推广到 $n$ 维——梯度定义}：对 $n$ 元函数 $\varphi(x_1,\dots,x_n)$，把全部偏导数竖排成列向量，叫做\textbf{梯度}，记作 $\nabla\varphi(x)=\bigl(\frac{\partial\varphi}{\partial x_1},\dots,\frac{\partial\varphi}{\partial x_n}\bigr)^\T$。微积分结论：沿 $\nabla\varphi(x)$ 方向函数上升最快，沿负梯度 $-\nabla\varphi(x)$ 方向函数下降最快，在最小值点必有 $\nabla\varphi(x)=0$。
+  \item \textbf{构造 $n$ 元二次函数并亲手算梯度}：对对称正定阵 $A$，定义
+  \[
+  \varphi(x) = \frac{1}{2}x^\T A x - b^\T x.
+  \]
+  拿 $A=\begin{bmatrix}2&1\\1&2\end{bmatrix},\; b=\begin{bmatrix}3\\0\end{bmatrix}$ 展开验证：$\varphi(x_1,x_2) = x_1^2 + x_1x_2 + x_2^2 - 3x_1$，求偏导得
+  \[
+  \nabla\varphi(x) = \begin{bmatrix}\partial\varphi/\partial x_1 \\ \partial\varphi/\partial x_2\end{bmatrix} = \begin{bmatrix}2x_1+x_2-3\\ x_1+2x_2\end{bmatrix} = Ax - b.
+  \]
+  一般地，因为 $A$ \textbf{对称}（$A^\T=A$），恒有 $\nabla\varphi(x) = Ax - b$；因为 $A$ \textbf{正定}（$\forall v\neq 0,\; v^\T A v > 0$），设 $Ax^*=b$，则对任意非零偏移 $v$ 都有 $\varphi(x^*+v) = \varphi(x^*) + \frac{1}{2}v^\T A v > \varphi(x^*)$，所以 $x^*$ 是 $\varphi(x)$ 的\textbf{唯一全局最小值点}。
+  \item \textbf{残差就是负梯度}：定义第 $k$ 步的\textbf{残差} $r^{(k)} = b - Ax^{(k)} = -\nabla\varphi(x^{(k)})$。它既是方程还差多少的度量，也是函数下降最快的方向；一旦 $r^{(k)}=0$，说明 $Ax^{(k)}=b$，已得精确解。
 \end{itemize}
 
-\textbf{2. 5 行固定计算步骤}（任取初值 $x^{(0)}$，算初始残差 $r^{(0)} = b - Ax^{(0)}$，初始方向 $p^{(0)} = r^{(0)}$；下面 $u^\T v$ 即第 0 章向量点积）：
+\textbf{2. 沿给定方向 $p^{(k)}$ 走多远最好？（推导步长 $\alpha_k$ 与新残差公式）}\\
+从当前点 $x^{(k)}$ 出发，沿非零方向 $p^{(k)}$ 走步长 $\alpha\in\R$，到达 $x(\alpha) = x^{(k)} + \alpha p^{(k)}$。代入 $\varphi$ 得到关于\textbf{单个实数 $\alpha$} 的一元二次函数（展开时用到 $A^\T=A$）：
+\[
+g(\alpha) = \varphi(x^{(k)}+\alpha p^{(k)})
+= \frac{1}{2}\bigl((p^{(k)})^\T A p^{(k)}\bigr)\alpha^2 - \bigl((p^{(k)})^\T r^{(k)}\bigr)\alpha + \varphi(x^{(k)}).
+\]
+因 $A$ 正定，二次项系数 $(p^{(k)})^\T A p^{(k)} > 0$。令 $g'(\alpha)=0$ 即得使 $\varphi$ 降到最低的精确步长：
+\[
+\bigl((p^{(k)})^\T A p^{(k)}\bigr)\alpha - (p^{(k)})^\T r^{(k)} = 0
+\implies \alpha_k = \frac{(p^{(k)})^\T r^{(k)}}{(p^{(k)})^\T A p^{(k)}}.
+\]
+把 $x^{(k+1)}=x^{(k)}+\alpha_k p^{(k)}$ 代入残差定义，顺手得到\textbf{残差递推式}：
+\[
+r^{(k+1)} = b - A(x^{(k)}+\alpha_k p^{(k)}) = (b-Ax^{(k)}) - \alpha_k A p^{(k)} = r^{(k)} - \alpha_k A p^{(k)}.
+\]
+两边左乘 $(p^{(k)})^\T$ 并代入 $\alpha_k$，立刻看出\textbf{关键性质}：$(p^{(k)})^\T r^{(k+1)} = (p^{(k)})^\T r^{(k)} - \alpha_k (p^{(k)})^\T A p^{(k)} = 0$（走到最优步长后，新残差必与刚走过的方向正交）。
+
+\textbf{3. 什么是「$A$-共轭」？为什么沿 $A$-共轭方向走 $n$ 步必出精确解？}
+\begin{itemize}
+  \item \textbf{定义}：两个非零向量 $u, v$ 若满足 $u^\T A v = 0$，称它们关于 $A$ 共轭（简称 \textbf{$A$-共轭}，就是普通正交 $u^\T v=0$ 中间夹一个矩阵 $A$）。
+  \item \textbf{3 行看懂为什么 $n$ 步必出精确解}（以 $n=2$ 为例，一般 $n$ 完全相同）：设 $p^{(0)}, p^{(1)}$ 非零且 $A$-共轭（$(p^{(0)})^\T A p^{(1)}=0$），它们线性无关，故初值到真解的误差可唯一展开为
+  \[
+  x^* - x^{(0)} = c_0 p^{(0)} + c_1 p^{(1)}.
+  \]
+  两边左乘 $A$ 得 $r^{(0)} = A(x^*-x^{(0)}) = c_0 A p^{(0)} + c_1 A p^{(1)}$；再同时左乘 $(p^{(0)})^\T$，\textbf{因为 $(p^{(0)})^\T A p^{(1)} = 0$，$c_1$ 项直接消掉}：
+  \[
+  (p^{(0)})^\T r^{(0)} = c_0 (p^{(0)})^\T A p^{(0)} + 0
+  \implies c_0 = \frac{(p^{(0)})^\T r^{(0)}}{(p^{(0)})^\T A p^{(0)}} = \alpha_0!
+  \]
+  也就是说，第 1 步算出的最优步长 $\alpha_0$ \textbf{恰好等于真解在 $p^{(0)}$ 方向上的精确分量 $c_0$}，一步就把 $p^{(0)}$ 方向误差彻底清零（剩余误差 $x^*-x^{(1)}=c_1 p^{(1)}$）；第 2 步同理直接算出 $c_1=\alpha_1$，2 步精确命中 $x^*$。若不满足 $A$-共轭，$c_1$ 项消不掉，就会互相干扰、来回折返。
+\end{itemize}
+
+\textbf{4. 如何边算边构造 $A$-共轭方向？（推导 $\beta_k$ 与极简版 $\alpha_k$）}\\
+取初始方向 $p^{(0)}=r^{(0)}$。第 $k$ 步算出新残差 $r^{(k+1)}$ 后，令下一个方向为「新残差 $+$ $\beta_k$ 倍旧方向」：
+\[
+p^{(k+1)} = r^{(k+1)} + \beta_k p^{(k)}.
+\]
+强制要求它与旧方向 $p^{(k)}$ 满足 $A$-共轭 $(p^{(k)})^\T A p^{(k+1)} = 0$：
+\[
+(p^{(k)})^\T A r^{(k+1)} + \beta_k (p^{(k)})^\T A p^{(k)} = 0
+\implies \beta_k = -\frac{(p^{(k)})^\T A r^{(k+1)}}{(p^{(k)})^\T A p^{(k)}}.
+\]
+利用前面两式做 2 步化简，就能消掉 $A$：
+\begin{enumerate}
+  \item 由 $r^{(k+1)}=r^{(k)}-\alpha_k A p^{(k)}$ 得 $A p^{(k)}=\frac{1}{\alpha_k}(r^{(k)}-r^{(k+1)})$；因 $A$ 对称且新旧残差正交 $(r^{(k)})^\T r^{(k+1)}=0$，分子化为
+  $(p^{(k)})^\T A r^{(k+1)} = (Ap^{(k)})^\T r^{(k+1)} = -\frac{1}{\alpha_k}(r^{(k+1)})^\T r^{(k+1)}$。
+  \item 由 $p^{(k)}=r^{(k)}+\beta_{k-1}p^{(k-1)}$ 与 $(p^{(k-1)})^\T r^{(k)}=0$，得 $(p^{(k)})^\T r^{(k)} = (r^{(k)})^\T r^{(k)}$，于是分母 $\alpha_k (p^{(k)})^\T A p^{(k)} = (p^{(k)})^\T r^{(k)} = (r^{(k)})^\T r^{(k)}$。
+\end{enumerate}
+上下相除，$\alpha_k$ 与负号全部约掉，同时把 $\alpha_k$ 的分子也换成 $(r^{(k)})^\T r^{(k)}$，就得到最终极简公式：
+\[
+\alpha_k = \frac{(r^{(k)})^\T r^{(k)}}{(p^{(k)})^\T A p^{(k)}}, \qquad
+\beta_k = \frac{(r^{(k+1)})^\T r^{(k+1)}}{(r^{(k)})^\T r^{(k)}}.
+\]
+（由归纳法可证，如此构造的 $p^{(k+1)}$ 自动与之前\textbf{全部} $p^{(0)},\dots,p^{(k)}$ 都 $A$-共轭，且各步残差两两正交。）
+
+\textbf{5. 5 行固定计算步骤}（任取初值 $x^{(0)}$，算初始残差 $r^{(0)} = b - Ax^{(0)}$，初始方向 $p^{(0)} = r^{(0)}$；下面 $u^\T v$ 即第 0 章向量点积）：
 \begin{align*}
 \alpha_k &= \frac{(r^{(k)})^\T r^{(k)}}{(p^{(k)})^\T A p^{(k)}} &&\text{（第 1 步：算沿 } p^{(k)} \text{ 走的最佳步长）},\\
 x^{(k+1)} &= x^{(k)} + \alpha_k p^{(k)} &&\text{（第 2 步：更新解向量）},\\
