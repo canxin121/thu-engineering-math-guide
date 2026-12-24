@@ -375,7 +375,8 @@ f_\omega = \omega(D - \omega L)^{-1}b.
   \[
   |1 - \omega| < 1 \iff -1 < 1 - \omega < 1 \iff 0 < \omega < 2.
   \]
-  因此 $\omega \le 0$ 或 $\omega \ge 2$ 时 SOR 必然发散。
+  因此 $\omega \le 0$ 或 $\omega \ge 2$ 时 SOR 必然发散。\\
+  \textbf{为什么只是必要条件、不是充分条件？} 因为“每个 $|\lambda_i|<1$”能推出“乘积 $|\prod\lambda_i|<1$”，但反过来\textbf{乘积小于 $1$ 并不能保证每个都小于 $1$}（可以一个很大、一个很小）。例如 $A=\begin{bmatrix}1&2\\2&1\end{bmatrix}$（不正定）取 $\omega=1\in(0,2)$ 时，$B_1=\begin{bmatrix}0&-2\\0&4\end{bmatrix}$，特征值为 $0$ 和 $4$：乘积为 $0<1$，但 $\rho(B_1)=4>1$，照样发散。
   \item \textbf{充分条件（Ostrowski 定理）}：若 $A$ 是\textbf{对称正定}矩阵（$A^\T = A$ 且顺序主子式全大于 $0$），则只要 $0 < \omega < 2$，SOR \textbf{一定收敛}。
   \item \textbf{最优松弛因子 $\omega_b$（Young 公式）}：当 $A$ 是\textbf{三对角对称正定}矩阵（在对称正定基础上，仅主对角与紧邻的上下两条次对角线非零，其余全为 $0$）时，令 $\rho(B_\omega)$ 最小的 $\omega_b$ 固定分 2 步算出：
   \begin{itemize}
