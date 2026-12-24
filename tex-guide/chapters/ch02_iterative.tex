@@ -422,7 +422,7 @@ f_\omega = \omega(D - \omega L)^{-1}b.
 \begin{enumerate}
   \item \textbf{列向量点积、平方和与正交}：对两个 $n\times 1$ 列向量 $u=(u_1,\dots,u_n)^\T$、$v=(v_1,\dots,v_n)^\T$，它们的点积是 $1\times 1$ 的单个实数：
   \[
-  u^\T v = \sum_{i=1}^n u_i v_i, \qquad u^\T u = \sum_{i=1}^n u_i^2.
+  u^\T v = \sum_{i=1}^n u_i v_i, \qquad \|u\|_2^2 = u^\T u = \sum_{i=1}^n u_i^2.
   \]
   当 $u^\T v = 0$ 时，称 $u$ 与 $v$ \textbf{正交}。
   \item \textbf{转置的两条铁律}：矩阵乘积转置要反序，即 $(MN)^\T = N^\T M^\T$；\textbf{单个实数（$1\times 1$ 矩阵）的转置等于它自己}。因此：
@@ -539,18 +539,18 @@ p^{(k+1)} = r^{(k+1)} + \beta_k p^{(k)}.
 \]
 顺着这 4 步就能直接推出极简公式，全程零跳步：
 \begin{enumerate}
-  \item \textbf{先把 $\alpha_k$ 的分子化简成 $(r^{(k)})^\T r^{(k)}$}：\\
+  \item \textbf{先把 $\alpha_k$ 的分子化简成 $\|r^{(k)}\|_2^2$}：\\
   当 $k=0$ 时，$p^{(0)}=r^{(0)}$，显然有 $(p^{(0)})^\T r^{(0)} = (r^{(0)})^\T r^{(0)}$。\\
   当 $k\ge 1$ 时，把上一步的 $p^{(k)} = r^{(k)} + \beta_{k-1} p^{(k-1)}$ 代入 $(p^{(k)})^\T r^{(k)}$ 展开：
   \[
   (p^{(k)})^\T r^{(k)}
   = \bigl(r^{(k)} + \beta_{k-1}p^{(k-1)}\bigr)^\T r^{(k)}
   = (r^{(k)})^\T r^{(k)} + \beta_{k-1}\underbrace{(p^{(k-1)})^\T r^{(k)}}_{=\,0\text{（正交性质）}}
-  = (r^{(k)})^\T r^{(k)}.
+  = (r^{(k)})^\T r^{(k)} = \|r^{(k)}\|_2^2.
   \]
   代回步长公式，立即得到\textbf{最终极简版 $\alpha_k$}：
   \[
-  \alpha_k = \frac{(p^{(k)})^\T r^{(k)}}{(p^{(k)})^\T A p^{(k)}} = \frac{(r^{(k)})^\T r^{(k)}}{(p^{(k)})^\T A p^{(k)}}.
+  \alpha_k = \frac{(p^{(k)})^\T r^{(k)}}{(p^{(k)})^\T A p^{(k)}} = \frac{\|r^{(k)}\|_2^2}{(p^{(k)})^\T A p^{(k)}}.
   \]
   \item \textbf{由 $A$-共轭条件解出 $\beta_k$ 的原式}：强制新方向 $p^{(k+1)} = r^{(k+1)} + \beta_k p^{(k)}$ 与旧方向 $p^{(k)}$ 满足 $(p^{(k)})^\T A p^{(k+1)} = 0$，展开并移项：
   \[
@@ -577,19 +577,19 @@ p^{(k+1)} = r^{(k+1)} + \beta_k p^{(k)}.
   &= (A p^{(k)})^\T r^{(k+1)}
    = \frac{1}{\alpha_k}\bigl(r^{(k)} - r^{(k+1)}\bigr)^\T r^{(k+1)} \\
   &= \frac{1}{\alpha_k}\Bigl(\underbrace{(r^{(k)})^\T r^{(k+1)}}_{=\,0} - (r^{(k+1)})^\T r^{(k+1)}\Bigr)
-   = -\frac{1}{\alpha_k}(r^{(k+1)})^\T r^{(k+1)}.
+   = -\frac{1}{\alpha_k}\|r^{(k+1)}\|_2^2.
   \end{align*}
-  而由上面极简版 $\alpha_k = \dfrac{(r^{(k)})^\T r^{(k)}}{(p^{(k)})^\T A p^{(k)}}$ 移项，分母正好是 $(p^{(k)})^\T A p^{(k)} = \dfrac{1}{\alpha_k}(r^{(k)})^\T r^{(k)}$。上下相除，负号与 $\frac{1}{\alpha_k}$ 全部约掉，得到\textbf{最终极简版 $\beta_k$}：
+  而由上面极简版 $\alpha_k = \dfrac{\|r^{(k)}\|_2^2}{(p^{(k)})^\T A p^{(k)}}$ 移项，分母正好是 $(p^{(k)})^\T A p^{(k)} = \dfrac{1}{\alpha_k}\|r^{(k)}\|_2^2$。上下相除，负号与 $\frac{1}{\alpha_k}$ 全部约掉，得到\textbf{最终极简版 $\beta_k$}：
   \[
   \beta_k
-  = -\frac{-\dfrac{1}{\alpha_k}(r^{(k+1)})^\T r^{(k+1)}}{\dfrac{1}{\alpha_k}(r^{(k)})^\T r^{(k)}}
-  = \frac{(r^{(k+1)})^\T r^{(k+1)}}{(r^{(k)})^\T r^{(k)}}.
+  = -\frac{-\dfrac{1}{\alpha_k}\|r^{(k+1)}\|_2^2}{\dfrac{1}{\alpha_k}\|r^{(k)}\|_2^2}
+  = \frac{\|r^{(k+1)}\|_2^2}{\|r^{(k)}\|_2^2}.
   \]
 \end{enumerate}
 （注：上述构造显式保证了相邻两步的 $A$-共轭与残差正交；进一步可证，每一步新方向 $p^{(k+1)}$ 实际上自动与之前全部 $p^{(0)},\dots,p^{(k)}$ 都 $A$-共轭，全部残差 $r^{(0)},\dots,r^{(k+1)}$ 也两两正交，因此 $n$ 维方程组至多 $n$ 步必达精确解。）
 
 \textbf{第 5 步：实战怎么记与怎么算（别硬背纯字母，拆成「3 行加减 + 2 个分数」）}\\
-上面推导过程考试不用背，把 5 行公式拆成下面三块，30 秒就能默写出来（其中 $r^\T r = \sum r_i^2$ 即各分量平方和）：
+上面推导过程考试不用背，把 5 行公式拆成下面三块，30 秒就能默写出来（其中 $\|r\|_2^2 = r^\T r$ 即各分量平方和）：
 \begin{enumerate}
   \item \textbf{先记住 3 行向量更新（全是「加/减一个系数乘向量」，固定顺序 $x \to r \to p$）}：
   \begin{itemize}
@@ -599,16 +599,16 @@ p^{(k+1)} = r^{(k+1)} + \beta_k p^{(k)}.
   \end{itemize}
   \item \textbf{再记 2 个分数 $\alpha_k, \beta_k$（分子分母全是「平方和 / 自己点积」）}：
   \begin{itemize}
-    \item $\alpha_k = \dfrac{(r^{(k)})^\T r^{(k)}}{(p^{(k)})^\T A p^{(k)}}$（当前残差平方和 $\div$ 当前方向夹 $A$ 点积）。\\
+    \item $\alpha_k = \dfrac{\|r^{(k)}\|_2^2}{(p^{(k)})^\T A p^{(k)}}$（当前残差平方和 $\div$ 当前方向夹 $A$ 点积）。\\
     \textbf{防写反口诀}：因为下面要算 $r^{(k)} - \alpha_k Ap^{(k)}$，$\alpha_k$ 必须把矩阵 $A$ 的量级消掉，所以 \textbf{$A$ 一定在分母}。
-    \item $\beta_k = \dfrac{(r^{(k+1)})^\T r^{(k+1)}}{(r^{(k)})^\T r^{(k)}}$（新残差平方和 $\div$ 旧残差平方和；分母就是刚才算 $\alpha_k$ 分子时算过的数，直接抄下来就行）。
+    \item $\beta_k = \dfrac{\|r^{(k+1)}\|_2^2}{\|r^{(k)}\|_2^2}$（新残差平方和 $\div$ 旧残差平方和；分母就是刚才算 $\alpha_k$ 分子时算过的数，直接抄下来就行）。
   \end{itemize}
   \item \textbf{考场默写流水线（只记 4 个动作）}：
   \begin{enumerate}
     \item \textbf{起手}：算 $r^{(0)} = b - Ax^{(0)}$，抄一份当 $p^{(0)} = r^{(0)}$；
-    \item \textbf{算 $\alpha_k$}：先算 $Ap^{(k)}$，再套 $\alpha_k = \dfrac{(r^{(k)})^\T r^{(k)}}{(p^{(k)})^\T Ap^{(k)}}$；
+    \item \textbf{算 $\alpha_k$}：先算 $Ap^{(k)}$，再套 $\alpha_k = \dfrac{\|r^{(k)}\|_2^2}{(p^{(k)})^\T Ap^{(k)}}$；
     \item \textbf{改 $x, r$}：$x$ 加 $\alpha_k p^{(k)}$，$r$ 减 $\alpha_k Ap^{(k)}$（若 $r^{(k+1)}=0$ 直接结束）；
-    \item \textbf{算 $\beta_k$ 改 $p$}：$\beta_k = \dfrac{(r^{(k+1)})^\T r^{(k+1)}}{(r^{(k)})^\T r^{(k)}}$，再算 $p^{(k+1)} = r^{(k+1)} + \beta_k p^{(k)}$。
+    \item \textbf{算 $\beta_k$ 改 $p$}：$\beta_k = \dfrac{\|r^{(k+1)}\|_2^2}{\|r^{(k)}\|_2^2}$，再算 $p^{(k+1)} = r^{(k+1)} + \beta_k p^{(k)}$。
   \end{enumerate}
 \end{enumerate}
 \textbf{2 秒防错自检}：每算完 $r^{(k+1)}$ 顺手验 $(r^{(k+1)})^\T r^{(k)} = 0$（残差正交）；每算完 $Ap^{(k+1)}$ 顺手验 $(p^{(k)})^\T A p^{(k+1)} = 0$（方向 $A$-共轭）。
