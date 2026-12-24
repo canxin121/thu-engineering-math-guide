@@ -321,31 +321,37 @@ x_3^{(k+1)} = -0.2\,x_3^{(k)} + 0.6\bigl(2 + x_2^{(k+1)}\bigr).
 同样算 4 轮，SOR 的误差已降到 GS 的 $1/14$。
 \end{example}
 
-\textbf{3. 写成矩阵形式：一步步推出迭代矩阵 $B_\omega$}\\
+\textbf{3. 写成矩阵形式：3 行直接推出迭代矩阵 $B_\omega$}\\
 把系数矩阵 $A$ 拆成三块：$A = D - L - U$，其中 $D$ 是主对角阵，$-L$ 是严格下三角部分（即 $L$ 存主对角下方元素取反），$-U$ 是严格上三角部分（即 $U$ 存主对角上方元素取反）。对本节例题就是：
 \[
 D = \begin{bmatrix}2&0&0\\0&2&0\\0&0&2\end{bmatrix},\qquad
 L = \begin{bmatrix}0&0&0\\1&0&0\\0&1&0\end{bmatrix},\qquad
 U = \begin{bmatrix}0&1&0\\0&0&1\\0&0&0\end{bmatrix}.
 \]
-把第 2 步的 SOR 分量公式两边同乘 $a_{ii}$：
-\[
-a_{ii}x_i^{(k+1)} = (1 - \omega)a_{ii}x_i^{(k)} + \omega\left(b_i - \sum_{j=1}^{i-1} a_{ij}x_j^{(k+1)} - \sum_{j=i+1}^{n} a_{ij}x_j^{(k)}\right).
-\]
-把 $i = 1, 2, \dots, n$ 这 $n$ 条式子合并成向量方程（$-\sum_{j<i} a_{ij}x_j^{(k+1)}$ 对应 $Lx^{(k+1)}$，$-\sum_{j>i} a_{ij}x_j^{(k)}$ 对应 $Ux^{(k)}$）：
-\[
-Dx^{(k+1)} = (1 - \omega)Dx^{(k)} + \omega\bigl(b + Lx^{(k+1)} + Ux^{(k)}\bigr).
-\]
-把所有含 $x^{(k+1)}$ 的项移到左边，含 $x^{(k)}$ 的项留在右边：
-\[
-(D - \omega L)x^{(k+1)} = \bigl[(1 - \omega)D + \omega U\bigr]x^{(k)} + \omega b.
-\]
+不需要写任何求和号，直接按矩阵 3 行推出 $B_\omega$：
+\begin{enumerate}
+  \item \textbf{写出 GS 的矩阵式}（把 $A = D - L - U$ 代入 $Ax = b$ 得 $Dx = Lx + Ux + b$，下三角 $L$ 用新值 $x^{(k+1)}$，上三角 $U$ 用旧值 $x^{(k)}$）：
+  \[
+  Dx^{(k+1)} = Lx^{(k+1)} + Ux^{(k)} + b
+  \implies
+  D\bigl(x^{(k+1)} - x^{(k)}\bigr) = Lx^{(k+1)} + Ux^{(k)} + b - Dx^{(k)}.
+  \]
+  \item \textbf{把右边的变化量乘以 $\omega$}：
+  \[
+  D\bigl(x^{(k+1)} - x^{(k)}\bigr) = \omega\bigl(Lx^{(k+1)} + Ux^{(k)} + b - Dx^{(k)}\bigr).
+  \]
+  \item \textbf{移项合并}（含 $x^{(k+1)}$ 的放左边，含 $x^{(k)}$ 的放右边）：
+  \[
+  (D - \omega L)x^{(k+1)} = \bigl[(1 - \omega)D + \omega U\bigr]x^{(k)} + \omega b.
+  \]
+\end{enumerate}
 两边左乘 $(D - \omega L)^{-1}$（$D - \omega L$ 是主对角全非零的下三角阵，必可逆），得 SOR 矩阵迭代格式：
 \[
 x^{(k+1)} = B_\omega x^{(k)} + f_\omega,\qquad
 B_\omega = (D - \omega L)^{-1}\bigl[(1 - \omega)D + \omega U\bigr],\qquad
 f_\omega = \omega(D - \omega L)^{-1}b.
 \]
+\textbf{考场 1 秒防错验算}：等号左右两边的系数矩阵相减必须等于 $\omega A$，即 $(D - \omega L) - \bigl[(1-\omega)D + \omega U\bigr] = \omega(D - L - U) = \omega A$。
 
 \textbf{4. $\omega$ 怎么选？收敛范围与最优松弛因子 $\omega_b$}\\
 对 $x^{(k+1)} = B_\omega x^{(k)} + f_\omega$，从任意初值收敛的充要条件是迭代矩阵谱半径 $\rho(B_\omega) = \max_i |\lambda_i(B_\omega)| < 1$（且 $\rho(B_\omega)$ 越小收敛越快）：
