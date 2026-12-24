@@ -3,7 +3,7 @@
 插值要求曲线强行穿过每个点；如果数据有测量误差，强行穿过反而会剧烈乱晃。\textbf{最小二乘 / 最佳平方逼近}不要求穿过每个点，只要求\textbf{整体误差平方加起来最小}。
 
 \subsection{情形 1：连续函数的最佳平方逼近（用直线逼近曲线）}
-要找直线 $p_1(x) = a_0 + a_1 x$ 在 $[a,b]$ 上离 $f(x)$ 最近，记内积 $(u,v) = \int_a^b u(x)v(x)\,\mathrm{d}x$，直接解 2×2 对称矩阵\textbf{法方程}：
+要找直线 $p_1(x) = a_0 + a_1 x$ 在 $[a,b]$ 上离 $f(x)$ 最近，把第 0 章的向量内积 $u^\T v=\sum u_i v_i$ 从求和换成积分，记函数内积 $(u,v) = \int_a^b u(x)v(x)\,\mathrm{d}x$，直接解 2×2 对称矩阵\textbf{法方程}：
 \[
 \begin{bmatrix}(1,1) & (1,x)\\ (x,1) & (x,x)\end{bmatrix}\begin{bmatrix}a_0\\ a_1\end{bmatrix} = \begin{bmatrix}(f,1)\\ (f,x)\end{bmatrix}.
 \]
