@@ -121,11 +121,11 @@
     \item 解方程分两步：先从上往下前代解 $Ly=b$，再从下往上回代解 $Ux=y$。（无需换行存在唯一的充要条件：$\Delta_1,\dots,\Delta_{n-1}\neq 0$。）
   \end{itemize}
   \item \textbf{Cholesky 平方根法（$A$ 对称正定，$A=LL^\T$）}：摆出下三角 $L$ 与 $L^\T$，按列从左往右填——每列先算主对角元（开根号），再算同列下方各格（除以该列对角元 $l_{jj}$）$\to$ 前代 $Ly=b$，回代 $L^\T x=y$。
-  \item \textbf{三对角追赶法}：读出下/主/上三条对角线 $a_i, b_i, c_i$：
+  \item \textbf{三对角追赶法（直接背 $LU=A,\; Ly=f,\; Ux=y$ 原式，无负号无分数！）}：读出下/主/上三条对角线 $a_i, b_i, c_i$（首行 $u_1=b_1$，上对角 $c_i$ 原样照抄）：
   \begin{itemize}
-    \item \textbf{分解}：$u_1=b_1$；对 $i=2,\dots,n$ 依次算 $l_i = \dfrac{a_i}{u_{i-1}}$，$u_i = b_i - l_i c_{i-1}$；
-    \item \textbf{追（前代）}：$y_1 = f_1$，$y_i = f_i - l_i y_{i-1}$（$i=2,\dots,n$）；
-    \item \textbf{赶（回代）}：$x_n = \dfrac{y_n}{u_n}$，$x_i = \dfrac{y_i - c_i x_{i+1}}{u_i}$（$i=n-1,\dots,1$）。（严格对角占优 $|b_i|>|a_i|+|c_i|$ 必稳定。）
+    \item \textbf{分解原式（$i=2,\dots,n$）}：$\mathbf{l_i u_{i-1} = a_i}$，$\mathbf{l_i c_{i-1} + u_i = b_i}$；
+    \item \textbf{追（前代 $Ly=f$ 原式）}：$y_1 = f_1$，$\mathbf{l_i y_{i-1} + y_i = f_i}$（$i=2,\dots,n$）；
+    \item \textbf{赶（回代 $Ux=y$ 原式）}：$\mathbf{u_n x_n = y_n}$，$\mathbf{u_i x_i + c_i x_{i+1} = y_i}$（$i=n-1,\dots,1$）。（严格对角占优 $|b_i|>|a_i|+|c_i|$ 必稳定。）
   \end{itemize}
 \end{enumerate}
 \end{stepbox}
