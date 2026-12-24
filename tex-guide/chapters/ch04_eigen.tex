@@ -5,7 +5,8 @@
 \begin{itemize}
   \item 所有特征值必落在这些圆盘的并集里；
   \item 如果某 $k$ 个圆盘抱团且不碰其它圆盘，这团里面\textbf{恰好有 $k$ 个特征值}；
-  \item 特别地，对实矩阵，\textbf{单独孤立的 1 个圆盘里必有 1 个实特征值}（因为复特征值必须成对出现，1 个圆盘装不下 2 个！）。
+  \item 特别地，对实矩阵，\textbf{单独孤立的 1 个圆盘里必有 1 个实特征值}（因为复特征值必须成对出现，1 个圆盘装不下 2 个！）；
+  \item \textbf{列圆盘同样成立}：因为 $A^\T$ 与 $A$ 特征值相同，按列半径 $C_j = \sum_{i\neq j}|a_{ij}|$ 画出的列圆盘同样包含全部特征值，\textbf{行圆盘并集与列圆盘并集的交集}给出的范围更紧。
 \end{itemize}
 
 \begin{example}[孤立圆盘 + 相切连通圆盘同时出现]
@@ -136,3 +137,16 @@
 
 \textbf{情形 3（幂法什么时候会失效？）}：当最大特征值\textbf{不唯一}（例如 $A=\begin{bmatrix}1&0\\0&-1\end{bmatrix}$ 有 $|\lambda_1|=|\lambda_2|=1$）时，从 $(1,1)^\T$ 出发会变成 $(1,-1)^\T \to (1,1)^\T$ 来回震荡，永远不收敛。
 \end{example}
+
+\textbf{两个高频加速与定位公式}：
+\begin{itemize}
+  \item \textbf{原点位移反幂法（求离给定数 $p$ 最近的特征值）}：对 $(A - pI)^{-1}$ 做反幂法，即每步解方程组 $(A - pI)y^{(k)} = x^{(k-1)}$ 并归一化；收敛后离 $p$ 最近的特征值为
+  \[
+  \lambda \approx p + \frac{1}{m_k}.
+  \]
+  \item \textbf{Rayleigh 商加速（对称矩阵专用）}：当 $A^\T = A$ 时，用向量 $x^{(k)}$ 计算
+  \[
+  \mu_k = \frac{(x^{(k)})^\T A x^{(k)}}{(x^{(k)})^\T x^{(k)}},
+  \]
+  若特征向量误差为 $O(\varepsilon)$，Rayleigh 商 $\mu_k$ 的特征值误差直接达到 $O(\varepsilon^2)$，收敛速度比 $m_k$ 快一倍。
+\end{itemize}

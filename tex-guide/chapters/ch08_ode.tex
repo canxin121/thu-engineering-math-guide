@@ -83,3 +83,20 @@ $x_n$ & 精确解 & 显式 Euler & 改进 Euler & 隐式梯形 & 经典 RK4 \\
   同样取 $h=0.3$ 时 $y_{n+1} = \dfrac{-0.5}{2.5}y_n = -0.2y_n \implies 1,\; -0.2,\; 0.04,\; -0.008,\; \dots$ 稳稳衰减到 $0$！而且对\textbf{任意 $h>0$} 都有 $\left|\frac{1-5h}{1+5h}\right|<1$，永不爆炸。
 \end{itemize}
 \end{example}
+
+
+\textbf{各法绝对稳定区域速查}：用标准模型方程 $y' = \lambda y$（$\operatorname{Re}(\lambda) < 0$）代入单步法，可得 $y_{n+1} = R(z)y_n$（记 $z = h\lambda$），数值解不发散的充要条件是\textbf{绝对稳定条件} $|R(z)| < 1$：
+\begin{center}
+\small
+\begin{tabular}{lp{4.2cm}p{5.5cm}}
+\toprule
+方法 & 稳定函数 $R(z)$（$z=h\lambda$） & 实负轴稳定范围（$\lambda < 0$） \\
+\midrule
+显式 Euler（1 阶） & $1 + z$ & $-2 < h\lambda < 0$（$h < 2/|\lambda|$） \\
+改进 Euler（2 阶） & $1 + z + \frac{1}{2}z^2$ & $-2 < h\lambda < 0$（$h < 2/|\lambda|$） \\
+经典 RK4（4 阶） & $1 + z + \frac{z^2}{2!} + \frac{z^3}{3!} + \frac{z^4}{4!}$ & $-2.785 < h\lambda < 0$（$h < 2.785/|\lambda|$） \\
+隐式 Euler（1 阶） & $\dfrac{1}{1 - z}$ & 整个左半平面 $\operatorname{Re}(z)<0$（\textbf{A-稳定}，任意 $h>0$ 不爆） \\
+隐式梯形法（2 阶） & $\dfrac{1 + z/2}{1 - z/2}$ & 整个左半平面 $\operatorname{Re}(z)<0$（\textbf{A-稳定}，任意 $h>0$ 不爆） \\
+\bottomrule
+\end{tabular}
+\end{center}

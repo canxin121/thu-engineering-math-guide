@@ -35,6 +35,15 @@
 \[
 f[x_i,\dots,x_{i+k}] = \frac{f[x_{i+1},\dots,x_{i+k}] - f[x_i,\dots,x_{i+k-1}]}{x_{i+k} - x_i}.
 \]
+\textbf{差商的 2 条必考性质}：
+\begin{itemize}
+  \item \textbf{对称性}：节点顺序任意调换，差商值完全不变（所以差商表不要求节点从小到大排）。
+  \item \textbf{与导数的关系}：若 $f$ 在包含所有节点的区间上 $k$ 阶可导，则存在内部某点 $\xi$ 使
+  \[
+  f[x_0, x_1, \dots, x_k] = \frac{f^{(k)}(\xi)}{k!}.
+  \]
+  当所有节点重合于 $x_0$ 时直接退化为 $f[\underbrace{x_0,\dots,x_0}_{k+1\text{个}}] = \dfrac{f^{(k)}(x_0)}{k!}$（重节点 Hermite 差商表的依据）。
+\end{itemize}
 
 \begin{example}[乱序节点列差商表 + 4 点验算]
 过点 $(1,3), (\frac{3}{2},\frac{13}{4}), (0,3), (2,\frac{5}{3})$ 求三次插值多项式 $N_3(x)$。
@@ -85,7 +94,7 @@ N_3(x) = 3 + \frac{1}{2}(x-1) + \frac{1}{3}(x-1)\!\left(x-\frac{3}{2}\right) - 2
 \end{example}
 
 \subsection{自然三次样条：分段拼接光滑曲线}
-点太多时，用一个高次多项式会在边缘剧烈上下抖动。\textbf{三次样条}要求节点严格递增 $x_0 < x_1 < \dots < x_n$，每相邻两点间用一段\textbf{次数不超过 3} 的多项式连接，并在所有内节点处保证函数值、一阶导数、二阶导数都连续相等。
+等距节点过多时，单个高次插值多项式会在区间两端剧烈震荡（称为 \textbf{Runge 现象}）。解决办法有两条：(1) 改用 $[-1,1]$ 上的 \textbf{Chebyshev 节点} $x_k = \cos\!\left(\frac{2k+1}{2n+2}\pi\right)$（$k=0,\dots,n$），可使余项因子 $\max_{[-1,1]}\bigl|\prod_{k=0}^n(x-x_k)\bigr|$ 达到理论最小值 $\dfrac{1}{2^n}$；(2) 保持原节点，改用分段低次多项式。\textbf{三次样条}要求节点严格递增 $x_0 < x_1 < \dots < x_n$，每相邻两点间用一段\textbf{次数不超过 3} 的多项式连接，并在所有内节点处保证函数值、一阶导数、二阶导数都连续相等。
 
 \textbf{固定 3 步走}（记每个节点处的弯矩 $M_i = s''(x_i)$，\textbf{自然边界}即两端不弯：$M_0 = M_n = 0$）：
 \begin{enumerate}

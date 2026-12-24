@@ -108,3 +108,23 @@ n & \sum x_i & \sum x_i^2\\
   \item \textbf{关键一步（最容易忘！）}：还原 $c = e^B = e^{0.457367} \approx 1.5799$。最终曲线：$y \approx 1.5799\,e^{0.3912x}$。
 \end{enumerate}
 \end{example}
+
+
+\subsection{正交多项式速查：把病态法方程直接变成对角阵}
+用普通幂基 $\{1, x, x^2, \dots, x^n\}$ 做高次平方逼近时，法方程矩阵是严重病态的 Hilbert 矩阵（条件数随次数指数爆炸）。若改用满足正交条件 $(\varphi_i, \varphi_j) = \int_a^b w(x)\varphi_i(x)\varphi_j(x)\,\mathrm{d}x = 0$（$i\neq j$）的\textbf{正交多项式基}，法方程直接对角化，无需解方程组即可逐项写出系数：
+\[
+a_k = \frac{(f, \varphi_k)}{(\varphi_k, \varphi_k)},\qquad
+\text{最小均方误差平方} = (f, f) - \sum_{k=0}^{n} a_k^2(\varphi_k, \varphi_k).
+\]
+\textbf{全书最常考的 2 组标准正交多项式（区间 $[-1,1]$）}：
+\begin{center}
+\small
+\begin{tabular}{lp{2.4cm}p{5.0cm}p{3.4cm}}
+\toprule
+名称 & 权函数 $w(x)$ & 前 4 项与递推公式 & 正交模平方 $(\varphi_k,\varphi_k)$ \\
+\midrule
+Legendre $P_k(x)$ & $1$ & $P_0=1,\; P_1=x,\; P_2=\frac{1}{2}(3x^2-1),\; P_3=\frac{1}{2}(5x^3-3x)$；$(k+1)P_{k+1}=(2k+1)xP_k - kP_{k-1}$ & $\dfrac{2}{2k+1}$ \\
+Chebyshev $T_k(x)$ & $\dfrac{1}{\sqrt{1-x^2}}$ & $T_0=1,\; T_1=x,\; T_2=2x^2-1,\; T_3=4x^3-3x$；$T_{k+1}=2xT_k - T_{k-1}$ & $k=0$ 为 $\pi$；$k\ge 1$ 为 $\dfrac{\pi}{2}$ \\
+\bottomrule
+\end{tabular}
+\end{center}

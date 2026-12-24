@@ -186,6 +186,8 @@ I_n + 5I_{n-1} = \int_0^1 \frac{x^n + 5x^{n-1}}{x+5}\,\mathrm{d}x
   \textbf{好处}：若同一个矩阵 $A$ 要配很多个不同的右端向量 $b_1,b_2,\dots$，只需分解\textbf{一次} $A=LU$，后面每次换 $b$ 只需做前代和回代，不用重新消元。
 \end{itemize}
 
+\textbf{LU 分解存在唯一性定理}：$n\times n$ 方阵 $A$ 存在唯一 Doolittle 分解 $A=LU$（无需换行）的\textbf{充要条件}是前 $n-1$ 个顺序主子式全部非零（$\Delta_1, \Delta_2, \dots, \Delta_{n-1} \neq 0$）；若中途遇到某一步主元 $u_{kk}=0$，则必须换行（列主元 LU 分解 $PA=LU$）。
+
 \textbf{2. 手算口诀（完全不用背公式）}：把 $LU=A$ 写出来，按「\textbf{$U$ 第 1 行 $\to$ $L$ 第 1 列 $\to$ $U$ 第 2 行 $\to$ $L$ 第 2 列 $\dots$}」交替填数。每填一格，只用第 0 章的\textbf{矩阵乘法规则“$L$ 第 $i$ 行 $\times$ $U$ 第 $j$ 列 $= a_{ij}$”}，前面已经算出的数直接代入，每条等式里永远只剩 \textbf{1 个未知数}！
 
 \begin{example}[完整 4×4 LU 分解 + 解方程 $Ax=b$（含正负数与 0，每格写出矩阵乘法过程）]
@@ -425,6 +427,12 @@ y_1 = \mathbf{6},\\
     \item \textbf{良态（健康）}：$\operatorname{cond}(A)$ 接近 $1$（例如单位阵 $\operatorname{cond}(I)=1$），输入错 $1\%$，解最多也只错 $1\%$。
     \item \textbf{病态（脆弱）}：$\operatorname{cond}(A)$ 很大（如上千、上万），输入只错 $0.1\%$，解就可能错到 $100\%$ 以上。
   \end{itemize}
+  \item \textbf{范数与条件数的 3 条常用定理}：
+  \begin{enumerate}
+    \item \textbf{谱半径下界}：对任意算子范数（$1, 2, \infty$），恒有 $\rho(A) \le \|A\|$（第 3 章用 $\|B\|<1$ 速判迭代收敛的依据）。
+    \item \textbf{正交阵保 $2$-范数}：若 $Q^\T Q = I$，则 $\|Qx\|_2 = \|x\|_2$、$\|Q\|_2 = 1$、$\operatorname{cond}_2(Q) = 1$（第 4 章用 Householder / Givens 正交变换不会放大误差）。
+    \item \textbf{对称阵捷径}：若 $A^\T = A$，则 $\|A\|_2 = \rho(A) = \max_i|\lambda_i|$；若还可逆，则 $\operatorname{cond}_2(A) = \dfrac{\max_i|\lambda_i|}{\min_i|\lambda_i|}$。
+  \end{enumerate}
 \end{itemize}
 
 \begin{example}[含负号非对称矩阵：区分 1-范数与 $\infty$-范数 + 完整验算病态条件数]

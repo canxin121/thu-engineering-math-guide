@@ -97,8 +97,17 @@ $j$ & 份数 & $T(j,0)$ 梯形 & $T(j,1)$ ($\div 3$) & $T(j,2)$ ($\div 15$) & $T
 \end{center}
 \end{example}
 
-\subsection{Gauss 求积：2 种必考题型（从零构造 + 直接套用）}
-对求积公式 $\int_a^b w(x)f(x)\,\mathrm{d}x \approx \sum_{k=0}^n A_k f(x_k)$，如果连\textbf{节点位置 $x_k$ 和权重 $A_k$} 一起自由挑选，只用 $2$ 个点就能做到 \textbf{$3$ 次代数精度}（$n+1$ 个点最高 $2n+1$ 次）！
+\subsection{Gauss 求积：核心定理与 2 种必考题型}
+\textbf{为什么高阶等距 Newton-Cotes 公式不能直接用？} $n$ 阶闭型公式在 $n$ 为偶数时代数精度自动多赚 1 阶达到 $n+1$（如 Simpson $n=2$ 达 $3$ 阶），但 $n\ge 8$ 时会出现负权重导致舍入误差放大；因此高阶积分要么用复合低阶公式，要么改用下面的 \textbf{Gauss 求积}。
+
+对求积公式 $\int_a^b w(x)f(x)\,\mathrm{d}x \approx \sum_{k=0}^n A_k f(x_k)$（$w(x)\ge 0$），连\textbf{节点 $x_k$ 与权重 $A_k$} 一起选，有 2 条核心定理：
+\begin{enumerate}
+  \item \textbf{最高代数精度定理}：$n+1$ 点求积公式的代数精度最高为 $2n+1$，达到该精度的\textbf{充要条件}是节点 $x_0,\dots,x_n$ 恰好是区间 $[a,b]$ 上带权 $w(x)$ 的 $n+1$ 次正交多项式的全部零点（例如权 $w=1$、$[-1,1]$ 时就是 Legendre 多项式 $P_{n+1}(x)$ 的零点）。
+  \item \textbf{正权重稳定性与余项公式}：Gauss 求积的所有权重恒满足 $A_k > 0$（永不出现负权不稳定），余项为
+  \[
+  R_n(f) = \frac{f^{(2n+2)}(\xi)}{(2n+2)!}\int_a^b w(x)\prod_{k=0}^n (x - x_k)^2\,\mathrm{d}x \qquad (\xi \in (a,b)).
+  \]
+\end{enumerate}
 
 \begin{example}[{题型 1：从零构造带权 $1/\sqrt{x}$ 的 2 点 Gauss 公式（$[0,1]$）}]
 求 $A_0, A_1, x_0, x_1$ 使 $\int_0^1 \frac{f(x)}{\sqrt{x}}\,\mathrm{d}x \approx A_0 f(x_0) + A_1 f(x_1)$ 对 $1, x, x^2, x^3$ 全精确。
