@@ -422,16 +422,27 @@ f_\omega = \omega(D - \omega L)^{-1}b.
 \begin{itemize}
   \item \textbf{先看 1 维情况}：对一元二次函数 $f(x)=\frac{1}{2}ax^2 - bx$（$a>0$），求导令 $f'(x)=ax-b=0$，就得到唯一最小值点 $x=b/a$。
   \item \textbf{推广到 $n$ 维——梯度定义}：对 $n$ 元函数 $\varphi(x_1,\dots,x_n)$，把全部偏导数竖排成列向量，叫做\textbf{梯度}，记作 $\nabla\varphi(x)=\bigl(\frac{\partial\varphi}{\partial x_1},\dots,\frac{\partial\varphi}{\partial x_n}\bigr)^\T$。微积分结论：沿 $\nabla\varphi(x)$ 方向函数上升最快，沿负梯度 $-\nabla\varphi(x)$ 方向函数下降最快，在最小值点必有 $\nabla\varphi(x)=0$。
-  \item \textbf{构造 $n$ 元二次函数并亲手算梯度}：对对称正定阵 $A$，定义
+  \item \textbf{构造 $n$ 元二次函数（先看清各符号维度与为什么这样写）}：对 $n\times n$ 对称正定阵 $A$ 与 $n\times 1$ 列向量 $x, b$，定义
   \[
   \varphi(x) = \frac{1}{2}x^\T A x - b^\T x.
   \]
-  拿 $A=\begin{bmatrix}2&1\\1&2\end{bmatrix},\; b=\begin{bmatrix}3\\0\end{bmatrix}$ 展开验证：$\varphi(x_1,x_2) = x_1^2 + x_1x_2 + x_2^2 - 3x_1$，求偏导得
+  \textbf{维度核对}：$x^\T A x$ 的维度是 $(1\times n)(n\times n)(n\times 1)=1\times 1$，$b^\T x$ 的维度是 $(1\times n)(n\times 1)=1\times 1$，因此两项都是\textbf{单个实数（标量）}，$\varphi(x)$ 是输入列向量、输出实数的普通多元函数（只有实数才能比大小、求最小值）。\\
+  \textbf{为什么前面乘 $\frac{1}{2}$ 并减去 $b^\T x$？} 和一元函数 $\frac{1}{2}ax^2-bx$ 完全对应：是为了让求梯度后正好抵消系数 $2$、还原出 $Ax-b$。拿 $A=\begin{bmatrix}2&1\\1&2\end{bmatrix},\; b=\begin{bmatrix}3\\0\end{bmatrix}$ 展开验证：$\varphi(x_1,x_2) = x_1^2 + x_1x_2 + x_2^2 - 3x_1$，求偏导得
   \[
   \nabla\varphi(x) = \begin{bmatrix}\partial\varphi/\partial x_1 \\ \partial\varphi/\partial x_2\end{bmatrix} = \begin{bmatrix}2x_1+x_2-3\\ x_1+2x_2\end{bmatrix} = Ax - b.
   \]
-  一般地，因为 $A$ \textbf{对称}（$A^\T=A$），恒有 $\nabla\varphi(x) = Ax - b$；因为 $A$ \textbf{正定}（$\forall v\neq 0,\; v^\T A v > 0$），设 $Ax^*=b$，则对任意非零偏移 $v$ 都有 $\varphi(x^*+v) = \varphi(x^*) + \frac{1}{2}v^\T A v > \varphi(x^*)$，所以 $x^*$ 是 $\varphi(x)$ 的\textbf{唯一全局最小值点}。
-  \item \textbf{残差就是负梯度}：定义第 $k$ 步的\textbf{残差} $r^{(k)} = b - Ax^{(k)} = -\nabla\varphi(x^{(k)})$。它既是方程还差多少的度量，也是函数下降最快的方向；一旦 $r^{(k)}=0$，说明 $Ax^{(k)}=b$，已得精确解。
+  \item \textbf{为什么要求 $A$ 对称正定？（3 行展开证 $x^*$ 是唯一全局最小值）}：设 $x^*$ 满足 $Ax^*=b$，任取非零偏移向量 $v$，把 $x^*+v$ 直接代入 $\varphi$ 展开：
+  \begin{align*}
+  \varphi(x^*+v)
+  &= \frac{1}{2}(x^*+v)^\T A (x^*+v) - b^\T(x^*+v) \\
+  &= \frac{1}{2}\bigl[(x^*)^\T Ax^* + (x^*)^\T Av + v^\T Ax^* + v^\T Av\bigr] - b^\T x^* - b^\T v \\
+  &= \underbrace{\Bigl(\frac{1}{2}(x^*)^\T Ax^* - b^\T x^*\Bigr)}_{\varphi(x^*)} + \underbrace{v^\T(Ax^*-b)}_{=\,0} + \frac{1}{2}v^\T Av
+  = \varphi(x^*) + \frac{1}{2}v^\T Av.
+  \end{align*}
+  （第 3 行用到两点：实数的转置等于自身，故结合对称性 $A^\T=A$ 有 $(x^*)^\T Av = ((x^*)^\T Av)^\T = v^\T A^\T x^* = v^\T Ax^*$，合并后乘 $\frac{1}{2}$ 消掉 $2$；同理 $b^\T v = v^\T b$，再由 $Ax^*=b$ 得 $v^\T(Ax^*-b)=0$。）\\
+  因为 $A$ \textbf{正定}，只要 $v\neq 0$ 就有 $\frac{1}{2}v^\T Av > 0$，即 $\varphi(x^*+v) > \varphi(x^*)$，严格证明 $x^*$ 是 $\varphi(x)$ 的\textbf{唯一全局最小值点}。
+  \item \textbf{什么是残差？为什么必须引入残差？} 定义第 $k$ 步的\textbf{残差}为列向量 $r^{(k)} = b - Ax^{(k)}$（把当前近似解 $x^{(k)}$ 代回方程左边后，离右边目标 $b$ 还残留多少差距）。\\
+  引入它有两个直接原因：(1) 真误差 $e^{(k)}=x^*-x^{(k)}$ 因真解 $x^*$ 未知而算不出来，而残差 $r^{(k)}=b-Ax^{(k)}=Ae^{(k)}$ 随时可算，且 $r^{(k)}=0 \iff x^{(k)}=x^*$，可作为停机依据；(2) $r^{(k)} = b-Ax^{(k)} = -\nabla\varphi(x^{(k)})$ 正好等于\textbf{负梯度}（$\varphi$ 下降最快的方向），直接拿来做搜索方向，不必再另行求导。
 \end{itemize}
 
 \textbf{2. 沿给定方向 $p^{(k)}$ 走多远最好？（推导步长 $\alpha_k$ 与新残差公式）}\\
