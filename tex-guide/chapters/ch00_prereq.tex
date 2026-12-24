@@ -120,6 +120,22 @@ $\begin{bmatrix}a&b\\c&d\end{bmatrix}^{-1} = \dfrac{1}{ad-bc}\begin{bmatrix}d&-b
 \end{enumerate}
 \end{example}
 
+\subsection{逆矩阵、矩阵的秩与线性无关（唯一解判定）}
+\begin{itemize}
+  \item \textbf{逆矩阵 $A^{-1}$}：对 $n\times n$ 方阵 $A$，若存在 $A^{-1}$ 使 $AA^{-1} = A^{-1}A = I$，称 $A$ 可逆（充要条件：$\det(A)\neq 0$）。
+  \item \textbf{$2\times 2$ 逆矩阵秒算公式}（主对角互换、副对角变号、除以行列式）：
+  \[
+  \begin{bmatrix}a & b\\ c & d\end{bmatrix}^{-1} = \frac{1}{ad-bc}\begin{bmatrix}d & -b\\ -c & a\end{bmatrix}\qquad (ad-bc\neq 0).
+  \]
+  例如 $A=\begin{bmatrix}1&2\\3&4\end{bmatrix}$ 的行列式为 $-2$，直接写出 $A^{-1}=-\dfrac{1}{2}\begin{bmatrix}4&-2\\-3&1\end{bmatrix}=\begin{bmatrix}-2&1\\1.5&-0.5\end{bmatrix}$。
+  \item \textbf{3 条必用性质}：(1) 乘积求逆要倒序 $(AB)^{-1}=B^{-1}A^{-1}$；(2) 对角阵求逆直接把每个主对角元取倒数；(3) 上/下三角阵只要主对角全非零，必可逆（第 3 章 $(D-L)^{-1}$、$(D-\omega L)^{-1}$ 均由此保证存在）。
+  \item \textbf{线性无关与矩阵的秩 $\operatorname{rank}(A)$}：若 $c_1v_1+\dots+c_kv_k=0$ 只能推出 $c_1=\dots=c_k=0$（没有哪一列能由其余列线性拼出），称这组向量\textbf{线性无关}；矩阵经初等行变换化为行阶梯形后的非零行数称为\textbf{秩} $\operatorname{rank}(A)$。
+  \item \textbf{方阵等价链}（对 $n\times n$ 方阵 $A$，以下 4 条完全等价）：
+  \[
+  \operatorname{rank}(A)=n\text{（满秩）} \iff \det(A)\neq 0 \iff A\text{ 可逆} \iff Ax=b\text{ 对任意 }b\text{ 有唯一解}.
+  \]
+\end{itemize}
+
 \subsection{三角方程组：从上往下（前代）与从下往上（回代）}
 \textbf{一句话规则}：矩阵左下角或右上角全是 0 时，方程组像剥洋葱一样，一次只解 1 个未知数，直接代入下一行。
 
@@ -209,6 +225,17 @@ $\begin{bmatrix}a&b\\c&d\end{bmatrix}^{-1} = \dfrac{1}{ad-bc}\begin{bmatrix}d&-b
 \]
 （条件越严，可用的专用加速定理越多：对称正定可用 Cholesky、CG，且 GS / SOR（$0<\omega<2$）必收敛；再满足三对角，则有 $\rho(B_G)=\rho(B_J)^2$ 且可直接套 Young 公式算最优 $\omega_b$）。
 
+\subsection{相似变换、实对称矩阵与复数模长}
+\begin{itemize}
+  \item \textbf{相似变换}：若存在可逆阵 $P$ 使 $B = P^{-1}AP$，称 $A$ 与 $B$ \textbf{相似}。相似矩阵的\textbf{特征值、迹 $\operatorname{tr}$、行列式 $\det$} 完全相同（第 4 章 QR 迭代 $A_1=Q_0^\T A_0 Q_0$ 与 Givens/Householder 相似化简均基于此）。
+  \item \textbf{实对称矩阵（$A^\T = A$）}：所有特征值必为\textbf{实数}，且不同特征值对应的特征向量两两正交。
+  \item \textbf{复数与模长}：复数写作 $z = a + bi$（$i^2=-1$），实部 $\operatorname{Re}(z)=a$，虚部 $\operatorname{Im}(z)=b$，共轭 $\bar{z}=a-bi$，\textbf{模长}定义为
+  \[
+  |z| = \sqrt{a^2 + b^2}.
+  \]
+  例如复特征值 $\lambda = 1 \pm 2i$ 的模长为 $\sqrt{1^2+2^2}=\sqrt{5}$（第 3 章算复特征值谱半径直接用；第 4 章 Gershgorin 圆盘 $|z-a_{ii}|\le R_i$ 即复平面上以 $a_{ii}$ 为圆心、$R_i$ 为半径的闭圆）。此外，实矩阵的复特征值必以共轭对 $a\pm bi$ 成对出现。
+\end{itemize}
+
 \subsection{极简微积分速查（全书仅用的求导与定积分）}
 \textbf{1. 全书仅用的 5 个求导公式}（第 3、5、7 章求斜率与误差界用）：
 \[
@@ -244,3 +271,16 @@ $\begin{bmatrix}a&b\\c&d\end{bmatrix}^{-1} = \dfrac{1}{ad-bc}\begin{bmatrix}d&-b
   \]
 \end{enumerate}
 \end{example}
+
+
+\textbf{3. 全书反复套用的 4 条微积分工具}（第 3、5、7、8 章核心依据）：
+\begin{itemize}
+  \item \textbf{Lagrange 中值定理}：若 $f$ 在 $[a,b]$ 连续、$(a,b)$ 可导，则存在 $\xi\in(a,b)$ 使 $f(b)-f(a)=f'(\xi)(b-a)$（第 3 章不动点收敛判别与牛顿法停机误差界直接用）。
+  \item \textbf{Taylor 展开（带余项）}：若 $f$ 具有 $n+1$ 阶导数，则存在 $x_0$ 与 $x$ 之间的点 $\xi$ 使
+  \[
+  f(x) = f(x_0) + f'(x_0)(x-x_0) + \frac{f''(x_0)}{2!}(x-x_0)^2 + \dots + \frac{f^{(n)}(x_0)}{n!}(x-x_0)^n + \frac{f^{(n+1)}(\xi)}{(n+1)!}(x-x_0)^{n+1}
+  \]
+  （第 3 章收敛阶证明、第 7 章求积余项、第 8 章 ODE 截断误差的统一源头）。
+  \item \textbf{梯度与二次型求导}：多元函数 $\varphi(x)$ 的梯度记作 $\nabla\varphi(x) = \bigl(\frac{\partial\varphi}{\partial x_1},\dots,\frac{\partial\varphi}{\partial x_n}\bigr)^\T$；当 $A$ 为对称矩阵时，有 $\nabla\bigl(\frac{1}{2}x^\T Ax - b^\T x\bigr) = Ax - b$（第 3.4 节共轭梯度法直接用）。
+  \item \textbf{大 $O$ 记号 $O(h^p)$}：表示当步长 $h\to 0$ 时误差绝对值不超过 $Ch^p$（$h$ 减半时，误差约缩为原来的 $\frac{1}{2^p}$）。
+\end{itemize}
