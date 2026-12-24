@@ -422,7 +422,11 @@ y_1 = \mathbf{6},\\
     \frac{\|\Delta x\|}{\|x\|} \le \underbrace{(\|A\|\cdot\|A^{-1}\|)}_{\operatorname{cond}(A)}\cdot\frac{\|\Delta b\|}{\|b\|}.
     \]
   \end{enumerate}
-  \item \textbf{一句话读懂条件数 $\operatorname{cond}(A) = \|A\|\cdot\|A^{-1}\|$}：它就是\textbf{“输入相对误差 $\to$ 解的相对误差”的最大放大倍数}（且恒有 $\operatorname{cond}(A) = \|A\|\|A^{-1}\| \ge \|AA^{-1}\| = \|I\| = 1$）。
+  \item \textbf{条件数的定义与下标含义}：对可逆方阵 $A$，选用 $p$-范数（$p\in\{1,2,\infty\}$）定义\textbf{条件数}
+  \[
+  \operatorname{cond}_p(A) = \|A\|_p \cdot \|A^{-1}\|_p \ge 1
+  \]
+  （例如 $\operatorname{cond}_2(A)=\|A\|_2\|A^{-1}\|_2$、$\operatorname{cond}_\infty(A)=\|A\|_\infty\|A^{-1}\|_\infty$；不写下标时泛指任一算子范数）。它就是\textbf{“输入相对误差 $\to$ 解的相对误差”的最大放大倍数}（因 $\|A\|\|A^{-1}\|\ge\|AA^{-1}\|=\|I\|=1$，最小可能值为 $1$）。
   \begin{itemize}
     \item \textbf{良态（健康）}：$\operatorname{cond}(A)$ 接近 $1$（例如单位阵 $\operatorname{cond}(I)=1$），输入错 $1\%$，解最多也只错 $1\%$。
     \item \textbf{病态（脆弱）}：$\operatorname{cond}(A)$ 很大（如上千、上万），输入只错 $0.1\%$，解就可能错到 $100\%$ 以上。
@@ -430,7 +434,7 @@ y_1 = \mathbf{6},\\
   \item \textbf{范数与条件数的 3 条常用定理}：
   \begin{enumerate}
     \item \textbf{谱半径下界}：对任意算子范数（$1, 2, \infty$），恒有 $\rho(A) \le \|A\|$（第 3 章用 $\|B\|<1$ 速判迭代收敛的依据）。
-    \item \textbf{正交阵保 $2$-范数}：若 $Q^\T Q = I$，则 $\|Qx\|_2 = \|x\|_2$、$\|Q\|_2 = 1$、$\operatorname{cond}_2(Q) = 1$（第 4 章用 Householder / Givens 正交变换不会放大误差）。
+    \item \textbf{正交阵保 $2$-范数}：若 $Q$ 是正交矩阵（$Q^\T Q = I$，即 $Q^{-1}=Q^\T$），则 $\|Qx\|_2 = \|x\|_2$，$\|Q\|_2 = \sqrt{\rho(Q^\T Q)} = 1$，同理 $\|Q^{-1}\|_2 = 1$，因此 $\operatorname{cond}_2(Q) = \|Q\|_2\|Q^{-1}\|_2 = 1$（达到条件数理论下限，第 4 章用 Householder / Givens 正交变换完全不放大误差）。
     \item \textbf{对称阵捷径}：若 $A^\T = A$，则 $\|A\|_2 = \rho(A) = \max_i|\lambda_i|$；若还可逆，则 $\operatorname{cond}_2(A) = \dfrac{\max_i|\lambda_i|}{\min_i|\lambda_i|}$。
   \end{enumerate}
 \end{itemize}

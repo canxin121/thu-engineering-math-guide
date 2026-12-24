@@ -145,8 +145,8 @@ $2$-范数 & $\sqrt{\sum_{i=1}^n x_i^2}$ & $\sqrt{\rho(A^\T A)}$ & $A^\T A$ 最�
 \end{tabular}
 \end{center}
 \begin{itemize}
-  \item \textbf{3 条必背性质}：$\rho(A)\le \|A\|$（任意算子范数）；正交阵 $Q$ 满足 $\|Qx\|_2=\|x\|_2,\; \|Q\|_2=1,\; \operatorname{cond}_2(Q)=1$；实对称阵 $A$ 满足 $\|A\|_2=\rho(A)$，可逆时 $\operatorname{cond}_2(A)=\dfrac{\max|\lambda_i|}{\min|\lambda_i|}$。
-  \item \textbf{条件数与扰动界}：$\operatorname{cond}(A) = \|A\|\cdot\|A^{-1}\| \ge 1$；右端扰动 $\Delta b$ 时 $\dfrac{\|\Delta x\|}{\|x\|} \le \operatorname{cond}(A)\dfrac{\|\Delta b\|}{\|b\|}$。
+  \item \textbf{条件数定义与扰动界}：选用 $p$-范数（$p\in\{1,2,\infty\}$）定义 $\operatorname{cond}_p(A) = \|A\|_p\cdot\|A^{-1}\|_p \ge 1$（下标 $p$ 表示所用范数）；右端扰动 $\Delta b$ 时 $\dfrac{\|\Delta x\|}{\|x\|} \le \operatorname{cond}(A)\dfrac{\|\Delta b\|}{\|b\|}$。
+  \item \textbf{3 条必背性质}：$\rho(A)\le \|A\|$（任意算子范数）；正交阵 $Q$（$Q^\T Q=I$）满足 $\|Qx\|_2=\|x\|_2,\; \|Q\|_2=\|Q^{-1}\|_2=1 \implies \operatorname{cond}_2(Q)=1$（最稳、不放大误差）；实对称阵 $A$ 满足 $\|A\|_2=\rho(A)$，可逆时 $\operatorname{cond}_2(A)=\dfrac{\max|\lambda_i|}{\min|\lambda_i|}$。
 \end{itemize}
 \end{fboxx}
 
@@ -235,7 +235,7 @@ Steffensen & $2$ 阶 & 否 & 分母趋 $0$ 时即已逼近真根 \\
 \begin{fboxx}[圆盘定位、正交变换与幂法家族]
 \begin{itemize}
   \item \textbf{Gershgorin 圆盘定理}：第 $i$ 行圆盘 $D_i: |z - a_{ii}| \le \sum_{j\neq i}|a_{ij}|$（列圆盘同理，行列并集取交集更紧）；所有特征值落在并集内；若 $k$ 个圆盘连通且与其他圆盘不交，该块内\textbf{恰有 $k$ 个特征值}；实矩阵的孤立圆盘必含 $1$ 个实特征值。
-  \item \textbf{Householder 反射（一次把整列下方消成 $0$）}：对非零向量 $x$，取 $\sigma = \pm\|x\|_2$（与 $x_1$ 同号防相消，或取 $-\operatorname{sign}(x_1)\|x\|_2$ 使 $Hx=\sigma e_1$），令 $v = x - \sigma e_1$，则
+  \item \textbf{Householder 反射（一次把整列下方消成 $0$）}：记单位坐标向量 $e_1=(1,0,\dots,0)^\T$。对非零向量 $x$，取 $\sigma = \pm\|x\|_2$（与 $x_1$ 异号防大数相消），令 $v = x - \sigma e_1$，则
   \[
   H = I - 2\frac{vv^\T}{v^\T v}\qquad (H^\T = H = H^{-1},\; Hx = \sigma e_1).
   \]
