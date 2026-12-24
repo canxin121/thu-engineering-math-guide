@@ -188,9 +188,13 @@ L = \begin{bmatrix}2 & 0 & 0\\ -1 & 2 & 0\\ 1 & 0 & 2\end{bmatrix}\qquad (\text{
 (2) 计算非对称矩阵 $M = \begin{bmatrix}2 & -3\\ 1 & -1.55\end{bmatrix}$ 的 $\|M\|_1$、$\|M\|_\infty$ 与 $\operatorname{cond}_\infty(M)$，判断其是否病态。
 \end{prob}
 \begin{sol}{题 1.4}
-(1) $a_2=a_3=-1,\; b=(4,4,4),\; c_1=c_2=-1$。分解：$u_1=4$；$l_2=-\frac{1}{4},\; u_2=4-\frac{1}{4}=\frac{15}{4}$；$l_3=-\frac{4}{15},\; u_3=4-\frac{4}{15}=\frac{56}{15}$。\\
-追（前代）：$y_1=2$，$y_2=4+\frac{1}{4}(2)=\frac{9}{2}$，$y_3=10+\frac{4}{15}(\frac{9}{2})=\frac{56}{5}$。\\
-赶（回代）：$x_3=\frac{56/5}{56/15}=\mathbf{3}$，$x_2=\frac{9/2+3}{15/4}=\mathbf{2}$，$x_1=\frac{2+2}{4}=\mathbf{1}$。\\
+(1) $a_2=a_3=-1,\; b=(4,4,4),\; c_1=c_2=-1$。分解：$u_1=4$；$4l_2=-1 \Rightarrow l_2=-\frac{1}{4}$，$(-\frac{1}{4})(-1)+u_2=4 \Rightarrow u_2=\frac{15}{4}$；$\frac{15}{4}l_3=-1 \Rightarrow l_3=-\frac{4}{15}$，$(-\frac{4}{15})(-1)+u_3=4 \Rightarrow u_3=\frac{56}{15}$，得
+\[
+L = \begin{bmatrix}1 & 0 & 0\\ -\frac{1}{4} & 1 & 0\\ 0 & -\frac{4}{15} & 1\end{bmatrix},\qquad
+U = \begin{bmatrix}4 & -1 & 0\\ 0 & \frac{15}{4} & -1\\ 0 & 0 & \frac{56}{15}\end{bmatrix}.
+\]
+追（前代 $Ly=f$）：$y_1=2$，$-\frac{1}{4}(2)+y_2=4 \Rightarrow y_2=\frac{9}{2}$，$-\frac{4}{15}(\frac{9}{2})+y_3=10 \Rightarrow y_3=\frac{56}{5}$。\\
+赶（回代 $Ux=y$）：$\frac{56}{15}x_3=\frac{56}{5} \Rightarrow x_3=\mathbf{3}$，$\frac{15}{4}x_2-3=\frac{9}{2} \Rightarrow x_2=\mathbf{2}$，$4x_1-2=2 \Rightarrow x_1=\mathbf{1}$，即 $\mathbf{x=(1, 2, 3)^\T}$。\\
 (2) 列和 $|2|+|1|=3,\; |-3|+|-1.55|=4.55 \implies \mathbf{\|M\|_1=4.55}$；行和 $|2|+|-3|=5,\; |1|+|-1.55|=2.55 \implies \mathbf{\|M\|_\infty=5}$。\\
 $\det(M)=2(-1.55)-(-3)(1)=-0.1$，故 $M^{-1}=-10\begin{bmatrix}-1.55&3\\-1&2\end{bmatrix}=\begin{bmatrix}15.5&-30\\10&-20\end{bmatrix}$，$\|M^{-1}\|_\infty = 45.5$，
 $\mathbf{\operatorname{cond}_\infty(M) = 5\times 45.5 = 227.5}$（偏病态，输入误差最高放大 227.5 倍）。
