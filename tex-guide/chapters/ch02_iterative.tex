@@ -216,56 +216,177 @@ x_3^{(k+1)} &= -2(-2x_2^{(k)} + 2x_3^{(k)}) - (2x_2^{(k)} - 3x_3^{(k)}) = 2x_2^{
 \end{example}
 
 \subsection{SOR（超松弛法）与最优参数 \texorpdfstring{$\omega_b$}{omega-b}}
-\textbf{1. 直接沿用 3.1 节的 GS：只多乘一个系数 $\omega$}\\
-在 3.1 节中，每算一行我们都先按 GS 公式得出一个临时新值，记作 $\tilde{x}_i^{(k+1)}$（即把当前已算出的新值和上一轮旧值直接代进 3.1 节 GS 公式）。\\
-SOR 只在上一轮 $x_i^{(k)}$ 的基础上，把“这一步 GS 的改变量 $\tilde{x}_i^{(k+1)} - x_i^{(k)}$”乘以一个常数 $\omega$ 再加上去，展开括号就是：
+
+\textbf{1. 先看具体问题：为什么 Gauss-Seidel（GS）还不够快？}\\
+考虑 $3\times 3$ 线性方程组 $Ax = b$（精确解为 $x^* = (3, 4, 3)^\T$）：
 \[
-x_i^{(k+1)} = x_i^{(k)} + \omega\bigl(\tilde{x}_i^{(k+1)} - x_i^{(k)}\bigr)
-= (1-\omega)x_i^{(k)} + \omega\,\tilde{x}_i^{(k+1)}.
+\begin{cases}
+2x_1 - x_2 = 2,\\
+-x_1 + 2x_2 - x_3 = 2,\\
+-x_2 + 2x_3 = 2
+\end{cases}
+\iff
+\begin{bmatrix}
+2 & -1 & 0 \\
+-1 & 2 & -1 \\
+0 & -1 & 2
+\end{bmatrix}
+\begin{bmatrix} x_1 \\ x_2 \\ x_3 \end{bmatrix}
+=
+\begin{bmatrix} 2 \\ 2 \\ 2 \end{bmatrix}.
 \]
+把每行的主对角未知数解到等号左边，按 GS 规则（算完一个分量立刻代入下一行）写出第 $k+1$ 轮的更新公式：
+\[
+x_1^{(k+1)} = \frac{2 + x_2^{(k)}}{2},\qquad
+x_2^{(k+1)} = \frac{2 + x_1^{(k+1)} + x_3^{(k)}}{2},\qquad
+x_3^{(k+1)} = \frac{2 + x_2^{(k+1)}}{2}.
+\]
+从初始值 $x^{(0)} = (0, 0, 0)^\T$ 开始算前两轮：
 \begin{itemize}
-  \item $\omega = 1$：公式直接变回 $x_i^{(k+1)} = \tilde{x}_i^{(k+1)}$，就是 3.1 节的普通 GS；
-  \item $0 < \omega < 1$：每步改变量缩小（用于稳住容易震荡的方程）；
-  \item $1 < \omega < 2$：每步改变量放大（即“超松弛”，用于比 GS 更进一步加速收敛）；
-  \item \textbf{收敛范围}：收敛\textbf{必须}满足 $0 < \omega < 2$；若 $A$ 对称正定，则只要 $0 < \omega < 2$ 就\textbf{一定收敛}。
+  \item \textbf{第 1 轮}：$x_1^{(1)} = (2+0)/2 = 1.0000$，
+  $x_2^{(1)} = (2+1.0000+0)/2 = 1.5000$，
+  $x_3^{(1)} = (2+1.5000)/2 = 1.7500$；
+  \item \textbf{第 2 轮}：$x_1^{(2)} = (2+1.5000)/2 = 1.7500$，
+  $x_2^{(2)} = (2+1.7500+1.7500)/2 = 2.7500$，
+  $x_3^{(2)} = (2+2.7500)/2 = 2.3750$。
 \end{itemize}
+可以看到：每个分量都在单调地向精确解 $(3,4,3)^\T$ 靠近，但步子偏小（$x_1: 0 \to 1 \to 1.75 \to 2.375$），每轮最大误差只缩小一半。
 
-\textbf{2. 沿用 $A = D - L - U$ 写出矩阵形式与最优 $\omega_b$ 公式}\\
-由 3.1 节，GS 临时值 $\tilde{x}^{(k+1)}$ 满足 $D\tilde{x}^{(k+1)} = Lx^{(k+1)} + Ux^{(k)} + b$。把 $x^{(k+1)}=(1-\omega)x^{(k)}+\omega\tilde{x}^{(k+1)}$ 两边左乘 $D$：
+\textbf{2. 怎么把这一步放大？推出 SOR 分量公式}\\
+把 GS 第 1 轮算 $x_1$ 的过程拆成三项看：
+\begin{itemize}
+  \item 旧值：$x_1^{(0)} = 0$；
+  \item GS 算出的目标值（记作临时值 $\tilde{x}_1^{(1)}$）：$\tilde{x}_1^{(1)} = 1$；
+  \item 这一步的\textbf{变化量}：$\tilde{x}_1^{(1)} - x_1^{(0)} = 1 - 0 = 1$。
+\end{itemize}
+既然方向对但步子小，就把这个变化量乘以一个系数 $\omega$（例如取 $\omega = 1.2$）再加回旧值：
 \[
-Dx^{(k+1)} = (1-\omega)Dx^{(k)} + \omega\bigl(Lx^{(k+1)} + Ux^{(k)} + b\bigr),
+x_1^{(1)} = x_1^{(0)} + 1.2\bigl(\tilde{x}_1^{(1)} - x_1^{(0)}\bigr) = 0 + 1.2 \times (1 - 0) = 1.2.
 \]
-把 $\omega L x^{(k+1)}$ 移到左边即得 SOR 的矩阵形式与迭代矩阵 $B_\omega$：
-\[
-(D - \omega L)x^{(k+1)} = \bigl[(1-\omega)D + \omega U\bigr]x^{(k)} + \omega b,\qquad
-B_\omega = (D-\omega L)^{-1}\bigl[(1-\omega)D + \omega U\bigr].
-\]
-当 $A$ 既\textbf{三对角}又\textbf{对称正定}时，使谱半径 $\rho(B_\omega)$ 最小的最优参数 $\omega_b$ 直接用 3.2 节的 $\rho(B_J)$ 算出：
-\[
-\omega_b = \frac{2}{1 + \sqrt{1 - \rho(B_J)^2}},\qquad \rho(B_{\omega_b}) = \omega_b - 1.
-\]
-
-\begin{example}[求最优 $\omega_b$ 并手算第 1、2 轮 SOR]
-沿用 3.1 节例题 $A=\begin{bmatrix}10&-1&0\\-1&10&-2\\0&-2&10\end{bmatrix}$，$b=(9,7,6)^\T$，初值 $x^{(0)}=(0,0,0)^\T$：
+推广到一般 $n$ 元方程组 $\sum_{j=1}^n a_{ij}x_j = b_i$（要求 $a_{ii} \neq 0$），第 $k+1$ 轮计算第 $i$ 个分量 $x_i^{(k+1)}$ 固定分 \textbf{2 步}：
 \begin{enumerate}
-  \item \textbf{验前提}：三对角、对称，且顺序主子式 $\Delta_1=10>0$，$\Delta_2=10\times 10-(-1)^2=99>0$，$\Delta_3=10(100-4)-(-1)(-10)=950>0$（正定），可套最优公式。
-  \item \textbf{算 $\rho(B_J)$}：$B_J=\begin{bmatrix}0&\frac{1}{10}&0\\\frac{1}{10}&0&\frac{1}{5}\\0&\frac{1}{5}&0\end{bmatrix}$，特征方程 $\lambda(\lambda^2-\frac{1}{25})-\frac{1}{100}\lambda=\lambda(\lambda^2-\frac{1}{20})=0 \implies \rho(B_J)=\frac{1}{\sqrt{20}}$。
-  \item \textbf{算最优 $\omega_b$}（分母有理化）：
+  \item \textbf{先按 GS 算出临时值 $\tilde{x}_i^{(k+1)}$}（前 $1\sim i-1$ 个分量用本轮新值，后 $i+1\sim n$ 个分量用上一轮旧值）：
   \[
-  \omega_b = \frac{2}{1+\sqrt{1-\frac{1}{20}}} = \frac{20}{10+\sqrt{95}} = \frac{20(10-\sqrt{95})}{100-95} = 40 - 4\sqrt{95} \approx 1.012823.
+  \tilde{x}_i^{(k+1)} = \frac{1}{a_{ii}}\left(b_i - \sum_{j=1}^{i-1} a_{ij}x_j^{(k+1)} - \sum_{j=i+1}^{n} a_{ij}x_j^{(k)}\right).
   \]
-  最优谱半径 $\rho(B_{\omega_b}) = \omega_b - 1 \approx 0.012823$（比 Jacobi 的 $0.2236$ 小 17 倍）。
-  \item \textbf{手算第 1、2 轮}（套 $x_i^{(k+1)}=(1-\omega)x_i^{(k)}+\omega\,\tilde{x}_i^{(k+1)}$，其中 $1-\omega \approx -0.012823$）：
+  \item \textbf{把变化量乘以松弛因子 $\omega$，得到最终值 $x_i^{(k+1)}$}：
+  \[
+  x_i^{(k+1)} = x_i^{(k)} + \omega\bigl(\tilde{x}_i^{(k+1)} - x_i^{(k)}\bigr)
+  = (1 - \omega)x_i^{(k)} + \omega\,\tilde{x}_i^{(k+1)}.
+  \]
+\end{enumerate}
+\begin{itemize}
+  \item $\omega = 1$：$x_i^{(k+1)} = \tilde{x}_i^{(k+1)}$，退化为普通 GS；
+  \item $1 < \omega < 2$：放大变化量（\textbf{超松弛}，用于加速单调慢收敛）；
+  \item $0 < \omega < 1$：缩小变化量（\textbf{低松弛}，用于抑制震荡）。
+\end{itemize}
+\textbf{易错点}：算下一个分量 $x_{i+1}^{(k+1)}$ 时，代入的 $x_i^{(k+1)}$ 必须是\textbf{第 2 步乘完 $\omega$ 之后的最终值}，不能代入第 1 步的临时值 $\tilde{x}_i^{(k+1)}$。
+
+\begin{example}[同一道题手算 SOR（$\omega = 1.2$）前两轮，并与 GS 对比]
+沿用上面的方程组 $A=\begin{bmatrix}2&-1&0\\-1&2&-1\\0&-1&2\end{bmatrix}$，$b=(2,2,2)^\T$，取 $x^{(0)}=(0,0,0)^\T$、$\omega=1.2$：
+\begin{itemize}
+  \item \textbf{第 1 轮（$k=0\to 1$）}：
+  \begin{enumerate}
+    \item $\tilde{x}_1^{(1)} = (2 + x_2^{(0)})/2 = (2+0)/2 = 1.0000 \implies x_1^{(1)} = 0 + 1.2(1.0000 - 0) = \mathbf{1.2000}$；
+    \item 代入 $x_1^{(1)}=1.2000$：$\tilde{x}_2^{(1)} = (2 + 1.2000 + 0)/2 = 1.6000 \implies x_2^{(1)} = 0 + 1.2(1.6000 - 0) = \mathbf{1.9200}$；
+    \item 代入 $x_2^{(1)}=1.9200$：$\tilde{x}_3^{(1)} = (2 + 1.9200)/2 = 1.9600 \implies x_3^{(1)} = 0 + 1.2(1.9600 - 0) = \mathbf{2.3520}$。
+  \end{enumerate}
+  \item \textbf{第 2 轮（$k=1\to 2$）}：
+  \begin{enumerate}
+    \item $\tilde{x}_1^{(2)} = (2 + x_2^{(1)})/2 = (2 + 1.9200)/2 = 1.9600 \implies x_1^{(2)} = 1.2000 + 1.2(1.9600 - 1.2000) = \mathbf{2.1120}$；
+    \item 代入 $x_1^{(2)}=2.1120$ 与 $x_3^{(1)}=2.3520$：$\tilde{x}_2^{(2)} = (2 + 2.1120 + 2.3520)/2 = 3.2320 \implies x_2^{(2)} = 1.9200 + 1.2(3.2320 - 1.9200) = \mathbf{3.4944}$；
+    \item 代入 $x_2^{(2)}=3.4944$：$\tilde{x}_3^{(2)} = (2 + 3.4944)/2 = 2.7472 \implies x_3^{(2)} = 2.3520 + 1.2(2.7472 - 2.3520) = \mathbf{2.8262}$。
+  \end{enumerate}
+\end{itemize}
+\textbf{前 4 轮最大分量误差 $\|x^{(k)} - x^*\|_\infty$ 对比}（精确解 $x^* = (3, 4, 3)^\T$）：
+\begin{center}
+\small
+\begin{tabular}{ccccc}
+\toprule
+轮数 $k$ & GS（$\omega=1$）结果 & GS 误差 & SOR（$\omega=1.2$）结果 & SOR 误差 \\
+\midrule
+1 & $(1.0000,\;1.5000,\;1.7500)^\T$ & $2.5000$ & $(1.2000,\;1.9200,\;2.3520)^\T$ & $2.0800$ \\
+2 & $(1.7500,\;2.7500,\;2.3750)^\T$ & $1.2500$ & $(2.1120,\;3.4944,\;2.8262)^\T$ & $0.8880$ \\
+3 & $(2.3750,\;3.3750,\;2.6875)^\T$ & $0.6250$ & $(2.8742,\;3.9214,\;2.9876)^\T$ & $0.1258$ \\
+4 & $(2.6875,\;3.6875,\;2.8438)^\T$ & $0.3125$ & $(2.9780,\;3.9951,\;2.9995)^\T$ & $0.0220$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+同样算 4 轮，SOR 的误差已降到 GS 的 $1/14$。
+\end{example}
+
+\textbf{3. 写成矩阵形式：一步步推出迭代矩阵 $B_\omega$}\\
+把系数矩阵 $A$ 拆成三块：$A = D - L - U$，其中 $D$ 是主对角阵，$-L$ 是严格下三角部分（即 $L$ 存主对角下方元素取反），$-U$ 是严格上三角部分（即 $U$ 存主对角上方元素取反）。对本节例题就是：
+\[
+D = \begin{bmatrix}2&0&0\\0&2&0\\0&0&2\end{bmatrix},\qquad
+L = \begin{bmatrix}0&0&0\\1&0&0\\0&1&0\end{bmatrix},\qquad
+U = \begin{bmatrix}0&1&0\\0&0&1\\0&0&0\end{bmatrix}.
+\]
+把第 2 步的分量公式两边同乘 $a_{ii}$：
+\[
+a_{ii}x_i^{(k+1)} = (1 - \omega)a_{ii}x_i^{(k)} + \omega\left(b_i - \sum_{j=1}^{i-1} a_{ij}x_j^{(k+1)} - \sum_{j=i+1}^{n} a_{ij}x_j^{(k)}\right).
+\]
+把 $i = 1, 2, \dots, n$ 这 $n$ 条式子合并成向量方程（$-\sum_{j<i} a_{ij}x_j^{(k+1)}$ 对应 $Lx^{(k+1)}$，$-\sum_{j>i} a_{ij}x_j^{(k)}$ 对应 $Ux^{(k)}$）：
+\[
+Dx^{(k+1)} = (1 - \omega)Dx^{(k)} + \omega\bigl(b + Lx^{(k+1)} + Ux^{(k)}\bigr).
+\]
+把所有含 $x^{(k+1)}$ 的项移到左边，含 $x^{(k)}$ 的项留在右边：
+\[
+(D - \omega L)x^{(k+1)} = \bigl[(1 - \omega)D + \omega U\bigr]x^{(k)} + \omega b.
+\]
+两边左乘 $(D - \omega L)^{-1}$（$D - \omega L$ 是主对角全非零的下三角阵，必可逆），得 SOR 矩阵迭代格式：
+\[
+x^{(k+1)} = B_\omega x^{(k)} + f_\omega,\qquad
+B_\omega = (D - \omega L)^{-1}\bigl[(1 - \omega)D + \omega U\bigr],\qquad
+f_\omega = \omega(D - \omega L)^{-1}b.
+\]
+
+\textbf{4. $\omega$ 怎么选？收敛范围与最优松弛因子 $\omega_b$}\\
+对 $x^{(k+1)} = B_\omega x^{(k)} + f_\omega$，从任意初值收敛的充要条件是迭代矩阵谱半径 $\rho(B_\omega) = \max_i |\lambda_i(B_\omega)| < 1$（且 $\rho(B_\omega)$ 越小收敛越快）：
+\begin{enumerate}
+  \item \textbf{必要条件（所有矩阵必须满足）}：因为 $D-\omega L$ 是下三角阵，$(1-\omega)D+\omega U$ 是上三角阵，行列式均等于主对角元素之积，所以
+  \[
+  \det(B_\omega) = \frac{\det\bigl[(1-\omega)D + \omega U\bigr]}{\det(D - \omega L)}
+  = \frac{(1-\omega)^n\det(D)}{\det(D)} = (1-\omega)^n.
+  \]
+  又 $\det(B_\omega) = \prod_{i=1}^n \lambda_i$，要使每个特征值都满足 $|\lambda_i| < 1$，必须有 $|1-\omega| < 1$，即
+  \[
+  0 < \omega < 2.
+  \]
+  因此 $\omega \le 0$ 或 $\omega \ge 2$ 时 SOR 必然发散。
+  \item \textbf{充分条件（Ostrowski 定理）}：若 $A$ 是\textbf{对称正定}矩阵（$A^\T = A$ 且顺序主子式全大于 $0$），则只要 $0 < \omega < 2$，SOR \textbf{一定收敛}。
+  \item \textbf{最优松弛因子 $\omega_b$（Young 公式）}：当 $A$ 是\textbf{三对角对称正定}矩阵时，令 $\rho(B_\omega)$ 最小的 $\omega_b$ 固定分 2 步算出：
   \begin{itemize}
-    \item \textbf{第 1 轮}（$x^{(0)}=(0,0,0)^\T$，故 $(1-\omega)x_i^{(0)}=0$）：\\
-    $\tilde{x}_1^{(1)}=0.9 \implies x_1^{(1)} = 1.012823\times 0.9 = \mathbf{0.911540}$；\\
-    $\tilde{x}_2^{(1)}=0.7+0.1(0.911540)=0.791154 \implies x_2^{(1)} = 1.012823\times 0.791154 = \mathbf{0.801299}$；\\
-    $\tilde{x}_3^{(1)}=0.6+0.2(0.801299)=0.760260 \implies x_3^{(1)} = 1.012823\times 0.760260 = \mathbf{0.770008}$。
-    \item \textbf{第 2 轮}（以 $x_1^{(2)}$ 为例，$x_1^{(1)}\neq 0$）：\\
-    先按 3.1 节 GS 公式算 $\tilde{x}_1^{(2)} = 0.9 + 0.1(0.801299) = 0.980130$，再代入：\\
-    $x_1^{(2)} = (-0.012823)(0.911540) + 1.012823(0.980130) = \mathbf{0.981009}$；\\
-    同理得 $x_2^{(2)} = \mathbf{0.954036}$， $x_3^{(2)} = \mathbf{0.791074}$（仅 2 轮已极逼近真解 $(0.9958,0.9579,0.7916)^\T$）。
+    \item 第 1 步：写出 Jacobi 迭代矩阵 $B_J = D^{-1}(L+U)$，求出它的谱半径 $\rho(B_J)$；
+    \item 第 2 步：代入公式
+    \[
+    \omega_b = \frac{2}{1 + \sqrt{1 - \rho(B_J)^2}},\qquad
+    \rho(B_{\omega_b}) = \omega_b - 1.
+    \]
   \end{itemize}
+\end{enumerate}
+
+\begin{example}[实算本节例题的最优松弛因子 $\omega_b$]
+对上面的 $A=\begin{bmatrix}2&-1&0\\-1&2&-1\\0&-1&2\end{bmatrix}$：
+\begin{enumerate}
+  \item \textbf{验前提}：三对角、对称，且顺序主子式 $\Delta_1 = 2 > 0$，$\Delta_2 = 2\times 2 - (-1)^2 = 3 > 0$，$\Delta_3 = 2(4-1) - (-1)(-2) = 4 > 0$（正定），可套 Young 公式。
+  \item \textbf{求 $\rho(B_J)$}：写出 $B_J = D^{-1}(L+U) = \begin{bmatrix}0 & 1/2 & 0\\ 1/2 & 0 & 1/2\\ 0 & 1/2 & 0\end{bmatrix}$，算特征方程：
+  \[
+  \det(\lambda I - B_J) =
+  \begin{vmatrix}
+  \lambda & -1/2 & 0 \\
+  -1/2 & \lambda & -1/2 \\
+  0 & -1/2 & \lambda
+  \end{vmatrix}
+  = \lambda\left(\lambda^2 - \frac{1}{2}\right) = 0
+  \implies \lambda = 0,\; \pm\frac{\sqrt{2}}{2},
+  \]
+  故 $\rho(B_J) = \dfrac{\sqrt{2}}{2} \approx 0.7071$。
+  \item \textbf{代入求 $\omega_b$}：
+  \[
+  \omega_b = \frac{2}{1 + \sqrt{1 - 1/2}} = \frac{2}{1 + \sqrt{2}/2} = 4 - 2\sqrt{2} \approx \mathbf{1.1716},
+  \]
+  此时 $\rho(B_{\omega_b}) = \omega_b - 1 \approx \mathbf{0.1716}$，远小于普通 GS 的 $\rho(B_G) = \rho(B_J)^2 = 0.5$。这也是前面取 $\omega = 1.2$（接近 $1.1716$）时收敛大幅提速的原因。
 \end{enumerate}
 \end{example}
 
