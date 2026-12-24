@@ -145,9 +145,11 @@ $\begin{bmatrix}a&b\\c&d\end{bmatrix}^{-1} = \dfrac{1}{ad-bc}\begin{bmatrix}d&-b
 \subsection{特征值与谱半径（实根、复根、三角阵三种情形）}
 \textbf{是什么}：对 \textbf{$n\times n$ 方阵} $A$，若存在非零列向量 $v$ 和数 $\lambda$ 满足 $Av = \lambda v$（乘上 $A$ 后方向不变、只是整体缩放 $\lambda$ 倍），就把 $\lambda$ 叫\textbf{特征值}、$v$ 叫\textbf{特征向量}。例如 $\begin{bmatrix}4&1\\2&3\end{bmatrix}\begin{bmatrix}1\\1\end{bmatrix}=\begin{bmatrix}5\\5\end{bmatrix}=5\begin{bmatrix}1\\1\end{bmatrix}$，这里 $\lambda=5$ 是特征值，$v=(1,1)^\T$ 是特征向量。\\ \textbf{怎么算}：解 $\det(\lambda I - A) = 0$（主对角线写成 $\lambda - a_{ii}$，其余变号，求行列式为 0 的全部根）；\textbf{谱半径} $\rho(A) = \max_i |\lambda_i|$ 就是所有特征值里绝对值（复数取模长）最大的那个。
 
-\textbf{常用特征值性质（全书反复用到）}：
+\textbf{矩阵的迹（Trace）与常用特征值性质（全书反复用到）}：
 \begin{itemize}
-  \item \textbf{迹与行列式}：$\sum_{i=1}^n \lambda_i = \operatorname{tr}(A) = \sum_{i=1}^n a_{ii}$；$\prod_{i=1}^n \lambda_i = \det(A)$。
+  \item \textbf{迹的定义}：对 $n\times n$ 方阵 $A$，把\textbf{主对角线元素全部相加}得到的数称为 $A$ 的\textbf{迹}，记作 $\operatorname{tr}(A) = a_{11} + a_{22} + \dots + a_{nn} = \sum_{i=1}^n a_{ii}$。例如 $A=\begin{bmatrix}4&1&-2\\2&3&0\\5&-1&-1\end{bmatrix}$ 的迹为 $\operatorname{tr}(A) = 4 + 3 + (-1) = 6$。
+  \item \textbf{迹与行列式秒验特征值}：所有特征值相加等于迹（$\sum_{i=1}^n \lambda_i = \operatorname{tr}(A)$，重根与复根均计入），所有特征值相乘等于行列式（$\prod_{i=1}^n \lambda_i = \det(A)$）；若 $3\times 3$ 矩阵已算出两个特征值，用 $\operatorname{tr}(A)$ 减去即得第三个。
+  \item \textbf{迹的乘积交换与相似不变性}：只要 $AB, BA$ 均为方阵，就有 $\operatorname{tr}(AB) = \operatorname{tr}(BA)$（如第 4 章 QR 迭代 $A_0=Q_0R_0 \to A_1=R_0Q_0$ 每轮迹必不变，可随手验错）；对任意可逆阵 $P$，有 $\operatorname{tr}(P^{-1}AP) = \operatorname{tr}(A)$。
   \item \textbf{相似不变性}：若 $P$ 可逆，则 $P^{-1}AP$ 与 $A$ 具有完全相同的特征值（QR 迭代、Givens/Householder 相似变换均基于此）。
   \item \textbf{矩阵运算的特征值}：若 $A$ 的特征值为 $\lambda_i$，则 $A^k$ 的特征值为 $\lambda_i^k$，$A^{-1}$（$A$ 可逆时）为 $1/\lambda_i$，$A - pI$ 为 $\lambda_i - p$（平移反幂法直接用）。
 \end{itemize}
