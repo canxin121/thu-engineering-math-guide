@@ -367,9 +367,13 @@ f_\omega = \omega(D - \omega L)^{-1}b.
   \det(B_\omega) = \frac{\det\bigl[(1-\omega)D + \omega U\bigr]}{\det(D - \omega L)}
   = \frac{(1-\omega)^n\det(D)}{\det(D)} = (1-\omega)^n.
   \]
-  又 $\det(B_\omega) = \prod_{i=1}^n \lambda_i$，要使每个特征值都满足 $|\lambda_i| < 1$，必须有 $|1-\omega| < 1$，即
+  收敛要求每个特征值的模长都满足 $|\lambda_i| < 1$（$i=1,\dots,n$），把这 $n$ 个小于 $1$ 的非负数全部相乘，得
   \[
-  0 < \omega < 2.
+  |\det(B_\omega)| = \left|\prod_{i=1}^n \lambda_i\right| = |\lambda_1|\cdot|\lambda_2|\cdots|\lambda_n| < 1.
+  \]
+  把 $\det(B_\omega) = (1-\omega)^n$ 代入（因 $1-\omega$ 可为负数，取绝对值后幂次不变），得 $|(1-\omega)^n| = |1-\omega|^n < 1$，两边开 $n$ 次方即得
+  \[
+  |1 - \omega| < 1 \iff -1 < 1 - \omega < 1 \iff 0 < \omega < 2.
   \]
   因此 $\omega \le 0$ 或 $\omega \ge 2$ 时 SOR 必然发散。
   \item \textbf{充分条件（Ostrowski 定理）}：若 $A$ 是\textbf{对称正定}矩阵（$A^\T = A$ 且顺序主子式全大于 $0$），则只要 $0 < \omega < 2$，SOR \textbf{一定收敛}。
