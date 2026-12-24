@@ -1,7 +1,7 @@
 %!TEX program = xelatex
 \documentclass[10pt, a4paper, UTF8]{ctexart}
 
-\usepackage[margin=1.6cm, headheight=14pt]{geometry}
+\usepackage[margin=1.55cm, headheight=14pt]{geometry}
 \usepackage{amsmath, amssymb, mathtools}
 \usepackage{booktabs, array, multirow}
 \usepackage{enumitem}
@@ -35,7 +35,7 @@
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[L]{\small\color{SlateGray}\leftmark}
-\fancyhead[R]{\small\color{SlateGray}工程数学（数值方法）考前公式与考点背诵手册}
+\fancyhead[R]{\small\color{SlateGray}工程数学（数值方法）考场手算背诵手册}
 \fancyfoot[C]{\small\color{SlateGray}第 \thepage\ 页}
 \renewcommand{\headrulewidth}{0.4pt}
 
@@ -43,18 +43,18 @@
 \ctexset{
   section = {
     format = \large\bfseries\sffamily\color{NavyBlue},
-    beforeskip = 10pt,
-    afterskip = 4pt
+    beforeskip = 9pt,
+    afterskip = 3pt
   },
   subsection = {
     format = \normalsize\bfseries\sffamily\color{black!85},
-    beforeskip = 6pt,
+    beforeskip = 5pt,
     afterskip = 2pt
   }
 }
 
 % --- 紧凑盒 ---
-\newtcolorbox{fboxx}[1][核心公式]{
+\newtcolorbox{stepbox}[1][考场怎么下手算]{
   breakable,
   colback=SoftBlue, colframe=NavyBlue!75!black,
   boxrule=0.5pt, leftrule=2.5pt, arc=2pt,
@@ -62,7 +62,7 @@
   fonttitle=\bfseries\sffamily\small, title={#1}
 }
 
-\newtcolorbox{trap}[1][高频考点与易错点]{
+\newtcolorbox{trap}[1][考场必背结论与防错]{
   breakable,
   colback=SoftAmber, colframe=WarnRed!70!black,
   boxrule=0.5pt, leftrule=2.5pt, arc=2pt,
@@ -79,105 +79,105 @@
 
 % --- 封面头 ---
 \begin{center}
-  {\LARGE\bfseries\sffamily\color{NavyBlue} 工程数学（数值方法）考前公式与考点背诵手册}\\[4pt]
-  {\small\color{SlateGray} 全 9 章核心公式 $\cdot$ 定理前提 $\cdot$ 收敛阶与误差界 $\cdot$ 考场防错速查（与 62 页手算教程符号完全一致）}
+  {\LARGE\bfseries\sffamily\color{NavyBlue} 工程数学（数值方法）考场手算背诵手册}\\[4pt]
+  {\small\color{SlateGray} 删掉无用抽象求和 $\cdot$ 只留考场真会用的手算步骤、核心公式与防错自检（全 9 章）}
 \end{center}
 \vspace{2pt}
 \hrule height 0.8pt
 \vspace{4pt}
 
 % ============================================================
-\section{第 0 章：前置基础速背（线代与微积分）}
+\section{第 0 章：手算必备前置工具}
 
-\begin{fboxx}[线代 6 组必背公式]
+\begin{stepbox}[线代与微积分：手算高频速查]
 \begin{itemize}
-  \item \textbf{内积、长度与外积}（$u,v\in\R^n$ 为列向量）：内积 $u^\T v = \sum_{i=1}^n u_i v_i$（为 $0 \iff$ 正交）；长度 $\|u\|_2 = \sqrt{u^\T u}$；外积 $uv^\T$ 是 $n\times n$ 矩阵（第 $(i,j)$ 项为 $u_i v_j$）。
-  \item \textbf{转置与逆矩阵}：$(AB)^\T = B^\T A^\T$；$(AB)^{-1} = B^{-1}A^{-1}$；$2\times 2$ 逆矩阵 $\begin{bmatrix}a&b\\c&d\end{bmatrix}^{-1} = \dfrac{1}{ad-bc}\begin{bmatrix}d&-b\\-c&a\end{bmatrix}$；对角阵求逆即主对角元取倒数；主对角全非零的三角阵必可逆。
-  \item \textbf{行列式 5 条规则}：换两行变号；某行乘 $k$ 行列式乘 $k$（$\det(kA)=k^n\det(A)$）；行倍加消元不变；$\det(A^\T)=\det(A)$，$\det(AB)=\det(A)\det(B)$；三角阵行列式 $=$ 主对角元连乘。
-  \item \textbf{唯一解等价链（$n\times n$ 方阵 $A$）}：$\operatorname{rank}(A)=n$（满秩）$\iff \det(A)\neq 0 \iff A$ 可逆 $\iff Ax=b$ 对任意 $b$ 有唯一解。
-  \item \textbf{迹、特征值与谱半径}：$\operatorname{tr}(A)=\sum_{i=1}^n a_{ii}=\sum_{i=1}^n \lambda_i$；$\det(A)=\prod_{i=1}^n \lambda_i$；$\rho(A)=\max_i|\lambda_i|$；$\operatorname{tr}(AB)=\operatorname{tr}(BA)$；相似阵 $P^{-1}AP$ 的特征值、迹、行列式均不变；$A^k, A^{-1}, A-pI$ 的特征值分别为 $\lambda_i^k,\; 1/\lambda_i,\; \lambda_i-p$。
-  \item \textbf{正交阵、对称正定与复数}：正交阵 $Q^\T Q=I \implies Q^{-1}=Q^\T$；实对称阵 $A^\T=A$ 特征值全为实数；\textbf{对称正定（SPD）} $\iff A^\T=A$ 且顺序主子式 $\Delta_1,\dots,\Delta_n > 0$（等价于特征值全 $>0$）；包含关系：$\text{三对角对称正定}\subset\text{对称正定}\subset\text{正定}$；复数 $z=a+bi$ 模长 $|z|=\sqrt{a^2+b^2}$，实矩阵复特征值必共轭成对。
+  \item \textbf{内积、长度、外积}：$u^\T v = \sum u_i v_i$（$=0 \iff$ 正交）；$\|u\|_2 = \sqrt{u^\T u}$；外积 $uv^\T$ 第 $(i,j)$ 项为 $u_i v_j$。
+  \item \textbf{$2\times 2$ 逆矩阵口诀}（主对角互换、副对角变号、除行列式）：$\begin{bmatrix}a&b\\c&d\end{bmatrix}^{-1} = \dfrac{1}{ad-bc}\begin{bmatrix}d&-b\\-c&a\end{bmatrix}$。\\
+  乘积转置/求逆均\textbf{倒序}：$(AB)^\T = B^\T A^\T$，$(AB)^{-1} = B^{-1}A^{-1}$；三角阵主对角全非零必可逆。
+  \item \textbf{行列式与秩}：三角阵行列式 $=$ 主对角连乘；换两行变号，行倍加消元不变，某行乘 $k$ 行列式乘 $k$。\\
+  秩 $\operatorname{rank}(A) =$ 消元化阶梯形后的非零行数。方阵等价链：$\operatorname{rank}(A)=n \iff \det(A)\neq 0 \iff A$ 可逆 $\iff Ax=b$ 有唯一解。
+  \item \textbf{迹与特征值验错}：迹 $\operatorname{tr}(A) = a_{11}+\dots+a_{nn} = \lambda_1+\dots+\lambda_n$；$\det(A)=\lambda_1\cdots\lambda_n$；谱半径 $\rho(A)=\max_i|\lambda_i|$。\\
+  复数 $z=a+bi$ 模长 $|z|=\sqrt{a^2+b^2}$（实矩阵复特征值成共轭对）。相似变换 $P^{-1}AP$ 与倒序乘积 $AB\leftrightarrow BA$ 均不改迹与特征值。
+  \item \textbf{对称正定（SPD）判定}：先看对称（$A^\T=A$），再算左上角顺序主子式 $\Delta_1,\dots,\Delta_n$ 全 $>0$。包含关系：$\text{三对角对称正定}\subset\text{对称正定}\subset\text{正定}$。
+  \item \textbf{微积分 4 项工具}：求导 $(x^k)'=kx^{k-1},\; (e^{ax})'=ae^{ax},\; (\ln x)'=1/x,\; (\sin x)'=\cos x,\; (\cos x)'=-\sin x$；积分 $\int x^k\,\mathrm{d}x=\frac{x^{k+1}}{k+1},\; \int e^{ax}\,\mathrm{d}x=\frac{1}{a}e^{ax},\; \int u\,\mathrm{d}v=uv-\int v\,\mathrm{d}u$；中值定理 $f(b)-f(a)=f'(\xi)(b-a)$；Taylor 展开余项 $\frac{f^{(n+1)}(\xi)}{(n+1)!}(x-x_0)^{n+1}$；对称阵二次型梯度 $\nabla(\frac{1}{2}x^\T Ax-b^\T x)=Ax-b$。
 \end{itemize}
-\end{fboxx}
-
-\begin{fboxx}[微积分 4 条全书高频工具]
-\begin{itemize}
-  \item \textbf{Lagrange 中值定理}：$f(b)-f(a) = f'(\xi)(b-a)$（$\xi\in(a,b)$）。
-  \item \textbf{Taylor 展开（带余项）}：$f(x) = \sum_{k=0}^n \dfrac{f^{(k)}(x_0)}{k!}(x-x_0)^k + \dfrac{f^{(n+1)}(\xi)}{(n+1)!}(x-x_0)^{n+1}$。
-  \item \textbf{梯度与二次型求导}（$A^\T=A$）：$\nabla\!\left(\frac{1}{2}x^\T Ax - b^\T x\right) = Ax - b$。
-  \item \textbf{大 $O$ 记号}：误差为 $O(h^p)$ 表示步长 $h$ 减半时误差约缩为原来的 $1/2^p$。
-\end{itemize}
-\end{fboxx}
+\end{stepbox}
 
 % ============================================================
-\section{第 1 章：误差基础与线性方程组直接法}
+\section{第 1 章：误差与线性方程组直接法}
 
-\begin{fboxx}[误差、有效数字与直接分解公式]
-\begin{itemize}
-  \item \textbf{绝对/相对误差与有效数字}：$e^* = x^* - x$，$e_r^* = \dfrac{x^*-x}{x}$；近似数 $x^* = \pm 0.a_1a_2\cdots a_n\times 10^m$（$a_1\neq 0$）具有 $n$ 位有效数字 $\iff |x^*-x| \le \dfrac{1}{2}\times 10^{m-n+1}$；此时相对误差限 $\varepsilon_r \le \dfrac{1}{2a_1}\times 10^{-(n-1)}$。
-  \item \textbf{列主元 Gauss 消去法}：第 $k$ 步在当前列主对角及下方选 $|a_{ik}^{(k)}|$ 最大的行换到第 $k$ 行，避免小主元放大舍入误差。
-  \item \textbf{Doolittle LU 分解（$A = LU$，$L$ 单位下三角，$U$ 上三角）}：存在唯一（不换行）的充要条件是 $\Delta_1,\dots,\Delta_{n-1}\neq 0$。按“$U$ 第 $r$ 行 $\to L$ 第 $r$ 列”交替算：
-  \[
-  u_{rj} = a_{rj} - \sum_{k=1}^{r-1} l_{rk}u_{kj}\;(j\ge r),\qquad
-  l_{ir} = \frac{1}{u_{rr}}\left(a_{ir} - \sum_{k=1}^{r-1} l_{ik}u_{kr}\right)\;(i > r).
-  \]
-  解 $Ax=b$ 分两步：前代 $Ly=b$，回代 $Ux=y$。
-  \item \textbf{Cholesky 平方根法（$A$ 对称正定，$A = LL^\T$）}：按列 $j=1,\dots,n$ 算：
-  \[
-  l_{jj} = \sqrt{a_{jj} - \sum_{k=1}^{j-1} l_{jk}^2},\qquad
-  l_{ij} = \frac{1}{l_{jj}}\left(a_{ij} - \sum_{k=1}^{j-1} l_{ik}l_{jk}\right)\;(i > j).
-  \]
-  \item \textbf{三对角追赶法（Thomas 法）}：主对角 $b_i$、下对角 $a_i$、上对角 $c_i$。令 $u_1=b_1$，对 $i=2,\dots,n$ 算 $l_i = a_i/u_{i-1}$、$u_i = b_i - l_i c_{i-1}$；前代（追）$y_1=f_1,\; y_i=f_i-l_i y_{i-1}$；回代（赶）$x_n=y_n/u_n,\; x_i=(y_i-c_i x_{i+1})/u_i$。严格对角占优（$|b_i|>|a_i|+|c_i|$）保证稳定且无需换行。
-\end{itemize}
-\end{fboxx}
+\begin{stepbox}[4 种直接法：考场怎么动手算]
+\begin{enumerate}
+  \item \textbf{有效数字与误差限}：写成 $\pm 0.a_1a_2\cdots a_n\times 10^m$（$a_1\neq 0$），有 $n$ 位有效数字 $\iff$ 绝对误差 $\le \dfrac{1}{2}\times 10^{m-n+1}$，相对误差 $\le \dfrac{1}{2a_1}\times 10^{-(n-1)}$。
+  \item \textbf{列主元 Gauss 消去法}：写增广矩阵 $[A\mid b]$ $\to$ 第 $k$ 步在当前列主对角及下方找绝对值最大元换到第 $k$ 行 $\to$ 向下消成上三角 $\to$ 从下往上回代。
+  \item \textbf{Doolittle LU 分解（$A=LU$，别背求和号！）}：
+  \begin{itemize}
+    \item 摆出 $L$（主对角全 $1$，右上全 $0$）和 $U$（左下全 $0$），按「\textbf{$U$ 第 1 行 $\to L$ 第 1 列 $\to U$ 第 2 行 $\to L$ 第 2 列 $\dots$}」交替填数；
+    \item 每填一格只用矩阵乘法「\textbf{$L$ 第 $i$ 行 $\times U$ 第 $j$ 列 $= a_{ij}$}」，永远只剩 1 个未知数；
+    \item 解方程分两步：先从上往下前代解 $Ly=b$，再从下往上回代解 $Ux=y$。（无需换行存在唯一的充要条件：$\Delta_1,\dots,\Delta_{n-1}\neq 0$。）
+  \end{itemize}
+  \item \textbf{Cholesky 平方根法（$A$ 对称正定，$A=LL^\T$）}：摆出下三角 $L$ 与 $L^\T$，按列从左往右填——每列先算主对角元（开根号），再算同列下方各格（除以该列对角元 $l_{jj}$）$\to$ 前代 $Ly=b$，回代 $L^\T x=y$。
+  \item \textbf{三对角追赶法}：读出下/主/上三条对角线 $a_i, b_i, c_i$：
+  \begin{itemize}
+    \item \textbf{分解}：$u_1=b_1$；对 $i=2,\dots,n$ 依次算 $l_i = \dfrac{a_i}{u_{i-1}}$，$u_i = b_i - l_i c_{i-1}$；
+    \item \textbf{追（前代）}：$y_1 = f_1$，$y_i = f_i - l_i y_{i-1}$（$i=2,\dots,n$）；
+    \item \textbf{赶（回代）}：$x_n = \dfrac{y_n}{u_n}$，$x_i = \dfrac{y_i - c_i x_{i+1}}{u_i}$（$i=n-1,\dots,1$）。（严格对角占优 $|b_i|>|a_i|+|c_i|$ 必稳定。）
+  \end{itemize}
+\end{enumerate}
+\end{stepbox}
 
-\begin{fboxx}[向量范数、矩阵范数与条件数]
+\begin{stepbox}[范数与条件数手算速查]
 \begin{center}
 \small
-\begin{tabular}{lp{4.2cm}p{5.2cm}p{3.8cm}}
+\begin{tabular}{lp{3.6cm}p{4.8cm}p{4.2cm}}
 \toprule
-范数 & 向量范数 $\|x\|$ & 矩阵算子范数 $\|A\|$ & 记忆口诀 \\
+范数 & 向量 $\|x\|$ & 矩阵 $\|A\|$ & 一句话手算口诀 \\
 \midrule
-$1$-范数 & $\sum_{i=1}^n |x_i|$ & $\max_j \sum_{i=1}^n |a_{ij}|$ & 矩阵\textbf{列}绝对值和最大 \\
-$\infty$-范数 & $\max_i |x_i|$ & $\max_i \sum_{j=1}^n |a_{ij}|$ & 矩阵\textbf{行}绝对值和最大 \\
-$2$-范数 & $\sqrt{\sum_{i=1}^n x_i^2}$ & $\sqrt{\rho(A^\T A)}$ & $A^\T A$ 最大特征值开方 \\
+$1$-范数 & $\sum |x_i|$ & $\max_j \sum_i |a_{ij}|$ & 每\textbf{列}取绝对值相加，取最大 \\
+$\infty$-范数 & $\max_i |x_i|$ & $\max_i \sum_j |a_{ij}|$ & 每\textbf{行}取绝对值相加，取最大 \\
+$2$-范数 & $\sqrt{\sum x_i^2}$ & $\sqrt{\rho(A^\T A)}$ & 算 $A^\T A$ 最大特征值再开方 \\
 \bottomrule
 \end{tabular}
 \end{center}
 \begin{itemize}
-  \item \textbf{条件数定义与扰动界}：选用 $p$-范数（$p\in\{1,2,\infty\}$）定义 $\operatorname{cond}_p(A) = \|A\|_p\cdot\|A^{-1}\|_p \ge 1$（下标 $p$ 表示所用范数）；右端扰动 $\Delta b$ 时 $\dfrac{\|\Delta x\|}{\|x\|} \le \operatorname{cond}(A)\dfrac{\|\Delta b\|}{\|b\|}$。
-  \item \textbf{3 条必背性质}：$\rho(A)\le \|A\|$（任意算子范数）；正交阵 $Q$（$Q^\T Q=I$）满足 $\|Qx\|_2=\|x\|_2,\; \|Q\|_2=\|Q^{-1}\|_2=1 \implies \operatorname{cond}_2(Q)=1$（最稳、不放大误差）；实对称阵 $A$ 满足 $\|A\|_2=\rho(A)$，可逆时 $\operatorname{cond}_2(A)=\dfrac{\max|\lambda_i|}{\min|\lambda_i|}$。
+  \item \textbf{条件数定义}：选用 $p$-范数（$p\in\{1,2,\infty\}$）定义 $\operatorname{cond}_p(A) = \|A\|_p\cdot\|A^{-1}\|_p \ge 1$；右端误差放大界 $\dfrac{\|\Delta x\|}{\|x\|} \le \operatorname{cond}(A)\dfrac{\|\Delta b\|}{\|b\|}$。
+  \item \textbf{3 条秒算捷径}：$\rho(A)\le\|A\|$；正交阵 $Q$（$Q^\T Q=I$）有 $\|Q\|_2=\|Q^{-1}\|_2=1 \implies \operatorname{cond}_2(Q)=1$；实对称阵 $A$ 有 $\|A\|_2=\rho(A)$，可逆时 $\operatorname{cond}_2(A)=\dfrac{\max|\lambda_i|}{\min|\lambda_i|}$。
 \end{itemize}
-\end{fboxx}
+\end{stepbox}
 
 % ============================================================
 \section{第 2 章：线性方程组迭代法}
 
-\begin{fboxx}[分裂 $A = D - L - U$ 与三种基本迭代法]
-$D$ 为主对角阵，$-L$ 为严格下三角，$-U$ 为严格上三角（即 $L, U$ 存非对角元取反）。
-\begin{itemize}
-  \item \textbf{Jacobi}：$x_i^{(k+1)} = \dfrac{1}{a_{ii}}\!\left(b_i - \sum_{j\neq i} a_{ij}x_j^{(k)}\right)$；$B_J = D^{-1}(L+U)$，$f_J = D^{-1}b$。
-  \item \textbf{Gauss-Seidel（GS）}：$x_i^{(k+1)} = \dfrac{1}{a_{ii}}\!\left(b_i - \sum_{j<i} a_{ij}x_j^{(k+1)} - \sum_{j>i} a_{ij}x_j^{(k)}\right)$；$B_G = (D-L)^{-1}U$，$f_G = (D-L)^{-1}b$。
-  \item \textbf{SOR（超松弛法）}：
-  \[
-  x_i^{(k+1)} = (1-\omega)x_i^{(k)} + \frac{\omega}{a_{ii}}\!\left(b_i - \sum_{j<i} a_{ij}x_j^{(k+1)} - \sum_{j>i} a_{ij}x_j^{(k)}\right),\qquad
-  B_\omega = (D-\omega L)^{-1}\bigl[(1-\omega)D + \omega U\bigr].
-  \]
-  考场 1 秒防错验算：$(D-\omega L) - \bigl[(1-\omega)D+\omega U\bigr] = \omega A$。
-\end{itemize}
-\end{fboxx}
-
-\begin{fboxx}[收敛判别、SOR 最优参数与共轭梯度法（CG）]
-\begin{itemize}
-  \item \textbf{收敛充要条件}：$x^{(k+1)} = Bx^{(k)} + f$ 对任意初值收敛 $\iff \rho(B) < 1$（误差 $e^{(k)} = B^k e^{(0)}$，渐近收敛速度 $-\ln\rho(B)$）。
-  \item \textbf{3 条速判充分条件}：(1) $\|B\| < 1$（任意范数）；(2) $A$ \textbf{严格对角占优}（$|a_{ii}| > \sum_{j\neq i}|a_{ij}|$）$\implies$ Jacobi 与 GS 必收敛；(3) $A$ \textbf{对称正定} $\implies$ GS 与 SOR（$0<\omega<2$）必收敛（Ostrowski 定理）。
-  \item \textbf{SOR 必要条件与 Young 最优公式}：收敛\textbf{必须}满足 $0<\omega<2$（因 $|\det(B_\omega)|=|1-\omega|^n<1$，但不充分）；当 $A$ 为\textbf{三对角对称正定}阵时：
-  \[
-  \rho(B_G) = \rho(B_J)^2,\qquad
-  \omega_b = \frac{2}{1 + \sqrt{1 - \rho(B_J)^2}},\qquad
-  \rho(B_{\omega_b}) = \omega_b - 1.
-  \]
-  \item \textbf{共轭梯度法（CG，$A$ 对称正定，无舍入至多 $n$ 步精确解）}：取 $x^{(0)}$，$r^{(0)}=p^{(0)}=b-Ax^{(0)}$，每步 5 行：
+\begin{stepbox}[手算迭代、手算求 $B_J$ 与 $B_G$（绝不手求 $(D-L)^{-1}$！）]
+\begin{enumerate}
+  \item \textbf{手算 Jacobi 与 GS 迭代}：把方程组第 $i$ 行的主对角未知数 $x_i$ 留在左边、其余移到右边并除以 $a_{ii}$。\\
+  \textbf{Jacobi}：整轮全部代入上一轮旧值 $x^{(k)}$；\textbf{GS}：从 $i=1$ 算到 $n$，刚算出的 $x_i^{(k+1)}$ 立刻代入下一行。
+  \item \textbf{手算求 $B_J$（1 步）}：把常数项 $b$ 改成 $0$，每行解出 $x_i$，直接抄右边系数矩阵即得 $B_J$（主对角必全为 $0$）。
+  \item \textbf{手算求 $B_G$（3 步逐行代换法，考试核心！）}：
+  \begin{enumerate}
+    \item 令 $b=0$，写出 GS 每行式子（已算出的分量标 $x^{(k+1)}$，未算出的标 $x^{(k)}$）；
+    \item 把第 1 行 $x_1^{(k+1)}$ 代入第 2 行，化简后再把第 2 行 $x_2^{(k+1)}$ 代入第 3 行……直到每行右边\textbf{只剩 $x^{(k)}$}；
+    \item 按列抄系数即得 $B_G$。\textbf{2 秒自检}：$B_G$ 的第 1 列一定全为 $0$！
+  \end{enumerate}
+  \item \textbf{判断收敛还是发散（先用 3 条速判，不行再算 $\rho(B)$）}：
+  \begin{itemize}
+    \item 速判 1：算出 $\|B\|_1 < 1$ 或 $\|B\|_\infty < 1 \implies$ 必收敛；
+    \item 速判 2：$A$ \textbf{严格对角占优}（每行 $|a_{ii}| > \sum_{j\neq i}|a_{ij}|$）$\implies$ Jacobi 与 GS 必收敛；
+    \item 速判 3：$A$ \textbf{对称正定} $\implies$ GS 与 SOR（$0<\omega<2$）必收敛（Ostrowski 定理）；
+    \item 终极充要判据：解 $\det(\lambda I - B)=0$ 得全部特征值，$\rho(B) = \max_i|\lambda_i| < 1 \iff$ 收敛（$\rho(B)$ 越小越快）。
+  \end{itemize}
+  \item \textbf{SOR 手算与最优 $\omega_b$}：
+  \begin{itemize}
+    \item \textbf{手算迭代}：先写出具体分量式 $x_i^{(k+1)} = (1-\omega)x_i^{(k)} + \omega\cdot(\text{GS 右边式子})$，按 GS 顺序逐行代入。
+    \item \textbf{矩阵式与 1 秒验错}：$(D-\omega L)x^{(k+1)} = \bigl[(1-\omega)D+\omega U\bigr]x^{(k)} + \omega b$（验错：左边矩阵 $-$ 右边矩阵 $= \omega A$）。
+    \item \textbf{收敛范围}：$0 < \omega < 2$ 是\textbf{必要条件}（不满足必发散，满足也未必收敛；$A$ 对称正定时才保证收敛）。
+    \item \textbf{三对角对称正定阵求最优 $\omega_b$（2 步）}：先算 $\rho(B_J)$，再套公式：
+    \[
+    \omega_b = \frac{2}{1 + \sqrt{1 - \rho(B_J)^2}},\qquad \rho(B_{\omega_b}) = \omega_b - 1.
+    \]
+    （\textbf{注意}：$\rho(B_G)=\rho(B_J)^2$ 仅对三对角等特定矩阵成立，一般矩阵必须用上面 3 步法单独求 $B_G$。）
+  \end{itemize}
+  \item \textbf{共轭梯度法（CG，$A$ 对称正定，至多 $n$ 步精确解）}：取 $x^{(0)}$，算 $r^{(0)}=p^{(0)}=b-Ax^{(0)}$，每步依次算：
   \begin{align*}
   \alpha_k &= \frac{(r^{(k)})^\T r^{(k)}}{(p^{(k)})^\T Ap^{(k)}}, &
   x^{(k+1)} &= x^{(k)} + \alpha_k p^{(k)}, &
@@ -185,190 +185,152 @@ $D$ 为主对角阵，$-L$ 为严格下三角，$-U$ 为严格上三角（即 $L
   \beta_k &= \frac{(r^{(k+1)})^\T r^{(k+1)}}{(r^{(k)})^\T r^{(k)}}, &
   p^{(k+1)} &= r^{(k+1)} + \beta_k p^{(k)}.
   \end{align*}
-  防错自检：$(r^{(k+1)})^\T r^{(k)} = 0$ 且 $(p^{(k+1)})^\T A p^{(k)} = 0$。
-\end{itemize}
-\end{fboxx}
-
-\begin{trap}[第 2 章高频坑点]
-\begin{itemize}
-  \item $\rho(B_G) = \rho(B_J)^2$ \textbf{仅对三对角等特定结构矩阵成立}，一般矩阵必须单独求 $B_G=(D-L)^{-1}U$（逐行代换法：令 $b=0$、把 $x_i^{(k+1)}$ 依次往后代入、抄 $x^{(k)}$ 系数得 $B_G$，第 1 列恒为 $0$）。
-  \item $0<\omega<2$ 只是必要条件而非充分条件（乘积小于 $1$ 不保证每个 $|\lambda_i|<1$）。
-\end{itemize}
-\end{trap}
+  \textbf{2 秒自检}：每步必有 $(r^{(k+1)})^\T r^{(k)} = 0$ 与 $(p^{(k+1)})^\T A p^{(k)} = 0$；$r^{(k+1)}=0$ 立刻停机。
+\end{enumerate}
+\end{stepbox}
 
 % ============================================================
 \section{第 3 章：非线性方程求根}
 
-\begin{fboxx}[5 种核心求根公式与收敛阶判别]
-\begin{itemize}
-  \item \textbf{二分法}（$f(a)f(b)<0$）：误差 $|x_n - x^*| \le \dfrac{b-a}{2^n}$，达精度 $\varepsilon$ 至少需 $2^n \ge \dfrac{b-a}{\varepsilon}$。
-  \item \textbf{不动点迭代 $x_{k+1}=\varphi(x_k)$}：若 $\varphi([a,b])\subseteq[a,b]$ 且 $|\varphi'(x)|\le q < 1$，则必收敛；误差界：
-  \[
-  |x_k - x^*| \le \frac{q^k}{1-q}|x_1 - x_0|\quad\text{（先验）},\qquad
-  |x_k - x^*| \le \frac{q}{1-q}|x_k - x_{k-1}|\quad\text{（后验停机）}.
-  \]
-  \item \textbf{Steffensen 加速}：算 $y_k=\varphi(x_k),\; z_k=\varphi(y_k)$，更新 $x_{k+1} = x_k - \dfrac{(y_k - x_k)^2}{z_k - 2y_k + x_k}$（免求导达 $2$ 阶）。
-  \item \textbf{牛顿法与重根修正}：标准式 $x_{k+1} = x_k - \dfrac{f(x_k)}{f'(x_k)}$；已知 $m$ 重根用 $x_{k+1} = x_k - m\dfrac{f(x_k)}{f'(x_k)}$；未知重数对 $\mu(x)=\dfrac{f(x)}{f'(x)}$ 用标准牛顿法。停机检查：$|f'(x)|\ge m > 0 \implies |x_k-x^*|\le |f(x_k)|/m$。
-  \item \textbf{弦截法}：$x_{k+1} = x_k - f(x_k)\dfrac{x_k - x_{k-1}}{f(x_k) - f(x_{k-1})}$（收敛阶 $\dfrac{1+\sqrt{5}}{2}\approx 1.618$）。
-  \item \textbf{收敛阶判别定理}：若 $\lim_{k\to\infty}\dfrac{|e_{k+1}|}{|e_k|^p}=C>0$ 称 $p$ 阶收敛。对不动点迭代，若 $\varphi'(x^*)=\dots=\varphi^{(p-1)}(x^*)=0$ 且 $\varphi^{(p)}(x^*)\neq 0$，则必为\textbf{$p$ 阶收敛}，且 $C = \dfrac{|\varphi^{(p)}(x^*)|}{p!}$。
-\end{itemize}
-\end{fboxx}
-
-\begin{center}
-\small
-\begin{tabular}{lp{3.4cm}p{3.0cm}p{4.8cm}}
-\toprule
-方法 & 收敛阶 $p$ & 每步求导 & 考场注意 \\
-\midrule
-二分法 & $1$ 阶（因子 $1/2$） & 否 & 必收敛，常先用来缩区间找初值 \\
-不动点迭代 & 通常 $1$ 阶 & 否 & 需 $|\varphi'(x)|\le q < 1$；三角函数用弧度制 \\
-Steffensen & $2$ 阶 & 否 & 分母趋 $0$ 时即已逼近真根 \\
-弦截法 & $1.618$ 阶（超线性） & 否 & 需 2 个初值 \\
-牛顿法 & 单根 $2$ 阶；重根 $1$ 阶 & 是（需 $f'$） & 初值不当会震荡或除 $0$；重根乘 $m$ 恢复 $2$ 阶 \\
-\bottomrule
-\end{tabular}
-\end{center}
+\begin{stepbox}[5 种求根法：手算步骤、停机界与收敛阶]
+\begin{enumerate}
+  \item \textbf{二分法}（$f(a)f(b)<0$）：取中点 $c=(a+b)/2$，哪边异号留哪边；达误差 $\varepsilon$ 至少二分 $n$ 次满足 $2^n \ge \dfrac{b-a}{\varepsilon}$。
+  \item \textbf{不动点迭代 $x_{k+1}=\varphi(x_k)$}：先验 $|\varphi'(x)|\le q < 1$ 且不出区间（\textbf{三角函数必用弧度制}）；手算停机用后验界 $\dfrac{q}{1-q}|x_k - x_{k-1}| < \varepsilon$。
+  \item \textbf{Steffensen 加速}：连算两步 $y_k=\varphi(x_k),\; z_k=\varphi(y_k)$，代入 $x_{k+1} = x_k - \dfrac{(y_k - x_k)^2}{z_k - 2y_k + x_k}$（免求导达 $2$ 阶）。
+  \item \textbf{牛顿法与重根修正}：单根用 $x_{k+1}=x_k - \dfrac{f(x_k)}{f'(x_k)}$（$2$ 阶）；若 $f(x^*)=f'(x^*)=\dots=f^{(m-1)}(x^*)=0,\; f^{(m)}(x^*)\neq 0$（$m$ 重根），改用 $x_{k+1}=x_k - m\dfrac{f(x_k)}{f'(x_k)}$（或对 $\mu=f/f'$ 用标准牛顿法）恢复 $2$ 阶。\\
+  \textbf{停机检查}：区间上 $|f'(x)|\ge m_0>0 \implies$ 只要 $|f(x_k)|/m_0 < \varepsilon$ 即可停机。
+  \item \textbf{弦截法（免求导）}：给两个初值 $x_0, x_1$，算 $x_{k+1} = x_k - f(x_k)\dfrac{x_k - x_{k-1}}{f(x_k) - f(x_{k-1})}$（超线性 $1.618$ 阶）。
+  \item \textbf{考场证明“几阶收敛”}：算不动点 $\varphi(x)$ 在真根 $x^*$ 处的各阶导数，若 $\varphi'(x^*)=\dots=\varphi^{(p-1)}(x^*)=0$ 且 $\varphi^{(p)}(x^*)\neq 0$，即为 \textbf{$p$ 阶收敛}，渐近误差常数 $C = \dfrac{|\varphi^{(p)}(x^*)|}{p!}$。
+\end{enumerate}
+\end{stepbox}
 
 % ============================================================
 \section{第 4 章：特征值计算与正交变换}
 
-\begin{fboxx}[圆盘定位、正交变换与幂法家族]
-\begin{itemize}
-  \item \textbf{Gershgorin 圆盘定理}：第 $i$ 行圆盘 $D_i: |z - a_{ii}| \le \sum_{j\neq i}|a_{ij}|$（列圆盘同理，行列并集取交集更紧）；所有特征值落在并集内；若 $k$ 个圆盘连通且与其他圆盘不交，该块内\textbf{恰有 $k$ 个特征值}；实矩阵的孤立圆盘必含 $1$ 个实特征值。
-  \item \textbf{Householder 反射（一次把整列下方消成 $0$）}：记单位坐标向量 $e_1=(1,0,\dots,0)^\T$。对非零向量 $x$，取 $\sigma = \pm\|x\|_2$（与 $x_1$ 异号防大数相消），令 $v = x - \sigma e_1$，则
+\begin{stepbox}[手算套路：圆盘定位、消零变换、QR 与幂法]
+\begin{enumerate}
+  \item \textbf{Gershgorin 圆盘}：第 $i$ 行以 $a_{ii}$ 为圆心、$R_i = \sum_{j\neq i}|a_{ij}|$ 为半径画圆（列圆盘同理，行列并集取交集更紧）。$k$ 个连通圆盘内恰有 $k$ 个特征值；实矩阵的孤立圆盘内必有 $1$ 个实特征值。
+  \item \textbf{Householder 反射（一刀把向量第 2 项起全消成 0）}：记 $e_1=(1,0,\dots,0)^\T$。对非零向量 $x$，取 $\sigma = \pm\|x\|_2$（与 $x_1$ 异号防相消），令 $v = x - \sigma e_1$，直接算：
   \[
-  H = I - 2\frac{vv^\T}{v^\T v}\qquad (H^\T = H = H^{-1},\; Hx = \sigma e_1).
+  H = I - 2\frac{vv^\T}{v^\T v}\qquad (\text{对称正交，满足 }Hx = \sigma e_1).
   \]
-  \item \textbf{Givens 平面旋转（一次只消 1 个元素）}：对 $(a,b)^\T$ 消去 $b$，取 $r=\sqrt{a^2+b^2},\; c=a/r,\; s=b/r$，旋转子块 $\begin{bmatrix}c&s\\-s&c\end{bmatrix}\begin{bmatrix}a\\b\end{bmatrix}=\begin{bmatrix}r\\0\end{bmatrix}$。做矩阵相似化简（如化上 Hessenberg 阵）必须\textbf{左右同乘} $G^\T A G$！
-  \item \textbf{Gram-Schmidt QR 分解（$A=QR$）}：$q_1 = a_1/\|a_1\|_2$；对 $j\ge 2$，算 $r_{ij}=q_i^\T a_j$（$i<j$），$\tilde{q}_j = a_j - \sum_{i<j} r_{ij}q_i$，$r_{jj}=\|\tilde{q}_j\|_2$，$q_j=\tilde{q}_j/r_{jj}$。
-  \item \textbf{QR 迭代}：反复做 $A_k = Q_k R_k \to A_{k+1} = R_k Q_k = Q_k^\T A_k Q_k$（每轮 $\operatorname{tr}(A_k)$ 必不变）；实特征值收敛到主对角，复特征值留 $2\times 2$ 实块。
-  \item \textbf{幂法与反幂法}：
+  \item \textbf{Givens 旋转（一次只消 1 个数）}：对 $(a,b)^\T$ 消去 $b$，算 $r=\sqrt{a^2+b^2},\; c=a/r,\; s=b/r$，在对应两行两列填 $\begin{bmatrix}c&s\\-s&c\end{bmatrix}$。\textbf{防错}：把矩阵化为上 Hessenberg 阵时，必须\textbf{左右同乘} $G^\T A G$ 才保特征值！
+  \item \textbf{Gram-Schmidt QR 分解（$A=QR$）}：第 1 列直接除长度得 $q_1$；后面每列 $a_j$ 先减去它在前面各列上的投影 $\sum_{i<j}(q_i^\T a_j)q_i$（系数即为 $r_{ij}$），再除以剩余长度（即为 $r_{jj}$）得 $q_j$。
+  \item \textbf{QR 迭代}：把 $A_0$ 做 QR 分解 $A_0=Q_0R_0$，再\textbf{倒过来乘} $A_1=R_0Q_0$ 反复进行（每轮检验 $\operatorname{tr}(A_k)$ 不变）。
+  \item \textbf{幂法家族手算步骤}：
   \begin{itemize}
-    \item \textbf{幂法（最大模特征值 $\lambda_1$）}：$y^{(k)} = Ax^{(k-1)}$，$m_k$ 取 $y^{(k)}$ 中\textbf{绝对值最大且保留正负号的分量}，$x^{(k)}=y^{(k)}/m_k$；收敛后 $m_k\to\lambda_1$（主特征值不唯一如 $\pm 1$ 时震荡失效）。
-    \item \textbf{反幂法（最小模特征值 $\lambda_n$）}：解 $Ay^{(k)}=x^{(k-1)}$（不求逆），归一化后 $1/m_k \to \lambda_n$。
-    \item \textbf{原点位移反幂法（离 $p$ 最近的特征值）}：解 $(A-pI)y^{(k)}=x^{(k-1)}$，收敛后 $\lambda \approx p + 1/m_k$。
-    \item \textbf{Rayleigh 商加速（对称阵 $A^\T=A$）}：$\mu_k = \dfrac{(x^{(k)})^\T A x^{(k)}}{(x^{(k)})^\T x^{(k)}}$，特征值精度平方级提升。
+    \item \textbf{标准幂法（最大模 $\lambda_1$）}：算 $y^{(k)}=Ax^{(k-1)}$，取 $y^{(k)}$ 中\textbf{绝对值最大且保留正负号的分量} $m_k$，令 $x^{(k)}=y^{(k)}/m_k$；收敛后 $m_k\to\lambda_1$（主特征值不唯一如 $\pm 1$ 会震荡失效）。
+    \item \textbf{反幂法（最小模 $\lambda_n$）}：不求逆，每步解方程组 $Ay^{(k)}=x^{(k-1)}$ 并归一化，收敛后 $1/m_k \to \lambda_n$。
+    \item \textbf{原点位移反幂法（离 $p$ 最近的特征值）}：每步解 $(A-pI)y^{(k)}=x^{(k-1)}$，收敛后 $\lambda \approx p + 1/m_k$。
+    \item \textbf{Rayleigh 商加速（对称阵 $A^\T=A$）}：$\mu_k = \dfrac{(x^{(k)})^\T A x^{(k)}}{(x^{(k)})^\T x^{(k)}}$，精度平方级提升。
   \end{itemize}
-\end{itemize}
-\end{fboxx}
+\end{enumerate}
+\end{stepbox}
 
 % ============================================================
 \section{第 5 章：插值法与三次样条}
 
-\begin{fboxx}[Lagrange、Newton、Hermite 与三次样条]
-\begin{itemize}
-  \item \textbf{Lagrange 插值（$n+1$ 个节点 $x_0,\dots,x_n$）}：
-  \[
-  L_n(x) = \sum_{k=0}^n y_k \ell_k(x),\qquad
-  \ell_k(x) = \prod_{j\neq k}\frac{x - x_j}{x_k - x_j},\qquad
-  R_n(x) = \frac{f^{(n+1)}(\xi)}{(n+1)!}\prod_{k=0}^n(x - x_k).
-  \]
-  若节点函数值舍入误差均 $\le \varepsilon$，舍入误差界为 $\varepsilon\sum_{k=0}^n |\ell_k(x)|$，\textbf{总误差界 $=$ 截断误差界 $+$ 舍入误差界}。
-  \item \textbf{差商与 Newton 插值}：$f[x_i,\dots,x_{i+k}] = \dfrac{f[x_{i+1},\dots,x_{i+k}] - f[x_i,\dots,x_{i+k-1}]}{x_{i+k}-x_i}$；沿差商表最上斜边写：
+\begin{stepbox}[4 类插值手算套路与误差界]
+\begin{enumerate}
+  \item \textbf{Lagrange 插值}：对每个点写基函数 $\ell_k(x)$（分子乘遍 $(x-x_j)$ 但\textbf{去掉 $j=k$}，分母把 $x$ 换成 $x_k$），再算 $\sum y_k \ell_k(x)$。\\
+  \textbf{总误差界} $= \underbrace{\dfrac{\max|f^{(n+1)}|}{(n+1)!}\prod_{k=0}^n|x-x_k|}_{\text{截断误差}} + \underbrace{\varepsilon\sum_{k=0}^n|\ell_k(x)|}_{\text{舍入误差}}$（单点表值误差 $\le\varepsilon$）。
+  \item \textbf{Newton 差商表（节点乱序照算）}：从左往右逐列算「右列相邻两数之差 $\div$ 首尾对应的 $x$ 之差」，最后沿\textbf{最上斜边}抄系数：
   \[
   N_n(x) = f[x_0] + f[x_0,x_1](x-x_0) + \dots + f[x_0,\dots,x_n](x-x_0)\cdots(x-x_{n-1}).
   \]
-  \textbf{2 条性质}：(1) 对称性（节点顺序可任意调换）；(2) 与导数关系 $f[x_0,\dots,x_k] = \dfrac{f^{(k)}(\xi)}{k!}$（重合节点退化为 $\dfrac{f^{(k)}(x_0)}{k!}$）。
-  \item \textbf{Hermite 插值}：总条件数 $N$（含函数值与导数值）决定最高次数 $\le N-1$，余项分母为 $N!$，二重节点因子为 $(x-x_k)^2$。两点 $[0,1]$ 标准三次 Hermite：$H_3(t) = y_0(1+2t)(1-t)^2 + y_1(3-2t)t^2 + y_0' t(1-t)^2 + y_1' t^2(t-1)$（一般区间 $[a,b]$ 令 $t=(x-a)/h$，导数乘 $h$）。
-  \item \textbf{Runge 现象与 Chebyshev 节点}：等距高次插值端点剧烈震荡；$[-1,1]$ 上选 $x_k = \cos\!\left(\frac{2k+1}{2n+2}\pi\right)$（$k=0,\dots,n$）使 $\max_{[-1,1]}\bigl|\prod_{k=0}^n(x-x_k)\bigr| = \dfrac{1}{2^n}$ 最小。
-  \item \textbf{三次样条（记弯矩 $M_i = s''(x_i)$，$h_i = x_{i+1}-x_i$，$\delta_i = (y_{i+1}-y_i)/h_i$）}：
-  内节点（$i=1,\dots,n-1$）满足对称三对角方程：
-  \[
-  \mu_i M_{i-1} + 2M_i + \lambda_i M_{i+1} = d_i,\quad
-  \mu_i = \frac{h_{i-1}}{h_{i-1}+h_i},\quad
-  \lambda_i = 1-\mu_i,\quad
-  d_i = \frac{6(\delta_i - \delta_{i-1})}{h_{i-1}+h_i}.
-  \]
-  \textbf{边界条件}：自然样条 $M_0 = M_n = 0$；固支样条（给定 $y_0', y_n'$）补两式 $2M_0+M_1 = \dfrac{6(\delta_0-y_0')}{h_0}$ 与 $M_{n-1}+2M_n = \dfrac{6(y_n'-\delta_{n-1})}{h_{n-1}}$。
-\end{itemize}
-\end{fboxx}
+  必背性质：节点任意换序差商不变；$f[x_0,\dots,x_k]=\dfrac{f^{(k)}(\xi)}{k!}$（节点全重合时退化为 $\dfrac{f^{(k)}(x_0)}{k!}$）。
+  \item \textbf{Hermite 插值（2 种考场题型）}：
+  \begin{itemize}
+    \item \textbf{重零点巧解}：如 $p(x_0)=p'(x_0)=0$，直接设 $p(x)=(x-x_0)^2(ax+b)$ 代入其余条件秒解；余项分母为 $(\text{总条件数})!$，二重节点处写 $(x-x_0)^2$。
+    \item \textbf{两点三次标准式（$[0,1]$）}：$H_3(t) = y_0(1+2t)(1-t)^2 + y_1(3-2t)t^2 + y_0't(1-t)^2 + y_1't^2(t-1)$（一般区间 $[a,b]$ 令 $t=(x-a)/h$，导数乘以步长 $h$ 再套）。
+  \end{itemize}
+  \item \textbf{Runge 现象与 Chebyshev 节点}：等距高次插值端点震荡；$[-1,1]$ 上选 $x_k=\cos\!\left(\frac{2k+1}{2n+2}\pi\right)$（$k=0,\dots,n$）使 $\max|\prod(x-x_k)|$ 最小为 $\dfrac{1}{2^n}$。
+  \item \textbf{三次样条（3 步手算）}：记弯矩 $M_i=s''(x_i)$，先算每段步长 $h_i=x_{i+1}-x_i$ 与割线斜率 $\delta_i=(y_{i+1}-y_i)/h_i$：
+  \begin{itemize}
+    \item \textbf{内节点方程（$i=1,\dots,n-1$）}：$\mu_i M_{i-1} + 2M_i + \lambda_i M_{i+1} = d_i$，其中 $\mu_i=\dfrac{h_{i-1}}{h_{i-1}+h_i}$，$\lambda_i=1-\mu_i$，$d_i=\dfrac{6(\delta_i-\delta_{i-1})}{h_{i-1}+h_i}$；
+    \item \textbf{边界条件}：自然边界 $M_0=M_n=0$；固支边界补 $2M_0+M_1=\dfrac{6(\delta_0-y_0')}{h_0}$ 与 $M_{n-1}+2M_n=\dfrac{6(y_n'-\delta_{n-1})}{h_{n-1}}$；
+    \item \textbf{解 $M_i$}：用第 1 章追赶法解出所有 $M_i$，再代入每段三次样条公式。
+  \end{itemize}
+\end{enumerate}
+\end{stepbox}
 
 % ============================================================
 \section{第 6 章：函数逼近与最小二乘法}
 
-\begin{fboxx}[法方程、非线性拉直与正交多项式]
-\begin{itemize}
-  \item \textbf{连续最佳平方逼近（$[a,b]$ 内积 $(u,v)=\int_a^b w(x)u(x)v(x)\,\mathrm{d}x$）}：用 $\sum_{k=0}^n a_k\varphi_k(x)$ 逼近 $f$，解对称法方程 $\sum_{j=0}^n (\varphi_i,\varphi_j)a_j = (f,\varphi_i)$；\textbf{均方误差快捷公式}：
+\begin{stepbox}[4 类拟合手算套路与正交多项式速查]
+\begin{enumerate}
+  \item \textbf{连续最佳平方逼近（直线 $a_0+a_1x$ 逼近 $f(x)$）}：算 5 个定积分 $(u,v)=\int_a^b u(x)v(x)\,\mathrm{d}x$，解 $2\times 2$ 对称法方程：
   \[
-  \|f - p^*\|_2^2 = (f, f) - \sum_{k=0}^n a_k(f, \varphi_k).
+  \begin{bmatrix}(1,1)&(1,x)\\(1,x)&(x,x)\end{bmatrix}\begin{bmatrix}a_0\\a_1\end{bmatrix}=\begin{bmatrix}(f,1)\\(f,x)\end{bmatrix}.
   \]
-  \item \textbf{离散最小二乘（$n$ 组散点 $(x_i,y_i)$）}：直线 $y=b+ax$ 解 $\begin{bmatrix}n&\sum x_i\\\sum x_i&\sum x_i^2\end{bmatrix}\begin{bmatrix}b\\a\end{bmatrix}=\begin{bmatrix}\sum y_i\\\sum x_iy_i\end{bmatrix}$；抛物线 $y=a_0+a_1x+a_2x^2$ 扩至 $3\times 3$（若 $x_i$ 关于 $0$ 对称，奇次和 $\sum x_i = \sum x_i^3 = 0$ 直接解耦）。
-  \item \textbf{非线性拉直（算完必须还原参数！）}：$y=ce^{ax} \to \ln y = \ln c + ax$（$c=e^B$）；$y=cx^a \to \ln y = \ln c + a\ln x$（$c=e^B$）；$y=\frac{1}{a+bx} \to \frac{1}{y}=a+bx$。
-  \item \textbf{正交多项式直接解耦（无需解方程组）}：当 $(\varphi_i,\varphi_j)=0$（$i\neq j$）时，
-  \[
-  a_k = \frac{(f,\varphi_k)}{(\varphi_k,\varphi_k)},\qquad
-  \|f - p^*\|_2^2 = (f,f) - \sum_{k=0}^n a_k^2(\varphi_k,\varphi_k).
-  \]
-\end{itemize}
+  \textbf{均方误差快捷公式（千万别展开平方再积分！）}：$\text{误差平方} = (f,f) - a_0(f,1) - a_1(f,x)$，最后开根号。
+  \item \textbf{离散最小二乘（$n$ 组散点）}：直线 $y=b+ax$ 算 4 个和解 $\begin{bmatrix}n&\sum x_i\\\sum x_i&\sum x_i^2\end{bmatrix}\begin{bmatrix}b\\a\end{bmatrix}=\begin{bmatrix}\sum y_i\\\sum x_iy_i\end{bmatrix}$；抛物线 $y=a_0+a_1x+a_2x^2$ 扩成 $3\times 3$（若 $x_i$ 关于 $0$ 对称，奇次和 $\sum x_i=\sum x_i^3=0$，秒解！）。
+  \item \textbf{非线性拉直（算完别忘还原！）}：$y=ce^{ax} \xrightarrow{\ln} \ln y = B + ax$（还原 $c=e^B$）；$y=cx^a \xrightarrow{\ln} \ln y = B + a\ln x$（还原 $c=e^B$）；$y=\frac{1}{a+bx} \to \frac{1}{y}=a+bx$。
+  \item \textbf{正交多项式直接写系数（不解方程组）}：当 $(\varphi_i,\varphi_j)=0$（$i\neq j$）时，直接算 $a_k = \dfrac{(f,\varphi_k)}{(\varphi_k,\varphi_k)}$，误差平方 $=(f,f)-\sum_{k=0}^n a_k^2(\varphi_k,\varphi_k)$。
+\end{enumerate}
 \begin{center}
 \small
 \begin{tabular}{lp{2.2cm}p{5.6cm}p{3.4cm}}
 \toprule
-正交多项式（$[-1,1]$） & 权函数 $w(x)$ & 前 4 项与递推式 & 正交模平方 $(\varphi_k,\varphi_k)$ \\
+正交多项式（$[-1,1]$） & 权函数 $w(x)$ & 前 4 项与递推式 & 模平方 $(\varphi_k,\varphi_k)$ \\
 \midrule
 Legendre $P_k(x)$ & $1$ & $P_0=1,\; P_1=x,\; P_2=\frac{1}{2}(3x^2-1),\; P_3=\frac{1}{2}(5x^3-3x)$；$(k+1)P_{k+1}=(2k+1)xP_k-kP_{k-1}$ & $\dfrac{2}{2k+1}$ \\
 Chebyshev $T_k(x)$ & $\dfrac{1}{\sqrt{1-x^2}}$ & $T_0=1,\; T_1=x,\; T_2=2x^2-1,\; T_3=4x^3-3x$；$T_{k+1}=2xT_k-T_{k-1}$ & $k=0$ 为 $\pi$；$k\ge 1$ 为 $\dfrac{\pi}{2}$ \\
 \bottomrule
 \end{tabular}
 \end{center}
-\end{fboxx}
+\end{stepbox}
 
 % ============================================================
 \section{第 7 章：数值积分与 Gauss 求积}
 
-\begin{fboxx}[代数精度、复合公式、Romberg 与 Gauss 求积]
-\begin{itemize}
-  \item \textbf{代数精度与余项常数}：对 $1,x,\dots,x^m$ 全精确、到 $x^{m+1}$ 首次不等 $\implies$ 代数精度为 $m$。求 $R(f)=k f^{(m+1)}(\xi)$ 时，直接代入 $f(x)=x^{m+1}$ 得 $k = \dfrac{R(x^{m+1})}{(m+1)!}$。
-  \item \textbf{Newton-Cotes 规律}：闭型 $n$ 为偶数时精度自动达 $n+1$（如 Simpson $n=2$ 达 $3$ 阶）；$n\ge 8$ 出现负权不稳定。
-  \item \textbf{复合梯形与复合 Simpson（$n$ 等分，$h=(b-a)/n$；Simpson 要求 $n$ 为偶数）}：
-  \begin{align*}
-  T_n &= \frac{h}{2}\left[f(a) + 2\sum_{k=1}^{n-1} f(x_k) + f(b)\right], &
-  |R_T| &\le \frac{b-a}{12}h^2 M_2\;\;(M_2=\max|f''|), \\
-  S_n &= \frac{h}{3}\left[f(a) + 4\sum_{k=1,3,\dots}^{n-1}f(x_k) + 2\sum_{k=2,4,\dots}^{n-2}f(x_k) + f(b)\right], &
-  |R_S| &\le \frac{b-a}{180}h^4 M_4\;\;(M_4=\max|f^{(4)}|).
-  \end{align*}
-  （注：若按 $m$ 个子区间、每段宽 $H=(b-a)/m$ 取中点写 Simpson，误差界分母为 $2880$，对应 $h=H/2$ 时与上式完全等价：$\frac{H^4}{2880}=\frac{(2h)^4}{2880}=\frac{h^4}{180}$。）
-  \item \textbf{Romberg 外推}：梯形加密 $T_{2n} = \frac{1}{2}T_n + \frac{h}{2}\sum_{k=1}^{n} f(x_{k-1/2})$；逐列外推消除高阶误差：
+\begin{stepbox}[考场 4 类积分题怎么下手]
+\begin{enumerate}
+  \item \textbf{求代数精度与余项常数 $k$}：依次代入 $f(x)=1, x, x^2, \dots$ 令“精确积分 $=$ 公式值”解出系数；继续往高次测，直到首次不等的 $x^{m+1}$，代数精度为 $m$；若余项 $R(f)=kf^{(m+1)}(\xi)$，直接代 $x^{m+1}$ 得 $k = \dfrac{R(x^{m+1})}{(m+1)!}$。
+  \item \textbf{复合梯形 vs 复合 Simpson（$n$ 等分，$h=(b-a)/n$；Simpson 必取偶数 $n$）}：
+  \begin{itemize}
+    \item \textbf{复合梯形}：端点权重 $1$、中间全 $2$，总和乘 $\dfrac{h}{2}$；误差界 $\le \dfrac{b-a}{12}h^2 M_2$（$M_2=\max|f''|$）。
+    \item \textbf{复合 Simpson}：权重按 $1,\; 4,\; 2,\; 4,\; \dots,\; 4,\; 1$ 交替，总和乘 $\dfrac{h}{3}$；误差界 $\le \dfrac{b-a}{180}h^4 M_4$（若按 $m$ 段宽 $H=2h$ 写则分母为 $2880$，完全等价）。
+  \end{itemize}
+  \item \textbf{Romberg 外推（逐列填表）}：步长减半加密 $T_{2n} = \dfrac{1}{2}T_n + \dfrac{h}{2}\sum_{k=1}^n f(x_{k-1/2})$；向右依次套权重外推：
   \[
   S_k = \frac{4}{3}T_{k+1} - \frac{1}{3}T_k,\qquad
   C_k = \frac{16}{15}S_{k+1} - \frac{1}{15}S_k,\qquad
   R_k = \frac{64}{63}C_{k+1} - \frac{1}{63}C_k.
   \]
-  \item \textbf{Gauss 求积两大定理}：
-  (1) $n+1$ 点最高精度 $2n+1$ $\iff$ 节点为带权 $w(x)$ 的 $n+1$ 次正交多项式的零点；
-  (2) 权重恒正（$A_k>0$，永不不稳定），余项 $R_n(f)=\dfrac{f^{(2n+2)}(\xi)}{(2n+2)!}\int_a^b w(x)\prod_{k=0}^n(x-x_k)^2\,\mathrm{d}x$。
-  \item \textbf{标准 Gauss-Legendre（$[-1,1]$）与区间换元}：
-  一般区间 $[a,b]$ 令 $x = \dfrac{a+b}{2} + \dfrac{b-a}{2}t$，$\mathrm{d}x = \dfrac{b-a}{2}\mathrm{d}t$（\textbf{切记乘 $\dfrac{b-a}{2}$}）：
+  \item \textbf{Gauss 求积（2 种必考题型 + 2 条定理）}：
   \begin{itemize}
-    \item \textbf{2 点（3 次精度）}：$t_{0,1}=\mp\dfrac{1}{\sqrt{3}}\approx\mp 0.577350$，权重 $A_0=A_1=1$；
-    \item \textbf{3 点（5 次精度）}：$t=0,\; \pm\sqrt{3/5}\approx\pm 0.774597$，权重 $\dfrac{8}{9},\; \dfrac{5}{9},\; \dfrac{5}{9}$。
+    \item \textbf{题型 1（从零构造 2 点带权 Gauss）}：算 4 个带权积分 $\mu_k=\int_a^b w(x)x^k\,\mathrm{d}x$（$k=0,1,2,3$）$\to$ 设 $\omega_2(x)=x^2+bx+c$，令 $\mu_2+b\mu_1+c\mu_0=0$ 与 $\mu_3+b\mu_2+c\mu_1=0$ 解出 $b,c$，求根得节点 $x_0,x_1 \to$ 代 $f=1,x$ 解出权重 $A_0,A_1$。
+    \item \textbf{题型 2（直接套标准 Gauss-Legendre）}：换元 $x=\dfrac{a+b}{2}+\dfrac{b-a}{2}t$，\textbf{切记乘 $\dfrac{b-a}{2}$}！\\
+    \textbf{2 点（3 次精度）}：$t=\mp\dfrac{1}{\sqrt{3}}\approx\mp 0.577350$，权重 $1,\; 1$；\\
+    \textbf{3 点（5 次精度）}：$t=0,\; \pm\sqrt{3/5}\approx\pm 0.774597$，权重 $\dfrac{8}{9},\; \dfrac{5}{9},\; \dfrac{5}{9}$。
+    \item \textbf{核心定理}：$n+1$ 点最高精度 $2n+1 \iff$ 节点为 $n+1$ 次正交多项式零点；权重恒正（$A_k>0$，永不不稳定；而闭型 Newton-Cotes 在 $n\ge 8$ 时现负权不稳定）；余项 $R_n(f)=\dfrac{f^{(2n+2)}(\xi)}{(2n+2)!}\int_a^b w(x)\prod_{k=0}^n(x-x_k)^2\,\mathrm{d}x$。
   \end{itemize}
-  \item \textbf{蒙特卡罗积分}：$\int_a^b f(x)\,\mathrm{d}x \approx \dfrac{b-a}{N}\sum_{i=1}^N f(x_i)$，误差 $O(1/\sqrt{N})$，与维数无关。
-\end{itemize}
-\end{fboxx}
+  \item \textbf{蒙特卡罗积分}：随机取 $N$ 个点取平均再乘区间宽 $\dfrac{b-a}{N}\sum_{i=1}^N f(x_i)$，误差 $O(1/\sqrt{N})$，与维数无关。
+\end{enumerate}
+\end{stepbox}
 
 % ============================================================
 \section{第 8 章：常微分方程数值解法}
 
-\begin{fboxx}[四种核心单步法公式（初值问题 $y'=f(x,y),\; y(x_0)=y_0$，步长 $h$）]
+\begin{stepbox}[4 种单步法手算推进 + 绝对稳定性速查]
+对初值问题 $y'=f(x,y),\; y(x_0)=y_0$（步长 $h$；$p$ 阶精度指 $h$ 减半误差缩为 $1/2^p$）：
 \begin{itemize}
   \item \textbf{显式 Euler（1 阶）}：$y_{n+1} = y_n + h f(x_n, y_n)$。
-  \item \textbf{改进 Euler（2 阶，预估-校正）}：$\tilde{y}_{n+1} = y_n + h f(x_n, y_n)$，$y_{n+1} = y_n + \dfrac{h}{2}\bigl[f(x_n,y_n) + f(x_{n+1},\tilde{y}_{n+1})\bigr]$。
-  \item \textbf{隐式梯形法（2 阶，A-稳定）}：$y_{n+1} = y_n + \dfrac{h}{2}\bigl[f(x_n,y_n) + f(x_{n+1},y_{n+1})\bigr]$。
-  \item \textbf{经典四阶 Runge-Kutta（RK4，4 阶）}：
+  \item \textbf{改进 Euler（2 阶，预估-校正）}：先预估 $\tilde{y}_{n+1} = y_n + hf(x_n,y_n)$，再校正 $y_{n+1} = y_n + \dfrac{h}{2}\bigl[f(x_n,y_n)+f(x_{n+1},\tilde{y}_{n+1})\bigr]$。
+  \item \textbf{隐式梯形法（2 阶，A-稳定）}：$y_{n+1} = y_n + \dfrac{h}{2}\bigl[f(x_n,y_n)+f(x_{n+1},y_{n+1})\bigr]$（线性方程直接移项解出 $y_{n+1}$）。
+  \item \textbf{经典四阶 RK4（4 阶）}：算 4 个斜率按 $1:2:2:1$ 加权：
   \[
-  \begin{aligned}
-  k_1 &= f(x_n, y_n), &
-  k_2 &= f\!\left(x_n+\frac{h}{2},\; y_n+\frac{h}{2}k_1\right), \\
-  k_3 &= f\!\left(x_n+\frac{h}{2},\; y_n+\frac{h}{2}k_2\right), &
-  k_4 &= f(x_n+h,\; y_n+h k_3),
-  \end{aligned}
-  \qquad y_{n+1} = y_n + \frac{h}{6}(k_1 + 2k_2 + 2k_3 + k_4).
+  k_1 = f(x_n, y_n),\quad
+  k_2 = f\!\left(x_n+\frac{h}{2},\,y_n+\frac{h}{2}k_1\right),\quad
+  k_3 = f\!\left(x_n+\frac{h}{2},\,y_n+\frac{h}{2}k_2\right),\quad
+  k_4 = f(x_n+h,\,y_n+h k_3),
+  \]
+  \[
+  y_{n+1} = y_n + \frac{h}{6}(k_1 + 2k_2 + 2k_3 + k_4).
   \]
 \end{itemize}
-\end{fboxx}
-
-\begin{fboxx}[绝对稳定性速查（模型方程 $y'=\lambda y,\; \operatorname{Re}(\lambda)<0,\; z=h\lambda$，稳定条件 $|R(z)|<1$）]
+\textbf{步长稳定性速查}：代入模型方程 $y'=\lambda y$（$\operatorname{Re}(\lambda)<0,\; z=h\lambda$）化为 $y_{n+1}=R(z)y_n$，要求 $|R(z)|<1$：
 \begin{center}
 \small
 \begin{tabular}{lp{4.2cm}p{5.8cm}}
@@ -383,6 +345,6 @@ Chebyshev $T_k(x)$ & $\dfrac{1}{\sqrt{1-x^2}}$ & $T_0=1,\; T_1=x,\; T_2=2x^2-1,\
 \bottomrule
 \end{tabular}
 \end{center}
-\end{fboxx}
+\end{stepbox}
 
 \end{document}
