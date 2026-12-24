@@ -416,151 +416,179 @@ f_\omega = \omega(D - \omega L)^{-1}b.
 \end{example}
 
 \subsection{共轭梯度法（CG）：对称正定阵 \texorpdfstring{$n$}{n} 步必出精确解}
-前面三种方法都要迭代很多轮才能逼近真解；当系数阵 $A$ 是 \textbf{$n\times n$ 对称正定方阵} 时，共轭梯度法（CG）在无舍入误差下至多 $n$ 步必出精确解。下面从零把「梯度」「步长 $\alpha_k$」「$A$-共轭」「系数 $\beta_k$」全部一步步推清楚。
+当系数阵 $A$ 是 \textbf{$n\times n$ 对称正定方阵} 时，共轭梯度法（CG）在无舍入误差下至多 $n$ 步必得精确解。本节完全自包含：先备齐所有前置数学工具，再按严格先后顺序，从零一步步推完整个算法，不跳过任何等号，也不用翻前面章节。
 
-\textbf{1. 什么是「梯度」？为什么解 $Ax=b$ 等价于求二次函数最小值？}
-\begin{itemize}
-  \item \textbf{先看 1 维情况}：对一元二次函数 $f(x)=\frac{1}{2}ax^2 - bx$（$a>0$），求导令 $f'(x)=ax-b=0$，就得到唯一最小值点 $x=b/a$。
-  \item \textbf{推广到 $n$ 维——梯度定义}：对 $n$ 元函数 $\varphi(x_1,\dots,x_n)$，把全部偏导数竖排成列向量，叫做\textbf{梯度}，记作 $\nabla\varphi(x)=\bigl(\frac{\partial\varphi}{\partial x_1},\dots,\frac{\partial\varphi}{\partial x_n}\bigr)^\T$。微积分结论：沿 $\nabla\varphi(x)$ 方向函数上升最快，沿负梯度 $-\nabla\varphi(x)$ 方向函数下降最快，在最小值点必有 $\nabla\varphi(x)=0$。
-  \item \textbf{构造 $n$ 元二次函数（先看清各符号维度与为什么这样写）}：对 $n\times n$ 对称正定阵 $A$ 与 $n\times 1$ 列向量 $x, b$，定义
+\textbf{第 0 步：先备齐 5 条前置工具（下面推导只用这 5 条）}
+\begin{enumerate}
+  \item \textbf{列向量点积、平方和与正交}：对两个 $n\times 1$ 列向量 $u=(u_1,\dots,u_n)^\T$、$v=(v_1,\dots,v_n)^\T$，它们的点积是 $1\times 1$ 的单个实数：
+  \[
+  u^\T v = \sum_{i=1}^n u_i v_i, \qquad \|u\|_2^2 = u^\T u = \sum_{i=1}^n u_i^2.
+  \]
+  当 $u^\T v = 0$ 时，称 $u$ 与 $v$ \textbf{正交}。
+  \item \textbf{转置的两条铁律}：矩阵乘积转置要反序，即 $(MN)^\T = N^\T M^\T$；\textbf{单个实数（$1\times 1$ 矩阵）的转置等于它自己}。因此：
+  \begin{itemize}
+    \item $b^\T v = (b^\T v)^\T = v^\T b$；
+    \item 当 $A$ 对称（$A^\T = A$）时，$(Au)^\T = u^\T A^\T = u^\T A$，且 $u^\T A v = (u^\T A v)^\T = v^\T A^\T u = v^\T A u$。
+  \end{itemize}
+  \item \textbf{对称正定矩阵}：$n\times n$ 方阵 $A$ 满足 $A^\T = A$，且对任意非零列向量 $v\neq 0$ 恒有 $v^\T A v > 0$。
+  \item \textbf{多元函数的梯度}：对输入 $n$ 维列向量 $x=(x_1,\dots,x_n)^\T$、输出单个实数的函数 $\varphi(x)$，把全部偏导数排成列向量，称为\textbf{梯度}：
+  \[
+  \nabla\varphi(x) = \begin{bmatrix}\partial\varphi/\partial x_1 \\ \vdots \\ \partial\varphi/\partial x_n\end{bmatrix}.
+  \]
+  在最小值点，所有偏导数必同时为 $0$，即 $\nabla\varphi(x)=0$。
+  \item \textbf{线性无关与基表示}：在 $n$ 维实向量空间 $\R^n$ 中，若 $n$ 个向量 $p^{(0)},\dots,p^{(n-1)}$ 线性无关（即 $k_0 p^{(0)}+\dots+k_{n-1}p^{(n-1)}=0$ 只能推出所有系数 $k_i=0$），则它们构成 $\R^n$ 的一组基，$\R^n$ 中任意向量都可以唯一写成它们的线性组合 $c_0 p^{(0)}+\dots+c_{n-1}p^{(n-1)}$。
+\end{enumerate}
+
+\textbf{第 1 步：把「解方程 $Ax=b$」转化成「求二次函数 $\varphi(x)$ 的唯一最小值」}
+\begin{enumerate}
+  \item \textbf{构造二次函数 $\varphi(x)$（维度与系数 $\frac{1}{2}$ 的由来）}：对 $n\times n$ 对称正定阵 $A$ 与 $n\times 1$ 列向量 $x, b$，定义
   \[
   \varphi(x) = \frac{1}{2}x^\T A x - b^\T x.
   \]
-  \textbf{维度核对}：$x^\T A x$ 的维度是 $(1\times n)(n\times n)(n\times 1)=1\times 1$，$b^\T x$ 的维度是 $(1\times n)(n\times 1)=1\times 1$，因此两项都是\textbf{单个实数（标量）}，$\varphi(x)$ 是输入列向量、输出实数的普通多元函数（只有实数才能比大小、求最小值）。\\
-  \textbf{为什么前面乘 $\frac{1}{2}$ 并减去 $b^\T x$？} 和一元函数 $\frac{1}{2}ax^2-bx$ 完全对应：是为了让求梯度后正好抵消系数 $2$、还原出 $Ax-b$。拿 $A=\begin{bmatrix}2&1\\1&2\end{bmatrix},\; b=\begin{bmatrix}3\\0\end{bmatrix}$ 展开验证：$\varphi(x_1,x_2) = x_1^2 + x_1x_2 + x_2^2 - 3x_1$，求偏导得
-  \[
-  \nabla\varphi(x) = \begin{bmatrix}\partial\varphi/\partial x_1 \\ \partial\varphi/\partial x_2\end{bmatrix} = \begin{bmatrix}2x_1+x_2-3\\ x_1+2x_2\end{bmatrix} = Ax - b.
-  \]
-  \item \textbf{为什么要求 $A$ 对称正定？（3 行展开证 $x^*$ 是唯一全局最小值）}：设 $x^*$ 满足 $Ax^*=b$，任取非零偏移向量 $v$，把 $x^*+v$ 直接代入 $\varphi$ 展开：
+  先核对维度：$x^\T A x$ 的维度是 $(1\times n)(n\times n)(n\times 1)=1\times 1$，$b^\T x$ 的维度是 $(1\times n)(n\times 1)=1\times 1$，因此两项都是\textbf{单个实数}，$\varphi(x)$ 输出单个实数（只有实数才能比大小、求最小值）。\\
+  为什么要乘 $\frac{1}{2}$ 并减 $b^\T x$？类比一元二次函数 $f(x)=\frac{1}{2}ax^2-bx$（求导得 $f'(x)=ax-b$），乘 $\frac{1}{2}$ 就是为了抵消二次项求导掉出来的 $2$，让梯度正好等于 $Ax-b$。拿 $A=\begin{bmatrix}2&1\\1&2\end{bmatrix},\; b=\begin{bmatrix}3\\0\end{bmatrix}$ 展开验证：
+  \begin{gather*}
+  \varphi(x_1,x_2) = \frac{1}{2}(2x_1^2+2x_1x_2+2x_2^2) - 3x_1 = x_1^2 + x_1x_2 + x_2^2 - 3x_1,\\
+  \nabla\varphi(x) = \begin{bmatrix}2x_1+x_2-3\\ x_1+2x_2\end{bmatrix} = Ax - b.
+  \end{gather*}
+  \item \textbf{严格证明方程真解 $x^*$ 就是 $\varphi(x)$ 的唯一全局最小值点}：设 $Ax^*=b$，任取非零偏移列向量 $v\neq 0$，把 $x^*+v$ 代入 $\varphi$ 按分配律完全展开：
   \begin{align*}
   \varphi(x^*+v)
   &= \frac{1}{2}(x^*+v)^\T A (x^*+v) - b^\T(x^*+v) \\
-  &= \frac{1}{2}\bigl[(x^*)^\T Ax^* + (x^*)^\T Av + v^\T Ax^* + v^\T Av\bigr] - b^\T x^* - b^\T v \\
-  &= \underbrace{\Bigl(\frac{1}{2}(x^*)^\T Ax^* - b^\T x^*\Bigr)}_{\varphi(x^*)} + \underbrace{v^\T(Ax^*-b)}_{=\,0} + \frac{1}{2}v^\T Av
-  = \varphi(x^*) + \frac{1}{2}v^\T Av.
+  &= \frac{1}{2}\bigl[(x^*)^\T Ax^* + (x^*)^\T Av + v^\T Ax^* + v^\T Av\bigr] - b^\T x^* - b^\T v.
   \end{align*}
-  （第 3 行用到两点：实数的转置等于自身，故结合对称性 $A^\T=A$ 有 $(x^*)^\T Av = ((x^*)^\T Av)^\T = v^\T A^\T x^* = v^\T Ax^*$，合并后乘 $\frac{1}{2}$ 消掉 $2$；同理 $b^\T v = v^\T b$，再由 $Ax^*=b$ 得 $v^\T(Ax^*-b)=0$。）\\
-  因为 $A$ \textbf{正定}，只要 $v\neq 0$ 就有 $\frac{1}{2}v^\T Av > 0$，即 $\varphi(x^*+v) > \varphi(x^*)$，严格证明 $x^*$ 是 $\varphi(x)$ 的\textbf{唯一全局最小值点}。
-  \item \textbf{什么是残差？为什么必须引入残差？} 定义第 $k$ 步的\textbf{残差}为列向量 $r^{(k)} = b - Ax^{(k)}$（把当前近似解 $x^{(k)}$ 代回方程左边后，离右边目标 $b$ 还残留多少差距）。\\
-  引入它有两个直接原因：(1) 真误差 $e^{(k)}=x^*-x^{(k)}$ 因真解 $x^*$ 未知而算不出来，而残差 $r^{(k)}=b-Ax^{(k)}=Ae^{(k)}$ 随时可算，且 $r^{(k)}=0 \iff x^{(k)}=x^*$，可作为停机依据；(2) $r^{(k)} = b-Ax^{(k)} = -\nabla\varphi(x^{(k)})$ 正好等于\textbf{负梯度}（$\varphi$ 下降最快的方向），直接拿来做搜索方向，不必再另行求导。
-\end{itemize}
+  利用第 0 步的对称转置规则 $(x^*)^\T Av = v^\T Ax^*$（中括号中间两项合并成 $2v^\T Ax^*$，乘 $\frac{1}{2}$ 消掉 $2$）以及 $b^\T v = v^\T b$，重新分组得：
+  \[
+  \varphi(x^*+v)
+  = \underbrace{\Bigl(\frac{1}{2}(x^*)^\T Ax^* - b^\T x^*\Bigr)}_{\varphi(x^*)}
+  + \underbrace{v^\T(Ax^*-b)}_{=\,0\text{（因 }Ax^*=b\text{）}}
+  + \frac{1}{2}v^\T Av
+  = \varphi(x^*) + \frac{1}{2}v^\T Av.
+  \]
+  因 $A$ 正定，只要 $v\neq 0$ 必有 $\frac{1}{2}v^\T Av > 0$，故 $\varphi(x^*+v) > \varphi(x^*)$。这证明了 $x^*$ 是 $\varphi(x)$ 的唯一全局最小值点，解 $Ax=b$ 与最小化 $\varphi(x)$ 完全等价。
+  \item \textbf{引入残差 $r^{(k)} = b - Ax^{(k)}$}：把当前近似解 $x^{(k)}$ 代回方程左边后，与右边目标 $b$ 的差向量记为\textbf{残差} $r^{(k)} = b - Ax^{(k)}$。\\
+  它有两个直接用途：(1) 真误差 $e^{(k)}=x^*-x^{(k)}$ 因真解 $x^*$ 未知而算不出来，但残差 $r^{(k)} = Ax^*-Ax^{(k)} = Ae^{(k)}$ 随时可算，且 $r^{(k)}=0 \iff x^{(k)}=x^*$，可作停机标准；(2) $r^{(k)} = b-Ax^{(k)} = -\nabla\varphi(x^{(k)})$ 正好是负梯度（$\varphi$ 下降最快的方向）。
+\end{enumerate}
 
-\textbf{2. 如何用单变量更新近似解 $x^{(k)}+\alpha p^{(k)}$？（推导步长 $\alpha_k$ 与新残差公式）}\\
-直接同时调 $n$ 个未知数 $(x_1,\dots,x_n)$ 求 $\varphi(x)$ 的最小值，就等于解原方程组本身。迭代的做法是\textbf{一次只调一个自由度}：在当前近似解 $x^{(k)}$ 上加上修正项 $\alpha p^{(k)}$，令
+\textbf{第 2 步：固定一个更新方向 $p^{(k)}$，推出最优步长 $\alpha_k$、残差递推式与正交性质}\\
+同时调 $n$ 个未知数求最小值就是解原方程组本身。迭代的做法是\textbf{一次只调一个实数自由度}：在当前解 $x^{(k)}$ 上加上修正项 $\alpha p^{(k)}$，令
 \[
 x(\alpha) = x^{(k)} + \alpha p^{(k)},
 \]
-其中\textbf{固定非零列向量 $p^{(k)}$} 规定各分量按什么比例联动变化（几何上对应一条过 $x^{(k)}$、方向向量为 $p^{(k)}$ 的直线），\textbf{待定实数 $\alpha\in\R$} 规定整体缩放多少倍（常称「步长」）。把 $x(\alpha)$ 代入 $\varphi$，未知数就从 $n$ 个降成\textbf{单个实数 $\alpha$}，变成一元二次函数（展开时用到 $A^\T=A$）：
-\[
-g(\alpha) = \varphi(x^{(k)}+\alpha p^{(k)})
-= \frac{1}{2}\bigl((p^{(k)})^\T A p^{(k)}\bigr)\alpha^2 - \bigl((p^{(k)})^\T r^{(k)}\bigr)\alpha + \varphi(x^{(k)}).
-\]
-因 $A$ 正定，二次项系数 $(p^{(k)})^\T A p^{(k)} > 0$。令 $g'(\alpha)=0$ 即得使 $\varphi$ 降到最低的精确步长：
-\[
-\bigl((p^{(k)})^\T A p^{(k)}\bigr)\alpha - (p^{(k)})^\T r^{(k)} = 0
-\implies \alpha_k = \frac{(p^{(k)})^\T r^{(k)}}{(p^{(k)})^\T A p^{(k)}}.
-\]
-把 $x^{(k+1)}=x^{(k)}+\alpha_k p^{(k)}$ 代入残差定义，顺手得到\textbf{残差递推式}：
-\[
-r^{(k+1)} = b - A(x^{(k)}+\alpha_k p^{(k)}) = (b-Ax^{(k)}) - \alpha_k A p^{(k)} = r^{(k)} - \alpha_k A p^{(k)}.
-\]
-两边左乘 $(p^{(k)})^\T$ 并代入 $\alpha_k$，立刻看出\textbf{关键性质}：$(p^{(k)})^\T r^{(k+1)} = (p^{(k)})^\T r^{(k)} - \alpha_k (p^{(k)})^\T A p^{(k)} = 0$（走到最优步长后，新残差必与刚走过的方向正交）。
-
-\textbf{3. 什么是「$A$-共轭」？为什么沿 $A$-共轭方向走 $n$ 步必出精确解？}
-\begin{itemize}
-  \item \textbf{定义}：两个非零向量 $u, v$ 若满足 $u^\T A v = 0$，称它们关于 $A$ 共轭（简称 \textbf{$A$-共轭}，就是普通正交 $u^\T v=0$ 中间夹一个矩阵 $A$）。
-  \item \textbf{为什么沿 $A$-共轭方向做 $n$ 步更新必得精确解？}（以 $n=2$ 为例，一般 $n$ 维完全相同）：\\
-  连续做 2 步更新后的结果是
+其中固定非零列向量 $p^{(k)}$ 规定各分量按什么比例联动变化，待定实数 $\alpha\in\R$ 规定缩放倍数（称「步长」）。
+\begin{enumerate}
+  \item \textbf{完整展开 $g(\alpha)=\varphi(x^{(k)}+\alpha p^{(k)})$，对 $\alpha$ 求导得步长公式}：代入 $\varphi$ 展开：
+  \begin{align*}
+  g(\alpha)
+  &= \frac{1}{2}\bigl(x^{(k)}+\alpha p^{(k)}\bigr)^\T A\bigl(x^{(k)}+\alpha p^{(k)}\bigr) - b^\T\bigl(x^{(k)}+\alpha p^{(k)}\bigr) \\
+  &= \frac{1}{2}(x^{(k)})^\T Ax^{(k)} + \frac{1}{2}\alpha(x^{(k)})^\T Ap^{(k)} + \frac{1}{2}\alpha(p^{(k)})^\T Ax^{(k)} \\
+  &\quad + \frac{1}{2}\alpha^2(p^{(k)})^\T Ap^{(k)} - b^\T x^{(k)} - \alpha b^\T p^{(k)}.
+  \end{align*}
+  用对称转置规则 $(x^{(k)})^\T Ap^{(k)} = (p^{(k)})^\T Ax^{(k)}$ 与 $b^\T p^{(k)} = (p^{(k)})^\T b$ 合并同类项，并记 $r^{(k)}=b-Ax^{(k)}$，整理成关于单个实数 $\alpha$ 的一元二次函数：
   \[
-  x^{(2)} = x^{(1)} + \alpha_1 p^{(1)} = x^{(0)} + \alpha_0 p^{(0)} + \alpha_1 p^{(1)}.
+  g(\alpha)
+  = \frac{1}{2}\bigl((p^{(k)})^\T A p^{(k)}\bigr)\alpha^2 - \bigl((p^{(k)})^\T r^{(k)}\bigr)\alpha + \varphi(x^{(k)}).
   \]
-  我们要证明 $x^{(2)}$ 恰好等于真解 $x^*$，只需说明两件事：
+  因 $A$ 正定且 $p^{(k)}\neq 0$，二次项系数 $(p^{(k)})^\T A p^{(k)} > 0$，开口向上。令导数 $g'(\alpha)=0$ 得唯一最小值点（最优步长）：
+  \[
+  \bigl((p^{(k)})^\T A p^{(k)}\bigr)\alpha - (p^{(k)})^\T r^{(k)} = 0
+  \implies \alpha_k = \frac{(p^{(k)})^\T r^{(k)}}{(p^{(k)})^\T A p^{(k)}}.
+  \]
+  \item \textbf{推出残差递推式}：取 $x^{(k+1)} = x^{(k)} + \alpha_k p^{(k)}$，代入残差定义直接展开：
+  \[
+  r^{(k+1)} = b - A\bigl(x^{(k)} + \alpha_k p^{(k)}\bigr) = \bigl(b - Ax^{(k)}\bigr) - \alpha_k A p^{(k)} = r^{(k)} - \alpha_k A p^{(k)}.
+  \]
+  \item \textbf{推出正交性质：新残差必与刚走过的方向正交}：把上面残差递推式两边左乘 $(p^{(k)})^\T$，再把 $\alpha_k$ 的分子分母代进去：
+  \[
+  (p^{(k)})^\T r^{(k+1)}
+  = (p^{(k)})^\T r^{(k)} - \alpha_k (p^{(k)})^\T A p^{(k)}
+  = (p^{(k)})^\T r^{(k)} - (p^{(k)})^\T r^{(k)}
+  = 0.
+  \]
+  这条性质后面化简公式时反复用到：只要按最优步长 $\alpha_k$ 更新，必有 $(p^{(k)})^\T r^{(k+1)} = 0$。
+\end{enumerate}
+
+\textbf{第 3 步：定义「$A$-共轭」，证明沿 $A$-共轭方向走 $n$ 步必得精确解}
+\begin{itemize}
+  \item \textbf{定义}：两个非零列向量 $u, v$ 若满足 $u^\T A v = 0$，称它们关于矩阵 $A$ 共轭（简称 \textbf{$A$-共轭}，就是普通正交 $u^\T v=0$ 中间夹一个矩阵 $A$）。
+  \item \textbf{证明 $n$ 步必出精确解（以 $n=2$ 为例，一般 $n$ 维完全相同）}：\\
+  连续做 2 步更新后的结果是 $x^{(2)} = x^{(1)} + \alpha_1 p^{(1)} = x^{(0)} + \alpha_0 p^{(0)} + \alpha_1 p^{(1)}$。要证明 $x^{(2)} = x^*$，只需走下面两步：
   \begin{enumerate}
-    \item \textbf{真解 $x^*$ 一定能写成 $x^{(0)} + c_0 p^{(0)} + c_1 p^{(1)}$（线性代数的基表示）}：设 $p^{(0)}, p^{(1)}\in\R^2$ 非零且 $A$-共轭（$(p^{(0)})^\T A p^{(1)}=0$）。先证它们线性无关：若 $k_0 p^{(0)}+k_1 p^{(1)}=0$，两边左乘 $(p^{(0)})^\T A$，因 $(p^{(0)})^\T A p^{(1)}=0$，得 $k_0 (p^{(0)})^\T A p^{(0)}=0$；又因 $A$ 正定且 $p^{(0)}\neq 0$，有 $(p^{(0)})^\T A p^{(0)}>0$，故 $k_0=0$，同理 $k_1=0$。\\
-    两个线性无关的 2 维向量构成 $\R^2$ 的一组基，因此 $\R^2$ 中任意向量——特别是差向量 $x^*-x^{(0)}$——都可以唯一写成它们的线性组合：
+    \item \textbf{用基表示写出真解 $x^*$}：设 $p^{(0)}, p^{(1)}\in\R^2$ 非零且 $A$-共轭（$(p^{(0)})^\T A p^{(1)}=0$）。先证它们线性无关：若 $k_0 p^{(0)}+k_1 p^{(1)}=0$，两边左乘 $(p^{(0)})^\T A$，因 $(p^{(0)})^\T A p^{(1)}=0$，得 $k_0 (p^{(0)})^\T A p^{(0)}=0$；又因 $A$ 正定且 $p^{(0)}\neq 0$，有 $(p^{(0)})^\T A p^{(0)}>0$，故 $k_0=0$，同理 $k_1=0$。\\
+    于是 $p^{(0)}, p^{(1)}$ 构成 $\R^2$ 的一组基，差向量 $x^*-x^{(0)}$ 可唯一写成它们的线性组合：
     \[
-    x^* - x^{(0)} = c_0 p^{(0)} + c_1 p^{(1)} \qquad \text{（等价于 } x^* = x^{(0)} + c_0 p^{(0)} + c_1 p^{(1)}\text{）},
+    x^* - x^{(0)} = c_0 p^{(0)} + c_1 p^{(1)} \qquad \text{（即 } x^* = x^{(0)} + c_0 p^{(0)} + c_1 p^{(1)}\text{）}.
     \]
-    其中 $c_0, c_1$ 是待确定的两个实数系数。
-    \item \textbf{我们每步算出的步长 $\alpha_0, \alpha_1$ 恰好等于精确系数 $c_0, c_1$}：把上式两边左乘 $A$（注意 $Ax^*=b$，所以左边 $A(x^*-x^{(0)})=b-Ax^{(0)}=r^{(0)}$）：
+    \item \textbf{证明最优步长 $\alpha_0, \alpha_1$ 恰好等于精确系数 $c_0, c_1$}：把上式两边左乘 $A$（利用 $Ax^*=b$，左边 $A(x^*-x^{(0)})=b-Ax^{(0)}=r^{(0)}$）：
     \[
     r^{(0)} = c_0 A p^{(0)} + c_1 A p^{(1)}.
     \]
-    两边再同时左乘 $(p^{(0)})^\T$，\textbf{因为 $(p^{(0)})^\T A p^{(1)} = 0$，$c_1$ 那一项直接消失}：
+    两边再左乘 $(p^{(0)})^\T$，\textbf{因 $(p^{(0)})^\T A p^{(1)}=0$，$c_1$ 项直接消失}：
     \[
     (p^{(0)})^\T r^{(0)} = c_0 (p^{(0)})^\T A p^{(0)} + 0
     \implies c_0 = \frac{(p^{(0)})^\T r^{(0)}}{(p^{(0)})^\T A p^{(0)}} = \alpha_0.
     \]
-    于是第 1 步更新 $x^{(1)}=x^{(0)}+\alpha_0 p^{(0)}$ 后，剩余差向量只剩一项：$x^*-x^{(1)}=c_1 p^{(1)}$；第 2 步两边左乘 $(p^{(1)})^\T A$ 同理直接算出 $c_1=\alpha_1$。\\
-    因此 $x^{(2)} = x^{(0)} + \alpha_0 p^{(0)} + \alpha_1 p^{(1)} = x^{(0)} + c_0 p^{(0)} + c_1 p^{(1)} = x^*$，2 步精确命中真解！（如果不满足 $A$-共轭，$c_1$ 项消不掉，算出的 $\alpha_0\neq c_0$，就需要反复修正。）
+    第 1 步更新 $x^{(1)}=x^{(0)}+\alpha_0 p^{(0)}$ 后，剩余差向量只剩 $x^*-x^{(1)}=c_1 p^{(1)}$；第 2 步两边左乘 $(p^{(1)})^\T A$ 同理得 $c_1=\alpha_1$。因此 $x^{(2)} = x^{(0)} + \alpha_0 p^{(0)} + \alpha_1 p^{(1)} = x^{(0)} + c_0 p^{(0)} + c_1 p^{(1)} = x^*$，2 步精确命中真解！
   \end{enumerate}
 \end{itemize}
 
-\textbf{4. 如何边算边构造 $A$-共轭方向？（4 步完整推导 $\beta_k$ 与极简版 $\alpha_k$）}\\
-我们不需要提前找齐 $n$ 个 $A$-共轭方向。取初始方向 $p^{(0)}=r^{(0)}$，之后每算出新残差 $r^{(k+1)}$，就现场构造下一个方向。下面每一步等号都不跳步：
+\textbf{第 4 步：现场构造 $A$-共轭方向，顺流推出最终的 $\alpha_k$ 与 $\beta_k$}\\
+我们不需要提前找齐 $n$ 个 $A$-共轭方向。取初始方向 $p^{(0)}=r^{(0)}$，之后每算出新残差 $r^{(k+1)}$，就令下一个方向为「新残差 $+$ $\beta_k$ 倍旧方向」：
+\[
+p^{(k+1)} = r^{(k+1)} + \beta_k p^{(k)}.
+\]
+顺着这 4 步就能直接推出极简公式，全程零跳步：
 \begin{enumerate}
-  \item \textbf{设新方向形式，由 $A$-共轭解出 $\beta_k$ 的原式}：令新方向为「新残差 $+$ $\beta_k$ 倍旧方向」：
+  \item \textbf{先把 $\alpha_k$ 的分子化简成 $\|r^{(k)}\|_2^2$}：\\
+  当 $k=0$ 时，$p^{(0)}=r^{(0)}$，显然有 $(p^{(0)})^\T r^{(0)} = (r^{(0)})^\T r^{(0)}$。\\
+  当 $k\ge 1$ 时，把上一步的 $p^{(k)} = r^{(k)} + \beta_{k-1} p^{(k-1)}$ 代入 $(p^{(k)})^\T r^{(k)}$ 展开：
   \[
-  p^{(k+1)} = r^{(k+1)} + \beta_k p^{(k)}.
+  (p^{(k)})^\T r^{(k)}
+  = \bigl(r^{(k)} + \beta_{k-1}p^{(k-1)}\bigr)^\T r^{(k)}
+  = (r^{(k)})^\T r^{(k)} + \beta_{k-1}\underbrace{(p^{(k-1)})^\T r^{(k)}}_{=\,0\text{（正交性质）}}
+  = (r^{(k)})^\T r^{(k)} = \|r^{(k)}\|_2^2.
   \]
-  强制要求新方向 $p^{(k+1)}$ 与旧方向 $p^{(k)}$ 满足 $A$-共轭 $(p^{(k)})^\T A p^{(k+1)} = 0$，代入展开：
+  代回步长公式，立即得到\textbf{最终极简版 $\alpha_k$}：
   \[
-  (p^{(k)})^\T A\bigl(r^{(k+1)} + \beta_k p^{(k)}\bigr)
-  = (p^{(k)})^\T A r^{(k+1)} + \beta_k (p^{(k)})^\T A p^{(k)} = 0
+  \alpha_k = \frac{(p^{(k)})^\T r^{(k)}}{(p^{(k)})^\T A p^{(k)}} = \frac{\|r^{(k)}\|_2^2}{(p^{(k)})^\T A p^{(k)}}.
+  \]
+  \item \textbf{由 $A$-共轭条件解出 $\beta_k$ 的原式}：强制新方向 $p^{(k+1)} = r^{(k+1)} + \beta_k p^{(k)}$ 与旧方向 $p^{(k)}$ 满足 $(p^{(k)})^\T A p^{(k+1)} = 0$，展开并移项：
+  \[
+  (p^{(k)})^\T A r^{(k+1)} + \beta_k (p^{(k)})^\T A p^{(k)} = 0
   \implies \beta_k = -\frac{(p^{(k)})^\T A r^{(k+1)}}{(p^{(k)})^\T A p^{(k)}}.
   \]
-  上式分子还要多算一次矩阵乘法 $Ar^{(k+1)}$，下面用 3 步把它化简成只含向量点积的极简式。
-  \item \textbf{先证两条准备等式（推出极简版 $\alpha_k$ 与相邻残差正交）}：
-  \begin{itemize}
-    \item \textbf{等式 (A)}：$(p^{(k)})^\T r^{(k)} = (r^{(k)})^\T r^{(k)}$。\\
-    当 $k=0$ 时，$p^{(0)}=r^{(0)}$，显然成立；当 $k\ge 1$ 时，把上一步的 $p^{(k)} = r^{(k)} + \beta_{k-1} p^{(k-1)}$ 代入左边展开：
-    \[
-    (p^{(k)})^\T r^{(k)} = \bigl(r^{(k)} + \beta_{k-1}p^{(k-1)}\bigr)^\T r^{(k)}
-    = (r^{(k)})^\T r^{(k)} + \beta_{k-1}\underbrace{(p^{(k-1)})^\T r^{(k)}}_{=\,0\text{（第 2 小点已证）}}
-    = (r^{(k)})^\T r^{(k)}.
-    \]
-    直接代回第 2 小点的 $\alpha_k$ 公式，立即得到\textbf{极简版 $\alpha_k$}：
-    \[
-    \alpha_k = \frac{(p^{(k)})^\T r^{(k)}}{(p^{(k)})^\T A p^{(k)}} = \frac{(r^{(k)})^\T r^{(k)}}{(p^{(k)})^\T A p^{(k)}}.
-    \]
-    \item \textbf{等式 (B)}：相邻残差正交，即 $(r^{(k)})^\T r^{(k+1)} = 0$。\\
-    当 $k=0$ 时，$r^{(0)}=p^{(0)}$，故 $(r^{(0)})^\T r^{(1)}=(p^{(0)})^\T r^{(1)}=0$（第 2 小点已证）；当 $k\ge 1$ 时，由 $p^{(k)}=r^{(k)}+\beta_{k-1}p^{(k-1)}$ 移项得 $r^{(k)} = p^{(k)} - \beta_{k-1}p^{(k-1)}$，两边点乘 $r^{(k+1)}$：
-    \[
-    (r^{(k)})^\T r^{(k+1)}
-    = \underbrace{(p^{(k)})^\T r^{(k+1)}}_{=\,0\text{（第 2 小点）}} - \beta_{k-1}(p^{(k-1)})^\T r^{(k+1)}.
-    \]
-    把残差递推式 $r^{(k+1)} = r^{(k)} - \alpha_k A p^{(k)}$ 代入后一项：
-    \[
-    (p^{(k-1)})^\T r^{(k+1)}
-    = \underbrace{(p^{(k-1)})^\T r^{(k)}}_{=\,0\text{（第 2 小点）}} - \alpha_k \underbrace{(p^{(k-1)})^\T A p^{(k)}}_{=\,0\text{（上一步构造的 }A\text{-共轭）}} = 0.
-    \]
-    两项全为 $0$，因此 $(r^{(k)})^\T r^{(k+1)} = 0$。
-  \end{itemize}
-  \item \textbf{化简 $\beta_k$ 的分子 $(p^{(k)})^\T A r^{(k+1)}$（消掉矩阵 $A$）}：\\
-  先把残差递推式 $r^{(k+1)} = r^{(k)} - \alpha_k A p^{(k)}$ 移项解出 $A p^{(k)} = \dfrac{1}{\alpha_k}\bigl(r^{(k)} - r^{(k+1)}\bigr)$。\\
-  再因为 $A$ 对称（$A^\T = A$），有 $(p^{(k)})^\T A = (p^{(k)})^\T A^\T = (A p^{(k)})^\T$，代入分子展开：
+  \item \textbf{顺手证相邻残差正交 $(r^{(k)})^\T r^{(k+1)} = 0$}：\\
+  当 $k=0$ 时，$r^{(0)}=p^{(0)}$，由正交性质直接得 $(r^{(0)})^\T r^{(1)}=(p^{(0)})^\T r^{(1)}=0$。\\
+  当 $k\ge 1$ 时，由 $p^{(k)}=r^{(k)}+\beta_{k-1}p^{(k-1)}$ 移项得 $r^{(k)} = p^{(k)} - \beta_{k-1}p^{(k-1)}$，两边点乘 $r^{(k+1)}$：
+  \[
+  (r^{(k)})^\T r^{(k+1)}
+  = \underbrace{(p^{(k)})^\T r^{(k+1)}}_{=\,0\text{（正交性质）}} - \beta_{k-1}(p^{(k-1)})^\T r^{(k+1)}.
+  \]
+  把残差递推式 $r^{(k+1)} = r^{(k)} - \alpha_k A p^{(k)}$ 代入后一项：
+  \[
+  (p^{(k-1)})^\T r^{(k+1)}
+  = \underbrace{(p^{(k-1)})^\T r^{(k)}}_{=\,0\text{（正交性质）}} - \alpha_k \underbrace{(p^{(k-1)})^\T A p^{(k)}}_{=\,0\text{（上一步 }A\text{-共轭）}} = 0.
+  \]
+  两项全为 $0$，因此恒有 $(r^{(k)})^\T r^{(k+1)} = 0$。
+  \item \textbf{消掉 $\beta_k$ 里的矩阵 $A$，得最终极简公式}：\\
+  由残差递推式 $r^{(k+1)} = r^{(k)} - \alpha_k A p^{(k)}$ 移项，解出 $A p^{(k)} = \frac{1}{\alpha_k}\bigl(r^{(k)} - r^{(k+1)}\bigr)$。再由对称转置规则 $(p^{(k)})^\T A = (A p^{(k)})^\T$，把 $\beta_k$ 的分子改写并展开：
   \begin{align*}
   (p^{(k)})^\T A r^{(k+1)}
   &= (A p^{(k)})^\T r^{(k+1)}
    = \frac{1}{\alpha_k}\bigl(r^{(k)} - r^{(k+1)}\bigr)^\T r^{(k+1)} \\
-  &= \frac{1}{\alpha_k}\Bigl(\underbrace{(r^{(k)})^\T r^{(k+1)}}_{=\,0\text{（等式 B）}} - (r^{(k+1)})^\T r^{(k+1)}\Bigr)
-   = -\frac{1}{\alpha_k}(r^{(k+1)})^\T r^{(k+1)}.
+  &= \frac{1}{\alpha_k}\Bigl(\underbrace{(r^{(k)})^\T r^{(k+1)}}_{=\,0} - (r^{(k+1)})^\T r^{(k+1)}\Bigr)
+   = -\frac{1}{\alpha_k}\|r^{(k+1)}\|_2^2.
   \end{align*}
-  \item \textbf{化简 $\beta_k$ 的分母并相除，得最终公式}：\\
-  把等式 (A) 得到的 $\alpha_k = \dfrac{(r^{(k)})^\T r^{(k)}}{(p^{(k)})^\T A p^{(k)}}$ 移项，直接写出分母：
-  \[
-  (p^{(k)})^\T A p^{(k)} = \frac{1}{\alpha_k}(r^{(k)})^\T r^{(k)}.
-  \]
-  把第 3 步的分子与本步的分母代回第 1 步的 $\beta_k$ 原式，负号与 $\frac{1}{\alpha_k}$ 全部约掉：
+  而由上面极简版 $\alpha_k = \dfrac{\|r^{(k)}\|_2^2}{(p^{(k)})^\T A p^{(k)}}$ 移项，分母正好是 $(p^{(k)})^\T A p^{(k)} = \dfrac{1}{\alpha_k}\|r^{(k)}\|_2^2$。上下相除，负号与 $\frac{1}{\alpha_k}$ 全部约掉，得到\textbf{最终极简版 $\beta_k$}：
   \[
   \beta_k
-  = -\frac{-\dfrac{1}{\alpha_k}(r^{(k+1)})^\T r^{(k+1)}}{\dfrac{1}{\alpha_k}(r^{(k)})^\T r^{(k)}}
-  = \frac{(r^{(k+1)})^\T r^{(k+1)}}{(r^{(k)})^\T r^{(k)}}.
+  = -\frac{-\dfrac{1}{\alpha_k}\|r^{(k+1)}\|_2^2}{\dfrac{1}{\alpha_k}\|r^{(k)}\|_2^2}
+  = \frac{\|r^{(k+1)}\|_2^2}{\|r^{(k)}\|_2^2}.
   \]
 \end{enumerate}
-（注：上面只显式强制了 $p^{(k+1)}$ 与前一个方向 $p^{(k)}$ 满足 $A$-共轭；由数学归纳法可进一步证明，它会自动与之前\textbf{全部}方向 $p^{(0)},\dots,p^{(k)}$ 都 $A$-共轭，且各步残差两两正交。）
+（注：上述构造显式保证了相邻两步的 $A$-共轭与残差正交；进一步可证，每一步新方向 $p^{(k+1)}$ 实际上自动与之前全部 $p^{(0)},\dots,p^{(k)}$ 都 $A$-共轭，全部残差 $r^{(0)},\dots,r^{(k+1)}$ 也两两正交，因此 $n$ 维方程组至多 $n$ 步必达精确解。）
 
-\textbf{5. 实战怎么记与怎么算（别硬背纯字母，拆成「3 行加减 + 2 个分数」）}\\
+\textbf{第 5 步：实战怎么记与怎么算（别硬背纯字母，拆成「3 行加减 + 2 个分数」）}\\
 上面推导过程考试不用背，把 5 行公式拆成下面三块，30 秒就能默写出来（其中 $\|r\|_2^2 = r^\T r$ 即各分量平方和）：
 \begin{enumerate}
   \item \textbf{先记住 3 行向量更新（全是「加/减一个系数乘向量」，固定顺序 $x \to r \to p$）}：
