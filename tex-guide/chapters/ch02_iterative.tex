@@ -445,8 +445,12 @@ f_\omega = \omega(D - \omega L)^{-1}b.
   引入它有两个直接原因：(1) 真误差 $e^{(k)}=x^*-x^{(k)}$ 因真解 $x^*$ 未知而算不出来，而残差 $r^{(k)}=b-Ax^{(k)}=Ae^{(k)}$ 随时可算，且 $r^{(k)}=0 \iff x^{(k)}=x^*$，可作为停机依据；(2) $r^{(k)} = b-Ax^{(k)} = -\nabla\varphi(x^{(k)})$ 正好等于\textbf{负梯度}（$\varphi$ 下降最快的方向），直接拿来做搜索方向，不必再另行求导。
 \end{itemize}
 
-\textbf{2. 沿给定方向 $p^{(k)}$ 走多远最好？（推导步长 $\alpha_k$ 与新残差公式）}\\
-从当前点 $x^{(k)}$ 出发，沿非零方向 $p^{(k)}$ 走步长 $\alpha\in\R$，到达 $x(\alpha) = x^{(k)} + \alpha p^{(k)}$。代入 $\varphi$ 得到关于\textbf{单个实数 $\alpha$} 的一元二次函数（展开时用到 $A^\T=A$）：
+\textbf{2. 如何用单变量更新近似解 $x^{(k)}+\alpha p^{(k)}$？（推导步长 $\alpha_k$ 与新残差公式）}\\
+直接同时调 $n$ 个未知数 $(x_1,\dots,x_n)$ 求 $\varphi(x)$ 的最小值，就等于解原方程组本身。迭代的做法是\textbf{一次只调一个自由度}：在当前近似解 $x^{(k)}$ 上加上修正项 $\alpha p^{(k)}$，令
+\[
+x(\alpha) = x^{(k)} + \alpha p^{(k)},
+\]
+其中\textbf{固定非零列向量 $p^{(k)}$} 规定各分量按什么比例联动变化（几何上对应一条过 $x^{(k)}$、方向向量为 $p^{(k)}$ 的直线），\textbf{待定实数 $\alpha\in\R$} 规定整体缩放多少倍（常称「步长」）。把 $x(\alpha)$ 代入 $\varphi$，未知数就从 $n$ 个降成\textbf{单个实数 $\alpha$}，变成一元二次函数（展开时用到 $A^\T=A$）：
 \[
 g(\alpha) = \varphi(x^{(k)}+\alpha p^{(k)})
 = \frac{1}{2}\bigl((p^{(k)})^\T A p^{(k)}\bigr)\alpha^2 - \bigl((p^{(k)})^\T r^{(k)}\bigr)\alpha + \varphi(x^{(k)}).
