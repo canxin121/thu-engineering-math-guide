@@ -427,10 +427,13 @@ y_1 = \mathbf{6},\\
   \operatorname{cond}_p(A) = \|A\|_p \cdot \|A^{-1}\|_p \ge 1
   \]
   （例如 $\operatorname{cond}_2(A)=\|A\|_2\|A^{-1}\|_2$、$\operatorname{cond}_\infty(A)=\|A\|_\infty\|A^{-1}\|_\infty$；不写下标时泛指任一算子范数）。它就是\textbf{“输入相对误差 $\to$ 解的相对误差”的最大放大倍数}（因 $\|A\|\|A^{-1}\|\ge\|AA^{-1}\|=\|I\|=1$，最小可能值为 $1$）。
+  \item \textbf{如何判断良态还是病态（无一刀切阈值，看数量级）}：若 $\operatorname{cond}(A) \approx 10^k$，输入相对误差最多放大 $10^k$ 倍，解 $x$ 最多\textbf{损失约 $k$ 位有效数字}。考试与手算常用经验分级：
   \begin{itemize}
-    \item \textbf{良态（健康）}：$\operatorname{cond}(A)$ 接近 $1$（例如单位阵 $\operatorname{cond}(I)=1$），输入错 $1\%$，解最多也只错 $1\%$。
-    \item \textbf{病态（脆弱）}：$\operatorname{cond}(A)$ 很大（如上千、上万），输入只错 $0.1\%$，解就可能错到 $100\%$ 以上。
+    \item \textbf{良态}：$\operatorname{cond}(A) \approx 1 \sim 10$（接近 $1$，如单位阵 $\operatorname{cond}(I)=1$、正交阵 $\operatorname{cond}_2(Q)=1$），输入相对误差几乎不放大；
+    \item \textbf{偏病态 / 轻度病态}：$\operatorname{cond}(A) \approx 10^2 \sim 10^3$，手算 3--4 位有效数字时约损失 2--3 位，误差已较明显；
+    \item \textbf{严重病态}：$\operatorname{cond}(A) \ge 10^4$（如 Hilbert 矩阵），输入微小扰动即可导致解严重失真。
   \end{itemize}
+  \textbf{常见误区}：\textbf{不能用 $\det(A)$ 很小判断病态}。例如 $A = 0.01 I_n$ 的 $\det(A)=10^{-2n}$ 极小，但 $\operatorname{cond}(A)=1$（完全良态）；把病态矩阵整体乘 $1000$，行列式变大但条件数不变，依然病态。判断病态只能看 $\operatorname{cond}(A)$。
   \item \textbf{范数与条件数的 3 条常用定理}：
   \begin{enumerate}
     \item \textbf{谱半径下界}：对任意算子范数（$1, 2, \infty$），恒有 $\rho(A) \le \|A\|$（第 3 章用 $\|B\|<1$ 速判迭代收敛的依据）。
@@ -451,8 +454,9 @@ y_1 = \mathbf{6},\\
   \]
   行和最大为 $|201|+|-200|=401 \implies \|A^{-1}\|_\infty = 401$，于是
   \[
-  \operatorname{cond}_\infty(A) = \|A\|_\infty \|A^{-1}\|_\infty = 3.01 \times 401 = \mathbf{1207.01} \;\text{（严重病态，最多放大 1207 倍）}.
+  \operatorname{cond}_\infty(A) = \|A\|_\infty \|A^{-1}\|_\infty = 3.01 \times 401 = \mathbf{1207.01}.
   \]
+  条件数达 $10^3$ 量级（最多放大约 1207 倍，约损失 3 位有效数字），属于明显病态矩阵。
   \item \textbf{把具体数字代进误差不等式，亲眼看误差怎么放大}：
   \begin{itemize}
     \item 原方程 $Ax=b$，取 $b=(-1,-1.01)^\T$（$\|b\|_\infty=1.01$），解得真解 $x=(1,1)^\T$（$\|x\|_\infty=1$）；

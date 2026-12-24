@@ -145,6 +145,7 @@ $2$-范数 & $\sqrt{\sum x_i^2}$ & $\sqrt{\rho(A^\T A)}$ & 算 $A^\T A$ 最大�
 \end{center}
 \begin{itemize}
   \item \textbf{条件数定义}：选用 $p$-范数（$p\in\{1,2,\infty\}$）定义 $\operatorname{cond}_p(A) = \|A\|_p\cdot\|A^{-1}\|_p \ge 1$；右端误差放大界 $\dfrac{\|\Delta x\|}{\|x\|} \le \operatorname{cond}(A)\dfrac{\|\Delta b\|}{\|b\|}$。
+  \item \textbf{病态判断标准（看数量级）}：$\operatorname{cond}(A)\approx 10^k \implies$ 解最多损失约 $k$ 位有效数字。经验分级：$1\sim 10$ 良态；$10^2\sim 10^3$ 偏病态；$\ge 10^4$ 严重病态。\textbf{不可用 $\det(A)$ 很小判病态}（如 $0.01I_n$ 的 $\operatorname{cond}=1$）。
   \item \textbf{3 条秒算捷径}：$\rho(A)\le\|A\|$；正交阵 $Q$（$Q^\T Q=I$）有 $\|Q\|_2=\|Q^{-1}\|_2=1 \implies \operatorname{cond}_2(Q)=1$；实对称阵 $A$ 有 $\|A\|_2=\rho(A)$，可逆时 $\operatorname{cond}_2(A)=\dfrac{\max|\lambda_i|}{\min|\lambda_i|}$。
 \end{itemize}
 \end{stepbox}

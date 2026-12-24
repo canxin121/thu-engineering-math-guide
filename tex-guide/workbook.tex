@@ -197,7 +197,7 @@ U = \begin{bmatrix}4 & -1 & 0\\ 0 & \frac{15}{4} & -1\\ 0 & 0 & \frac{56}{15}\en
 赶（回代 $Ux=y$）：$\frac{56}{15}x_3=\frac{56}{5} \Rightarrow x_3=\mathbf{3}$，$\frac{15}{4}x_2-3=\frac{9}{2} \Rightarrow x_2=\mathbf{2}$，$4x_1-2=2 \Rightarrow x_1=\mathbf{1}$，即 $\mathbf{x=(1, 2, 3)^\T}$。\\
 (2) 列和 $|2|+|1|=3,\; |-3|+|-1.55|=4.55 \implies \mathbf{\|M\|_1=4.55}$；行和 $|2|+|-3|=5,\; |1|+|-1.55|=2.55 \implies \mathbf{\|M\|_\infty=5}$。\\
 $\det(M)=2(-1.55)-(-3)(1)=-0.1$，故 $M^{-1}=-10\begin{bmatrix}-1.55&3\\-1&2\end{bmatrix}=\begin{bmatrix}15.5&-30\\10&-20\end{bmatrix}$，$\|M^{-1}\|_\infty = 45.5$，
-$\mathbf{\operatorname{cond}_\infty(M) = 5\times 45.5 = 227.5}$（偏病态，输入误差最高放大 227.5 倍）。
+$\mathbf{\operatorname{cond}_\infty(M) = 5\times 45.5 = 227.5}$（约 $10^2$ 量级，输入相对误差最高放大 $227.5$ 倍、约损失 2--3 位有效数字，故偏病态）。
 \end{sol}
 
 \section{第 2 章：线性方程组迭代法}
