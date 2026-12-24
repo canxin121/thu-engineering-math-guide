@@ -129,12 +129,36 @@ $\begin{bmatrix}a&b\\c&d\end{bmatrix}^{-1} = \dfrac{1}{ad-bc}\begin{bmatrix}d&-b
   \]
   例如 $A=\begin{bmatrix}1&2\\3&4\end{bmatrix}$ 的行列式为 $-2$，直接写出 $A^{-1}=-\dfrac{1}{2}\begin{bmatrix}4&-2\\-3&1\end{bmatrix}=\begin{bmatrix}-2&1\\1.5&-0.5\end{bmatrix}$。
   \item \textbf{3 条必用性质}：(1) 乘积求逆要倒序 $(AB)^{-1}=B^{-1}A^{-1}$；(2) 对角阵求逆直接把每个主对角元取倒数；(3) 上/下三角阵只要主对角全非零，必可逆（第 3 章 $(D-L)^{-1}$、$(D-\omega L)^{-1}$ 均由此保证存在）。
-  \item \textbf{线性无关与矩阵的秩 $\operatorname{rank}(A)$}：若 $c_1v_1+\dots+c_kv_k=0$ 只能推出 $c_1=\dots=c_k=0$（没有哪一列能由其余列线性拼出），称这组向量\textbf{线性无关}；矩阵经初等行变换化为行阶梯形后的非零行数称为\textbf{秩} $\operatorname{rank}(A)$。
-  \item \textbf{方阵等价链}（对 $n\times n$ 方阵 $A$，以下 4 条完全等价）：
-  \[
-  \operatorname{rank}(A)=n\text{（满秩）} \iff \det(A)\neq 0 \iff A\text{ 可逆} \iff Ax=b\text{ 对任意 }b\text{ 有唯一解}.
-  \]
 \end{itemize}
+
+\textbf{线性无关与矩阵的秩 $\operatorname{rank}(A)$（先看具体例子，再记等价结论）}：
+\begin{enumerate}
+  \item \textbf{什么是线性无关 / 线性相关？} 看 3 个二维列向量 $v_1=(1,0)^\T,\; v_2=(0,1)^\T,\; v_3=(2,3)^\T$：
+  \begin{itemize}
+    \item $\{v_1, v_2\}$：方程 $c_1v_1 + c_2v_2 = (c_1, c_2)^\T = (0,0)^\T$ 只能推出 $c_1=c_2=0$，谁也拼不出谁 $\implies$ \textbf{线性无关}；
+    \item $\{v_1, v_2, v_3\}$：因为 $v_3 = 2v_1 + 3v_2$（即 $2v_1 + 3v_2 - v_3 = 0$，系数不全为 $0$），$v_3$ 可由前两个向量拼出来、是多余的 $\implies$ \textbf{线性相关}。
+  \end{itemize}
+  一般地，若 $c_1v_1+\dots+c_kv_k=0$ 只有全零解 $c_1=\dots=c_k=0$，称这组向量\textbf{线性无关}；否则称\textbf{线性相关}。
+  \item \textbf{什么是矩阵的秩 $\operatorname{rank}(A)$？} 就是矩阵里\textbf{真正独立、不重复的方程（或行/列）个数}。算秩只需像 Gauss 消元一样做初等行变换把左下角消成 $0$（化为阶梯形），数最后\textbf{剩下几行不全为 $0$}即可。
+\end{enumerate}
+
+\begin{example}[同尺寸 $3\times 3$ 对比：满秩（唯一解）vs 不满秩（有多余方程）]
+\begin{itemize}
+  \item \textbf{满秩}：$A = \begin{bmatrix}1&2&0\\0&1&-1\\0&0&2\end{bmatrix}$ 已有 3 行非零行，没有多余方程，故 $\operatorname{rank}(A) = 3$；此时 $\det(A) = 1\times 1\times 2 = 2 \neq 0$，$A$ 可逆，$Ax=b$ 有唯一解。
+  \item \textbf{不满秩}：$B = \begin{bmatrix}1&2&1\\0&1&1\\2&5&3\end{bmatrix}$，做消元（第 3 行减去 $2\times$ 第 1 行再减去第 2 行）：
+  \[
+  \begin{bmatrix}1&2&1\\0&1&1\\2&5&3\end{bmatrix}
+  \xrightarrow{R_3 - 2R_1 - R_2}
+  \begin{bmatrix}1&2&1\\0&1&1\\0&0&0\end{bmatrix}.
+  \]
+  第 3 行全变 $0$，说明第 3 个方程是前两个方程拼出来的重复条件，真正独立的只有 2 行，故 $\operatorname{rank}(B) = 2 < 3$；同时 $\det(B) = 0$、$B$ 不可逆、3 个未知数仅 2 个独立方程，不可能有唯一解。
+\end{itemize}
+\end{example}
+
+\textbf{方阵唯一解等价链}（对 $n\times n$ 方阵 $A$，下面 4 条说的是同一件事，同时成立或同时不成立）：
+\[
+\operatorname{rank}(A) = n\text{（满秩，无全零行）} \iff \det(A)\neq 0 \iff A\text{ 可逆} \iff Ax=b\text{ 对任意 }b\text{ 有唯一解}.
+\]
 
 \subsection{三角方程组：从上往下（前代）与从下往上（回代）}
 \textbf{一句话规则}：矩阵左下角或右上角全是 0 时，方程组像剥洋葱一样，一次只解 1 个未知数，直接代入下一行。
