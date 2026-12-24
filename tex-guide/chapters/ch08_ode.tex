@@ -1,25 +1,61 @@
-\section{常微分方程数值解法}
+\section{常微分方程（ODE）初值问题数值解法}
 
-已知导数规律 $y' = f(x, y)$ 和起点 $y(x_0)=y_0$，选步长 $h$，一步步往前推算 $y_1, y_2, \dots$。\\ \textbf{“$p$ 阶精度”是什么意思}：步长 $h$ 缩为原来的一半，整体误差大致缩为原来的 $\frac{1}{2^p}$（1 阶缩 2 倍，2 阶缩 4 倍，4 阶 RK4 缩 16 倍！）。
+\subsection{四种核心单步法：积分视角统一推导与同题对比}
+我们要求解常微分方程初值问题：
+\[
+\begin{cases}
+y'(x) = f(x, y(x)), & x \in [a, b], \\
+y(x_0) = y_0.
+\end{cases}
+\]
+在等距节点 $x_n = x_0 + nh$（步长 $h > 0$）上，目标是依次递推算出精确解 $y(x_n)$ 的近似值 $y_n$。所有单步法都可以从一个精确的积分恒等式出发统一推出。
 
-\subsection{四种核心单步法：同题手算全对比}
-\begin{enumerate}
-  \item \textbf{显式 Euler（1 阶）}：只用起点斜率直走：$y_{n+1} = y_n + h f(x_n, y_n)$。
-  \item \textbf{改进 Euler（2 阶，预估-校正）}：先按起点斜率猜终点 $\tilde{y}_{n+1}$，算出终点斜率，把\textbf{起点和终点斜率取平均}再走：
-  \[
-  \tilde{y}_{n+1} = y_n + h f(x_n, y_n),\qquad
-  y_{n+1} = y_n + \frac{h}{2}\Big[f(x_n, y_n) + f(x_{n+1}, \tilde{y}_{n+1})\Big].
-  \]
-  \item \textbf{隐式梯形法（2 阶，极稳）}：公式右边直接出现未知的 $y_{n+1}$，$y_{n+1} = y_n + \frac{h}{2}[f(x_n,y_n)+f(x_{n+1},y_{n+1})]$，对线性方程直接移项解出 $y_{n+1}$。
-  \item \textbf{经典四阶 Runge-Kutta（RK4，4 阶精度）}：在左端点、中点（算两次）、右端点共测 4 个斜率，按 $1:2:2:1$ 加权平均：
-  \begin{align*}
-  k_1 &= f(x_n, y_n), & k_2 &= f\!\left(x_n+\tfrac{h}{2},\; y_n+\tfrac{h}{2}k_1\right),\\
-  k_3 &= f\!\left(x_n+\tfrac{h}{2},\; y_n+\tfrac{h}{2}k_2\right), & k_4 &= f(x_n+h,\; y_n+hk_3),
-  \end{align*}
-  \[
-  y_{n+1} = y_n + \frac{h}{6}(k_1 + 2k_2 + 2k_3 + k_4).
-  \]
-\end{enumerate}
+\textbf{第 0 步：核心出发点——积分恒等式与局部截断误差}
+把微分方程 $y'(x) = f(x, y(x))$ 两边从 $x_n$ 积分到 $x_{n+1} = x_n + h$，由微积分基本定理得到精确关系：
+\[
+y(x_{n+1}) - y(x_n) = \int_{x_n}^{x_{n+1}} f(x, y(x))\,\mathrm{d}x.
+\]
+对右端积分采取不同的数值求积公式，就立刻得到不同的单步法！衡量单步法精度的标准是\textbf{局部截断误差} $T_{n+1}$：假设第 $n$ 步完全精确（$y_n = y(x_n)$），走一步后精确解与公式值的差。若 $T_{n+1} = O(h^{p+1})$，则称该方法具有 \textbf{$p$ 阶精度}（因为走 $N = (b-a)/h$ 步累积后，整体误差约放大 $1/h$ 倍，变为 $O(h^p)$）。
+
+\textbf{第 1 步：显式 Euler 法（1 阶）——左矩形积分与 Taylor 误差推导}
+把右端积分 $\int_{x_n}^{x_{n+1}} f(x, y(x))\,\mathrm{d}x$ 用左端点常数函数 $f(x_n, y_n)$ 近似（左矩形公式），得：
+\[
+y_{n+1} = y_n + h f(x_n, y_n).
+\]
+\textbf{阶数验证}：把精确解 $y(x_{n+1}) = y(x_n + h)$ 在 $x_n$ 处做 Taylor 展开（并代入 $y'(x_n)=f(x_n, y(x_n))$）：
+\[
+y(x_{n+1}) = y(x_n) + h y'(x_n) + \frac{h^2}{2}y''(\xi) = y(x_n) + h f(x_n, y(x_n)) + \frac{h^2}{2}y''(\xi).
+\]
+两式相减，局部截断误差 $T_{n+1} = \dfrac{h^2}{2}y''(\xi) = O(h^2)$，故显式 Euler 为 \textbf{1 阶方法}。
+
+\textbf{第 2 步：隐式梯形法（2 阶）与改进 Euler 法（2 阶，预估-校正）}
+把右端积分改用更准的\textbf{梯形求积公式}：
+\[
+\int_{x_n}^{x_{n+1}} f(x, y(x))\,\mathrm{d}x \approx \frac{h}{2}\big[f(x_n, y(x_n)) + f(x_{n+1}, y(x_{n+1}))\big],
+\]
+立刻得到\textbf{隐式梯形法}：
+\[
+y_{n+1} = y_n + \frac{h}{2}\big[f(x_n, y_n) + f(x_{n+1}, y_{n+1})\big].
+\]
+因为梯形求积的单段余项为 $-\dfrac{h^3}{12}(y')''(\xi) = -\dfrac{h^3}{12}y'''(\xi) = O(h^3)$，所以隐式梯形法是 \textbf{2 阶方法}。它的难点在于右端出现了未知的 $y_{n+1}$（对线性 ODE 可直接移项解出，对非线性 ODE 每步须解方程）。
+
+\textbf{如何避免解隐式方程，同时保住 2 阶精度？} 把右端未知的 $y_{n+1}$ 用显式 Euler 先算出一个预测值 $\tilde{y}_{n+1} = y_n + h f(x_n, y_n)$ 替换进去，就得到\textbf{改进 Euler 法（Heun 预估-校正法）}：
+\[
+\tilde{y}_{n+1} = y_n + h f(x_n, y_n),\qquad
+y_{n+1} = y_n + \frac{h}{2}\Big[f(x_n, y_n) + f(x_{n+1}, \tilde{y}_{n+1})\Big].
+\]
+为什么替换后依然保持 2 阶？因为预测值误差 $\tilde{y}_{n+1} - y(x_{n+1}) = O(h^2)$，乘以外面因子 $\dfrac{h}{2}$ 后只引入 $O(h^3)$ 的额外误差，与梯形本身的 $O(h^3)$ 局部截断误差同阶，故整体仍是 \textbf{2 阶方法}。
+
+\textbf{第 3 步：经典四阶 Runge-Kutta 法（RK4，4 阶）}
+如果在区间 $[x_n, x_{n+1}]$ 上改用\textbf{Simpson 求积公式}（左端点、中点、右端点按 $1:4:1$ 加权），由于中点处的 $y$ 值未知，RK4 在中点处用两种不同的试探斜率 $k_2, k_3$ 各算一次并均分权重 $4 = 2 + 2$，共算 4 个斜率：
+\begin{align*}
+k_1 &= f(x_n, y_n), & k_2 &= f\!\left(x_n+\tfrac{h}{2},\; y_n+\tfrac{h}{2}k_1\right),\\
+k_3 &= f\!\left(x_n+\tfrac{h}{2},\; y_n+\tfrac{h}{2}k_2\right), & k_4 &= f(x_n+h,\; y_n+hk_3),
+\end{align*}
+\[
+y_{n+1} = y_n + \frac{h}{6}(k_1 + 2k_2 + 2k_3 + k_4).
+\]
+将右端按 $h$ 做多元 Taylor 展开可以证明，它与精确解 $y(x_n+h)$ 的展开式一直匹配到 $h^4$ 项完全一致，局部截断误差 $T_{n+1} = O(h^5)$，是 \textbf{4 阶方法}（当 $f(x,y)=f(x)$ 与 $y$ 无关时，$k_2=k_3=f(x_n+h/2)$，公式自动退化为标准 Simpson 求积公式）。
 
 \begin{example}[同题演练 4 种方法：$y' = -y + x + 1,\; y(0)=1,\; h=0.1$]
 （精确解 $y(x)=e^{-x}+x$，在 $x=0.1$ 处真值 $=1.0048374$，在 $x=0.5$ 处真值 $=1.1065307$。）
@@ -53,7 +89,6 @@ y_1 &= 1 + \frac{0.1}{6}\big(0 + 2(0.05) + 2(0.0475) + 0.09525\big) = 1 + \frac{
 \end{align*}
 对比真值 $1.0048374$，RK4 仅走 1 步误差就只有 $10^{-7}$！
 
-
 \textbf{完整步进对比表（$x = 0.0 \to 0.5$）}：
 \begin{center}
 \small\setlength{\tabcolsep}{5pt}
@@ -72,8 +107,44 @@ $x_n$ & 精确解 & 显式 Euler & 改进 Euler & 隐式梯形 & 经典 RK4 \\
 \end{center}
 \end{example}
 
-\subsection{防坑必看：步长 \texorpdfstring{$h$}{h} 选太大，显式法会直接算爆！（数值稳定性）}
-\textbf{什么是数值稳定性}：当真实解本身在衰减（如下例 $y'=-10y$ 的真解 $e^{-10x}$ 越来越接近 $0$）时，要求算出来的数值解 $y_n$ 也不随步数无限放大。显式方法步长太大时会剧烈震荡并算爆；隐式梯形法每步多解一个方程，但步长再大也不会爆。
+\subsection{数值稳定性：为什么步长 \texorpdfstring{$h$}{h} 选太大，显式法会算爆？}
+前面分析的「阶数」只保证 $h\to 0$ 时误差趋于 0；但在实际计算中步长 $h$ 是有限的正数。若步长选得太大，即使精度很高的方法也可能出现数值解剧烈震荡并指数发散。
+
+\textbf{第 0 步：标准模型方程与绝对稳定条件}
+为了定量分析稳定性，把单步法作用在 Dahlquist 标准模型方程上：
+\[
+y' = \lambda y,\qquad y(0) = 1,\qquad \operatorname{Re}(\lambda) < 0.
+\]
+该方程的精确解是 $y(x) = e^{\lambda x}$，当 $x\to\infty$ 时有 $|y(x)| = e^{\operatorname{Re}(\lambda)x} \to 0$（真解随时间衰减）。记无量纲复数 $z = h\lambda$（由于 $h>0$ 且 $\operatorname{Re}(\lambda)<0$，故 $\operatorname{Re}(z)<0$）。把 $f(x,y)=\lambda y$ 代入任何线性单步法，都能整理成等比数列形式：
+\[
+y_{n+1} = R(z)\,y_n \implies y_n = [R(z)]^n y_0,
+\]
+其中 $R(z)$ 称为该方法的\textbf{稳定函数}（或增长因子）。要求数值解 $y_n$ 像真解一样随 $n\to\infty$ 衰减到 $0$（且舍入误差不放大），充要条件是\textbf{绝对稳定条件}：
+\[
+|R(z)| < 1.
+\]
+所有满足 $|R(z)|<1$ 的复数 $z$ 的集合称为\textbf{绝对稳定区域}。若整个左半复平面 $\{z : \operatorname{Re}(z)<0\}$ 都包含在绝对稳定区域内（即对任意衰减方程、任意步长 $h>0$ 都不会发散），则称该方法是 \textbf{A-稳定}的。
+
+\textbf{第 1 步：逐个推导典型单步法的稳定函数 $R(z)$ 与步长上限}
+\begin{enumerate}
+  \item \textbf{显式 Euler}：代入 $f=\lambda y$ 得 $y_{n+1} = y_n + h\lambda y_n = (1+z)y_n$，故 $R(z) = 1+z$。\\
+  当 $\lambda < 0$ 为负实数时，$|1 + h\lambda| < 1 \iff -1 < 1 + h\lambda < 1 \iff -2 < h\lambda < 0$，即步长必须满足 $h < \dfrac{2}{|\lambda|}$。一旦 $h > 2/|\lambda|$，就有 $1+h\lambda < -1$，数值解符号交替且指数爆炸。
+  \item \textbf{改进 Euler}：预估 $\tilde{y}_{n+1}=(1+z)y_n$，校正 $y_{n+1} = y_n + \frac{h}{2}[\lambda y_n + \lambda(1+z)y_n] = \left(1 + z + \frac{1}{2}z^2\right)y_n$，故 $R(z) = 1+z+\frac{1}{2}z^2$。对负实数 $z$，解 $-1 < 1+z+\frac{1}{2}z^2 < 1$（左边 $z^2+2z+4>0$ 恒成立，右边 $z(z+2)<0$）仍得 $-2 < h\lambda < 0$。
+  \item \textbf{经典 RK4}：依次算出 $k_1=\lambda y_n$，$k_2=\lambda(1+\frac{z}{2})y_n$，$k_3=\lambda(1+\frac{z}{2}+\frac{z^2}{4})y_n$，$k_4=\lambda(1+z+\frac{z^2}{2}+\frac{z^3}{4})y_n$，按 $\frac{h}{6}(k_1+2k_2+2k_3+k_4)$ 合并恰好得到 $e^z$ 的 4 阶 Taylor 多项式：
+  \[
+  R(z) = 1 + z + \frac{z^2}{2!} + \frac{z^3}{3!} + \frac{z^4}{4!}.
+  \]
+  负实轴上 $|R(z)|<1$ 给出 $-2.785 < h\lambda < 0$（$h < 2.785/|\lambda|$）。所有显式单步法的 $R(z)$ 都是多项式，$|z|\to\infty$ 时必有 $|R(z)|\to\infty$，因此\textbf{没有任何显式单步法能做到 A-稳定}。
+  \item \textbf{隐式 Euler 与隐式梯形法（证明 A-稳定）}：
+  \begin{itemize}
+    \item 隐式 Euler：$y_{n+1} = y_n + z y_{n+1} \implies R(z) = \dfrac{1}{1-z}$。设 $z = u + \mathrm{i}v$（$u = \operatorname{Re}(z) < 0$），则 $|1-z|^2 = (1-u)^2 + v^2 > 1$（因 $1-u > 1$），故 $|R(z)| < 1$ 恒成立，\textbf{A-稳定}。
+    \item 隐式梯形法：$y_{n+1} = y_n + \frac{z}{2}(y_n + y_{n+1}) \implies R(z) = \dfrac{1 + z/2}{1 - z/2}$。计算分子分母模长平方差：
+    \[
+    |1 - z/2|^2 - |1 + z/2|^2 = \left[\left(1-\frac{u}{2}\right)^2 + \frac{v^2}{4}\right] - \left[\left(1+\frac{u}{2}\right)^2 + \frac{v^2}{4}\right] = -2u.
+    \]
+    只要 $u = \operatorname{Re}(z) < 0$，就有 $-2u > 0 \implies |1+z/2| < |1-z/2| \implies |R(z)| < 1$，因此隐式梯形法同样\textbf{严格 A-稳定}，对任意步长 $h>0$ 永不发散。
+  \end{itemize}
+\end{enumerate}
 
 \begin{example}[同题 $y' = -10y,\; y(0)=1$（真解 $e^{-10x}\to 0$）：取大步长 $h=0.3$]
 \begin{itemize}
@@ -84,8 +155,7 @@ $x_n$ & 精确解 & 显式 Euler & 改进 Euler & 隐式梯形 & 经典 RK4 \\
 \end{itemize}
 \end{example}
 
-
-\textbf{各法绝对稳定区域速查}：用标准模型方程 $y' = \lambda y$（$\operatorname{Re}(\lambda) < 0$）代入单步法，可得 $y_{n+1} = R(z)y_n$（记 $z = h\lambda$），数值解不发散的充要条件是\textbf{绝对稳定条件} $|R(z)| < 1$：
+\textbf{各法绝对稳定区域速查}：
 \begin{center}
 \small
 \begin{tabular}{lp{4.2cm}p{5.5cm}}

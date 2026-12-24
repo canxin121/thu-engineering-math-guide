@@ -1,10 +1,35 @@
 \section{插值法与三次样条}
 
-给定 $n+1$ 个\textbf{横坐标 $x_0,\dots,x_n$ 互不相同}的点，找一条光滑曲线\textbf{精确穿过每个点}。经过这 $n+1$ 个点且\textbf{次数不超过 $n$}的多项式\textbf{唯一}（例如三点共线时其实是 1 次多项式），Lagrange 和 Newton 只是写它的两种不同方式。
+给定 $n+1$ 个\textbf{横坐标 $x_0,\dots,x_n$ 互不相同}的节点 $(x_0,y_0),\dots,(x_n,y_n)$，找一条光滑曲线\textbf{精确穿过每个点}。本章每节先从零讲清唯一性、构造原理与误差推导，再用完整例题演示手算。
 
 \subsection{Lagrange 插值与总误差界（一次 vs 二次对比）}
-\textbf{一句话规则}：写 $L_n(x) = \sum_{k=0}^n y_k l_k(x)$，其中每个“开关函数” $l_k(x) = \prod_{j\neq k}\dfrac{x-x_j}{x_k-x_j}$ 在自己点 $x_k$ 处等于 $1$、在其它节点 $x_j$ 处等于 $0$！\\
-\textbf{误差怎么估}：用 $n+1$ 个点插值，截断误差为 $\dfrac{f^{(n+1)}(\xi)}{(n+1)!}(x-x_0)\cdots(x-x_n)$（$\xi$ 是区间内某个未知点，算误差上限时直接用 $|f^{(n+1)}|$ 在区间上的\textbf{最大值}替换即可）。
+\textbf{第 1 步：1 行证明插值多项式的唯一性}\\
+经过 $n+1$ 个互异节点的\textbf{次数不超过 $n$} 的多项式必唯一：若有两个次数 $\le n$ 的多项式 $P(x), Q(x)$ 都穿过这 $n+1$ 个点，则差多项式 $D(x) = P(x) - Q(x)$ 次数 $\le n$ 却有 $n+1$ 个不同零点 $x_0,\dots,x_n$，由代数基本定理只能恒有 $D(x)\equiv 0$，即 $P(x)\equiv Q(x)$。因此 Lagrange 和 Newton 只是同一多项式的两种不同写法。
+
+\textbf{第 2 步：如何构造 Lagrange 基函数 $l_k(x)$？}\\
+为了把 $L_n(x) = \sum_{k=0}^n y_k l_k(x)$ 拼出来并满足 $L_n(x_j)=y_j$，只需让每个 $n$ 次基函数 $l_k(x)$ 满足「在自己节点 $x_k$ 处等于 $1$、在其余 $n$ 个节点 $x_j\;(j\neq k)$ 处全等于 $0$」：
+\begin{enumerate}
+  \item 在其余 $n$ 个节点 $x_j\;(j\neq k)$ 处为 $0$ $\implies$ 分子必含全部因子 $\prod_{j\neq k}(x - x_j)$；
+  \item 在 $x = x_k$ 处等于 $1$ $\implies$ 分母除以该乘积在 $x_k$ 处的值 $\prod_{j\neq k}(x_k - x_j)$：
+  \[
+  l_k(x) = \prod_{\substack{j=0\\ j\neq k}}^{n}\frac{x - x_j}{x_k - x_j}, \qquad
+  L_n(x) = \sum_{k=0}^{n} y_k l_k(x).
+  \]
+\end{enumerate}
+\textbf{2 秒自检}：取常函数 $f(x)\equiv 1$ 插值，因唯一性必有 $\sum_{k=0}^n l_k(x) \equiv 1$（手算完 $l_k$ 立刻相加检验是否等于 $1$）。
+
+\textbf{第 3 步：推出截断误差（Rolle 定理）与舍入误差界}
+\begin{enumerate}
+  \item \textbf{截断误差}：对任一非节点 $x$，记 $\omega_{n+1}(t) = \prod_{j=0}^n(t-x_j)$，构造辅助函数 $\Phi(t) = f(t) - L_n(t) - K\,\omega_{n+1}(t)$，其中常数 $K$ 选为使 $\Phi(x)=0$。于是 $\Phi(t)$ 在 $x_0,\dots,x_n$ 以及 $x$ 共 $n+2$ 个点全为 $0$。反复应用 $n+1$ 次 Rolle 定理，存在区间内某点 $\xi$ 使 $\Phi^{(n+1)}(\xi) = 0$。因 $L_n^{(n+1)}\equiv 0$ 且 $\omega_{n+1}^{(n+1)}\equiv (n+1)!$，立即解出 $K = \dfrac{f^{(n+1)}(\xi)}{(n+1)!}$，从而得\textbf{插值余项公式}：
+  \[
+  R_n(x) = f(x) - L_n(x) = \frac{f^{(n+1)}(\xi)}{(n+1)!}\prod_{j=0}^{n}(x - x_j).
+  \]
+  算误差上限时，把 $|f^{(n+1)}(\xi)|$ 换成 $|f^{(n+1)}|$ 在包含节点与 $x$ 的区间上的最大值即可。
+  \item \textbf{舍入误差}：若表值 $\tilde{y}_k$ 的单点舍入误差满足 $|\tilde{y}_k - y_k|\le \varepsilon$，则代入 $L_n(x)$ 引起的总舍入误差为：
+  \[
+  \left|\sum_{k=0}^n (\tilde{y}_k - y_k)l_k(x)\right| \le \varepsilon \sum_{k=0}^{n}|l_k(x)|.
+  \]
+\end{enumerate}
 
 \begin{example}[一次（2 点）vs 二次（3 点）插值 + 截断与舍入双误差界]
 已知表值 $e^{0.82}=2.270500$，$e^{0.83}=2.293319$，$e^{0.84}=2.316367$（6 位小数，单点舍入误差 $\varepsilon=0.5\times 10^{-6}$），估算 $e^{0.826}$ 并算总误差界。
@@ -19,7 +44,7 @@
   \]
 \end{itemize}
 
-\textbf{情形 2：二次插值 $L_2$（3 个点全用上，精度飙升！）}：
+\textbf{情形 2：二次插值 $L_2$（3 个点全用上，精度大幅提高）}：
 \begin{itemize}
   \item $l_0 = \dfrac{(-0.004)(-0.014)}{(-0.01)(-0.02)} = +0.28$；$l_1 = \dfrac{(0.006)(-0.014)}{(0.01)(-0.01)} = +0.84$；$l_2 = \dfrac{(0.006)(-0.004)}{(0.02)(0.01)} = -0.12$（和为 $1$ $\checkmark$）。
   \item $L_2(0.826) = 0.28(2.270500) + 0.84(2.293319) - 0.12(2.316367) = \mathbf{2.28416392}$。
@@ -31,18 +56,22 @@
 \end{example}
 
 \subsection{差商表与 Newton 插值（节点乱序也能算！）}
-\textbf{一句话规则}：一阶差商 $f[x_i,x_{i+1}]=\dfrac{y_{i+1}-y_i}{x_{i+1}-x_i}$，高阶按“右列相邻两数之差 $\div$ 首尾对应的 $x$ 之差”逐列填表，最后沿表的\textbf{最上斜边}抄系数：
+\textbf{第 1 步：差商定义与递推，3 行直接推出 Newton 插值公式}\\
+定义 0 阶差商 $f[x_i] = f(x_i)$，1 阶差商 $f[x_i, x_{i+1}] = \dfrac{f(x_{i+1}) - f(x_i)}{x_{i+1} - x_i}$，一般 $k$ 阶差商由相邻两个 $k-1$ 阶差商相减再除以首尾节点之差：
 \[
-f[x_i,\dots,x_{i+k}] = \frac{f[x_{i+1},\dots,x_{i+k}] - f[x_i,\dots,x_{i+k-1}]}{x_{i+k} - x_i}.
+f[x_i, \dots, x_{i+k}] = \frac{f[x_{i+1}, \dots, x_{i+k}] - f[x_i, \dots, x_{i+k-1}]}{x_{i+k} - x_i}.
 \]
-\textbf{差商的 2 条必考性质}：
+把定义式反复移项、逐层代入，直接推出 \textbf{Newton 插值公式与余项}：
+\begin{align*}
+f(x) &= f(x_0) + f[x, x_0](x - x_0) \\
+     &= f(x_0) + f[x_0, x_1](x - x_0) + f[x, x_0, x_1](x - x_0)(x - x_1) \\
+     &= \underbrace{f(x_0) + f[x_0,x_1](x-x_0) + \dots + f[x_0,\dots,x_n]\prod_{j=0}^{n-1}(x-x_j)}_{N_n(x)}
+        + \underbrace{f[x, x_0, \dots, x_n]\prod_{j=0}^{n}(x-x_j)}_{R_n(x)}.
+\end{align*}
+对比上节余项，立得\textbf{差商的 2 条必考性质}：
 \begin{itemize}
-  \item \textbf{对称性}：节点顺序任意调换，差商值完全不变（所以差商表不要求节点从小到大排）。
-  \item \textbf{与导数的关系}：若 $f$ 在包含所有节点的区间上 $k$ 阶可导，则存在内部某点 $\xi$ 使
-  \[
-  f[x_0, x_1, \dots, x_k] = \frac{f^{(k)}(\xi)}{k!}.
-  \]
-  当所有节点重合于 $x_0$ 时直接退化为 $f[\underbrace{x_0,\dots,x_0}_{k+1\text{个}}] = \dfrac{f^{(k)}(x_0)}{k!}$（重节点 Hermite 差商表的依据）。
+  \item \textbf{对称性}：节点顺序任意调换，差商值完全不变（因为 $N_k(x)$ 唯一，其首项系数 $f[x_0,\dots,x_k]$ 与节点排列顺序无关，所以差商表不要求节点从小到大排）。
+  \item \textbf{与导数的关系}：对照两种余项公式，立即得 $f[x_0, x_1, \dots, x_k] = \dfrac{f^{(k)}(\xi)}{k!}$；当所有节点重合于 $x_0$ 时直接退化为 $f[\underbrace{x_0,\dots,x_0}_{k+1\text{个}}] = \dfrac{f^{(k)}(x_0)}{k!}$。
 \end{itemize}
 
 \begin{example}[乱序节点列差商表 + 4 点验算]
@@ -59,21 +88,27 @@ $i$ & $x_i$ & $y_i$ & 一阶差商 & 二阶差商（分母跨 2 步） & 三阶�
 \bottomrule
 \end{tabular}
 \end{center}
-沿加粗斜边写出：
+沿加粗最上斜边抄系数写出：
 \[
 N_3(x) = 3 + \frac{1}{2}(x-1) + \frac{1}{3}(x-1)\!\left(x-\frac{3}{2}\right) - 2x(x-1)\!\left(x-\frac{3}{2}\right).
 \]
-\textbf{好处}：如果之后再加第 5 个点 $(x_4, y_4)$，只需在表底多算 1 行、在式子末尾多加 1 项，前面全部保留！
+\textbf{承袭性优点}：如果之后再加第 5 个点 $(x_4, y_4)$，只需在表底多算 1 行、在式子末尾多加 1 项，前面全部保留。
 \end{example}
 
 \subsection{Hermite 插值：不仅穿过点，连切线斜率也要对上（2 种题型）}
+\textbf{核心原理}：若在节点上同时给出函数值与导数值，总共给出 $N$ 个独立条件，则唯一确定一个次数 $\le N-1$ 的插值多项式 $H(x)$。用与上节完全相同的 Rolle 定理推导，其截断余项为：
+\[
+R(x) = f(x) - H(x) = \frac{f^{(N)}(\xi)}{N!}\prod_{j}(x - x_j)^{m_j},
+\]
+其中 $m_j$ 是节点 $x_j$ 处给出的条件个数（只给函数值取 $m_j=1$，同时给函数值与一阶导数取 $m_j=2$），且 $\sum m_j = N$。手算时最快的做法是\textbf{利用零点简化设多项式}或\textbf{直接待定系数}。
+
 \begin{example}[题型 1：重零点巧解法 + 写余项]
 求次数 $\le 3$ 的多项式 $p(x)$ 使 $p(0)=p'(0)=0,\; p(1)=1,\; p(2)=1$，并写余项。
 \begin{enumerate}
-  \item $p(0)=p'(0)=0$ 说明常数项和一次项全是 0，直接设 $p(x)=x^2(ax+b)$（瞬间少一半未知数！）。
+  \item $p(0)=p'(0)=0$ 说明常数项和一次项全是 0，直接设 $p(x)=x^2(ax+b)$（只剩 2 个未知数）。
   \item 代入 $x=1$ 得 $a+b=1$；代入 $x=2$ 得 $4(2a+b)=1 \implies 2a+b=\frac{1}{4}$。
   \item 相减得 $a=-\frac{3}{4},\; b=\frac{7}{4}$，故 $p(x) = -\dfrac{3}{4}x^3 + \dfrac{7}{4}x^2$。
-  \item 写余项（共 4 个条件，$x=0$ 用了 2 次算二重节点，分母 $4!=24$）：
+  \item 写余项（共 $N=4$ 个条件，$x=0$ 用了 2 次算二重节点，分母 $4!=24$）：
   \[
   R(x) = \frac{f^{(4)}(\xi)}{24} x^2(x-1)(x-2).
   \]
@@ -85,30 +120,43 @@ N_3(x) = 3 + \frac{1}{2}(x-1) + \frac{1}{3}(x-1)\!\left(x-\frac{3}{2}\right) - 2
 
 直接设 $H_3(x) = c_0 + c_1 x + c_2 x^2 + c_3 x^3$（求导 $H_3'(x) = c_1 + 2c_2 x + 3c_3 x^2$）：
 \begin{itemize}
-  \item 代入 $x=0$：$c_0 = 1$，$c_1 = 0$（秒出 2 个！）。
+  \item 代入 $x=0$：$c_0 = 1$，$c_1 = 0$。
   \item 代入 $x=1$：$\begin{cases}1 + c_2 + c_3 = 2 \implies c_2 + c_3 = 1,\\ 2c_2 + 3c_3 = 1.\end{cases}$\\
   下式减 $2\times$ 上式得 $c_3 = -1$，代回得 $c_2 = 2$。
 \end{itemize}
-故 $H_3(x) = 1 + 2x^2 - x^3$（验算：$H_3(0)=1, H_3'(0)=0, H_3(1)=2, H_3'(1)=4-3=1$ $\checkmark$！）。\\
-（\textbf{一般区间 $[a,b]$ 例子}：若在 $[1,3]$（步长 $h=2$）上给 $y(1)=1, y'(1)=0,\; y(3)=2, y'(3)=0.5$，令 $t=\frac{x-1}{2}\in[0,1]$（即 $x=1+2t$），由链式法则 $\frac{\mathrm{d}y}{\mathrm{d}t}=\frac{\mathrm{d}y}{\mathrm{d}x}\cdot 2$，对 $t$ 的导数乘步长 $h=2$ 变为 $0\times 2=0$ 与 $0.5\times 2=1$，直接套上面的 $1+2t^2-t^3$ 再把 $t=\frac{x-1}{2}$ 代回即可！）
+故 $H_3(x) = 1 + 2x^2 - x^3$（验算：$H_3(0)=1, H_3'(0)=0, H_3(1)=2, H_3'(1)=4-3=1$ $\checkmark$）。\\
+（\textbf{一般区间 $[a,b]$ 换元}：若在 $[1,3]$（步长 $h=2$）上给 $y(1)=1, y'(1)=0,\; y(3)=2, y'(3)=0.5$，令 $t=\frac{x-1}{2}\in[0,1]$（即 $x=1+2t$），由链式法则 $\frac{\mathrm{d}y}{\mathrm{d}t}=\frac{\mathrm{d}y}{\mathrm{d}x}\cdot 2$，对 $t$ 的导数乘步长 $h=2$ 变为 $0$ 与 $1$，直接套上面的 $1+2t^2-t^3$ 再代回 $t=\frac{x-1}{2}$ 即可。）
 \end{example}
 
 \subsection{自然三次样条：分段拼接光滑曲线}
-等距节点过多时，单个高次插值多项式会在区间两端剧烈震荡（称为 \textbf{Runge 现象}）。解决办法有两条：(1) 改用 $[-1,1]$ 上的 \textbf{Chebyshev 节点} $x_k = \cos\!\left(\frac{2k+1}{2n+2}\pi\right)$（$k=0,\dots,n$），可使余项因子 $\max_{[-1,1]}\bigl|\prod_{k=0}^n(x-x_k)\bigr|$ 达到理论最小值 $\dfrac{1}{2^n}$；(2) 保持原节点，改用分段低次多项式。\textbf{三次样条}要求节点严格递增 $x_0 < x_1 < \dots < x_n$，每相邻两点间用一段\textbf{次数不超过 3} 的多项式连接，并在所有内节点处保证函数值、一阶导数、二阶导数都连续相等。
+\textbf{第 0 步：为什么要改用分段三次样条？（Runge 现象与 Chebyshev 节点）}\\
+等距节点过多时，单个高次插值多项式会在区间两端剧烈震荡（称为 \textbf{Runge 现象}）。解决办法有两条：(1) 改用 $[-1,1]$ 上的 \textbf{Chebyshev 节点} $x_k = \cos\!\left(\frac{2k+1}{2n+2}\pi\right)$（$k=0,\dots,n$），使余项因子 $\max_{[-1,1]}\bigl|\prod_{k=0}^n(x-x_k)\bigr|$ 达到理论最小值 $\dfrac{1}{2^n}$；(2) 保持原节点 $x_0 < x_1 < \dots < x_n$，每相邻两点间用一段\textbf{次数不超过 3} 的多项式 $s_i(x)$ 连接，并在所有内节点处保证函数值、一阶导数、二阶导数连续相等——这就是\textbf{三次样条}。
 
-\textbf{固定 3 步走}（记每个节点处的弯矩 $M_i = s''(x_i)$，\textbf{自然边界}即两端不弯：$M_0 = M_n = 0$）：
+\textbf{第 1 步：3 行推出段内公式与三弯矩方程}\\
+记每段步长 $h_i = x_{i+1}-x_i$、割线斜率 $\delta_i = \dfrac{y_{i+1}-y_i}{h_i}$、各节点二阶导数（弯矩）$M_i = s''(x_i)$，并令段内局部坐标 $u = x - x_i \in [0, h_i]$：
 \begin{enumerate}
-  \item 算每段步长 $h_i = x_{i+1}-x_i$ 和割线斜率 $\delta_i = (y_{i+1}-y_i)/h_i$；
-  \item 对每个内节点 $i$ 列方程：$h_{i-1}M_{i-1} + 2(h_{i-1}+h_i)M_i + h_i M_{i+1} = 6(\delta_i - \delta_{i-1})$，解出 $M_i$；
-  \item 每段令 $u = x - x_i$，直接代入 $s_i(x) = y_i + b_i u + \frac{M_i}{2}u^2 + \frac{M_{i+1}-M_i}{6h_i}u^3$，其中 $b_i = \delta_i - \frac{h_i}{6}(2M_i+M_{i+1})$。
+  \item 因 $s_i(x)$ 是三次多项式，其二阶导数 $s_i''(x)$ 是一次线性函数，连接 $(0, M_i)$ 与 $(h_i, M_{i+1})$：
+  \[
+  s_i''(x) = M_i + \frac{M_{i+1} - M_i}{h_i}u.
+  \]
+  \item 对 $u$ 连续积分两次，并代入左端点 $s_i(x_i)=y_i$ 与右端点 $s_i(x_{i+1})=y_{i+1}$（即 $u=h_i$），直接定出两个积分常数，得到\textbf{段内三次多项式公式}：
+  \[
+  s_i(x) = y_i + b_i u + \frac{M_i}{2}u^2 + \frac{M_{i+1}-M_i}{6h_i}u^3,
+  \qquad b_i = \delta_i - \frac{h_i}{6}(2M_i + M_{i+1}).
+  \]
+  \item 求导算内节点 $x_i$ 处的左导数 $s_{i-1}'(x_i) = \delta_{i-1} + \frac{h_{i-1}}{6}(M_{i-1}+2M_i)$ 与右导数 $s_i'(x_i) = b_i = \delta_i - \frac{h_i}{6}(2M_i+M_{i+1})$，令两者相等并两边同乘 $6$，即得\textbf{三弯矩方程}：
+  \[
+  h_{i-1}M_{i-1} + 2(h_{i-1}+h_i)M_i + h_i M_{i+1} = 6(\delta_i - \delta_{i-1}) \qquad (i = 1, \dots, n-1).
+  \]
+  自然边界补充 $M_0 = M_n = 0$；固支边界（给定 $s'(x_0)=y_0',\; s'(x_n)=y_n'$）则由 $s_0'(x_0)=y_0'$ 和 $s_{n-1}'(x_n)=y_n'$ 直接得出两端方程。
 \end{enumerate}
 
 \begin{example}[完整手算 4 节点自然三次样条 + 全部端点验算]
 节点 $(-3,2), (-2,0), (1,3), (4,1)$。
 
-\textbf{1. 算 $h_i, \delta_i$}：$h_0=1, h_1=3, h_2=3$；$\delta_0=\frac{0-2}{1}=-2$，$\delta_1=\frac{3-0}{3}=1$，$\delta_2=\frac{1-3}{3}=-\frac{2}{3}$；$M_0=M_3=0$。
+\textbf{1. 算 $h_i, \delta_i$}：$h_0=1, h_1=3, h_2=3$；$\delta_0=\frac{0-2}{1}=-2$，$\delta_1=\frac{3-0}{3}=1$，$\delta_2=\frac{1-3}{3}=-\frac{2}{3}$；自然边界 $M_0=M_3=0$。
 
-\textbf{2. 列矩阵方程解内节点弯矩 $M_1, M_2$}（由 $i=1,2$ 两行拼成对称三对角阵，点多时直接用第 1 章追赶法！）：
+\textbf{2. 列三弯矩方程解 $M_1, M_2$}（由 $i=1,2$ 两行拼成对称三对角阵，点多时可用追赶法）：
 \[
 \begin{bmatrix}8 & 3\\ 3 & 12\end{bmatrix}\begin{bmatrix}M_1\\ M_2\end{bmatrix} = \begin{bmatrix}18\\ -10\end{bmatrix}
 \quad\Big(\text{即 } 2(1+3)M_1+3M_2=6(1+2),\; 3M_1+2(3+3)M_2=6(-\tfrac{2}{3}-1)\Big).
@@ -127,7 +175,7 @@ $(1)\times 4 - (2)$ 得 $29M_1 = 82 \implies M_1 = \dfrac{82}{29} = \dfrac{246}{
 \end{example}
 
 \begin{example}[情形 2：固支边界三次样条（已知两端切线斜率 $y_0', y_n'$）]
-若题目不是“自然边界”，而是给定两端导数 $s'(x_0)=y_0',\; s'(x_n)=y_n'$，内节点方程不变，只需把 $M_0=M_n=0$ 换成两个端点方程：
+若题目给定两端导数 $s'(x_0)=y_0',\; s'(x_n)=y_n'$，内节点方程不变，只需把 $M_0=M_n=0$ 换成两个端点方程：
 \[
 2h_0 M_0 + h_0 M_1 = 6(\delta_0 - y_0'),\qquad
 h_{n-1} M_{n-1} + 2h_{n-1} M_n = 6(y_n' - \delta_{n-1}).
@@ -137,5 +185,5 @@ h_{n-1} M_{n-1} + 2h_{n-1} M_n = 6(y_n' - \delta_{n-1}).
 \begin{bmatrix}2 & 1 & 0\\ 1 & 4 & 1\\ 0 & 1 & 2\end{bmatrix}\begin{bmatrix}M_0\\ M_1\\ M_2\end{bmatrix} = \begin{bmatrix}6\\ -12\\ 6\end{bmatrix}.
 \]
 由对称性 $M_0=M_2=\frac{6-M_1}{2}$，代入第 2 式得 $(6-M_1)+4M_1=-12 \implies M_1=-6,\; M_0=M_2=6$。\\
-第 1 段 $[0,1]$：$b_0=1-\frac{1}{6}(12-6)=0$，得 $s_0(x) = 3x^2 - 2x^3$（验算：$s_0(0)=0,\; s_0'(0)=0,\; s_0(1)=1,\; s_0'(1)=0$ $\checkmark$！）。
+第 1 段 $[0,1]$：$b_0=1-\frac{1}{6}(12-6)=0$，得 $s_0(x) = 3x^2 - 2x^3$（验算：$s_0(0)=0,\; s_0'(0)=0,\; s_0(1)=1,\; s_0'(1)=0$ $\checkmark$）。
 \end{example}

@@ -1,50 +1,103 @@
 \section{特征值计算与正交变换}
 
+解高阶特征方程 $\det(\lambda I - A) = 0$ 在 $n \ge 5$ 时没有求根公式，必须用数值方法。本章按\textbf{「先圈范围（Gershgorin） $\to$ 两种正交消零工具（Householder / Givens） $\to$ QR 分解与 QR 迭代算全部特征值 $\to$ 幂法/反幂法算最大与最小特征值」}的顺序，每节先备齐前置性质并给出完整推导。
+
 \subsection{Gershgorin 圆盘：不用解方程，一眼圈出特征值范围}
-\textbf{一句话规则}：对 $n\times n$ 方阵的每一行 $i$，以\textbf{主对角元 $a_{ii}$ 为圆心}、\textbf{同行其余元素绝对值之和} $R_i = \sum_{j\neq i}|a_{ij}|$ \textbf{为半径}，在复平面上画闭圆盘 $D_i: |z - a_{ii}| \le R_i$：
+\textbf{第 1 步：3 行严格证明 Gershgorin 圆盘定理}\\
+设 $\lambda$ 是 $n\times n$ 方阵 $A=(a_{ij})$ 的任意特征值，$x=(x_1,\dots,x_n)^\T \neq 0$ 是对应特征向量，满足 $Ax = \lambda x$。
+\begin{enumerate}
+  \item 在 $x$ 的 $n$ 个分量中，挑出\textbf{绝对值最大}的那个分量，记它的下标为 $i$（即 $|x_i| = \max_{1\le j\le n}|x_j| > 0$，于是对所有 $j$ 都有 $\dfrac{|x_j|}{|x_i|} \le 1$）。
+  \item 把 $Ax = \lambda x$ 的第 $i$ 行写出来，并把主对角项 $a_{ii}x_i$ 移到左边：
+  \[
+  (\lambda - a_{ii})x_i = \sum_{j\neq i} a_{ij}x_j.
+  \]
+  \item 两边取绝对值、用三角不等式，再同除以 $|x_i| > 0$：
+  \[
+  |\lambda - a_{ii}|
+  = \left|\sum_{j\neq i} a_{ij}\frac{x_j}{x_i}\right|
+  \le \sum_{j\neq i} |a_{ij}|\cdot\underbrace{\frac{|x_j|}{|x_i|}}_{\le\, 1}
+  \le \sum_{j\neq i} |a_{ij}| = R_i.
+  \]
+\end{enumerate}
+这就证明了：$\lambda$ 必然落在以\textbf{主对角元 $a_{ii}$ 为圆心}、以\textbf{同行其余元素绝对值之和 $R_i = \sum_{j\neq i}|a_{ij}|$ 为半径}的闭圆盘 $D_i = \{z\in\mathbb{C} : |z - a_{ii}| \le R_i\}$ 内！
+
+\textbf{第 2 步：3 条考试必用推论}
 \begin{itemize}
-  \item 所有特征值必落在这些圆盘的并集里；
-  \item 如果某 $k$ 个圆盘抱团且不碰其它圆盘，这团里面\textbf{恰好有 $k$ 个特征值}；
-  \item 特别地，对实矩阵，\textbf{单独孤立的 1 个圆盘里必有 1 个实特征值}（因为复特征值必须成对出现，1 个圆盘装不下 2 个！）；
-  \item \textbf{列圆盘同样成立}：因为 $A^\T$ 与 $A$ 特征值相同，按列半径 $C_j = \sum_{i\neq j}|a_{ij}|$ 画出的列圆盘同样包含全部特征值，\textbf{行圆盘并集与列圆盘并集的交集}给出的范围更紧。
+  \item \textbf{连通分块计数}：如果某 $k$ 个圆盘连成一片且与其余 $n-k$ 个圆盘完全不相交，这片区域内\textbf{恰好有 $k$ 个特征值}。
+  \item \textbf{孤立圆盘必含实根（实矩阵专用）}：实矩阵的复特征值必定共轭成对（$a\pm bi$）出现，1 个孤立圆盘只装得下 1 个特征值，装不下 2 个，因此\textbf{单独孤立的 1 个圆盘内必有 1 个实特征值}。
+  \item \textbf{列圆盘同样成立（取交集更紧）}：因 $\det(\lambda I - A^\T) = \det((\lambda I - A)^\T) = \det(\lambda I - A)$，$A^\T$ 与 $A$ 特征值完全相同；对 $A^\T$ 用行圆盘就是对 $A$ 按\textbf{列半径} $C_j = \sum_{i\neq j}|a_{ij}|$ 画列圆盘，\textbf{行圆盘并集与列圆盘并集的交集}给出的范围更紧。
 \end{itemize}
 
 \begin{example}[孤立圆盘 + 相切连通圆盘同时出现]
 定位 $A=\begin{bmatrix}4&1&0\\1&0&-1\\1&1&-4\end{bmatrix}$ 的 3 个特征值。
-
 \begin{enumerate}
   \item 逐行画 3 个圆盘：
   \begin{itemize}
-    \item 第 1 行 $[4, 1, 0]$：圆心 $4$，半径 $|1|+|0|=1 \implies D_1: |z-4|\le 1$（实轴 $[3, 5]$）；
-    \item 第 2 行 $[1, 0, -1]$：圆心 $0$，半径 $|1|+|-1|=2 \implies D_2: |z|\le 2$（实轴 $[-2, 2]$）；
-    \item 第 3 行 $[1, 1, -4]$：圆心 $-4$，半径 $|1|+|1|=2 \implies D_3: |z+4|\le 2$（实轴 $[-6, -2]$）。
+    \item 第 1 行 $[4, 1, 0]$：圆心 $4$，半径 $R_1 = |1|+|0| = 1 \implies D_1: |z-4|\le 1$（实轴区间 $[3,5]$）；
+    \item 第 2 行 $[1, 0, -1]$：圆心 $0$，半径 $R_2 = |1|+|-1| = 2 \implies D_2: |z|\le 2$（实轴区间 $[-2,2]$）；
+    \item 第 3 行 $[1, 1, -4]$：圆心 $-4$，半径 $R_3 = |1|+|1| = 2 \implies D_3: |z+4|\le 2$（实轴区间 $[-6,-2]$）。
   \end{itemize}
-  \item 看圆心距与半径和：
-  $|4-0|=4 > 1+2=3$，所以 $D_1$ \textbf{完全孤立}；$|0-(-4)|=4 = 2+2$，所以 $D_2$ 与 $D_3$ 在 $-2$ 处相切连成一团。
+  \item 看是否相交：$D_1$（$[3,5]$）与 $D_2, D_3$ 完全隔离；$D_2$（$[-2,2]$）与 $D_3$（$[-6,-2]$）在 $z=-2$ 处相切连成一团。
   \item 结论：$D_1$ 内恰有 1 个特征值且必为\textbf{实数} $\lambda_1 \in [3, 5]$；$D_2\cup D_3$ 内恰有另外 2 个特征值。
 \end{enumerate}
 \end{example}
 
-\subsection{Householder 镜面反射 vs Givens 平面旋转（把向量消零的两种正交刀）}
-目标：找一个正交矩阵乘在向量 $b$ 上，把它后面的分量全变成 0（正交矩阵不改变长度，所以第 1 个分量一定变成 $\pm\|b\|_2$）。
+\subsection{Householder 镜面反射 vs Givens 平面旋转（把向量消零的两种正交变换）}
+\textbf{第 0 步：前置工具（为什么一定要用正交矩阵？）}\\
+实方阵 $Q$ 满足 $Q^\T Q = I$（即 $Q^{-1} = Q^\T$）称为\textbf{正交矩阵}。它有两条核心性质：
+\begin{enumerate}
+  \item \textbf{保持向量长度不变}：对任意列向量 $x$，$\|Qx\|_2^2 = (Qx)^\T(Qx) = x^\T Q^\T Q x = x^\T x = \|x\|_2^2$（同时 $\operatorname{cond}_2(Q)=1$，数值计算完全不放大舍入误差）；
+  \item \textbf{正交相似变换 $Q A Q^\T$ 保持特征值不变}：因为 $Q^\T = Q^{-1}$，有 $\det(\lambda I - Q A Q^\T) = \det(Q(\lambda I - A)Q^{-1}) = \det(\lambda I - A)$。
+\end{enumerate}
+目标：给定非零列向量 $b$，找正交矩阵把 $b$ 后面的分量消成 $0$。因长度不变，第 1 个分量必然变成 $\pm\|b\|_2$，即目标向量 $y = (\pm\|b\|_2, 0, \dots, 0)^\T$。
+
+\textbf{第 1 步：Householder 矩阵 $P = I - \dfrac{2}{u^\T u}uu^\T$ 的 3 条性质推导}\\
+对任意非零列向量 $u$，定义 $P = I - \dfrac{2}{u^\T u}uu^\T$（其中 $u^\T u$ 是实数，$uu^\T$ 是第 $(i,j)$ 格等于 $u_i u_j$ 的 $n\times n$ 矩阵）：
+\begin{enumerate}
+  \item \textbf{对称性}：$(uu^\T)^\T = (u^\T)^\T u^\T = uu^\T \implies P^\T = P$。
+  \item \textbf{正交性}：利用 $(uu^\T)(uu^\T) = u(u^\T u)u^\T = (u^\T u)uu^\T$，直接展开：
+  \[
+  P^\T P = P^2 = \left(I - \frac{2}{u^\T u}uu^\T\right)^2
+  = I - \frac{4}{u^\T u}uu^\T + \frac{4}{(u^\T u)^2}(u^\T u)uu^\T = I.
+  \]
+  \item \textbf{为什么取 $u = b - y$（且 $\|y\|_2 = \|b\|_2$）就能一步算出 $Pb = y$？} 先算分母 $u^\T u$（用到 $b^\T b = y^\T y$ 和实数转置 $y^\T b = b^\T y$）：
+  \[
+  u^\T u = (b - y)^\T(b - y) = b^\T b - 2b^\T y + y^\T y = 2(b^\T b - b^\T y) = 2(b - y)^\T b = 2u^\T b.
+  \]
+  于是 $\dfrac{2u^\T b}{u^\T u} = 1$！代入 $Pb$ 立刻得到：
+  \[
+  Pb = b - \frac{2}{u^\T u}u(u^\T b) = b - \frac{2u^\T b}{u^\T u}u = b - u = b - (b - y) = y.
+  \]
+  \textbf{防坑选号}：通用计算中选 $y_1$ 与 $b_1$ \textbf{异号}（$b_1\ge 0$ 取 $-\|b\|_2$，$b_1<0$ 取 $+\|b\|_2$），让 $u_1 = b_1 - y_1$ 变成同号相加，避免像 $b=(1,10^{-5})^\T$ 时出现 $1-1\approx 0$ 丢精度。
+\end{enumerate}
+
+\textbf{第 2 步：Givens 平面旋转矩阵（每次精确消掉 1 个元素）}\\
+要把二维向量 $(a, b)^\T$ 的第 2 个分量消成 $0$，取 $r = \sqrt{a^2 + b^2}$，令 $c = \dfrac{a}{r},\; s = \dfrac{b}{r}$（满足 $c^2 + s^2 = 1$），构造 $2\times 2$ 正交块 $G = \begin{bmatrix}c & s\\ -s & c\end{bmatrix}$。直接乘开验证：
+\[
+\begin{bmatrix}c & s\\ -s & c\end{bmatrix}\begin{bmatrix}a\\ b\end{bmatrix}
+= \begin{bmatrix}\frac{a^2+b^2}{r}\\ \frac{-ba+ab}{r}\end{bmatrix}
+= \begin{bmatrix}r\\ 0\end{bmatrix},
+\qquad
+G^\T G = \begin{bmatrix}c^2+s^2 & 0\\ 0 & c^2+s^2\end{bmatrix} = I.
+\]
+在 $n$ 维里，把这 4 个数嵌进单位阵第 $i, j$ 行列交叉处，就能只改第 $i, j$ 行、不动其余行，精确把第 $j$ 个分量旋成 $0$。
 
 \begin{example}[同个向量 $b=(1,1,1,1)^\T$：Householder 一刀切 vs Givens 逐个转]
-先算长度 $\|b\|_2 = \sqrt{1^2+1^2+1^2+1^2} = 2$，目标向量 $y = (2, 0, 0, 0)^\T$。
+先算长度 $\|b\|_2 = \sqrt{1^2+1^2+1^2+1^2} = 2$，取目标向量 $y = (2, 0, 0, 0)^\T$。
 
-\textbf{方法 1：Householder（一刀全消零）}：
+\textbf{方法 1：Householder（一次全消零）}：
 \begin{enumerate}
-  \item 算镜面向量 $u = b - y = (1-2, 1, 1, 1)^\T = (-1, 1, 1, 1)^\T$，长度平方 $u^\T u = 1+1+1+1 = 4$。
-  \item 代入 $P = I - \dfrac{2}{u^\T u} uu^\T = I - \dfrac{1}{2}uu^\T$（其中 $uu^\T$ 第 $(i,j)$ 格就是 $u_i u_j$）：
+  \item 算向量 $u = b - y = (1-2, 1, 1, 1)^\T = (-1, 1, 1, 1)^\T$，平方和 $u^\T u = 1+1+1+1 = 4$。
+  \item 代入 $P = I - \dfrac{2}{u^\T u} uu^\T = I - \dfrac{1}{2}uu^\T$：
   \[
   P = \begin{bmatrix}1&0&0&0\\0&1&0&0\\0&0&1&0\\0&0&0&1\end{bmatrix}
     - \frac{1}{2}\begin{bmatrix}1&-1&-1&-1\\-1&1&1&1\\-1&1&1&1\\-1&1&1&1\end{bmatrix}
     = \frac{1}{2}\begin{bmatrix}1&1&1&1\\1&1&-1&-1\\1&-1&1&-1\\1&-1&-1&1\end{bmatrix}.
   \]
-  验算：$Pb = \frac{1}{2}(4, 0, 0, 0)^\T = (2,0,0,0)^\T$ $\checkmark$。（\textbf{防坑选号}：通用计算中选 $y_1$ 与 $b_1$ \textbf{异号}——$b_1\ge 0$ 取 $-\|b\|_2$，$b_1<0$ 取 $+\|b\|_2$，让 $u_1 = b_1 - y_1$ 变成同号相加，避免像 $b=(1,10^{-5})^\T$ 时出现 $1-1\approx 0$ 丢精度！）
+  验算：$Pb = \frac{1}{2}(4, 0, 0, 0)^\T = (2,0,0,0)^\T$ $\checkmark$。
 \end{enumerate}
 
-\textbf{方法 2：Givens（每次只把 1 个数旋成 0，共转 3 次）}：
-旋转 $(a, b)$ 的通用套路：$r=\sqrt{a^2+b^2},\; c=a/r,\; s=b/r$，旋转块 $\begin{bmatrix}c&s\\-s&c\end{bmatrix}$。
+\textbf{方法 2：Givens（每次消 1 个数，共转 3 次）}：
 \begin{enumerate}
   \item \textbf{$G_{12}$ 消第 2 个 1}（对 $(1,1)$：$r=\sqrt{2},\; c=s=\frac{1}{\sqrt{2}}$）：$(1,1,1,1)^\T \to (\sqrt{2}, 0, 1, 1)^\T$。
   \item \textbf{$G_{13}$ 消第 3 个 1}（对 $(\sqrt{2},1)$：$r=\sqrt{3},\; c=\frac{\sqrt{2}}{\sqrt{3}}, s=\frac{1}{\sqrt{3}}$）：$(\sqrt{2}, 0, 1, 1)^\T \to (\sqrt{3}, 0, 0, 1)^\T$。
@@ -59,12 +112,11 @@
   第 1 行 $= \frac{\sqrt{3}}{2}M_1 + \frac{1}{2}M_4 = [\frac{1}{2},\frac{1}{2},\frac{1}{2},\frac{1}{2}]$；
   第 4 行 $= -\frac{1}{2}M_1 + \frac{\sqrt{3}}{2}M_4 = [-\frac{1}{2\sqrt{3}},-\frac{1}{2\sqrt{3}},-\frac{1}{2\sqrt{3}},\frac{\sqrt{3}}{2}]$。
 \end{itemize}
-故 $J = \begin{bmatrix}\frac{1}{2}&\frac{1}{2}&\frac{1}{2}&\frac{1}{2}\\-\frac{1}{\sqrt{2}}&\frac{1}{\sqrt{2}}&0&0\\-\frac{1}{\sqrt{6}}&-\frac{1}{\sqrt{6}}&\frac{2}{\sqrt{6}}&0\\-\frac{1}{2\sqrt{3}}&-\frac{1}{2\sqrt{3}}&-\frac{1}{2\sqrt{3}}&\frac{\sqrt{3}}{2}\end{bmatrix}$（$Jb=(2,0,0,0)^\T$，且 $J\neq P$，正交阵不唯一！）。
+故 $J = \begin{bmatrix}\frac{1}{2}&\frac{1}{2}&\frac{1}{2}&\frac{1}{2}\\-\frac{1}{\sqrt{2}}&\frac{1}{\sqrt{2}}&0&0\\-\frac{1}{\sqrt{6}}&-\frac{1}{\sqrt{6}}&\frac{2}{\sqrt{6}}&0\\-\frac{1}{2\sqrt{3}}&-\frac{1}{2\sqrt{3}}&-\frac{1}{2\sqrt{3}}&\frac{\sqrt{3}}{2}\end{bmatrix}$（$Jb=(2,0,0,0)^\T$，且 $J\neq P$，正交阵不唯一）。
 \end{example}
 
 \begin{example}[Givens 相似变换把矩阵化为上 Hessenberg 阵（切记左右都要乘！）]
-把 $A=\begin{bmatrix}2&-1&3\\2&0&1\\-2&1&4\end{bmatrix}$ 化成\textbf{上 Hessenberg 阵}（即“几乎上三角”：主对角线下面只留 1 条斜线，再往左下的 $a_{31}$ 变 0，且\textbf{特征值不变}，方便后续做 QR 迭代）。
-
+把 $A=\begin{bmatrix}2&-1&3\\2&0&1\\-2&1&4\end{bmatrix}$ 化成\textbf{上 Hessenberg 阵}（主对角线下方只留 1 条次对角线，把更左下的 $a_{31}$ 消成 0，且\textbf{特征值不变}）。
 \begin{enumerate}
   \item 动用第 2、3 行消 $a_{31}=-2$：对 $(2, -2)$ 算 $r=2\sqrt{2},\; c=\frac{1}{\sqrt{2}},\; s=-\frac{1}{\sqrt{2}}$，得
   $G=\begin{bmatrix}1&0&0\\0&\frac{1}{\sqrt{2}}&-\frac{1}{\sqrt{2}}\\0&\frac{1}{\sqrt{2}}&\frac{1}{\sqrt{2}}\end{bmatrix}$。
@@ -72,16 +124,35 @@
   \[
   GA = \begin{bmatrix}2&-1&3\\2\sqrt{2}&-\frac{1}{\sqrt{2}}&-\frac{3}{\sqrt{2}}\\0&\frac{1}{\sqrt{2}}&\frac{5}{\sqrt{2}}\end{bmatrix}.
   \]
-  \item \textbf{必须再右乘 $G^\T$}（只动第 2、3 列，绝不破坏刚消好的 $0$！新列 2 $=(\text{列}2-\text{列}3)/\sqrt{2}$；新列 3 $=(\text{列}2+\text{列}3)/\sqrt{2}$）：
+  \item \textbf{必须再右乘 $G^\T$}（保证相似变换 $GAG^\T$ 不改特征值；右乘只动第 2、3 列，绝不破坏第 1 列刚消好的 $0$！新列 2 $=(\text{列}2-\text{列}3)/\sqrt{2}$；新列 3 $=(\text{列}2+\text{列}3)/\sqrt{2}$）：
   \[
   H = GAG^\T = \begin{bmatrix}2&-2\sqrt{2}&\sqrt{2}\\2\sqrt{2}&1&-2\\0&-2&3\end{bmatrix}.
   \]
-  \textbf{2 秒自检}：对角线之和不变，$2+0+4 = 6 = 2+1+3$ $\checkmark$！
+  \textbf{2 秒自检}：相似变换不改矩阵迹，对角线之和 $2+0+4 = 6 = 2+1+3$ $\checkmark$。
 \end{enumerate}
 \end{example}
 
-\subsection{Gram-Schmidt QR 分解：减投影、除长度}
-\textbf{是什么}：把 $n\times n$ 方阵 $A$（要求各列互不成倍数、拼不出零向量，即有逆矩阵，正交化不会出现整列变 0）拆成 $A=QR$，其中 $Q$ 是正交方阵（每列长度为 1 且两两垂直），$R$ 是主对角元全为正的上三角方阵。逐列“减投影、除长度”即可算出 $Q$ 和 $R$。
+\subsection{Gram-Schmidt QR 分解：为什么「减投影、除长度」就等于 \texorpdfstring{$A = QR$}{A=QR}？}
+\textbf{第 1 步：把 $A = QR$ 按列展开，3 行推出全部公式}\\
+设 $n\times n$ 可逆矩阵 $A = [a_1, a_2, \dots, a_n]$（各列线性无关），目标是分解成 $A = QR$，其中 $Q = [q_1, q_2, \dots, q_n]$ 是正交方阵（满足 $q_i^\T q_j = 0\;(i\neq j)$ 且 $\|q_i\|_2 = 1$），$R = (r_{ij})$ 是主对角元全为正的上三角矩阵。把矩阵乘法 $A = QR$ 逐列写开：
+\[
+a_1 = r_{11}q_1, \qquad
+a_2 = r_{12}q_1 + r_{22}q_2, \qquad
+a_k = r_{1k}q_1 + \dots + r_{k-1,k}q_{k-1} + r_{kk}q_k.
+\]
+利用 $q_1,\dots,q_{k-1}$ 单位正交的性质，依次解出 $R$ 和 $Q$：
+\begin{enumerate}
+  \item \textbf{第 1 列}：两边取长度得 $r_{11} = \|a_1\|_2$，单位化得 $q_1 = \dfrac{a_1}{r_{11}}$。
+  \item \textbf{第 $k$ 列（$k \ge 2$）}：把 $a_k = \sum_{i=1}^{k-1} r_{ik}q_i + r_{kk}q_k$ 两边左乘 $q_j^\T$（$1\le j < k$），因为 $q_j^\T q_i = 0\;(i\neq j)$ 且 $q_j^\T q_j = 1$，立刻解出上三角非对角元（即 $a_k$ 在 $q_j$ 方向上的投影系数）：
+  \[
+  r_{jk} = q_j^\T a_k \qquad (j = 1, 2, \dots, k-1).
+  \]
+  \item 把这些投影全减去，剩下的向量正好就是 $u_k = r_{kk}q_k = a_k - \sum_{j=1}^{k-1} r_{jk}q_j$（与前面所有 $q_1,\dots,q_{k-1}$ 均正交）；再取长度并单位化：
+  \[
+  r_{kk} = \|u_k\|_2, \qquad q_k = \frac{u_k}{r_{kk}}.
+  \]
+\end{enumerate}
+这就是手算口诀「\textbf{算投影填 $R$ $\to$ 减投影得正交向量 $u_k$ $\to$ 算长度填对角 $r_{kk}$ 并单位化得 $q_k$}」的完整来源。
 
 \begin{example}[完整 3×3 QR 分解]
 对 $A=\begin{bmatrix}1&1&1\\2&-1&-1\\2&-4&5\end{bmatrix}$ 做 $A=QR$（记 3 列为 $a_1, a_2, a_3$）。
@@ -94,29 +165,63 @@
   减投影 $u_3 = a_3 - 3q_1 - (-3)q_2 = (1,-1,5)^\T - (1,2,2)^\T + (2,1,-2)^\T = (2,-2,1)^\T$；\\
   长度 $r_{33} = \sqrt{4+4+1}=3$，单位化 $q_3 = \frac{1}{3}(2,-2,1)^\T$。
 \end{enumerate}
-拼出 $Q=\dfrac{1}{3}\begin{bmatrix}1&2&2\\2&1&-2\\2&-2&1\end{bmatrix}$，$R=\begin{bmatrix}3&-3&3\\0&3&-3\\0&0&3\end{bmatrix}$。验算第 3 列：$3q_1-3q_2+3q_3=(1,-1,5)^\T=a_3$ $\checkmark$！
+拼出 $Q=\dfrac{1}{3}\begin{bmatrix}1&2&2\\2&1&-2\\2&-2&1\end{bmatrix}$，$R=\begin{bmatrix}3&-3&3\\0&3&-3\\0&0&3\end{bmatrix}$。验算第 3 列：$3q_1-3q_2+3q_3=(1,-1,5)^\T=a_3$ $\checkmark$。
 \end{example}
 
-
 \subsection{QR 迭代法：一口气算出矩阵的全部特征值}
-\textbf{一句话规则}：把矩阵做 QR 分解 $A_0 = Q_0 R_0$，然后\textbf{把 $Q$ 和 $R$ 颠倒过来相乘}得 $A_1 = R_0 Q_0$（因为 $A_1 = Q_0^\T A_0 Q_0$，特征值完全不变！）。反复“分解 $\to$ 倒过来乘”，实特征值对应位置会收敛到上三角的\textbf{主对角线}（若有一对复特征值，对角线会留下一个 $2\times 2$ 小块，例如 $\begin{bmatrix}0&-1\\1&0\end{bmatrix}$，直接算该小块特征值即得 $\pm i$）。
+\textbf{第 1 步：2 行证明「分解后倒过来相乘」为什么不改变特征值}\\
+令 $A_0 = A$，每一步做两件事：(1) 做 QR 分解 $A_k = Q_k R_k$；(2) \textbf{把 $Q_k, R_k$ 颠倒顺序相乘}，令 $A_{k+1} = R_k Q_k$。\\
+为什么 $A_{k+1}$ 和 $A_k$ 特征值完全相同？因为 $Q_k$ 是正交矩阵（$Q_k^\T Q_k = I$），把 $A_k = Q_k R_k$ 两边左乘 $Q_k^\T$ 得 $R_k = Q_k^\T A_k$，代回 $A_{k+1}$：
+\[
+A_{k+1} = R_k Q_k = Q_k^\T A_k Q_k = Q_k^{-1} A_k Q_k.
+\]
+这是一个正交相似变换，因此 $A_0, A_1, A_2, \dots$ 的特征值完全不变！在一般条件下，随着 $k$ 增大，下三角元素逐渐趋于 $0$，实特征值直接出现在\textbf{主对角线}上（若有一对共轭复特征值，对角线对应位置会留下一个 $2\times 2$ 小块，如 $\begin{bmatrix}0&-1\\1&0\end{bmatrix}$，算该小块特征值即得 $\pm i$）。
 
 \begin{example}[2×2 矩阵演示 1 轮 QR 迭代]
 对 $A_0 = \begin{bmatrix}3&1\\1&0\end{bmatrix}$（真实特征值 $\frac{3\pm\sqrt{13}}{2} \approx 3.303,\; -0.303$）做 1 轮 QR 迭代：
 \begin{enumerate}
   \item 第 1 列 $(3,1)^\T$ 长度 $\sqrt{10}$，单位化 $q_1 = \frac{1}{\sqrt{10}}(3,1)^\T$；第 2 列正交单位化得 $q_2 = \frac{1}{\sqrt{10}}(-1,3)^\T$。
-  得 $Q_0 = \frac{1}{\sqrt{10}}\begin{bmatrix}3&-1\\1&3\end{bmatrix}$；因 $A_0=Q_0R_0$ 且 $Q_0^\T Q_0=I$，直接算 $R_0 = Q_0^\T A_0 = \frac{1}{\sqrt{10}}\begin{bmatrix}10&3\\0&-1\end{bmatrix}$。
+  得 $Q_0 = \frac{1}{\sqrt{10}}\begin{bmatrix}3&-1\\1&3\end{bmatrix}$；利用 $R_0 = Q_0^\T A_0 = \frac{1}{\sqrt{10}}\begin{bmatrix}10&3\\0&-1\end{bmatrix}$。
   \item \textbf{颠倒相乘}：
   \[
   A_1 = R_0 Q_0 = \frac{1}{10}\begin{bmatrix}10&3\\0&-1\end{bmatrix}\begin{bmatrix}3&-1\\1&3\end{bmatrix}
   = \frac{1}{10}\begin{bmatrix}33&-1\\-1&-3\end{bmatrix} = \begin{bmatrix}3.3&-0.1\\-0.1&-0.3\end{bmatrix}.
   \]
 \end{enumerate}
-仅 1 轮，左下角从 $1$ 暴跌到 $-0.1$，对角线 $(3.3,\; -0.3)$ 已非常逼近真实特征值 $(3.303,\; -0.303)$！
+仅 1 轮，左下角从 $1$ 降到 $-0.1$，对角线 $(3.3,\; -0.3)$ 已逼近真实特征值 $(3.303,\; -0.303)$。
 \end{example}
 
-\subsection{幂法（求最大特征值）与反幂法（求最小特征值）}
-\textbf{一句话规则}（求唯一按绝对值最大的特征值 $\lambda_1$）：对 $n\times n$ 方阵 $A$ 和初值 $x^{(0)}$，每步算 $y^{(k)} = A x^{(k-1)}$，再令 $x^{(k)} = y^{(k)}/m_k$（其中 $m_k$ 是 $y^{(k)}$ 中\textbf{绝对值最大且保留正负号的分量}，例如 $y=(2,-5,1)^\T$ 必须取 $m_k=-5$，不能取 $+2$）；收敛后 $m_k \to \lambda_1$，$x^{(k)}$ 即对应特征向量。
+\subsection{幂法（求最大特征值）、反幂法（求最小特征值）与加速公式}
+\textbf{第 1 步：3 行推导幂法为什么能算出按模最大的特征值 $\lambda_1$}\\
+设 $n\times n$ 方阵 $A$ 有 $n$ 个线性无关特征向量 $v_1, v_2, \dots, v_n$（构成 $\R^n$ 的一组基），对应特征值满足\textbf{唯一按模最大}：
+\[
+|\lambda_1| > |\lambda_2| \ge \dots \ge |\lambda_n|.
+\]
+任取非零初值 $x^{(0)}$，用这组基表示为 $x^{(0)} = c_1 v_1 + c_2 v_2 + \dots + c_n v_n$（假设 $c_1 \neq 0$）。连续左乘 $k$ 次矩阵 $A$（因 $A^k v_i = \lambda_i^k v_i$），并把公因子 $\lambda_1^k$ 提出来：
+\[
+A^k x^{(0)}
+= c_1\lambda_1^k v_1 + c_2\lambda_2^k v_2 + \dots + c_n\lambda_n^k v_n
+= \lambda_1^k \left[c_1 v_1 + c_2\left(\frac{\lambda_2}{\lambda_1}\right)^k v_2 + \dots + c_n\left(\frac{\lambda_n}{\lambda_1}\right)^k v_n\right].
+\]
+因为对所有 $i\ge 2$ 都有 $\left|\dfrac{\lambda_i}{\lambda_1}\right| < 1$，当 $k$ 增大时后面各项全部趋于 $0$！于是：
+\begin{itemize}
+  \item $A^k x^{(0)}$ 的方向越来越贴近主特征向量 $v_1$（收敛快慢由比值 $|\lambda_2/\lambda_1|$ 决定）；
+  \item 为防止 $\lambda_1^k$ 太大溢出或太小下溢，每步算完 $y^{(k)} = A x^{(k-1)}$ 后，取出 $y^{(k)}$ 中\textbf{绝对值最大且保留正负号的分量} $m_k$（例如 $y=(2,-5,1)^\T$ 必须取 $m_k=-5$），归一化令 $x^{(k)} = y^{(k)}/m_k$；收敛后 $m_k \to \lambda_1$，$x^{(k)} \to v_1$（归一化形式）。
+\end{itemize}
+
+\textbf{第 2 步：反幂法、原点位移反幂法与 Rayleigh 商的推导}
+\begin{enumerate}
+  \item \textbf{反幂法（求按模最小特征值 $\lambda_n$）}：若 $A$ 可逆，由 $Av_i = \lambda_i v_i$ 两边左乘 $A^{-1}$ 得 $A^{-1}v_i = \dfrac{1}{\lambda_i}v_i$，所以 $A^{-1}$ 按模最大的特征值正是 $\dfrac{1}{\lambda_n}$。对 $A^{-1}$ 用幂法即算 $y^{(k)} = A^{-1}x^{(k-1)}$——实战\textbf{不求逆}，直接改为\textbf{解线性方程组 $A y^{(k)} = x^{(k-1)}$}，归一化后取倒数 $\dfrac{1}{m_k} \to \lambda_n$。
+  \item \textbf{原点位移反幂法（求离给定数 $p$ 最近的特征值）}：$(A - pI)v_i = (\lambda_i - p)v_i$，故 $(A - pI)^{-1}$ 的特征值为 $\dfrac{1}{\lambda_i - p}$，其中按模最大的正好对应 $|\lambda_i - p|$ 最小的那个特征值。每步解 $(A - pI)y^{(k)} = x^{(k-1)}$ 并归一化，收敛后 $m_k \to \dfrac{1}{\lambda - p}$，反解即得：
+  \[
+  \lambda \approx p + \frac{1}{m_k}.
+  \]
+  \item \textbf{Rayleigh 商加速（实对称阵专用）}：若 $Ax = \lambda x$，两边左乘 $x^\T$ 得 $x^\T A x = \lambda x^\T x$，从而 $\lambda = \dfrac{x^\T A x}{x^\T x}$。用迭代向量 $x^{(k)}$ 算出
+  \[
+  \mu_k = \frac{(x^{(k)})^\T A x^{(k)}}{(x^{(k)})^\T x^{(k)}},
+  \]
+  当 $A^\T = A$ 且 $x^{(k)}$ 误差为 $O(\varepsilon)$ 时，$\mu_k$ 的特征值误差直接达到 $O(\varepsilon^2)$，比 $m_k$ 快一倍。
+\end{enumerate}
 
 \begin{example}[情形 1：标准幂法算最大特征值；情形 2：反幂法算最小特征值]
 \textbf{情形 1（标准幂法）}：$A=\begin{bmatrix}6&2&1\\2&3&1\\1&1&1\end{bmatrix}$，取初值 $x^{(0)}=(1,1,1)^\T$：
@@ -127,26 +232,12 @@
 \end{itemize}
 继续算到 $k=10$ 得 $\lambda_1 \approx 7.288011$，特征向量 $(1, 0.522902, 0.242193)^\T$。
 
-\textbf{情形 2（反幂法求最小特征值：完整手算 2 步）}：对 $A^{-1}$ 用幂法即可求最小特征值 $\lambda_n$，但\textbf{不要真求逆}，每步改为\textbf{解方程组 $Ay^{(k)}=x^{(k-1)}$}，最后取 $1/m_k$！\\
-\textbf{演练}：对第 0 章矩阵 $A=\begin{bmatrix}4&1\\2&3\end{bmatrix}$（真实特征值 $5$ 和 $2$），取 $x^{(0)}=(0,1)^\T$：
+\textbf{情形 2（反幂法求最小特征值：完整手算 2 步）}：对矩阵 $A=\begin{bmatrix}4&1\\2&3\end{bmatrix}$（真实特征值 $5$ 和 $2$），取 $x^{(0)}=(0,1)^\T$，每步解 $Ay^{(k)}=x^{(k-1)}$：
 \begin{itemize}
   \item $k=1$：解 $Ay^{(1)}=(0,1)^\T$ 得 $y^{(1)}=(-0.1,\; 0.4)^\T$，$m_1=0.4$（$1/m_1=2.5$），归一化 $x^{(1)}=(-0.25,\; 1)^\T$。
   \item $k=2$：解 $Ay^{(2)}=(-0.25,1)^\T$ 得 $y^{(2)}=(-0.175,\; 0.45)^\T$，$m_2=0.45$（$1/m_2\approx 2.222$），$x^{(2)}=(-0.389,\; 1)^\T$。
 \end{itemize}
-第 3 步即得 $1/m_3\approx 2.093$，快速逼近最小特征值 $\lambda_2=2$！
+第 3 步即得 $1/m_3\approx 2.093$，快速逼近最小特征值 $\lambda_2=2$。
 
-\textbf{情形 3（幂法什么时候会失效？）}：当最大特征值\textbf{不唯一}（例如 $A=\begin{bmatrix}1&0\\0&-1\end{bmatrix}$ 有 $|\lambda_1|=|\lambda_2|=1$）时，从 $(1,1)^\T$ 出发会变成 $(1,-1)^\T \to (1,1)^\T$ 来回震荡，永远不收敛。
+\textbf{情形 3（幂法什么时候会失效？）}：当按模最大特征值\textbf{不唯一}（例如 $A=\begin{bmatrix}1&0\\0&-1\end{bmatrix}$ 有 $|\lambda_1|=|\lambda_2|=1$）时，从 $(1,1)^\T$ 出发会变成 $(1,-1)^\T \to (1,1)^\T$ 来回震荡，永远不收敛。
 \end{example}
-
-\textbf{两个高频加速与定位公式}：
-\begin{itemize}
-  \item \textbf{原点位移反幂法（求离给定数 $p$ 最近的特征值）}：对 $(A - pI)^{-1}$ 做反幂法，即每步解方程组 $(A - pI)y^{(k)} = x^{(k-1)}$ 并归一化；收敛后离 $p$ 最近的特征值为
-  \[
-  \lambda \approx p + \frac{1}{m_k}.
-  \]
-  \item \textbf{Rayleigh 商加速（对称矩阵专用）}：当 $A^\T = A$ 时，用向量 $x^{(k)}$ 计算
-  \[
-  \mu_k = \frac{(x^{(k)})^\T A x^{(k)}}{(x^{(k)})^\T x^{(k)}},
-  \]
-  若特征向量误差为 $O(\varepsilon)$，Rayleigh 商 $\mu_k$ 的特征值误差直接达到 $O(\varepsilon^2)$，收敛速度比 $m_k$ 快一倍。
-\end{itemize}
