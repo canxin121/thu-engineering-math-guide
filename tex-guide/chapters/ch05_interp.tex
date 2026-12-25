@@ -99,7 +99,7 @@ f(x) &= f(x_0) + f[x, x_0](x - x_0) \\
      &= \underbrace{f(x_0) + f[x_0,x_1](x-x_0) + \dots + f[x_0,\dots,x_n]\prod_{j=0}^{n-1}(x-x_j)}_{N_n(x)}
         + \underbrace{f[x, x_0, \dots, x_n]\prod_{j=0}^{n}(x-x_j)}_{R_n(x)}.
 \end{align*}
-对比上节余项，立得\textbf{差商的 2 条必考性质}：
+把刚推出的差商余项 $f(x)-P_n(x) = f[x_0,\dots,x_n,x]\prod_{i=0}^n(x-x_i)$ 与 Lagrange 插值余项 $f(x)-P_n(x) = \dfrac{f^{(n+1)}(\xi)}{(n+1)!}\prod_{i=0}^n(x-x_i)$ 放在一起比较，两边消去完全相同的乘积因子 $\prod_{i=0}^n(x-x_i)$，得到 $f[x_0,\dots,x_n,x] = \dfrac{f^{(n+1)}(\xi)}{(n+1)!}$（把节点数退一格即得 $n$ 阶差商与 $n$ 阶导数的关系）。由此得到\textbf{差商的 2 条必考性质}：
 \begin{itemize}
   \item \textbf{对称性}：节点顺序任意调换，差商值完全不变（因为 $N_k(x)$ 唯一，其首项系数 $f[x_0,\dots,x_k]$ 与节点排列顺序无关，所以差商表不要求节点从小到大排）。
   \item \textbf{与导数的关系}：对照两种余项公式，立即得 $f[x_0, x_1, \dots, x_k] = \dfrac{f^{(k)}(\xi)}{k!}$；当所有节点重合于 $x_0$ 时直接退化为 $f[\underbrace{x_0,\dots,x_0}_{k+1\text{个}}] = \dfrac{f^{(k)}(x_0)}{k!}$。
@@ -211,7 +211,7 @@ R(x) = f(x) - H(x) = \frac{f^{(N)}(\xi)}{N!}\prod_{j}(x - x_j)^{m_j},
   \[
   h_{i-1}M_{i-1} + 2(h_{i-1}+h_i)M_i + h_i M_{i+1} = 6(\delta_i - \delta_{i-1}) \qquad (i = 1, \dots, n-1).
   \]
-  自然边界补充 $M_0 = M_n = 0$；固支边界（给定 $s'(x_0)=y_0',\; s'(x_n)=y_n'$）则由 $s_0'(x_0)=y_0'$ 和 $s_{n-1}'(x_n)=y_n'$ 直接得出两端方程。
+  自然边界直接补充 $M_0 = M_n = 0$；固支边界（给定两端切线斜率 $s_0'(x_0)=y_0'$ 与 $s_{n-1}'(x_n)=y_n'$）则把 $x=x_0$ 代入第 1 步推出的一阶导公式 $s_0'(x_0) = -\frac{h_0}{3}M_0 - \frac{h_0}{6}M_1 + \frac{y_1-y_0}{h_0} = y_0'$，两边同乘 $-\frac{6}{h_0}$ 整理成 $2M_0 + M_1 = \frac{6}{h_0}\!\left(\frac{y_1-y_0}{h_0} - y_0'\right)$（右端 $x=x_n$ 按完全相同的代入法整理成 $M_{n-1} + 2M_n = \frac{6}{h_{n-1}}\!\left(y_n' - \frac{y_n-y_{n-1}}{h_{n-1}}\right)$）。
 \end{enumerate}
 
 \begin{center}
