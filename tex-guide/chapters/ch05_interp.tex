@@ -86,6 +86,13 @@
 \end{itemize}
 \end{example}
 
+\begin{membox}
+\begin{itemize}
+  \item \textbf{基函数不要硬背整条连乘}，只背构造口诀：分子把所有 $(x - x_j)$ 乘起来但\textbf{跳过自己 $j=k$}，分母把分子里的 $x$ 换成 $x_k$（算完检验 $\sum \ell_k(x) \equiv 1$）。
+  \item \textbf{必背 2 个误差界}：截断误差 $|R_n(x)| \le \dfrac{M_{n+1}}{(n+1)!} \prod_{j=0}^n |x - x_j|$；舍入误差界 $\varepsilon \sum_{k=0}^n |\ell_k(x)|$。
+\end{itemize}
+\end{membox}
+
 \subsection{差商表与 Newton 插值（节点乱序也能算！）}
 \textbf{第 1 步：差商定义与递推，3 行直接推出 Newton 插值公式}\\
 定义 0 阶差商 $f[x_i] = f(x_i)$，1 阶差商 $f[x_i, x_{i+1}] = \dfrac{f(x_{i+1}) - f(x_i)}{x_{i+1} - x_i}$，一般 $k$ 阶差商由相邻两个 $k-1$ 阶差商相减再除以首尾节点之差：
@@ -125,6 +132,12 @@ N_3(x) = 3 + \frac{1}{2}(x-1) + \frac{1}{3}(x-1)\!\left(x-\frac{3}{2}\right) - 2
 \]
 \textbf{承袭性优点}：如果之后再加第 5 个点 $(x_4, y_4)$，只需在表底多算 1 行、在式子末尾多加 1 项，前面全部保留。
 \end{example}
+
+\begin{membox}
+\begin{itemize}
+  \item \textbf{只背「差商表 + 阶梯式」}：每格差商 $= (\text{下格} - \text{上格}) \div (\text{最下节点} - \text{最上节点})$；取表最上面一条斜对角线当系数，依次乘 $1,\; (x-x_0),\; (x-x_0)(x-x_1), \dots$ 相加即可。
+\end{itemize}
+\end{membox}
 
 \subsection{Hermite 插值：不仅穿过点，连切线斜率也要对上（2 种题型）}
 \textbf{核心原理}：若在节点上同时给出函数值与导数值，总共给出 $N$ 个独立条件，则唯一确定一个次数 $\le N-1$ 的插值多项式 $H(x)$。用与上节完全相同的 Rolle 定理推导，其截断余项为：
@@ -190,6 +203,13 @@ R(x) = f(x) - H(x) = \frac{f^{(N)}(\xi)}{N!}\prod_{j}(x - x_j)^{m_j},
 故 $H_3(x) = 1 + 2x^2 - x^3$（验算：$H_3(0)=1, H_3'(0)=0, H_3(1)=2, H_3'(1)=4-3=1$ $\checkmark$）。\\
 （\textbf{一般区间 $[a,b]$ 换元}：若在 $[1,3]$（步长 $h=2$）上给 $y(1)=1, y'(1)=0,\; y(3)=2, y'(3)=0.5$，令 $t=\frac{x-1}{2}\in[0,1]$（即 $x=1+2t$），由链式法则 $\frac{\mathrm{d}y}{\mathrm{d}t}=\frac{\mathrm{d}y}{\mathrm{d}x}\cdot 2$，对 $t$ 的导数乘步长 $h=2$ 变为 $0$ 与 $1$，直接套上面的 $1+2t^2-t^3$ 再代回 $t=\frac{x-1}{2}$ 即可。）
 \end{example}
+
+\begin{membox}
+\begin{itemize}
+  \item \textbf{千万别死背一般区间 $[a,b]$ 的 4 个基函数展开式}！考场最稳两种方案：(1) 直接设三次多项式 $H_3(x)$ 或牛顿形式，把 4 个给定条件代入解线性方程；(2) 只背标准区间 $[0,1]$ 的 4 个基函数 + 换元 $t=(x-a)/h$（切记导数条件乘 $h$）。
+  \item \textbf{余项记法}：与 Lagrange 完全同结构，只需把阶乘换成总条件数 $N!$，把每个因子换成 $(x-x_j)^{m_j}$（给定到一阶导就是平方）。
+\end{itemize}
+\end{membox}
 
 \subsection{自然三次样条：分段拼接光滑曲线}
 \textbf{第 0 步：为什么要改用分段三次样条？（Runge 现象与 Chebyshev 节点）}\\
@@ -282,3 +302,10 @@ h_{n-1} M_{n-1} + 2h_{n-1} M_n = 6(y_n' - \delta_{n-1}).
 由对称性 $M_0=M_2=\frac{6-M_1}{2}$，代入第 2 式得 $(6-M_1)+4M_1=-12 \implies M_1=-6,\; M_0=M_2=6$。\\
 第 1 段 $[0,1]$：$b_0=1-\frac{1}{6}(12-6)=0$，得 $s_0(x) = 3x^2 - 2x^3$（验算：$s_0(0)=0,\; s_0'(0)=0,\; s_0(1)=1,\; s_0'(1)=0$ $\checkmark$）。
 \end{example}
+
+\begin{membox}
+\begin{itemize}
+  \item \textbf{只背 1 条三弯矩方程}：$h_{i-1}M_{i-1} + 2(h_{i-1}+h_i)M_i + h_i M_{i+1} = 6(\delta_i - \delta_{i-1})$（等距直接记成 $M_{i-1} + 4M_i + M_{i+1} = \frac{6}{h}(\delta_i - \delta_{i-1})$）；自然边界补 $M_0 = M_n = 0$。
+  \item \textbf{段内表达式省脑法}：别死背 $b_i$ 的展开式，记住 $s_i(x) = y_i + b_i u + \frac{M_i}{2}u^2 + \frac{M_{i+1}-M_i}{6h_i}u^3$（$u=x-x_i$），把右端点 $u=h_i$ 处 $s_i(x_{i+1})=y_{i+1}$ 代入 10 秒现解出 $b_i$！
+\end{itemize}
+\end{membox}

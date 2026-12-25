@@ -72,6 +72,12 @@
 \end{align*}
 \end{example}
 
+\begin{membox}
+\begin{itemize}
+  \item \textbf{不要背现成的 $a_0, a_1$ 繁琐表达式}！只背 1 个通法：写出误差平方积分 $I(a_0, a_1) = \int_a^b (f(x) - a_0 - a_1 x)^2\,\mathrm{d}x$，分别对 $a_0, a_1$ 求偏导令为 0，立刻得到对称法方程组。
+\end{itemize}
+\end{membox}
+
 \subsection{情形 2：离散散点的最小二乘直线拟合}
 \textbf{第 1 步：2 行求偏导推出法方程与「残差和必为 0」自检规律}\\
 给 $n$ 组散点 $(x_i, y_i)$，要找直线 $y = b + ax$ 使残差平方和 $S(b,a) = \sum_{i=1}^n (y_i - b - ax_i)^2$ 最小。对 $b, a$ 分别求偏导置 $0$：
@@ -126,6 +132,12 @@
 分子和 $= -7+10-1-12+5+22-17+0 = \mathbf{0}$ $\checkmark$！残差平方和 $S = \dfrac{49+100+1+144+25+484+289}{784} = \dfrac{39}{28} \approx 1.3929$。
 \end{example}
 
+\begin{membox}
+\begin{itemize}
+  \item \textbf{同样不用背斜率截距大公式}！只背对称法方程组结构：$\begin{bmatrix}n & \sum x_i \\ \sum x_i & \sum x_i^2\end{bmatrix} \begin{bmatrix}a_0\\ a_1\end{bmatrix} = \begin{bmatrix}\sum y_i\\ \sum x_i y_i\end{bmatrix}$，现解 $2\times 2$ 方程组比套大公式快且不易错。
+\end{itemize}
+\end{membox}
+
 \subsection{情形 3：二次抛物线最小二乘拟合（\texorpdfstring{$y = a_0 + a_1 x + a_2 x^2$}{二次抛物线}）}
 与情形 2 完全相同，对 $S(a_0,a_1,a_2) = \sum_{i=1}^n (y_i - a_0 - a_1 x_i - a_2 x_i^2)^2$ 分别对 $a_0, a_1, a_2$ 求偏导置 $0$，法方程直接扩成 $3\times 3$ 对称矩阵（多算 $\sum x_i^3,\;\sum x_i^4,\;\sum x_i^2 y_i$）：
 \[
@@ -148,6 +160,12 @@ n & \sum x_i & \sum x_i^2\\
 \end{enumerate}
 拟合抛物线：$y \approx 0.9143 + 0.2x + 1.1429x^2$。
 \end{example}
+
+\begin{membox}
+\begin{itemize}
+  \item \textbf{规律顺推，零额外记忆}：二次拟合就是把直线 $2\times 2$ 法方程组右下扩成 $3\times 3$ 对称阵，矩阵第 $(r,s)$ 格就是 $\sum x_i^{r+s}$（$r,s=0,1,2$），右边依次是 $\sum y_i,\; \sum x_i y_i,\; \sum x_i^2 y_i$。
+\end{itemize}
+\end{membox}
 
 \subsection{情形 4：非线性曲线拟合（先变量代换拉直，算完别忘还原）}
 遇到指数、幂函数等非线性模型，若直接对原参数求偏导会得到非线性方程组、很难手算；通过\textbf{取对数（要求对应数据 $>0$）或取倒数}变量代换拉直成线性关系 $Y = B + AX$，套用情形 2 的直线公式求解后再还原参数（注：这最小化的是拉直后变量的残差平方和，工程上最常用）：
@@ -207,6 +225,12 @@ n & \sum x_i & \sum x_i^2\\
 \end{enumerate}
 \end{example}
 
+\begin{membox}
+\begin{itemize}
+  \item \textbf{必背 3 个拉直动作 + 1 个防坑提醒}：指数型 $ce^{ax}$ 与幂函数 $cx^a$ 两边取 $\ln$，倒数型 $1/(a+bx)$ 两边取倒数；\textbf{算完截距 $B$ 务必还原 $c = e^B$}！
+\end{itemize}
+\end{membox}
+
 \subsection{正交多项式速查：为什么正交基能把病态法方程直接变成对角阵？}
 \textbf{第 1 步：2 行推导正交基的直接系数公式}\\
 用普通幂基 $\{1, x, x^2, \dots, x^n\}$ 做高次平方逼近时，法方程系数矩阵元素为 $(x^i, x^j) = \int_0^1 x^{i+j}\,\mathrm{d}x = \frac{1}{i+j+1}$（著名的严重病态 Hilbert 矩阵，条件数随 $n$ 指数爆炸）。\\
@@ -229,3 +253,10 @@ Chebyshev $T_k(x)$ & $\dfrac{1}{\sqrt{1-x^2}}$ & $T_0=1,\; T_1=x,\; T_2=2x^2-1,\
 \bottomrule
 \end{tabular}
 \end{center}
+
+\begin{membox}
+\begin{itemize}
+  \item \textbf{必背 2 组常见正交多项式}：Legendre 前 3 项 $P_0=1,\; P_1=x,\; P_2=\frac{1}{2}(3x^2-1)$（$[-1,1]$ 上权 $w=1$）；Chebyshev $T_n(x) = \cos(n\arccos x)$（$T_0=1,\; T_1=x,\; T_2=2x^2-1$）。
+  \item \textbf{正交基系数 1 行公式}：用正交基时法方程直接变对角阵，每个系数独立算出 $a_k = \dfrac{(f, \varphi_k)}{( \varphi_k, \varphi_k )}$，不用解方程组。
+\end{itemize}
+\end{membox}

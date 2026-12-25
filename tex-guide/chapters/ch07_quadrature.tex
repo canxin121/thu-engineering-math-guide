@@ -69,6 +69,12 @@ k = \frac{I(x^{m+1}) - Q(x^{m+1})}{(m+1)!}.
 \end{enumerate}
 \end{example}
 
+\begin{membox}
+\begin{itemize}
+  \item \textbf{只背 2 步通法}：(1) 依次代入 $f(x) = 1, x, x^2, \dots$，列方程解待定系数；一直验到第一个左右不等的 $x^{m+1}$，代数精度就是 $m$；(2) 余项常数 $k = \dfrac{R(x^{m+1})}{(m+1)!}$。
+\end{itemize}
+\end{membox}
+
 \subsection{复合梯形 vs 复合 Simpson（公式推导、误差界与反推份数）}
 直接在大区间 $[a,b]$ 上做高次等距插值再积分（高阶 Newton-Cotes 公式），当阶数 $n\ge 8$ 时会出现负权重导致数值不稳定。工程上的标准做法是把 $[a,b]$ 等分成很多小段，在每一小段上用低阶公式（梯形或 Simpson）再求和。
 
@@ -206,6 +212,13 @@ R(x^4) = \frac{2}{5}h^5 - \frac{2}{3}h^5 = -\frac{4}{15}h^5 = 4!\,k = 24k \impli
 \end{itemize}
 \end{example}
 
+\begin{membox}
+\begin{itemize}
+  \item \textbf{权重口诀}：复合梯形 $\frac{h}{2}[1, 2, 2, \dots, 2, 1]$；复合 Simpson $\frac{h}{3}[1, 4, 2, 4, \dots, 4, 1]$（总段数 $N$ 必须为偶数）。
+  \item \textbf{误差界只背小步长 $h$ 版，省背一半数字}：梯形 $\dfrac{b-a}{12}h^2 M_2$，Simpson $\dfrac{b-a}{180}h^4 M_4$（若题目按大段宽 $H=2h$ 算，现场把 $h=H/2$ 代入即得 $180\times 16 = 2880$，根本不用单独背 2880）。
+\end{itemize}
+\end{membox}
+
 \subsection{Romberg 外推加速：步长减半 + 加权消误差}
 复合梯形虽然实现简单，但误差是 $O(h^2)$，收敛较慢。Romberg 算法把「步长减半复用旧点」和「Richardson 外推逐级消去 $h^2, h^4, h^6, \dots$ 误差项」结合起来，仅算梯形值就能获得极高阶精度。
 
@@ -312,6 +325,12 @@ $j$ & 份数 & $T(j,0)$ 梯形 & $T(j,1)$ ($\div 3$) & $T(j,2)$ ($\div 15$) & $T
 \end{tabular}
 \end{center}
 \end{example}
+
+\begin{membox}
+\begin{itemize}
+  \item \textbf{只背 1 句格位口诀}：第 0 列步长减半加密 $T(j+1,0) = \frac{1}{2}T(j,0) + \text{新中点平均值}$；往右填表一律「\textbf{右格 $=$ 左格 $+$ (左格 $-$ 左上格) $\div (4^q - 1)$}」（第 1、2、3 列除数依次为 3、15、63）。
+\end{itemize}
+\end{membox}
 
 \subsection{Gauss 求积：核心定理证明与 2 种必考题型}
 前面讨论的梯形和 Simpson 公式都把节点\textbf{固定在等距位置}，只靠调节权重 $A_k$ 来凑代数精度，因此 $n+1$ 个点通常只能保证 $n$ 次代数精度（偶数 $n$ 时因对称多赚 1 次）。如果把\textbf{节点位置 $x_0,\dots,x_n$ 和权重 $A_0,\dots,A_n$ 共 $2n+2$ 个自由度一起优化}，求积公式
@@ -439,6 +458,13 @@ x = \frac{a+b}{2} + \frac{b-a}{2}t \quad (t\in[-1,1]),\qquad \mathrm{d}x = \frac
 \end{enumerate}
 \end{example}
 
+\begin{membox}
+\begin{itemize}
+  \item \textbf{必背标准 $[-1,1]$ 节点与权重}：2 点节点 $\pm\frac{1}{\sqrt{3}}$（权 $1, 1$）；3 点节点 $0,\; \pm\sqrt{\frac{3}{5}}$（权 $\frac{8}{9},\; \frac{5}{9},\; \frac{5}{9}$）。
+  \item \textbf{一般区间 $[a,b]$ 防坑}：换元 $x = \frac{a+b}{2} + \frac{b-a}{2}t$ 后，积分前面\textbf{千万别漏乘 $\frac{b-a}{2}$}！带权现推记住「算 4 个矩 $\mu_0\sim\mu_3$ $\to$ 2 条正交方程求首一二次式零点 $\to$ 代 $f=1, x$ 求权重」。
+\end{itemize}
+\end{membox}
+
 \subsection{蒙特卡罗积分（概率推导与高维优势）}
 \textbf{第 0 步：把定积分写成随机变量的数学期望}
 设随机变量 $X \sim U(a,b)$ 服从区间 $[a,b]$ 上的均匀分布，其概率密度为 $p(x) = \dfrac{1}{b-a}$。那么函数 $f(X)$ 的数学期望恰好是定积分除以区间长度：
@@ -497,3 +523,9 @@ I \approx 1 \times \frac{0.04 + 0.25 + 0.49 + 0.81}{4} = \frac{1.59}{4} = 0.3975
 \]
 点撒得越多（如 $N=10000$），结果就会稳定贴近真值 $0.3333$。
 \end{example}
+
+\begin{membox}
+\begin{itemize}
+  \item \textbf{只背 1 条公式 + 1 条结论}：估计量 $\hat{I}_N = (b-a)\cdot\frac{1}{N}\sum_{i=1}^N f(X_i)$；误差阶恒为 $O(1/\sqrt{N})$，与积分维数 $d$ 无关（高维积分唯一不发生维数灾难的方法）。
+\end{itemize}
+\end{membox}

@@ -76,6 +76,13 @@ I_n + 5I_{n-1} = \int_0^1 \frac{x^n + 5x^{n-1}}{x+5}\,\mathrm{d}x
 \textbf{一句话结论}：递推公式里\textbf{每步乘大数（$\times 5$）会把误差越乘越大（不稳定）}；\textbf{每步除大数（$\div 5$）会把误差越除越小（稳定）}。
 \end{example}
 
+\begin{membox}
+\begin{itemize}
+  \item \textbf{必背}：有效数字误差限 $|x - x^*| \le \frac{1}{2} \times 10^{p-k+1}$（或直接记「末位数字的半个单位」）；相对误差 $\varepsilon_r = |x - x^*|/|x^*|$。
+  \item \textbf{防错口诀}：算法好坏看「每步放大倍数」——绝对值 $>1$ 必算崩，绝对值 $<1$ 才稳定（如 $I_n = 1/n - 5I_{n-1}$ 顺推乘 5 必崩，改逆推除以 5 立刻稳定）。
+\end{itemize}
+\end{membox}
+
 \subsection{列主元 Gauss 消去法（用增广矩阵消成上三角，为什么要换行？）}
 \textbf{一句话规则}：把线性方程组 $Ax=b$ 写成\textbf{增广矩阵 $[A\mid b]$}，用第 0 章的初等行变换把 $A$ 消成上三角阵再回代。消第 $k$ 列前，先看第 $k$ 列从第 $k$ 行往下的所有元素，把\textbf{绝对值最大的那一行换到第 $k$ 行}（列主元），再往下消——这样乘子绝对值永远 $\le 1$，误差绝不爆炸。
 
@@ -169,6 +176,13 @@ I_n + 5I_{n-1} = \int_0^1 \frac{x^n + 5x^{n-1}}{x+5}\,\mathrm{d}x
 \end{align*}
 解得 $x=(1,-2,3,-1)^\T$（代回原第 1 行：$2(1)+3(-2)-2(3)+3(-1)=-13$ $\checkmark$）。（\textbf{特殊情形}：若某列当前行及以下全是 $0$，说明矩阵不可逆，方程组无唯一解。）
 \end{example}
+
+\begin{membox}
+\begin{itemize}
+  \item \textbf{不用背公式}：增广矩阵消元没有公式可背，只背动作——每消一列前，在当前列及下方挑\textbf{绝对值最大}的元素换到主对角线上，再把下方元素全消成 0。
+  \item \textbf{为什么换行}：防止除以 0 或极小主元导致舍入误差被成倍放大。
+\end{itemize}
+\end{membox}
 
 \subsection{Doolittle（LU）分解：把矩阵拆成“下三角 × 上三角”}
 \textbf{1. 是什么、为什么要用它？}
@@ -288,6 +302,13 @@ I_n + 5I_{n-1} = \int_0^1 \frac{x^n + 5x^{n-1}}{x+5}\,\mathrm{d}x
 \textbf{失败例子}：对 $A=\begin{bmatrix}0&1\\1&1\end{bmatrix}$ 直接做 LU，第 1 步得 $u_{11}=0$，第 2 步 $l_{21}\cdot 0 = 1$ 无解（除零失败），必须先换两行变成 $\begin{bmatrix}1&1\\0&1\end{bmatrix}$ 再分解（列主元 LU）。
 \end{example}
 
+\begin{membox}
+\begin{itemize}
+  \item \textbf{千万别背长串求和公式}（$u_{ij} = a_{ij} - \sum l_{ik}u_{kj}$ 极易背错下标）！
+  \item \textbf{只需背 1 个模板}：把单位下三角 $L$（对角全 1）和上三角 $U$ 乘开写 $LU = A$，按「$U$ 第 1 行 $\to$ $L$ 第 1 列 $\to$ $U$ 第 2 行 $\to$ $L$ 第 2 列」逐格用“行乘列等于 $a_{ij}$”现场口算，解方程分两步：前代 $Ly=b$、回代 $Ux=y$。
+\end{itemize}
+\end{membox}
+
 \subsection{Cholesky（平方根法）分解：对称正定矩阵的“省一半”LU}
 \textbf{1. 是什么、为什么比普通 LU 好？}
 \begin{itemize}
@@ -363,6 +384,13 @@ I_n + 5I_{n-1} = \int_0^1 \frac{x^n + 5x^{n-1}}{x+5}\,\mathrm{d}x
 \textbf{失败例子}：对第 0 章反例 $B=\begin{bmatrix}2&3\\3&4\end{bmatrix}$ 硬做 Cholesky：第 1 列 $l_{11}=\sqrt{2},\; l_{21}=\frac{3}{\sqrt{2}}$；第 2 列 $l_{21}^2 + l_{22}^2 = 4 \implies l_{22}^2 = 4-\frac{9}{2}=-0.5 < 0$，开出负数失败！说明 $B$ 非对称正定，改用列主元 Gauss。
 \end{example}
 
+\begin{membox}
+\begin{itemize}
+  \item \textbf{同样别背下标求和公式}！直接摆出 $LL^\T = A$（$L$ 下三角，对角元正数），按列从左到右算：对角元开平方 $l_{jj} = \sqrt{a_{jj} - \text{同行左边已有项平方和}}$，同列下方元素除以刚算出的 $l_{jj}$。
+  \item \textbf{适用前提}：必须先确认 $A$ 是\textbf{对称正定矩阵}（否则开方会遇到负数）。
+\end{itemize}
+\end{membox}
+
 \subsection{三对角方程组的追赶法（三对角矩阵的专属 Doolittle 分解）}
 \textbf{1. 是什么、公式怎么从 Doolittle 直接推出来？}\\
 当方程组 $Ax=f$ 的系数阵 $A$ 只有\textbf{主对角线 $b_i$}、\textbf{下对角线 $a_i$}、\textbf{上对角线 $c_i$} 有数（其余全为 $0$）时，直接套 2.3 节的 Doolittle 分解 $A=LU$，其余 $0$ 位置乘完还是 $0$，所以 $L$ 和 $U$ 只剩两条线（以 4 阶为例）：
@@ -428,6 +456,13 @@ y_1 = \mathbf{6},\\
 \]
 解得 $x=(1,-1,2,-2)^\T$（代回原第 3 行：$3(-1)+4(2)-1(-2)=7$ $\checkmark$）。
 \end{example}
+
+\begin{membox}
+\begin{itemize}
+  \item \textbf{背没化简的矩阵结构比背递推公式稳 10 倍}：画三条斜线写 $LU = A$（$L$ 主对角全 1、次下对角 $l_i$；$U$ 主对角 $u_i$、次上对角照抄 $c_i$），乘开一眼写出 $u_1 = b_1$，$l_i = a_i / u_{i-1}$，$u_i = b_i - l_i c_{i-1}$。
+  \item \textbf{追和赶}：追（前代 $Ly=f$）从上往下 $y_i = f_i - l_i y_{i-1}$；赶（回代 $Ux=y$）从下往上 $x_i = (y_i - c_i x_{i+1})/u_i$。
+\end{itemize}
+\end{membox}
 
 \subsection{向量范数、矩阵范数与条件数（判断方程组是否“一碰就歪”）}
 向量和矩阵都有范数：\textbf{向量范数}衡量一个向量有多“长”，\textbf{矩阵范数}由向量范数定义出来，衡量矩阵对向量的最大放大倍数。
@@ -573,3 +608,10 @@ y_1 = \mathbf{6},\\
   \end{itemize}
 \end{enumerate}
 \end{example}
+
+\begin{membox}
+\begin{itemize}
+  \item \textbf{必背 3 个矩阵范数口诀}：1-范数「\textbf{列}和最大」，$\infty$-范数「\textbf{行}和最大」（1 像竖列，$\infty$ 躺着像横行），2-范数「$\sqrt{\rho(A^\T A)}$」（实对称阵直接就是最大特征值绝对值）。
+  \item \textbf{必背条件数与扰动界}：$\operatorname{cond}_p(A) = \|A\|_p \|A^{-1}\|_p$；相对误差放大上限 $\dfrac{\|\Delta x\|}{\|x\|} \le \operatorname{cond}(A) \dfrac{\|\Delta b\|}{\|b\|}$。
+\end{itemize}
+\end{membox}

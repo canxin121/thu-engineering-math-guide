@@ -70,6 +70,12 @@
 \end{enumerate}
 \end{example}
 
+\begin{membox}
+\begin{itemize}
+  \item \textbf{只背 2 句话}：(1) 第 $i$ 个圆盘以主对角元 $a_{ii}$ 为圆心、以该行其余元素绝对值之和 $r_i = \sum_{j\neq i}|a_{ij}|$ 为半径；(2) $k$ 个连通的圆盘如果与其余圆盘完全不相交，里面恰好有 $k$ 个特征值（孤立圆盘必含 1 个实特征值）。
+\end{itemize}
+\end{membox}
+
 \subsection{Householder 镜面反射 vs Givens 平面旋转（把向量消零的两种正交变换）}
 \textbf{第 0 步：前置工具（为什么一定要用正交矩阵？）}\\
 实方阵 $Q$ 满足 $Q^\T Q = I$（即 $Q^{-1} = Q^\T$）称为\textbf{正交矩阵}。它有两条核心性质：
@@ -199,6 +205,13 @@ G^\T G = \begin{bmatrix}c^2+s^2 & 0\\ 0 & c^2+s^2\end{bmatrix} = I.
 \end{enumerate}
 \end{example}
 
+\begin{membox}
+\begin{itemize}
+  \item \textbf{Householder 只背 2 行}：$u = b - y$（选 $y_1$ 与 $b_1$ 异号防大数相减丢精度），$P = I - \dfrac{2}{u^\T u} u u^\T$。
+  \item \textbf{Givens 只背 1 个 $2\times 2$ 块}：$\begin{bmatrix}c & s\\ -s & c\end{bmatrix}$，其中 $c = a/r,\; s = b/r,\; r = \sqrt{a^2+b^2}$（验证只需看第二行 $-s a + c b = 0$，1 秒防正负号写反）。
+\end{itemize}
+\end{membox}
+
 \subsection{Gram-Schmidt QR 分解：为什么「减投影、除长度」就等于 \texorpdfstring{$A = QR$}{A=QR}？}
 \textbf{第 1 步：把 $A = QR$ 按列展开，3 行推出全部公式}\\
 设 $n\times n$ 可逆矩阵 $A = [a_1, a_2, \dots, a_n]$（各列线性无关），目标是分解成 $A = QR$，其中 $Q = [q_1, q_2, \dots, q_n]$ 是正交方阵（满足 $q_i^\T q_j = 0\;(i\neq j)$ 且 $\|q_i\|_2 = 1$），$R = (r_{ij})$ 是主对角元全为正的上三角矩阵。把矩阵乘法 $A = QR$ 逐列写开：
@@ -235,6 +248,13 @@ a_k = r_{1k}q_1 + \dots + r_{k-1,k}q_{k-1} + r_{kk}q_k.
 拼出 $Q=\dfrac{1}{3}\begin{bmatrix}1&2&2\\2&1&-2\\2&-2&1\end{bmatrix}$，$R=\begin{bmatrix}3&-3&3\\0&3&-3\\0&0&3\end{bmatrix}$。验算第 3 列：$3q_1-3q_2+3q_3=(1,-1,5)^\T=a_3$ $\checkmark$。
 \end{example}
 
+\begin{membox}
+\begin{itemize}
+  \item \textbf{不要背复杂下标求和公式}！只背 2 个动作：对每一列 $a_k$，先\textbf{减去}它在前面每个已单位化向量 $q_j$ 上的投影 $(q_j^\T a_k) q_j$，再\textbf{除以自身长度}得到 $q_k$。
+  \item \textbf{顺手填 $R$}：刚才算出的投影系数 $r_{jk} = q_j^\T a_k$ 和长度 $r_{kk} = \|u_k\|_2$ 直接填进上三角阵 $R$，一分多余计算都没有。
+\end{itemize}
+\end{membox}
+
 \subsection{QR 迭代法：一口气算出矩阵的全部特征值}
 \textbf{第 1 步：2 行证明「分解后倒过来相乘」为什么不改变特征值}\\
 令 $A_0 = A$，每一步做两件事：(1) 做 QR 分解 $A_k = Q_k R_k$；(2) \textbf{把 $Q_k, R_k$ 颠倒顺序相乘}，令 $A_{k+1} = R_k Q_k$。\\
@@ -257,6 +277,12 @@ A_{k+1} = R_k Q_k = Q_k^\T A_k Q_k = Q_k^{-1} A_k Q_k.
 \end{enumerate}
 仅 1 轮，左下角从 $1$ 降到 $-0.1$，对角线 $(3.3,\; -0.3)$ 已逼近真实特征值 $(3.303,\; -0.303)$。
 \end{example}
+
+\begin{membox}
+\begin{itemize}
+  \item \textbf{只背 2 行循环}：(1) 分解 $A_k = Q_k R_k$；(2) 反过来乘 $A_{k+1} = R_k Q_k$（相似变换不改特征值，最终收敛到上三角阵，主对角线就是全部特征值）。
+\end{itemize}
+\end{membox}
 
 \subsection{幂法（求最大特征值）、反幂法（求最小特征值）与加速公式}
 \textbf{第 1 步：3 行推导幂法为什么能算出按模最大的特征值 $\lambda_1$}\\
@@ -346,3 +372,10 @@ A^k x^{(0)}
 
 \textbf{情形 3（幂法什么时候会失效？）}：当按模最大特征值\textbf{不唯一}（例如 $A=\begin{bmatrix}1&0\\0&-1\end{bmatrix}$ 有 $|\lambda_1|=|\lambda_2|=1$）时，从 $(1,1)^\T$ 出发会变成 $(1,-1)^\T \to (1,1)^\T$ 来回震荡，永远不收敛。
 \end{example}
+
+\begin{membox}
+\begin{itemize}
+  \item \textbf{核心动作（幂法）}：算 $y^{(k)} = Ax^{(k-1)}$，取\textbf{保留正负号}的最大模分量 $m_k$ 归一化 $x^{(k)} = y^{(k)}/m_k$，收敛后 $m_k \to \lambda_1$。
+  \item \textbf{反幂法 / 位移 / 加速口诀}：求最小模解 $Ay^{(k)} = x^{(k-1)}$ 取 $1/m_k$；求离 $p$ 最近解 $(A-pI)y^{(k)} = x^{(k-1)}$ 取 $p + 1/m_k$；实对称阵用 Rayleigh 商 $\mu_k = \dfrac{(x^{(k)})^\T A x^{(k)}}{(x^{(k)})^\T x^{(k)}}$ 精度直接翻倍。
+\end{itemize}
+\end{membox}

@@ -155,6 +155,12 @@ $x_n$ & 精确解 & 显式 Euler & 改进 Euler & 隐式梯形 & 经典 RK4 \\
 \end{center}
 \end{example}
 
+\begin{membox}
+\begin{itemize}
+  \item \textbf{按“斜率怎么取”记住 4 个方法}：(1) 显式 Euler 只取左端斜率 $y_{n+1} = y_n + h f(x_n, y_n)$（1 阶）；(2) 改进 Euler 先用显式 Euler 预测 $\tilde{y}_{n+1}$，再取左右斜率平均（2 阶）；(3) 隐式梯形同样取左右斜率平均，但右边含未知 $y_{n+1}$ 需现场移项解出（2 阶）；(4) 经典 RK4 取「起点 $k_1$、两中点 $k_2, k_3$、终点 $k_4$」，按 $1:2:2:1$ 加权除以 6（4 阶）。
+\end{itemize}
+\end{membox}
+
 \subsection{数值稳定性：为什么步长 \texorpdfstring{$h$}{h} 选太大，显式法会算爆？}
 前面分析的「阶数」只保证 $h\to 0$ 时误差趋于 0；但在实际计算中步长 $h$ 是有限的正数。若步长选得太大，即使精度很高的方法也可能出现数值解剧烈震荡并指数发散。
 
@@ -277,3 +283,10 @@ y_{n+1} = R(z)\,y_n \implies y_n = [R(z)]^n y_0,
 \bottomrule
 \end{tabular}
 \end{center}
+
+\begin{membox}
+\begin{itemize}
+  \item \textbf{不要死背每个方法的步长上限数字}！只背 1 个万能推法：把检验方程 $y' = \lambda y$ 代入该单步法（记 $z = h\lambda$），2 行整理成 $y_{n+1} = R(z) y_n$，令 $|R(z)| < 1$ 即可当场解出步长上限。
+  \item \textbf{值得顺手记住的 3 个高频结论}：(1) 显式 Euler 与改进 Euler 在负实轴上都是 $|h\lambda| < 2$；(2) RK4 约 $|h\lambda| < 2.785$；(3) 隐式 Euler 与隐式梯形都是 A-稳定（对任意 $h>0$ 永不发散）。
+\end{itemize}
+\end{membox}

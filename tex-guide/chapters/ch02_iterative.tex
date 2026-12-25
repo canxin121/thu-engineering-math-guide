@@ -143,6 +143,13 @@ A=\begin{bmatrix}10&-1&0\\-1&10&-2\\0&-2&10\end{bmatrix}
   \]
 \end{itemize}
 
+\begin{membox}
+\begin{itemize}
+  \item \textbf{不要背矩阵分块公式}！直接从原方程第 $i$ 行把 $a_{ii}x_i$ 留左边、其余移右边再除以 $a_{ii}$：
+  \item \textbf{Jacobi vs GS 唯一区别}：Jacobi 右边全代旧值 $x^{(k)}$；GS 刚算出的新分量 $x_1^{(k+1)}, \dots, x_{i-1}^{(k+1)}$ 立刻塞进右边。
+\end{itemize}
+\end{membox}
+
 \subsection{什么是收敛与发散？怎么严格判断？（原理 + 3 种情形）}
 \textbf{1. 先搞懂什么叫“迭代收敛”、什么叫“迭代发散”}\\
 迭代法不是对所有方程组都有效，算下去只有两种结局：
@@ -261,6 +268,13 @@ x_3^{(k+1)} &= -2(-2x_2^{(k)} + 2x_3^{(k)}) - (2x_2^{(k)} - 3x_3^{(k)}) = 2x_2^{
   \item \textbf{解不等式}：令 $\sqrt{2}|a|<1$ 且 $2a^2<1$，均解得 $-\dfrac{\sqrt{2}}{2} < a < \dfrac{\sqrt{2}}{2}$。此时 $\rho(B_G) = [\rho(B_J)]^2$（每算 1 轮 GS 相当于算 2 轮 Jacobi，收敛速度 $-\ln\rho(B_G) = 2(-\ln\rho(B_J))$ 恰好是 2 倍！）。
 \end{itemize}
 \end{example}
+
+\begin{membox}
+\begin{itemize}
+  \item \textbf{必背充要条件}：迭代 $x^{(k+1)} = Bx^{(k)} + g$ 对任意初值收敛 $\iff \rho(B) < 1$（先算谱半径，算不出或怕慢再用充分条件「任一矩阵范数 $\|B\| < 1$」或「$A$ 严格对角占优」）。
+  \item \textbf{手算 $B_G$ 省脑法}：别死求 $(D-L)^{-1}U$，直接令常数项 $b=0$，按 GS 逐行把 $x^{(k+1)}$ 全部代换成 $x^{(k)}$ 的线性组合，系数排成矩阵就是 $B_G$（第 1 列必全 0，1 秒自检）。
+\end{itemize}
+\end{membox}
 
 \subsection{SOR（超松弛法）与最优参数 \texorpdfstring{$\omega_b$}{omega-b}}
 
@@ -503,6 +517,13 @@ f_\omega = \omega(D - \omega L)^{-1}b.
   \textbf{三对角特例规律}：只要 $A$ 是主对角非零的三对角矩阵，必有 $\rho(B_G) = \rho(B_J)^2$；但对\textbf{一般非三对角矩阵不成立}，必须单独求 $B_G$ 的特征值。由于 $0.1716 \ll 0.5$，这正是前面取 $\omega = 1.2$（接近 $1.1716$）时收敛大幅提速的原因。
 \end{enumerate}
 \end{example}
+
+\begin{membox}
+\begin{itemize}
+  \item \textbf{千万别死背展开后的 $B_\omega$ 分块公式}！只背\textbf{没化简的加权原式}：$x_i^{(k+1)} = (1-\omega)x_i^{(k)} + \omega\,x_{i,\text{GS}}^{(k+1)}$（$\omega=1$ 自动退回 GS，1 秒防错）。
+  \item \textbf{必背 2 条结论}：(1) 收敛必要条件 $0 < \omega < 2$（$\omega \ge 2$ 必发散）；(2) 对称正定三对角阵最优松弛因子 $\omega_b = \dfrac{2}{1 + \sqrt{1 - \rho(B_J)^2}}$。
+\end{itemize}
+\end{membox}
 
 \subsection{共轭梯度法（CG）：对称正定阵 \texorpdfstring{$n$}{n} 步必出精确解}
 当系数阵 $A$ 是 \textbf{$n\times n$ 对称正定方阵} 时，共轭梯度法（CG）在无舍入误差下至多 $n$ 步必得精确解。本节完全自包含：先备齐所有前置数学工具，再按严格先后顺序，从零一步步推完整个算法，不跳过任何等号，也不用翻前面章节。
@@ -787,3 +808,10 @@ SOR & 须 $0<\omega<2$（SPD 必收敛） & 旧值与 GS 建议值按 $\omega$ �
 \bottomrule
 \end{tabular}
 \end{center}
+
+\begin{membox}
+\begin{itemize}
+  \item \textbf{只背 5 行循环的「分子分母结构」}：初始化 $r^{(0)} = b - Ax^{(0)},\; p^{(0)} = r^{(0)}$；每步先算 $Ap^{(k)}$，然后：
+  \item (1) 步长 $\alpha_k = \dfrac{\|r^{(k)}\|_2^2}{(p^{(k)})^\T A p^{(k)}}$（残差平方 $\div$ 方向 $A$-内积）；(2) 更新 $x^{(k+1)} = x^{(k)} + \alpha_k p^{(k)}$，$r^{(k+1)} = r^{(k)} - \alpha_k A p^{(k)}$；(3) 组合系数 $\beta_k = \dfrac{\|r^{(k+1)}\|_2^2}{\|r^{(k)}\|_2^2}$（新残差平方 $\div$ 旧残差平方）；(4) 新方向 $p^{(k+1)} = r^{(k+1)} + \beta_k p^{(k)}$。
+\end{itemize}
+\end{membox}
