@@ -195,7 +195,7 @@ $2$-范数 & $\sqrt{\sum x_i^2}$ & $\sqrt{\rho(A^\T A)}$ & 算 $A^\T A$ 最大�
       \item $\alpha_k = \dfrac{\|r^{(k)}\|_2^2}{(p^{(k)})^\T A p^{(k)}}$（残差平方和 $\div$ 方向夹 $A$ 点积；因要算 $r-\alpha Ap$ 消掉 $A$，故\textbf{$A$ 必在分母}）；
       \item $\beta_k = \dfrac{\|r^{(k+1)}\|_2^2}{\|r^{(k)}\|_2^2}$（新残差平方和 $\div$ 旧残差平方和，分母直接抄刚才的 $\|r^{(k)}\|_2^2$）。
     \end{itemize}
-    \item \textbf{考场 4 动作流水线}：(1) 起手算 $r^{(0)}=b-Ax^{(0)}$ 并抄作 $p^{(0)}$；(2) 算 $Ap^{(k)}$ 出 $\alpha_k$；(3) $x$ 加 $\alpha_k p^{(k)}$、$r$ 减 $\alpha_k Ap^{(k)}$（$r=0$ 停机）；(4) 出 $\beta_k$ 再算 $p^{(k+1)}$。\textbf{2 秒自检}：$(r^{(k+1)})^\T r^{(k)}=0$、$(p^{(k+1)})^\T Ap^{(k)}=0$。
+    \item \textbf{考场 4 动作流水线}：(1) 起手算 $r^{(0)}=b-Ax^{(0)}$ 并抄作 $p^{(0)}$；(2) 算 $Ap^{(k)}$ 出 $\alpha_k$；(3) $x$ 加 $\alpha_k p^{(k)}$、$r$ 减 $\alpha_k Ap^{(k)}$（$r=0$ 算法终止）；(4) 出 $\beta_k$ 再算 $p^{(k+1)}$。\textbf{2 秒自检}：$(r^{(k+1)})^\T r^{(k)}=0$、$(p^{(k+1)})^\T Ap^{(k)}=0$。
   \end{itemize}
 \end{enumerate}
 \end{stepbox}
@@ -203,13 +203,13 @@ $2$-范数 & $\sqrt{\sum x_i^2}$ & $\sqrt{\rho(A^\T A)}$ & 算 $A^\T A$ 最大�
 % ============================================================
 \section{第 3 章：非线性方程求根}
 
-\begin{stepbox}[5 种求根法：手算步骤、停机界与收敛阶]
+\begin{stepbox}[5 种求根法：手算步骤、终止条件与收敛阶]
 \begin{enumerate}
   \item \textbf{二分法}（$f(a)f(b)<0$）：取中点 $c=(a+b)/2$，哪边异号留哪边；达误差 $\varepsilon$ 至少二分 $n$ 次满足 $2^n \ge \dfrac{b-a}{\varepsilon}$。
-  \item \textbf{不动点迭代 $x_{k+1}=\varphi(x_k)$}：在 $[a,b]$ 上收敛需满足 $a\le\varphi(x)\le b$（算完仍落回 $[a,b]$）且 $|\varphi'(x)|\le q < 1$（\textbf{三角函数必用弧度制}）；手算停机用后验界 $\dfrac{q}{1-q}|x_k - x_{k-1}| < \varepsilon$。
+  \item \textbf{不动点迭代 $x_{k+1}=\varphi(x_k)$}：在 $[a,b]$ 上收敛需满足 $a\le\varphi(x)\le b$（算完仍落回 $[a,b]$）且 $|\varphi'(x)|\le q < 1$（\textbf{三角函数必用弧度制}）；停止迭代用后验误差界 $|x_k - x^*| \le \dfrac{q}{1-q}|x_k - x_{k-1}| < \varepsilon$。
   \item \textbf{Steffensen 加速}：连算两步 $u_k=\varphi(x_k),\; v_k=\varphi(u_k)$，代入 $x_{k+1} = x_k - \dfrac{(u_k - x_k)^2}{v_k - 2u_k + x_k}$（免求导达 $2$ 阶）。
   \item \textbf{牛顿法与重根修正}：单根用 $x_{k+1}=x_k - \dfrac{f(x_k)}{f'(x_k)}$（$2$ 阶）；若 $f(x^*)=f'(x^*)=\dots=f^{(m-1)}(x^*)=0,\; f^{(m)}(x^*)\neq 0$（$m$ 重根），改用 $x_{k+1}=x_k - m\dfrac{f(x_k)}{f'(x_k)}$（或对 $\mu=f/f'$ 用标准牛顿法）恢复 $2$ 阶。\\
-  \textbf{停机检查}：区间上 $|f'(x)|\ge m_0>0 \implies$ 只要 $|f(x_k)|/m_0 < \varepsilon$ 即可停机。
+  \textbf{终止条件}：区间上 $|f'(x)|\ge d_0>0 \implies |x_k - x^*| \le |f(x_k)|/d_0$，算到 $|f(x_k)|/d_0 < \varepsilon$ 即可保证 $|x_k - x^*| < \varepsilon$ 并停止迭代。
   \item \textbf{弦截法（免求导）}：给两个初值 $x_0, x_1$，算 $x_{k+1} = x_k - f(x_k)\dfrac{x_k - x_{k-1}}{f(x_k) - f(x_{k-1})}$（超线性 $1.618$ 阶）。
   \item \textbf{考场证明“几阶收敛”}：算不动点 $\varphi(x)$ 在真根 $x^*$ 处的各阶导数，若 $\varphi'(x^*)=\dots=\varphi^{(p-1)}(x^*)=0$ 且 $\varphi^{(p)}(x^*)\neq 0$，即为 \textbf{$p$ 阶收敛}，渐近误差常数 $C = \dfrac{|\varphi^{(p)}(x^*)|}{p!}$。
 \end{enumerate}
