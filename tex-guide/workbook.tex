@@ -303,10 +303,14 @@ x_3^{(1)} &= -0.05(0) + 0.2625(10 + \mathbf{1.1878}) = 0.2625\times 11.1878 \app
 初值 $x^{(0)}=(0,0)^\T \implies r^{(0)}=p^{(0)}=(3,0)^\T$，$(r^{(0)})^\T r^{(0)}=9$。
 \begin{itemize}
   \item \textbf{第 1 步（$k=0$）}：$Ap^{(0)}=(6,3)^\T$，$(p^{(0)})^\T Ap^{(0)}=18 \implies \alpha_0=\frac{9}{18}=\frac{1}{2}$；
-  $x^{(1)}=\left(\frac{3}{2}, 0\right)^\T$，$r^{(1)}=(3,0)^\T-\frac{1}{2}(6,3)^\T=\left(0, -\frac{3}{2}\right)^\T$（自检 $(r^{(1)})^\T r^{(0)}=0\;\checkmark$）；
+  $x^{(1)}=\left(\frac{3}{2}, 0\right)^\T$，$r^{(1)}=(3,0)^\T-\frac{1}{2}(6,3)^\T=\left(0, -\frac{3}{2}\right)^\T$；
   $\beta_0=\frac{9/4}{9}=\frac{1}{4}$，$p^{(1)}=\left(0,-\frac{3}{2}\right)^\T+\frac{1}{4}(3,0)^\T=\left(\frac{3}{4},-\frac{3}{2}\right)^\T$。
-  \item \textbf{第 2 步（$k=1$）}：$Ap^{(1)}=\left(0, -\frac{9}{4}\right)^\T$（自检 $(p^{(0)})^\T Ap^{(1)}=0\;\checkmark$），$(p^{(1)})^\T Ap^{(1)}=\frac{27}{8} \implies \alpha_1=\frac{9/4}{27/8}=\frac{2}{3}$；
-  $x^{(2)}=\left(\frac{3}{2},0\right)^\T+\frac{2}{3}\left(\frac{3}{4},-\frac{3}{2}\right)^\T=\mathbf{(2, -1)^\T}$，$r^{(2)}=(0,0)^\T$，2 步精确终止。
+  \item \textbf{第 2 步（$k=1$）}：$Ap^{(1)}=\left(0, -\frac{9}{4}\right)^\T$，$(p^{(1)})^\T Ap^{(1)}=\frac{27}{8} \implies \alpha_1=\frac{9/4}{27/8}=\frac{2}{3}$；
+  $x^{(2)}=\left(\frac{3}{2},0\right)^\T+\frac{2}{3}\left(\frac{3}{4},-\frac{3}{2}\right)^\T=\mathbf{(2, -1)^\T}$，$r^{(2)}=r^{(1)}-\frac{2}{3}\left(0,-\frac{9}{4}\right)^\T=(0,0)^\T$，2 步精确终止。
+  \item \textbf{检验残差正交与 $A$-共轭}：
+  残差正交：$(r^{(1)})^\T r^{(0)} = 0\times 3 + \left(-\frac{3}{2}\right)\times 0 = 0\;\checkmark$（且 $r^{(2)}=0$ 自动与 $r^{(0)}, r^{(1)}$ 正交）；
+  $A$-共轭：$(p^{(0)})^\T A p^{(1)} = 3\times 0 + 0\times\left(-\frac{9}{4}\right) = 0$，或 $(p^{(1)})^\T A p^{(0)} = \frac{3}{4}\times 6 + \left(-\frac{3}{2}\right)\times 3 = \frac{9}{2}-\frac{9}{2}=0\;\checkmark$；
+  验解：$Ax^{(2)} = (4-1,\; 2-2)^\T = (3,0)^\T = b\;\checkmark$。
 \end{itemize}
 \end{sol}
 
@@ -316,7 +320,7 @@ x_3^{(1)} &= -0.05(0) + 0.2625(10 + \mathbf{1.1878}) = 0.2625\times 11.1878 \app
 (2) 对 $C = \begin{bmatrix}3 & 1\\ 1 & 3\end{bmatrix}$，求 $\rho(B_J)$、$\rho(B_G)$ 及渐近收敛率之比 $\dfrac{R_{\infty}(B_G)}{R_{\infty}(B_J)}$。
 \end{prob}
 \begin{sol}{题 2.5}
-(1) $B_J = -D^{-1}(L+U) = \begin{bmatrix}0 & 0.5 & -0.5\\ -1 & 0 & -1\\ 0.5 & 0.5 & 0\end{bmatrix}$，特征多项式 $\det(\lambda I - B_J) = \lambda(\lambda^2 + \frac{5}{4}) = 0$，故 $\rho(B_J) = \dfrac{\sqrt{5}}{2} \approx 1.118 > 1$（\textbf{J 法发散}）。\\
+(1) $B_J = D^{-1}(L+U) = \begin{bmatrix}0 & 0.5 & -0.5\\ -1 & 0 & -1\\ 0.5 & 0.5 & 0\end{bmatrix}$，特征多项式 $\det(\lambda I - B_J) = \lambda(\lambda^2 + \frac{5}{4}) = 0$，故 $\rho(B_J) = \dfrac{\sqrt{5}}{2} \approx 1.118 > 1$（\textbf{J 法发散}）。\\
 令 $b=0$ 逐行代换求 $B_G$：$x_1^{(k+1)} = 0.5x_2^{(k)} - 0.5x_3^{(k)}$；代入第 2 行得 $x_2^{(k+1)} = -x_1^{(k+1)} - x_3^{(k)} = -0.5x_2^{(k)} - 0.5x_3^{(k)}$；再代入第 3 行得 $x_3^{(k+1)} = 0.5(x_1^{(k+1)}+x_2^{(k+1)}) = -0.5x_3^{(k)}$。于是
 $B_G = \begin{bmatrix}0 & 0.5 & -0.5\\ 0 & -0.5 & -0.5\\ 0 & 0 & -0.5\end{bmatrix}$（上三角阵！），特征值为 $0, -0.5, -0.5$，故 $\rho(B_G) = 0.5 < 1$（\textbf{GS 法收敛}）。\\
 (2) $B_J = \begin{bmatrix}0 & -1/3\\ -1/3 & 0\end{bmatrix} \implies \rho(B_J) = \dfrac{1}{3}$；逐行代换得 $B_G = \begin{bmatrix}0 & -1/3\\ 0 & 1/9\end{bmatrix} \implies \rho(B_G) = \dfrac{1}{9} = \rho(B_J)^2$。\\
