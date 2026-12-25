@@ -692,7 +692,7 @@ $x_1 = 0 - \frac{2}{-2} = 1$，$x_2 = 1 - \frac{1}{1} = 0$，$x_3 = 1\dots$ 在 
 \begin{membox}
 \begin{itemize}
   \item \textbf{牛顿法与弦截法都不用死背}：画切线斜率 $f'(x_k) = \dfrac{f(x_k)-0}{x_k - x_{k+1}}$ 移项 1 秒写出 $x_{k+1} = x_k - \dfrac{f(x_k)}{f'(x_k)}$；把 $f'(x_k)$ 换成两点差商 $\dfrac{f(x_k)-f(x_{k-1})}{x_k-x_{k-1}}$ 就是弦截法。
-  \item \textbf{必背 2 条考场特技}：(1) 误差估计与终止条件 $|x_k - x^*| \le \dfrac{|f(x_k)|}{d_0} < \varepsilon$（$d_0$ 为 $|f'(x)|$ 下界）；(2) $m$ 重根修正——已知 $m$ 就把牛顿步长乘以 $m$（$x_{k+1} = x_k - m\frac{f(x_k)}{f'(x_k)}$），未知 $m$ 就改对 $\mu(x)=f(x)/f'(x)$ 用标准牛顿法。
+  \item \textbf{必背 2 条考场特技}：(1) 牛顿法与弦截法通用终止条件：严格误差界 $|x_k - x^*| \le \dfrac{|f(x_k)|}{d_0} < \varepsilon$（$d_0$ 为 $|f'(x)|$ 下界），实用看 $|x_{k+1}-x_k|<\varepsilon$（弦截法若分母 $f(x_k)-f(x_{k-1})=0$ 须立即停止防除零）；(2) $m$ 重根修正——已知 $m$ 就把牛顿步长乘以 $m$（$x_{k+1} = x_k - m\frac{f(x_k)}{f'(x_k)}$），未知 $m$ 就改对 $\mu(x)=f(x)/f'(x)$ 用标准牛顿法。
 \end{itemize}
 \end{membox}
 

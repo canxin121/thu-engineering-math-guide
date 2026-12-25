@@ -210,7 +210,7 @@ $2$-范数 & $\sqrt{\sum x_i^2}$ & $\sqrt{\rho(A^\T A)}$ & 算 $A^\T A$ 最大�
   \item \textbf{Steffensen（斯特芬森）加速法}：连算两步 $u_k=\varphi(x_k),\; v_k=\varphi(u_k)$，代入 $x_{k+1} = x_k - \dfrac{(u_k - x_k)^2}{v_k - 2u_k + x_k}$（免求导达 $2$ 阶）。\textbf{终止条件}：实用看 $|x_{k+1}-x_k|<\varepsilon$（$2$ 阶收敛时 $|x_{k+1}-x^*|\ll|x_{k+1}-x_k|$，若分母为 $0$ 立即停止防除零）；严格界可由 $|\varphi'(x)|\le q<1$ 得 $|x_k - x^*| \le \dfrac{|u_k - x_k|}{1-q} < \varepsilon$。
   \item \textbf{牛顿法与重根修正}：单根用 $x_{k+1}=x_k - \dfrac{f(x_k)}{f'(x_k)}$（$2$ 阶）；若 $f(x^*)=f'(x^*)=\dots=f^{(m-1)}(x^*)=0,\; f^{(m)}(x^*)\neq 0$（$m$ 重根），改用 $x_{k+1}=x_k - m\dfrac{f(x_k)}{f'(x_k)}$（或对 $\mu=f/f'$ 用标准牛顿法）恢复 $2$ 阶。\\
   \textbf{终止条件}：区间上 $|f'(x)|\ge d_0>0 \implies |x_k - x^*| \le |f(x_k)|/d_0$，算到 $|f(x_k)|/d_0 < \varepsilon$ 即可保证 $|x_k - x^*| < \varepsilon$ 并停止迭代。
-  \item \textbf{弦截法（课件称割线法，免求导）}：给两个初值 $x_0, x_1$，算 $x_{k+1} = x_k - f(x_k)\dfrac{x_k - x_{k-1}}{f(x_k) - f(x_{k-1})}$（超线性 $1.618$ 阶）。
+  \item \textbf{弦截法（课件称割线法，免求导）}：给两个初值 $x_0, x_1$，算 $x_{k+1} = x_k - f(x_k)\dfrac{x_k - x_{k-1}}{f(x_k) - f(x_{k-1})}$（超线性 $1.618$ 阶）。\textbf{终止条件}：与牛顿法相同，严格界 $|x_k - x^*| \le |f(x_k)|/d_0 < \varepsilon$，实用看 $|x_{k+1}-x_k|<\varepsilon$（若 $f(x_k)=f(x_{k-1})$ 立即停止防除零）。
   \item \textbf{考场证明“几阶收敛”}：算不动点 $\varphi(x)$ 在真根 $x^*$ 处的各阶导数，若 $\varphi'(x^*)=\dots=\varphi^{(p-1)}(x^*)=0$ 且 $\varphi^{(p)}(x^*)\neq 0$，即为 \textbf{$p$ 阶收敛}，渐近误差常数 $C = \dfrac{|\varphi^{(p)}(x^*)|}{p!}$。
 \end{enumerate}
 \end{stepbox}
