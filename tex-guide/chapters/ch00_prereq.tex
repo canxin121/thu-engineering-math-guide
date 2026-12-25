@@ -44,6 +44,9 @@
   \end{scope}
 \end{tikzpicture}
 \end{center}
+\begin{figguide}
+\textbf{怎么看这张图}：(1) 左图把绿箭头 $u$ 垂直往下打影子（红色虚线）到蓝箭头 $v$ 上，红色实线长度就是投影 $\|u\|_2\cos\theta$；内积 $u^\T v$ 就是「投影长 $\times$ 蓝箭头长」，它衡量两个向量有多同向。(2) 右图当夹角 $\theta=90^\circ$ 时，影子缩成原点（长度 $0$），故 $u^\T v = 0$ 就是「垂直（正交）」的代数判定。
+\end{figguide}
 
 \begin{example}[拿同两个向量 $u=(1,2,2)^\T,\; v=(2,-1,0)^\T$，一次对比内积、长度与矩阵外积]
 \begin{itemize}
@@ -241,6 +244,9 @@ $\begin{bmatrix}a&b\\c&d\end{bmatrix}^{-1} = \dfrac{1}{ad-bc}\begin{bmatrix}d&-b
 \end{tikzpicture}\\[-2pt]
 {\footnotesize\color{SlateGray}\sffamily 图 1.1：复平面上的特征值分布与谱半径 $\rho(A)$（把全部特征值包住的最小圆半径）}
 \end{center}
+\begin{figguide}
+\textbf{怎么看这张图}：(1) 横轴是实部 $\operatorname{Re}(\lambda)$、纵轴是虚部 $\operatorname{Im}(\lambda)$，实特征值（如绿点 $\lambda_3$）落在横轴上，共轭复特征值（红点 $\lambda_1,\lambda_2$）上下对称分布。(2) 每个点到原点的直线距离就是模长 $|\lambda|=\sqrt{\alpha^2+\beta^2}$。(3) 以原点为中心画一个刚好把所有点全包进来的虚线圆，这个圆的半径就是谱半径 $\rho(A)=\max|\lambda_i|$；迭代法要求 $\rho<1$，几何上就是「所有特征值都必须落进半径为 $1$ 的单位圆内部」。
+\end{figguide}
 
 \begin{example}[覆盖 3 种常见情形]
 \textbf{情形 1（实特征值）}：$A=\begin{bmatrix}4&1\\2&3\end{bmatrix}$。
@@ -398,6 +404,9 @@ a^m\cdot a^n &= a^{m+n},\qquad & \frac{a^m}{a^n} &= a^{m-n},\qquad & (a^m)^n &= 
   \node[font=\scriptsize\sffamily, color=SlateGray, align=left] at (2.55, -1.25) {关于 $y=x$ 对称：\\$\ln(e^x)=x,\; e^{\ln x}=x$};
 \end{tikzpicture}
 \end{center}
+\begin{figguide}
+\textbf{怎么看这张图}：(1) 蓝线 $y=e^x$ 恒在 $x$ 轴上方（值域 $>0$）且过 $(0,1)$；绿线 $y=\ln x$ 恒在 $y$ 轴右侧（定义域 $x>0$）且过 $(1,0)$。(2) 两条曲线沿灰色虚线 $y=x$ 对折完全重合，说明它们互为反函数——在方程里，取 $\ln$ 就能抵消 $e^{(\cdot)}$，取 $e^{(\cdot)}$ 就能抵消 $\ln$。
+\end{figguide}
 
 \textbf{3. 常用指对数求导（配合链式法则）}：
 \[

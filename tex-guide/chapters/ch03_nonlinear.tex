@@ -76,6 +76,9 @@
 \end{tikzpicture}\\[-2pt]
 {\footnotesize\color{SlateGray}\sffamily 图 4.1：二分法区间逐次折半过程（以 $f(x)=x^3-x-1$ 为例，每次保留异号半区间，长度严格减半）}
 \end{center}
+\begin{figguide}
+\textbf{怎么看这张图}：(1) 上半部分：蓝线是 $y=f(x)$，它在横轴上的交点（绿点 $x^*$）就是要求的根。左端点 $a_0=1$ 在轴下方（$<0$），右端点 $b_0=2$ 在轴上方（$>0$）。第 1 步取中点 $c_0=1.5$，往上碰蓝线发现也在轴上方（$>0$），与 $b_0$ 同号，所以右侧红阴影 $[1.5,2]$ 里没有根，直接扔掉；第 2 步取新中点 $c_1=1.25$，往下碰蓝线为负（与 $a_0$ 同号），扔掉左侧灰阴影 $[1,1.25]$。(2) 下半部分 3 条线段把剩下的有根区间单独抽出来对齐对比：每做 1 步区间宽度精确折半（$L_0 \to L_0/2 \to L_0/4$），所以真根被越夹越紧。
+\end{figguide}
 
 \begin{example}[{二分法求 $f(x) = x^3 - x - 1 = 0$ 在 $[1,2]$ 内的根（算前 3 步 + 估步数）}]
 多项式 $f(x)$ 处处连续；先验端点：$f(1) = 1-1-1 = -1 < 0$，$f(2) = 8-2-1 = +5 > 0$，异号，故根必在 $(1,2)$ 内。
@@ -203,6 +206,9 @@
 \end{tikzpicture}\\[-2pt]
 {\footnotesize\color{SlateGray}\sffamily 图 4.2：不动点迭代蛛网图（垂直上曲线得 $\varphi(x_k)$，水平碰 $y=x$ 换回 $x$ 轴；斜率绝对值 $<1$ 才向交点收缩）}
 \end{center}
+\begin{figguide}
+\textbf{怎么看这张图}：核心问题是求「蓝/红曲线 $y=\varphi(x)$」与「灰色对角虚线 $y=x$」的交点（交点横坐标满足 $x^*=\varphi(x^*)$）。记住迭代一次就是「\textbf{先竖直碰曲线，再水平碰虚线}」两个动作：(1) 从横轴 $x_0$ 竖直向上碰曲线，纵坐标就是算出的 $x_1=\varphi(x_0)$；(2) 为了把纵坐标 $x_1$ 当作下一步的横坐标，水平横移碰到虚线 $y=x$（虚线上横纵坐标相等），落下来就是横轴上的 $x_1$；(3) 重复这两个动作——左图 (a) 曲线比 $45^\circ$ 虚线平缓（$|\varphi'|<1$），绿色阶梯越走越短，最终吸进交点 $x^*$；右图 (b) 曲线比 $45^\circ$ 虚线更陡（$|\varphi'|>1$），红色阶梯越跨越大，直接逃离交点发散。
+\end{figguide}
 
 \textbf{第 3 步：3 行推出后验停机误差界（用相邻两步差控制真实误差）}\\
 真根 $x^*$ 未知，没法直接算 $|x_k - x^*|$；我们把它用已知的相邻两步差 $|x_k - x_{k-1}|$ 框住：
@@ -343,6 +349,9 @@ $f(-1) = 3 - e^{-1} > 0$，$f(0) = -1 < 0$，$f(1) = 3 - e > 0$，$f(3) = 27 - e
 \end{tikzpicture}\\[-2pt]
 {\footnotesize\color{SlateGray}\sffamily 例 1 附图：(a) 画出 $y=3x^2$ 与 $y=e^x$ 一眼锁定 3 个交点区间；(b) 在 $(3,4)$ 从 $x_0=3.5$ 出发，红线 $\varphi_2$ 太陡往外逃，绿线 $\varphi_3$ 平缓稳稳爬向 $3.73$}
 \end{center}
+\begin{figguide}
+\textbf{怎么看这张图}：(1) 左图 (a) 把方程 $3x^2-e^x=0$ 看成「蓝抛物线 $y=3x^2$」与「红指数曲线 $y=e^x$」何时相交，肉眼就能数出正好有 3 个绿点交点，分别落在 $(-1,0)$、$(0,1)$ 和 $(3,4)$。(2) 右图 (b) 把根 3 所在的 $[2.5, 4.1]$ 放大，两种改写曲线都穿过同一个交点 $x^*\approx 3.73$，但同样从 $x_0=3.5$ 出发：红线 $\varphi_2$ 太陡，按「竖碰红线 $\to$ 横碰虚线」画出的红阶梯一路向左下逃出 $(3,4)$（失败）；绿线 $\varphi_3$ 很平缓，绿阶梯一步步向右上方稳稳爬进蓝点 $x^*$（成功）。
+\end{figguide}
 \end{example}
 
 \begin{example}[情形 2：手把手算常数 $q$、定停机门槛并控制何时停机（注意用弧度制！）]
@@ -415,31 +424,55 @@ $f(-1) = 3 - e^{-1} > 0$，$f(0) = -1 < 0$，$f(1) = 3 - e > 0$，$f(3) = 27 - e
   \node[below, font=\tiny\sffamily, color=DeepGreen] at (9.85, -0.60) {以 $x_4$ 为中心半径 $2|x_4-x_3|=0.00023$ 的安全框，必包住真根 $x^*$};
 \end{tikzpicture}
 \end{center}
+\begin{figguide}
+\textbf{怎么看这张图}：数轴上的蓝点依次记录每轮算出的近似值 $x_0\to x_1\to x_2\to x_3\to x_4$。前两步相邻点间距（步差）很大，说明离红点真根 $x^*$ 还远；到第 4 轮时步差缩到 $0.000116$，此时以 $x_4$ 为中心、左右各留 $2$ 倍步差（$=0.00023$）画出的绿色安全框必定把真根 $x^*$ 罩在里面，安全框半径 $<0.001$，所以可以放心停机。
+\end{figguide}
 第 4 轮停机得 $x^* \approx 3.3474$。
 \end{example}
 
-\subsection{Steffensen 加速法（免求导，3 行推出外推公式）}
-\textbf{第 1 步：公式是怎么推出来的？（3 行等比消元）}\\
-普通不动点迭代收敛慢时，在根 $x^*$ 附近，每步误差近似按同一个常数比例 $L = \varphi'(x^*)$ 缩小。从当前值 $x_k$ 连做两步普通迭代，记：
-\[
-y_k = \varphi(x_k), \qquad z_k = \varphi(y_k).
-\]
-按误差近似等比缩小，有：
-\[
-y_k - x^* \approx L(x_k - x^*), \qquad z_k - x^* \approx L(y_k - x^*).
-\]
-两式相除消去未知常数 $L$，得到只含 $x^*$ 的方程，交叉相乘直接解出 $x^*$：
-\begin{align*}
-\frac{z_k - x^*}{y_k - x^*} &= \frac{y_k - x^*}{x_k - x^*}
-\implies (z_k - x^*)(x_k - x^*) = (y_k - x^*)^2 \\
-&\implies z_k x_k - (z_k + x_k)x^* + (x^*)^2 = y_k^2 - 2y_k x^* + (x^*)^2.
-\end{align*}
-两边 $(x^*)^2$ 抵消，移项解出 $x^*$ 并配成「$x_k$ 减去修正项」的稳健形式（防大数相减丢精度），即得 \textbf{Steffensen 迭代公式}：
-\[
-x_{k+1} = \frac{z_k x_k - y_k^2}{z_k - 2y_k + x_k}
-= x_k - \frac{(y_k - x_k)^2}{z_k - 2y_k + x_k}.
-\]
-\textbf{特点}：完全不需要求导，就能把普通 1 阶不动点迭代（甚至发散的迭代！）直接加速到\textbf{2 阶收敛}。
+\subsection{Steffensen 加速法（免求导，把 1 阶不动点加速到 2 阶）}
+普通不动点迭代 $x_{k+1}=\varphi(x_k)$ 往往收敛很慢（例如 $x=e^{-x}$ 要算 28 步才准到 6 位）。Steffensen 加速法的想法非常朴素：\textbf{既然每步误差都在按近似固定的比例缩小，那我们只要先试算 2 步摸清这个比例，就能直接反推出真根在哪里，一步跳过去！}
+
+\textbf{第 0 步：先把公式里出现的 5 个符号彻底认清}
+\begin{itemize}
+  \item $x_k$：本轮出发点（已知的具体数，如 $x_0=0.5$）；
+  \item $y_k = \varphi(x_k)$：把 $x_k$ 代入迭代公式算 \textbf{第 1 步} 得到的数；
+  \item $z_k = \varphi(y_k)$：把刚才算出的 $y_k$ 再代入迭代公式算 \textbf{第 2 步} 得到的数；
+  \item $x^*$：想求但还不知道的精确真根（满足 $x^*=\varphi(x^*)$）；
+  \item $L = \varphi'(x^*)$：普通迭代每走 1 步时，误差缩小的\textbf{固定比例常数}。
+\end{itemize}
+
+\textbf{第 1 步：为什么连算 2 步就能反推出真根？（零跳步逐行推导）}
+\begin{enumerate}
+  \item \textbf{写出两步的误差比例式}：由中值定理，$y_k - x^* = \varphi(x_k) - \varphi(x^*) = \varphi'(\xi_1)(x_k - x^*)$。当 $x_k$ 离真根 $x^*$ 较近时，$\varphi'(\xi_1)\approx \varphi'(x^*) = L$，于是两步普通迭代的误差近似满足同一个比例 $L$：
+  \[
+  y_k - x^* \approx L\,(x_k - x^*),\qquad
+  z_k - x^* \approx L\,(y_k - x^*).
+  \]
+  \item \textbf{消去未知比例常数 $L$}：从上面两式分别把 $L$ 解出来，让两个分数相等：
+  \[
+  \frac{y_k - x^*}{x_k - x^*} = \frac{z_k - x^*}{y_k - x^*}.
+  \]
+  \item \textbf{交叉相乘，硬解出 $x^*$}：
+  \begin{align*}
+  (z_k - x^*)(x_k - x^*) &= (y_k - x^*)^2 \\
+  z_k x_k - z_k x^* - x_k x^* + (x^*)^2 &= y_k^2 - 2y_k x^* + (x^*)^2.
+  \end{align*}
+  两边完全相同的 $(x^*)^2$ 直接抵消！把所有含 $x^*$ 的项移到左边、不含 $x^*$ 的项移到右边：
+  \[
+  (2y_k - z_k - x_k)\,x^* = y_k^2 - z_k x_k
+  \implies (z_k - 2y_k + x_k)\,x^* = z_k x_k - y_k^2
+  \implies x^* = \frac{z_k x_k - y_k^2}{z_k - 2y_k + x_k}.
+  \]
+  \item \textbf{改写成考场最稳健的「$x_k$ 减修正项」形式}（把上式拆出 $x_k$，防止分子两个相近大数相减丢有效数字；通分立刻可以验算两边完全相等）：
+  \[
+  x_{k+1} = x_k - \frac{(y_k - x_k)^2}{z_k - 2y_k + x_k}
+  = \frac{x_k(z_k - 2y_k + x_k) - (y_k^2 - 2y_k x_k + x_k^2)}{z_k - 2y_k + x_k}
+  = \frac{z_k x_k - y_k^2}{z_k - 2y_k + x_k}.
+  \]
+\end{enumerate}
+
+\textbf{考场 3 步算题流水线}（无需记字母，按动作算）：(1) 算一步 $y_k = \varphi(x_k)$；(2) 再算一步 $z_k = \varphi(y_k)$；(3) 分子是「第 1 步跨度 $(y_k - x_k)$ 的平方」，分母是「两头相加减两倍中间 $z_k - 2y_k + x_k$」，用 $x_k$ 减去这个分数即得加速后的 $x_{k+1}$。该法完全不需要求导，就能把普通 1 阶不动点迭代（甚至发散的迭代）直接加速到\textbf{2 阶收敛}。
 
 \begin{center}
 \begin{tikzpicture}[>=Stealth, scale=1.02]
@@ -491,13 +524,30 @@ x_{k+1} = \frac{z_k x_k - y_k^2}{z_k - 2y_k + x_k}
 \end{tikzpicture}\\[-2pt]
 {\footnotesize\color{SlateGray}\sffamily 图 4.3：Steffensen 加速几何意义（利用连续两步普通迭代的点 $P_1, P_2$ 做直线外推，一步跳到真根附近）}
 \end{center}
+\begin{figguide}
+\textbf{怎么看这张图}：图里的目标仍然是找「蓝曲线 $y=\varphi(x)$」与「灰虚线 $y=x$」的交点（红点真根 $x^*$）。对照公式一步步看：\\
+(1) \textbf{先走两步普通迭代（灰箭头）}：从 $x_k$ 竖直向上碰蓝曲线，得到第一个点 $P_1(x_k, y_k)$；水平向右碰灰虚线把 $y_k$ 搬到横轴，再竖直向上碰蓝曲线，得到第二个点 $P_2(y_k, z_k)$。如果照普通迭代继续爬小阶梯，要走很久才能爬到右上角的红点 $x^*$。\\
+(2) \textbf{关键一步——绿色直线外推}：既然 $P_1$ 和 $P_2$ 都在蓝曲线上，我们直接拿尺子画一条\textbf{绿色粗直线}穿过 $P_1, P_2$ 并向右上方延长（用直线近似弯度很小的蓝曲线），看这条绿线在哪里撞上灰虚线 $y=x$！\\
+(3) \textbf{落地得加速点}：从绿色撞击点沿绿虚线垂直落回横轴，得到的就是 Steffensen 算出的下一步 $x_{k+1}$——它一下子跳过了中间几十步慢阶梯，直接落到红点真根 $x^*$ 的贴脸位置（公式 $x_{k+1} = x_k - \frac{(y_k-x_k)^2}{z_k-2y_k+x_k}$ 正是这条绿线与 $y=x$ 交点的精确代数解！）。
+\end{figguide}
 
-\begin{example}[2 轮顶 28 步：解 $x = e^{-x}$]
-从 $x_0 = 0.5$ 出发：
+\begin{example}[2 轮顶 28 步：手把手用 Steffensen 解 $x = e^{-x}$]
+迭代函数 $\varphi(x) = e^{-x}$，从 $x_0 = 0.5$ 出发：
 \begin{itemize}
-  \item \textbf{第 1 轮}：$y_0 = e^{-0.5} = 0.606531$，$z_0 = e^{-0.606531} = 0.545239$。\\
-  $x_1 = 0.5 - \dfrac{(0.606531-0.5)^2}{0.545239 - 2(0.606531) + 0.5} = 0.5 - \dfrac{0.011349}{-0.167822} = 0.567624$。
-  \item \textbf{第 2 轮}：$y_1 = e^{-0.567624} = 0.566871$，$z_1 = e^{-0.566871} = 0.567298$，套同一公式得 $x_2 = \mathbf{0.567143}$（6 位全准！普通迭代要算 28 步）。
+  \item \textbf{第 1 轮}：
+  \begin{enumerate}
+    \item 算两步普通迭代：$y_0 = e^{-0.5} = 0.606531$，$z_0 = e^{-0.606531} = 0.545239$；
+    \item 算分子：$(y_0 - x_0)^2 = (0.606531 - 0.5)^2 = 0.106531^2 = 0.011349$；
+    \item 算分母：$z_0 - 2y_0 + x_0 = 0.545239 - 2(0.606531) + 0.5 = -0.167823$；
+    \item 合并外推：$x_1 = 0.5 - \dfrac{0.011349}{-0.167823} = 0.5 + 0.067625 = \mathbf{0.567625}$。
+  \end{enumerate}
+  \item \textbf{第 2 轮}（把 $x_1 = 0.567625$ 当作新起点重复同样 4 步）：
+  \begin{enumerate}
+    \item 算两步普通迭代：$y_1 = e^{-0.567625} = 0.566870$，$z_1 = e^{-0.566870} = 0.567298$；
+    \item 算分子：$(y_1 - x_1)^2 = (0.566870 - 0.567625)^2 = (-0.000755)^2 = 5.70\times 10^{-7}$；
+    \item 算分母：$z_1 - 2y_1 + x_1 = 0.567298 - 2(0.566870) + 0.567625 = 0.001183$；
+    \item 合并外推：$x_2 = 0.567625 - \dfrac{5.70\times 10^{-7}}{0.001183} = \mathbf{0.567143}$（6 位有效数字全准！普通迭代要算 28 步）。
+  \end{enumerate}
 \end{itemize}
 \end{example}
 
@@ -590,6 +640,9 @@ x_{k+1} = \frac{z_k x_k - y_k^2}{z_k - 2y_k + x_k}
 \end{tikzpicture}\\[-2pt]
 {\footnotesize\color{SlateGray}\sffamily 图 4.4：牛顿法（单点求导做切线，2 阶收敛）与弦截法（两点连线做割线，免求导，1.618 阶收敛）几何对比}
 \end{center}
+\begin{figguide}
+\textbf{怎么看这张图}：两条蓝曲线都是 $y=f(x)$，目标是找它与横轴的交点（绿点 $x^*$）。(1) 左图 (a) 牛顿法：从 $x_0$ 竖直向上找到曲线上的点 $(x_0, f(x_0))$，画出该点处的\textbf{红色切线}（斜率为导数 $f'(x_0)$），切线滑下来戳中横轴的位置就是 $x_1$；再从 $x_1$ 上曲线画切线得 $x_2$，几乎两步就贴到 $x^*$。(2) 右图 (b) 弦截法：如果懒得算导数 $f'(x)$，就取两个点 $(x_0,f(x_0))$ 和 $(x_1,f(x_1))$，直接拉一条\textbf{绿色直线（割线）}连起来，延长戳中横轴的位置就是 $x_2$。
+\end{figguide}
 
 \textbf{第 2 步：为什么遇到 $m$ 重根牛顿法会变慢？怎么修正？}\\
 若 $x^*$ 是 $f(x)=0$ 的 \textbf{$m$ 重根}（即 $f(x^*)=f'(x^*)=\dots=f^{(m-1)}(x^*)=0$ 且 $f^{(m)}(x^*)\neq 0$），则可写成 $f(x) = (x-x^*)^m g(x)$（其中 $g(x^*)\neq 0$）。求导得 $f'(x) = m(x-x^*)^{m-1}g(x) + (x-x^*)^m g'(x)$，相除在 $x_k \to x^*$ 时有：
@@ -656,6 +709,36 @@ e_{k+1} = \varphi(x_k) - \varphi(x^*)
 \]
 前 $p-1$ 项全部消失，只剩下 $\dfrac{|e_{k+1}|}{|e_k|^p} \to \dfrac{|\varphi^{(p)}(x^*)|}{p!} \neq 0$，该迭代法恰好是\textbf{$p$ 阶收敛}，且渐近误差常数为 $C = \dfrac{|\varphi^{(p)}(x^*)|}{p!}$。
 
+\begin{example}[考场必考题型：用 $p$ 阶收敛判别定理证明 2 阶收敛并求渐近误差常数 $C$]
+考虑求 $\sqrt{a}$（$a > 0$）的迭代公式 $x_{k+1} = \varphi(x_k) = \dfrac{1}{2}\!\left(x_k + \dfrac{a}{x_k}\right)$：\\
+(1) 验证 $x^* = \sqrt{a}$ 是 $\varphi(x)$ 的不动点；(2) 证明该迭代法在 $x^*=\sqrt{a}$ 附近为 2 阶收敛，并求渐近误差常数 $C$。
+
+\begin{enumerate}
+  \item \textbf{验证不动点}（直接把 $x^*=\sqrt{a}$ 代入右边 $\varphi(x)$，看结果是否等于自己）：
+  \[
+  \varphi(\sqrt{a}) = \frac{1}{2}\left(\sqrt{a} + \frac{a}{\sqrt{a}}\right) = \frac{1}{2}(\sqrt{a} + \sqrt{a}) = \sqrt{a} = x^*. \quad \checkmark
+  \]
+  \item \textbf{逐阶求导并代入 $x^*=\sqrt{a}$，直到遇到第一个不为 $0$ 的导数}：
+  \begin{itemize}
+    \item \textbf{算一阶导 $\varphi'(x)$}（把 $\frac{a}{x}$ 写成 $a x^{-1}$，求导得 $-a x^{-2} = -\frac{a}{x^2}$）：
+    \[
+    \varphi'(x) = \frac{1}{2}\left(1 - \frac{a}{x^2}\right) \implies
+    \varphi'(\sqrt{a}) = \frac{1}{2}\left(1 - \frac{a}{a}\right) = \mathbf{0}.
+    \]
+    （一阶导为 $0$，说明收敛阶至少 $\ge 2$ 阶，继续求二阶导！）
+    \item \textbf{算二阶导 $\varphi''(x)$}（对 $-a x^{-2}$ 求导得 $+2a x^{-3} = \frac{2a}{x^3}$）：
+    \[
+    \varphi''(x) = \frac{1}{2}\left(0 + \frac{2a}{x^3}\right) = \frac{a}{x^3} \implies
+    \varphi''(\sqrt{a}) = \frac{a}{(\sqrt{a})^3} = \frac{a}{a\sqrt{a}} = \mathbf{\frac{1}{\sqrt{a}} \neq 0}.
+    \]
+  \end{itemize}
+  \item \textbf{套定理写结论与渐近误差常数 $C$}：因为 $\varphi'(\sqrt{a}) = 0$ 且 $\varphi''(\sqrt{a}) = \dfrac{1}{\sqrt{a}} \neq 0$，由 $p$ 阶收敛判别定理，该迭代法在 $x^*=\sqrt{a}$ 附近是 \textbf{2 阶（平方）收敛}，且渐近误差常数为
+  \[
+  C = \frac{|\varphi''(x^*)|}{2!} = \frac{1/\sqrt{a}}{2} = \mathbf{\frac{1}{2\sqrt{a}}}.
+  \]
+\end{enumerate}
+\end{example}
+
 \begin{center}
 \begin{tikzpicture}[>=Stealth, x=1.55cm, y=0.33cm]
   % Grid & Axes: k from 0 to 6, log10|e_k| from 0 down to -12
@@ -702,6 +785,9 @@ e_{k+1} = \varphi(x_k) - \varphi(x^*)
 \end{tikzpicture}\\[-2pt]
 {\footnotesize\color{SlateGray}\sffamily 图 4.5：1 阶线性收敛与 2 阶平方收敛的误差衰减速度对比（纵轴为对数刻度，初值误差均取 $|e_0|=0.5$）}
 \end{center}
+\begin{figguide}
+\textbf{怎么看这张图}：横轴是迭代步数 $k=0\sim 6$，纵轴是误差大小（越往下越精确，每往下一格误差缩小 $100$ 倍，即多出 $2$ 位有效小数）。(1) 灰线（二分法）和蓝线（普通不动点）都是\textbf{笔直斜线}：因为 1 阶收敛每步只把误差乘固定因子 $q$，每步多出的小数位数是固定的。(2) 绿线（牛顿 / Steffensen）明显\textbf{向下急弯}：因为 2 阶收敛每步误差取平方（$10^{-1}\to 10^{-2}\to 10^{-4}\to 10^{-8}$），有效数字每步翻倍，仅 4 步就砸穿 $10^{-9}$，远甩 1 阶方法。
+\end{figguide}
 
 \begin{center}
 \small

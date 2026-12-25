@@ -91,6 +91,9 @@
 \end{tikzpicture}\\[-2pt]
 {\footnotesize\color{SlateGray}\sffamily 图 3.1：Jacobi 与 Gauss-Seidel 一轮更新的数据流对比（GS 靠红色即时回代通常比 Jacobi 快一倍）}
 \end{center}
+\begin{figguide}
+\textbf{怎么看这张图}：左侧蓝框是上一轮算完的旧值 $x^{(k)}$，右侧绿框是本轮正在算的新值 $x^{(k+1)}$。(1) 左图 Jacobi：算 $x_1^{(k+1)}, x_2^{(k+1)}, x_3^{(k+1)}$ 时，所有箭头全都只从左侧旧值出发，新算出的结果被闲置到下一轮才用。(2) 右图 Gauss-Seidel：刚算出 $x_1^{(k+1)}$，红色粗箭头立刻把它向下喂给 $x_2^{(k+1)}$ 和 $x_3^{(k+1)}$，算完 $x_2^{(k+1)}$ 又立刻喂给 $x_3^{(k+1)}$；因为每一步都在用最新鲜的数值，所以通常收敛更快。
+\end{figguide}
 
 \begin{example}[先动手算 2 轮：直观对比 Jacobi 与 Gauss-Seidel]
 解 $Ax=b$，其中 $A=\begin{bmatrix}10&-1&0\\-1&10&-2\\0&-2&10\end{bmatrix},\; b=\begin{bmatrix}9\\7\\6\end{bmatrix}$，取初值 $x^{(0)}=(0,0,0)^\T$。按上面第 1 步写出更新公式：
@@ -361,6 +364,9 @@ x_i^{(k+1)}
 \end{tikzpicture}\\[-2pt]
 {\footnotesize\color{SlateGray}\sffamily 图 3.2：SOR 超松弛的步长意义与谱半径随 $\omega$ 的经典 V 形变化（$\omega\ge 2$ 必不收敛）}
 \end{center}
+\begin{figguide}
+\textbf{怎么看这张图}：(1) 左图 (a) 把一轮更新画在数轴上：从旧值 $x^{(k)}$ 走到灰点 $x_{\text{GS}}$ 是普通 GS 的步长（$\omega=1$），若方向对但步子太小，就乘一个 $\omega\in(1,2)$ 把步子拉长到绿点（超松弛），直接更靠近红点真解 $x^*$。(2) 右图 (b) 横轴是参数 $\omega$、纵轴是决定收敛快慢的谱半径 $\rho(B_\omega)$（越低越快，超过红色虚线 $1$ 就发散）：当 $\omega$ 从 $1$ 往右调到最优值 $\omega_b$ 时，曲线出现尖锐的 V 形低谷，收敛速度骤增；但调过头到达 $\omega\ge 2$ 时必然冲破红线 $1$ 而发散。
+\end{figguide}
 
 \begin{example}[同一道题手算 SOR（$\omega = 1.2$）前两轮，并与 GS 对比]
 沿用上面的方程组 $A=\begin{bmatrix}2&-1&0\\-1&2&-1\\0&-1&2\end{bmatrix}$，$b=(2,2,2)^\T$，取 $\omega=1.2$（此时 $1-\omega = -0.2$，$\dfrac{\omega}{2} = 0.6$）。\\
@@ -734,6 +740,9 @@ p^{(k+1)} = r^{(k+1)} + \beta_k p^{(k)}.
 \end{tikzpicture}\\[-2pt]
 {\footnotesize\color{SlateGray}\sffamily 图 3.3：二维二次函数 $\varphi(x)=\frac{1}{2}x^\T Ax - b^\T x$ 等高线上，最速下降锯齿震荡 vs 共轭梯度 2 步直达中心}
 \end{center}
+\begin{figguide}
+\textbf{怎么看这张图}：蓝色椭圆是二次函数 $\varphi(x)$ 的等高线（越往里数值越小，最中心的蓝点 $x^*$ 就是方程组 $Ax=b$ 的精确解）。(1) 左图 (a) 最速下降法每次都垂直于当前等高线走，走到与下一圈相切就拐 $90^\circ$，结果在狭长山谷里来回走红色「之」字锯齿，很多步才蹭到中心。(2) 右图 (b) 共轭梯度法（CG）第 1 步沿 $p^{(0)}$ 走到 $x^{(1)}$，第 2 步不再垂直拐弯，而是用 $\beta_0$ 修正出 $A$-共轭方向 $p^{(1)}$，直接一箭射中椭圆正中心 $x^*$——这就是二维 2 步、$n$ 维至多 $n$ 步必出精确解的几何图景。
+\end{figguide}
 
 \begin{example}[CG 三步精确解 3×3 对称正定方程组（含自检与 $A$-共轭验算）]
 解 $A=\begin{bmatrix}2&-1&0\\-1&2&-1\\0&-1&2\end{bmatrix}$，$b=\begin{bmatrix}4\\0\\0\end{bmatrix}$，取初值 $x^{(0)}=(0,0,0)^\T$。

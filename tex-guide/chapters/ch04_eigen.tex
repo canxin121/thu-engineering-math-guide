@@ -52,6 +52,9 @@
 \end{tikzpicture}\\[-2pt]
 {\footnotesize\color{SlateGray}\sffamily 图 5.1：例 1 的 Gershgorin 圆盘复平面分布（圆心取主对角元 $a_{ii}$，半径取同行非对角元绝对值之和）}
 \end{center}
+\begin{figguide}
+\textbf{怎么看这张图}：横轴是实部、纵轴是虚部，矩阵的每一个主对角元画一个圆。(1) 左侧两个蓝圆 $D_2$（圆心 $1$，半径 $1$）和 $D_3$（圆心 $3$，半径 $1$）在点 $2$ 处相切连成一块连通区域，说明它们合在一起总共包住 $2$ 个特征值（可能实也可能共轭复）。(2) 右侧绿圆 $D_1$（圆心 $10$，半径 $1$，范围 $[9,11]$）孤零零不碰任何别的圆，由连通定理它内部必恰好含 $1$ 个特征值；又因实矩阵复根必成对出现，落单的这 $1$ 个只能是实特征值！
+\end{figguide}
 
 \begin{example}[孤立圆盘 + 相切连通圆盘同时出现]
 定位 $A=\begin{bmatrix}4&1&0\\1&0&-1\\1&1&-4\end{bmatrix}$ 的 3 个特征值。
@@ -142,6 +145,9 @@ G^\T G = \begin{bmatrix}c^2+s^2 & 0\\ 0 & c^2+s^2\end{bmatrix} = I.
 \end{tikzpicture}\\[-2pt]
 {\footnotesize\color{SlateGray}\sffamily 图 5.2：两种保长正交变换的几何本质（两者都保持 $\|x\|_2$ 不变，故不会放大舍入误差）}
 \end{center}
+\begin{figguide}
+\textbf{怎么看这张图}：两张图的目标都是「把斜着的蓝箭头 $x$ 变成贴在横轴上的绿箭头（使除第一维外的分量全变 $0$），同时长度绝不能变」。(1) 左图 (a) Householder：在蓝箭头 $x$ 和目标绿箭头 $\|x\|_2 e_1$ 的角平分线上架一面红色虚线镜子（法向量正是 $v=x-\sigma e_1$），照一次镜子直接把 $x$ 翻到横轴上，一次把下面所有分量全清零。(2) 右图 (b) Givens：只在某两个坐标轴 $(i,j)$ 组成的二维平面里，把蓝箭头顺时针转过角度 $\theta$ 落到横轴上，精准把第 $j$ 个分量 $b$ 消成 $0$。
+\end{figguide}
 
 \begin{example}[同个向量 $b=(1,1,1,1)^\T$：Householder 一刀切 vs Givens 逐个转]
 先算长度 $\|b\|_2 = \sqrt{1^2+1^2+1^2+1^2} = 2$，取目标向量 $y = (2, 0, 0, 0)^\T$。
@@ -318,6 +324,9 @@ A^k x^{(0)}
 \end{tikzpicture}\\[-2pt]
 {\footnotesize\color{SlateGray}\sffamily 图 5.3：(a) Gram-Schmidt 去投影保正交的几何构造；(b) 幂法因 $|\lambda_1|>|\lambda_2|$ 迅速倒向主特征方向}
 \end{center}
+\begin{figguide}
+\textbf{怎么看这张图}：(1) 左图 (a) Gram-Schmidt：已知水平单位蓝向量 $q_1$，现在要把斜着的灰向量 $a_2$ 掰成垂直于 $q_1$。先算出 $a_2$ 落在 $q_1$ 上的红色水平影子 $r_{12}q_1$，再从 $a_2$ 里减掉这段水平影子，剩下的绿箭头 $u_2 = a_2 - r_{12}q_1$ 就严格垂直于 $q_1$（最后除以长度就得 $q_2$）。(2) 右图 (b) 幂法：任意挑一个斜着的初值灰箭头 $v^{(0)}$，每左乘一次矩阵 $A$，它在主特征方向 $u_1$（绿虚线）上的分量被放大 $|\lambda_1|$ 倍，远大于其他方向，所以每迭代一步箭头就顺着红弧线迅速倒向 $u_1$。
+\end{figguide}
 
 \begin{example}[情形 1：标准幂法算最大特征值；情形 2：反幂法算最小特征值]
 \textbf{情形 1（标准幂法）}：$A=\begin{bmatrix}6&2&1\\2&3&1\\1&1&1\end{bmatrix}$，取初值 $x^{(0)}=(1,1,1)^\T$：
