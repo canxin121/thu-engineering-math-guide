@@ -175,10 +175,10 @@ $2$-范数 & $\sqrt{\sum x_i^2}$ & $\sqrt{\rho(A^\T A)}$ & 算 $A^\T A$ 最大�
 \begin{enumerate}
   \item \textbf{矩阵三分块约定（与课件一致，勿与第 1 章 $A=LU$ 混淆！）}：将 $A$ 按加减拆成 $A = D - L - U$，其中 $D$ 只留主对角元 $a_{ii}$；$L$ 为\textbf{严格下三角阵（主对角全为 $0$，下方元素取负号）}；$U$ 为\textbf{严格上三角阵（主对角全为 $0$，上方元素取负号）}。代入 $Ax=(D-L-U)x=b$ 按「左边留新值、右边放旧值」移项即得（不用死背逆矩阵式，手算按下面第 3、4 步更省事）：
   \[
-  \text{J 法：}\,D x^{(k+1)} = (L+U)x^{(k)} + b \implies x^{(k+1)} = \underbrace{D^{-1}(L+U)}_{B_J}x^{(k)} + D^{-1}b,
+  \text{J 法：}\,D x^{(k+1)} = (L+U)x^{(k)} + b \implies x^{(k+1)} = \underbrace{D^{-1}(L+U)}_{B_J}x^{(k)} + \underbrace{D^{-1}b}_{g_J},
   \]
   \[
-  \text{GS 法：}\,(D-L)x^{(k+1)} = Ux^{(k)} + b \implies x^{(k+1)} = \underbrace{(D-L)^{-1}U}_{B_G}x^{(k)} + (D-L)^{-1}b.
+  \text{GS 法：}\,(D-L)x^{(k+1)} = Ux^{(k)} + b \implies x^{(k+1)} = \underbrace{(D-L)^{-1}U}_{B_G}x^{(k)} + \underbrace{(D-L)^{-1}b}_{g_G}.
   \]
   \item \textbf{手算 Jacobi（雅可比，J 法）与 Gauss-Seidel（赛德尔，GS 法）}：把方程组第 $i$ 行的主对角未知数 $x_i$ 留在左边、其余移到右边并除以 $a_{ii}$。\\
   \textbf{Jacobi}：整轮全部代入上一轮旧值 $x^{(k)}$；\textbf{GS}：从 $i=1$ 算到 $n$，刚算出的 $x_i^{(k+1)}$ 立刻代入下一行。
