@@ -7,16 +7,16 @@
 经过 $n+1$ 个互异节点的\textbf{次数不超过 $n$} 的多项式必唯一：若有两个次数 $\le n$ 的多项式 $P(x), Q(x)$ 都穿过这 $n+1$ 个点，则差多项式 $D(x) = P(x) - Q(x)$ 次数 $\le n$ 却有 $n+1$ 个不同零点 $x_0,\dots,x_n$，由代数基本定理只能恒有 $D(x)\equiv 0$，即 $P(x)\equiv Q(x)$。因此 Lagrange 和 Newton 只是同一多项式的两种不同写法。
 
 \textbf{第 2 步：如何构造 Lagrange 基函数 $l_k(x)$？}\\
-为了把 $L_n(x) = \sum_{k=0}^n y_k l_k(x)$ 拼出来并满足 $L_n(x_j)=y_j$，只需让每个 $n$ 次基函数 $l_k(x)$ 满足「在自己节点 $x_k$ 处等于 $1$、在其余 $n$ 个节点 $x_j\;(j\neq k)$ 处全等于 $0$」：
+为了把 $L_n(x) = \sum_{k=0}^n y_k \ell_k(x)$ 拼出来并满足 $L_n(x_j)=y_j$，只需让每个 $n$ 次基函数 $\ell_k(x)$ 满足「在自己节点 $x_k$ 处等于 $1$、在其余 $n$ 个节点 $x_j\;(j\neq k)$ 处全等于 $0$」：
 \begin{enumerate}
   \item 在其余 $n$ 个节点 $x_j\;(j\neq k)$ 处为 $0$ $\implies$ 分子必含全部因子 $\prod_{j\neq k}(x - x_j)$；
   \item 在 $x = x_k$ 处等于 $1$ $\implies$ 分母除以该乘积在 $x_k$ 处的值 $\prod_{j\neq k}(x_k - x_j)$：
   \[
-  l_k(x) = \prod_{\substack{j=0\\ j\neq k}}^{n}\frac{x - x_j}{x_k - x_j}, \qquad
-  L_n(x) = \sum_{k=0}^{n} y_k l_k(x).
+  \ell_k(x) = \prod_{\substack{j=0\\ j\neq k}}^{n}\frac{x - x_j}{x_k - x_j}, \qquad
+  L_n(x) = \sum_{k=0}^{n} y_k \ell_k(x).
   \]
 \end{enumerate}
-\textbf{2 秒自检}：取常函数 $f(x)\equiv 1$ 插值，因唯一性必有 $\sum_{k=0}^n l_k(x) \equiv 1$（手算完 $l_k$ 立刻相加检验是否等于 $1$）。
+\textbf{2 秒自检}：取常函数 $f(x)\equiv 1$ 插值，因唯一性必有 $\sum_{k=0}^n \ell_k(x) \equiv 1$（手算完 $\ell_k$ 立刻相加检验是否等于 $1$）。
 
 \textbf{第 3 步：推出截断误差（Rolle 定理）与舍入误差界}
 \begin{enumerate}
@@ -27,7 +27,7 @@
   算误差上限时，把 $|f^{(n+1)}(\xi)|$ 换成 $|f^{(n+1)}|$ 在包含节点与 $x$ 的区间上的最大值即可。
   \item \textbf{舍入误差}：若表值 $\tilde{y}_k$ 的单点舍入误差满足 $|\tilde{y}_k - y_k|\le \varepsilon$，则代入 $L_n(x)$ 引起的总舍入误差为：
   \[
-  \left|\sum_{k=0}^n (\tilde{y}_k - y_k)l_k(x)\right| \le \varepsilon \sum_{k=0}^{n}|l_k(x)|.
+  \left|\sum_{k=0}^n (\tilde{y}_k - y_k)\ell_k(x)\right| \le \varepsilon \sum_{k=0}^{n}|\ell_k(x)|.
   \]
 \end{enumerate}
 
@@ -217,7 +217,7 @@ R(x) = f(x) - H(x) = \frac{f^{(N)}(\xi)}{N!}\prod_{j}(x - x_j)^{m_j},
 \begin{center}
 \begin{tikzpicture}[>=Stealth, x=2.3cm, y=1.15cm]
   \draw[->, SlateGray, thick] (-0.25, 0) -- (3.5, 0) node[right, font=\scriptsize] {$x$};
-  \draw[->, SlateGray, thick] (0, -0.45) -- (0, 2.75) node[above, font=\scriptsize] {$S(x)$};
+  \draw[->, SlateGray, thick] (0, -0.45) -- (0, 2.75) node[above, font=\scriptsize] {$s(x)$};
 
   % Segment 1 on [1,2]: M1=-4.2, M2=3.6 -> S1(t) = 1.3 t^3 - 2.1 t^2 - 0.4 t + 2 (t = x-1)
   % Check: t=0 -> 2; t=1 -> 1.3-2.1-0.4+2 = 0.8?? Wait let's use exact spline formula:
@@ -236,14 +236,14 @@ R(x) = f(x) - H(x) = \frac{f^{(N)}(\xi)}{N!}\prod_{j}(x - x_j)^{m_j},
   \fill[WarnRed] (2, 0) circle (2.2pt) node[below, font=\scriptsize] {$(2,0)$};
   \fill[WarnRed] (3, 1) circle (2.2pt) node[right, font=\scriptsize] {$(3,1)$};
 
-  \node[font=\tiny\sffamily, color=NavyBlue] at (0.45, 2.25) {$S_0$（$M_0=0$）};
-  \node[font=\tiny\sffamily, color=DeepGreen] at (1.55, 1.35) {$S_1$};
-  \node[font=\tiny\sffamily, color=WarnRed] at (2.55, 0.25) {$S_2$（$M_3=0$）};
+  \node[font=\tiny\sffamily, color=NavyBlue] at (0.45, 2.25) {$s_0$（$M_0=0$）};
+  \node[font=\tiny\sffamily, color=DeepGreen] at (1.55, 1.35) {$s_1$};
+  \node[font=\tiny\sffamily, color=WarnRed] at (2.55, 0.25) {$s_2$（$M_3=0$）};
 \end{tikzpicture}\\[-2pt]
 {\footnotesize\color{SlateGray}\sffamily 图 6.3：自然三次样条分段拼接示意图（三段颜色不同的三次曲线在内部节点一阶导、二阶导全连续，两端曲率 $M_0=M_3=0$）}
 \end{center}
 \begin{figguide}
-\textbf{怎么看这张图}：图里 4 个点之间被切成 3 段（蓝 $S_0$、绿 $S_1$、红 $S_2$），每一段各是一条简单的三次多项式。(1) 重点看中间衔接点 $(1,2)$ 和 $(2,0)$：相邻两段曲线不仅接在一起，而且切线方向（一阶导）和弯曲程度（二阶导）完全一致，肉眼完全看不出折角。(2) 重点看最左端 $(0,1)$ 和最右端 $(3,1)$：自然边界条件 $M_0=M_3=0$ 意味着曲线在两端不受外力弯折，趋近于平直放开。
+\textbf{怎么看这张图}：图里 4 个点之间被切成 3 段（蓝 $s_0$、绿 $s_1$、红 $s_2$），每一段各是一条简单的三次多项式。(1) 重点看中间衔接点 $(1,2)$ 和 $(2,0)$：相邻两段曲线不仅接在一起，而且切线方向（一阶导）和弯曲程度（二阶导）完全一致，肉眼完全看不出折角。(2) 重点看最左端 $(0,1)$ 和最右端 $(3,1)$：自然边界条件 $M_0=M_3=0$ 意味着曲线在两端不受外力弯折，趋近于平直放开。
 \end{figguide}
 
 \begin{example}[完整手算 4 节点自然三次样条 + 全部端点验算]

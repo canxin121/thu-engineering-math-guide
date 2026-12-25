@@ -117,13 +117,13 @@ G^\T G = \begin{bmatrix}c^2+s^2 & 0\\ 0 & c^2+s^2\end{bmatrix} = I.
     \draw[->, SlateGray, thick] (-0.4, 0) -- (5.0, 0) node[right, font=\scriptsize] {$e_1$ 轴};
     \draw[->, SlateGray, thick] (0, -0.4) -- (0, 3.6);
     % Mirror hyperplane passing through origin at angle 22.5 deg (bisector of x at 45 deg and e1 at 0 deg)
-    \draw[WarnRed, dashed, very thick] (-0.3, -0.12) -- (4.5, 1.86) node[right, font=\scriptsize\sffamily, color=WarnRed] {镜面 $v^\perp$};
+    \draw[WarnRed, dashed, very thick] (-0.3, -0.12) -- (4.5, 1.86) node[right, font=\scriptsize\sffamily, color=WarnRed] {镜面 $u^\perp$};
     % Vector x = (2.6, 2.6) -> length 3.677
-    \draw[->, NavyBlue, very thick] (0, 0) -- (2.6, 2.6) node[above, font=\scriptsize] {$x$};
+    \draw[->, NavyBlue, very thick] (0, 0) -- (2.6, 2.6) node[above, font=\scriptsize] {$b$};
     % Reflected vector Hx = (3.677, 0)
-    \draw[->, DeepGreen, very thick] (0, 0) -- (3.677, 0) node[below, font=\scriptsize\bfseries, color=DeepGreen] {$Hx = \|x\|_2 e_1$};
+    \draw[->, DeepGreen, very thick] (0, 0) -- (3.677, 0) node[below, font=\scriptsize\bfseries, color=DeepGreen] {$y = Pb = \|b\|_2 e_1$};
     % Difference vector v = x - Hx = (-1.077, 2.6)
-    \draw[->, WarnRed, thick] (3.677, 0) -- (2.6, 2.6) node[midway, right, font=\scriptsize, color=WarnRed] {$v = x - \sigma e_1$};
+    \draw[->, WarnRed, thick] (3.677, 0) -- (2.6, 2.6) node[midway, right, font=\scriptsize, color=WarnRed] {$u = b - y$};
     \node[font=\scriptsize\sffamily\bfseries, color=NavyBlue] at (2.3, -0.78) {(a) Householder：沿镜面一次反射消零};
   \end{scope}
 
@@ -146,7 +146,7 @@ G^\T G = \begin{bmatrix}c^2+s^2 & 0\\ 0 & c^2+s^2\end{bmatrix} = I.
 {\footnotesize\color{SlateGray}\sffamily 图 5.2：两种保长正交变换的几何本质（两者都保持 $\|x\|_2$ 不变，故不会放大舍入误差）}
 \end{center}
 \begin{figguide}
-\textbf{怎么看这张图}：两张图的目标都是「把斜着的蓝箭头 $x$ 变成贴在横轴上的绿箭头（使除第一维外的分量全变 $0$），同时长度绝不能变」。(1) 左图 (a) Householder：在蓝箭头 $x$ 和目标绿箭头 $\|x\|_2 e_1$ 的角平分线上架一面红色虚线镜子（法向量正是 $v=x-\sigma e_1$），照一次镜子直接把 $x$ 翻到横轴上，一次把下面所有分量全清零。(2) 右图 (b) Givens：只在某两个坐标轴 $(i,j)$ 组成的二维平面里，把蓝箭头顺时针转过角度 $\theta$ 落到横轴上，精准把第 $j$ 个分量 $b$ 消成 $0$。
+\textbf{怎么看这张图}：两张图的目标都是「把斜着的蓝箭头变成贴在横轴上的绿箭头（使目标分量变 $0$），同时长度绝不能变」。(1) 左图 (a) Householder：在蓝箭头 $b$ 和目标绿箭头 $y = Pb = \|b\|_2 e_1$ 的角平分线上架一面红色虚线镜子（法向量正是 $u = b - y$），照一次镜子直接把 $b$ 翻到横轴上，一次把下面所有分量全清零。(2) 右图 (b) Givens：只在某两个坐标轴 $(i,j)$ 组成的二维平面里，把蓝箭头顺时针转过角度 $\theta$ 落到横轴上，精准把第 $j$ 个分量 $b$ 消成 $0$。
 \end{figguide}
 
 \begin{example}[同个向量 $b=(1,1,1,1)^\T$：Householder 一刀切 vs Givens 逐个转]
@@ -311,12 +311,12 @@ A^k x^{(0)}
     \draw[->, SlateGray!60] (-0.2, 0) -- (4.8, 0);
     \draw[->, SlateGray!60] (0, -0.2) -- (0, 2.8);
     % Dominant eigenvector direction u1 (at 18 deg)
-    \draw[DeepGreen, dashed, thick] (0, 0) -- (4.5, 1.46) node[right, font=\scriptsize\bfseries, color=DeepGreen] {主特征方向 $u_1$};
+    \draw[DeepGreen, dashed, thick] (0, 0) -- (4.5, 1.46) node[right, font=\scriptsize\bfseries, color=DeepGreen] {主特征方向 $v_1$};
     % Sequence of normalized iterates approaching u1
-    \draw[->, SlateGray, thick] (0, 0) -- (1.1, 2.4) node[above, font=\tiny] {$v^{(0)}$};
-    \draw[->, NavyBlue!70, thick] (0, 0) -- (2.0, 1.85) node[above, font=\tiny] {$v^{(1)}$};
-    \draw[->, NavyBlue, thick] (0, 0) -- (2.75, 1.42) node[above, font=\tiny] {$v^{(2)}$};
-    \draw[->, DeepGreen, very thick] (0, 0) -- (3.35, 1.15) node[below right, font=\tiny\bfseries] {$v^{(k)}\to u_1$};
+    \draw[->, SlateGray, thick] (0, 0) -- (1.1, 2.4) node[above, font=\tiny] {$x^{(0)}$};
+    \draw[->, NavyBlue!70, thick] (0, 0) -- (2.0, 1.85) node[above, font=\tiny] {$x^{(1)}$};
+    \draw[->, NavyBlue, thick] (0, 0) -- (2.75, 1.42) node[above, font=\tiny] {$x^{(2)}$};
+    \draw[->, DeepGreen, very thick] (0, 0) -- (3.35, 1.15) node[below right, font=\tiny\bfseries] {$x^{(k)}\to v_1$};
     \draw[->, WarnRed, thick, bend left=20] (1.25, 2.15) to (3.1, 1.32);
     \node[font=\tiny\sffamily, color=WarnRed] at (2.8, 2.15) {每乘一次 $A$，向主方向拉近};
     \node[font=\scriptsize\sffamily\bfseries, color=DeepGreen] at (2.3, -0.75) {(b) 幂法：反复左乘 $A$ 拉向主特征向量};
@@ -325,7 +325,7 @@ A^k x^{(0)}
 {\footnotesize\color{SlateGray}\sffamily 图 5.3：(a) Gram-Schmidt 去投影保正交的几何构造；(b) 幂法因 $|\lambda_1|>|\lambda_2|$ 迅速倒向主特征方向}
 \end{center}
 \begin{figguide}
-\textbf{怎么看这张图}：(1) 左图 (a) Gram-Schmidt：已知水平单位蓝向量 $q_1$，现在要把斜着的灰向量 $a_2$ 掰成垂直于 $q_1$。先算出 $a_2$ 落在 $q_1$ 上的红色水平影子 $r_{12}q_1$，再从 $a_2$ 里减掉这段水平影子，剩下的绿箭头 $u_2 = a_2 - r_{12}q_1$ 就严格垂直于 $q_1$（最后除以长度就得 $q_2$）。(2) 右图 (b) 幂法：任意挑一个斜着的初值灰箭头 $v^{(0)}$，每左乘一次矩阵 $A$，它在主特征方向 $u_1$（绿虚线）上的分量被放大 $|\lambda_1|$ 倍，远大于其他方向，所以每迭代一步箭头就顺着红弧线迅速倒向 $u_1$。
+\textbf{怎么看这张图}：(1) 左图 (a) Gram-Schmidt：已知水平单位蓝向量 $q_1$，现在要把斜着的灰向量 $a_2$ 掰成垂直于 $q_1$。先算出 $a_2$ 落在 $q_1$ 上的红色水平影子 $r_{12}q_1$，再从 $a_2$ 里减掉这段水平影子，剩下的绿箭头 $u_2 = a_2 - r_{12}q_1$ 就严格垂直于 $q_1$（最后除以长度就得 $q_2$）。(2) 右图 (b) 幂法：任意挑一个斜着的初值灰箭头 $x^{(0)}$，每左乘一次矩阵 $A$，它在主特征方向 $v_1$（绿虚线）上的分量被放大 $|\lambda_1|$ 倍，远大于其他方向，所以每迭代一步箭头就顺着红弧线迅速倒向 $v_1$。
 \end{figguide}
 
 \begin{example}[情形 1：标准幂法算最大特征值；情形 2：反幂法算最小特征值]

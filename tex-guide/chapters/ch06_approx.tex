@@ -150,11 +150,11 @@ n & \sum x_i & \sum x_i^2\\
 \end{example}
 
 \subsection{情形 4：非线性曲线拟合（先变量代换拉直，算完别忘还原）}
-遇到指数、幂函数等非线性模型，若直接对原参数求偏导会得到非线性方程组、很难手算；通过\textbf{取对数（要求对应数据 $>0$）或取倒数}变量代换拉直成线性关系 $Z = B + AX$，套用情形 2 的直线公式求解后再还原参数（注：这最小化的是拉直后变量的残差平方和，工程上最常用）：
+遇到指数、幂函数等非线性模型，若直接对原参数求偏导会得到非线性方程组、很难手算；通过\textbf{取对数（要求对应数据 $>0$）或取倒数}变量代换拉直成线性关系 $Y = B + AX$，套用情形 2 的直线公式求解后再还原参数（注：这最小化的是拉直后变量的残差平方和，工程上最常用）：
 \begin{center}
 \begin{tabular}{cccc}
 \toprule
-原曲线模型 & 怎么拉直 & 变成直线 $Z = B + AX$ & 算完后怎么还原 \\
+原曲线模型 & 怎么拉直 & 变成直线 $Y = B + AX$ & 算完后怎么还原 \\
 \midrule
 指数型 $y = ce^{ax}$ & 两边取 $\ln$ & $\ln y = \ln c + a x$ & $c = e^B,\; a = A$ \\
 幂函数 $y = cx^a$ & 两边取 $\ln$ & $\ln y = \ln c + a\ln x$ & $c = e^B,\; a = A$ \\
@@ -183,24 +183,24 @@ n & \sum x_i & \sum x_i^2\\
   \begin{scope}[xshift=7.5cm, scale=0.82]
     \draw[->, SlateGray, thick] (-0.2, 0) -- (4.8, 0) node[right, font=\scriptsize] {$x$};
     \draw[->, SlateGray, thick] (0, -0.2) -- (0, 3.8) node[above, font=\scriptsize] {$Y=\ln y$};
-    \draw[DeepGreen, very thick] (0.2, 0.55) -- (4.2, 3.25) node[above left, font=\scriptsize] {$Y = c_0 + ax$};
+    \draw[DeepGreen, very thick] (0.2, 0.55) -- (4.2, 3.25) node[above left, font=\scriptsize] {$Y = B + ax$};
     \foreach \x/\y in {0.6/0.88, 1.4/1.30, 2.2/1.98, 3.0/2.38, 3.8/3.02} {
       \fill[NavyBlue] (\x, \y) circle (2.5pt);
     }
-    \node[font=\scriptsize\sffamily\bfseries, color=DeepGreen] at (2.2, -0.75) {(b) 代换后：直线拟合，再还原 $c=e^{c_0}$};
+    \node[font=\scriptsize\sffamily\bfseries, color=DeepGreen] at (2.2, -0.75) {(b) 代换后：直线拟合，再还原 $c=e^B$};
   \end{scope}
 \end{tikzpicture}\\[-2pt]
 {\footnotesize\color{SlateGray}\sffamily 图 7.3：非线性最小二乘变量代换拉直流程（先取 $\ln$ 做直线拟合，最后别忘指数还原参数）}
 \end{center}
 \begin{figguide}
-\textbf{怎么看这张图}：(1) 左图 (a) 原始散点明显呈弯曲的指数上升 $y=ce^{ax}$，没法直接套直线最小二乘公式。(2) 中间红箭头做变量代换：把每个点的纵坐标 $y$ 取自然对数变成 $Y=\ln y$。(3) 右图 (b) 在新坐标系 $(x, Y)$ 里，原来的弯点排成了一条笔直斜线 $Y=c_0+ax$，直接套直线拟合算出截距 $c_0$ 和斜率 $a$，最后一步别忘用 $c=e^{c_0}$ 还原回原方程。
+\textbf{怎么看这张图}：(1) 左图 (a) 原始散点明显呈弯曲的指数上升 $y=ce^{ax}$，没法直接套直线最小二乘公式。(2) 中间红箭头做变量代换：把每个点的纵坐标 $y$ 取自然对数变成 $Y=\ln y$。(3) 右图 (b) 在新坐标系 $(x, Y)$ 里，原来的弯点排成了一条笔直斜线 $Y=B+ax$，直接套直线拟合算出截距 $B$ 和斜率 $a$，最后一步别忘用 $c=e^B$ 还原回原方程。
 \end{figguide}
 
 \begin{example}[指数曲线 $y = ce^{ax}$ 完整拟合]
 拟合 5 组数据 $(0,1.5),(1,2.5),(2,3.5),(3,5.0),(4,7.5)$。
 \begin{enumerate}
-  \item 取 $z_i = \ln y_i$：$0.405465,\; 0.916291,\; 1.252763,\; 1.609438,\; 2.014903$。
-  \item 算 4 个和（$n=5$）：$\sum x_i = 10$，$\sum x_i^2 = 30$，$\sum z_i = 6.198860$，$\sum x_i z_i = 16.309743$。
+  \item 取 $Y_i = \ln y_i$：$0.405465,\; 0.916291,\; 1.252763,\; 1.609438,\; 2.014903$。
+  \item 算 4 个和（$n=5$）：$\sum x_i = 10$，$\sum x_i^2 = 30$，$\sum Y_i = 6.198860$，$\sum x_i Y_i = 16.309743$。
   \item 解 $\begin{cases}5B + 10a = 6.198860,\\ 10B + 30a = 16.309743.\end{cases}$\\
   $(2)-2\times(1)$ 得 $10a = 3.912023 \implies a = 0.391202$；代回第 1 式 $5B = 6.198860 - 3.912023 = 2.286837 \implies B = 0.457367$。
   \item \textbf{关键一步（最容易忘）}：还原 $c = e^B = e^{0.457367} \approx 1.5799$。最终曲线：$y \approx 1.5799\,e^{0.3912x}$。
