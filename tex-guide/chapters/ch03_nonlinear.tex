@@ -262,6 +262,87 @@ $f(-1) = 3 - e^{-1} > 0$，$f(0) = -1 < 0$，$f(1) = 3 - e > 0$，$f(3) = 27 - e
     稳稳收敛到真根 $3.7331$。
   \end{itemize}
 \end{itemize}
+\begin{center}
+\begin{tikzpicture}[>=Stealth]
+  % Left panel: y = 3x^2 vs y = e^x showing all 3 roots
+  \begin{scope}[xshift=0cm, x=1.05cm, y=0.088cm]
+    % Axes: x in [-1.5, 4.4], y in [0, 52]
+    \draw[->, SlateGray, thick] (-1.5, 0) -- (4.5, 0) node[right, font=\scriptsize] {$x$};
+    \draw[->, SlateGray, thick] (0, -3) -- (0, 54) node[above, font=\scriptsize] {$y$};
+    % Ticks on x-axis
+    \foreach \x in {-1, 1, 2, 3, 4} {
+      \draw[SlateGray] (\x, 0) -- (\x, -1.6) node[below, font=\tiny] {$\x$};
+    }
+    % y = 3x^2
+    \draw[NavyBlue, very thick, domain=-1.35:4.15, samples=60] plot (\x, {3*\x*\x});
+    \node[left, font=\scriptsize, color=NavyBlue] at (3.55, 42) {$y=3x^2$};
+    % y = e^x
+    \draw[WarnRed, very thick, domain=-1.35:3.96, samples=60] plot (\x, {exp(\x)});
+    \node[right, font=\scriptsize, color=WarnRed] at (3.92, 48) {$y=e^x$};
+
+    % 3 roots
+    \fill[DeepGreen] (-0.459, 0.632) circle (2.2pt);
+    \draw[->, DeepGreen, thin] (-0.95, 13) -- (-0.49, 2.2);
+    \node[above, font=\tiny\sffamily, color=DeepGreen] at (-0.85, 13) {根 1 $\approx -0.46$};
+
+    \fill[DeepGreen] (0.910, 2.484) circle (2.2pt);
+    \draw[->, DeepGreen, thin] (1.65, 14) -- (0.97, 3.8);
+    \node[above, font=\tiny\sffamily, color=DeepGreen] at (1.75, 14) {根 2 $\approx 0.91$};
+
+    \fill[DeepGreen] (3.733, 41.80) circle (2.4pt);
+    \node[left, font=\tiny\bfseries\sffamily, color=DeepGreen] at (3.62, 35.5) {根 3 $\approx 3.73$};
+
+    \node[font=\scriptsize\bfseries\sffamily, color=NavyBlue] at (1.5, -10.5) {(a) 两曲线 3 个交点对应 3 个实根};
+  \end{scope}
+
+  % Right panel: Zoom on Root 3 in [2.5, 4.1] comparing failing phi_2 vs succeeding phi_3 from x0=3.5
+  \begin{scope}[xshift=6.85cm, scale=2.52]
+    % Map actual coord (x,y) in [2.5, 4.1] -> plotted (x-2.5, y-2.5) in [0, 1.6]
+    \draw[->, SlateGray, thick] (-0.06, 0) -- (1.75, 0) node[right, font=\scriptsize] {$x$};
+    \draw[->, SlateGray, thick] (0, -0.06) -- (0, 1.72) node[above, font=\scriptsize] {$y$};
+    % Ticks for 2.5, 3.0, 3.5, 4.0
+    \foreach \val/\pos in {2.5/0, 3.0/0.5, 3.5/1.0, 4.0/1.5} {
+      \draw[SlateGray] (\pos, 0) -- (\pos, -0.03) node[below, font=\tiny] {$\val$};
+      \draw[SlateGray] (0, \pos) -- (-0.03, \pos) node[left, font=\tiny] {$\val$};
+    }
+    % y = x
+    \draw[SlateGray, dashed, thick] (0, 0) -- (1.62, 1.62) node[above left, font=\tiny] {$y=x$};
+
+    % Failing phi_2(x) = e^(x/2)/sqrt(3): domain x in [2.85, 3.92] -> t = x-2.5 in [0.35, 1.42]
+    \draw[WarnRed, very thick, domain=0.35:1.42, samples=40] plot (\x, {exp((\x+2.5)/2)/1.73205 - 2.5});
+    \node[right, font=\tiny, color=WarnRed] at (1.40, 1.56) {$\varphi_2=\frac{e^{x/2}}{\sqrt{3}}$（陡）};
+
+    % Succeeding phi_3(x) = ln(3x^2): domain x in [2.5, 4.08] -> t in [0, 1.58]
+    \draw[DeepGreen, very thick, domain=0:1.58, samples=40] plot (\x, {ln(3*(\x+2.5)*(\x+2.5)) - 2.5});
+    \node[right, font=\tiny, color=DeepGreen] at (1.56, 1.38) {$\varphi_3=\ln(3x^2)$（缓）};
+
+    % Failing cobweb from x0=3.5 (t=1.0):
+    % (3.5, 3.322)->(3.322, 3.322)->(3.322, 3.041)->(3.041, 3.041)->(3.041, 2.640)->(2.640, 2.640)
+    \draw[WarnRed!85!black, thick, ->] (1.0, 0) -- (1.0, 0.822);
+    \draw[WarnRed!85!black, thick, ->] (1.0, 0.822) -- (0.822, 0.822);
+    \draw[WarnRed!85!black, thick, ->] (0.822, 0.822) -- (0.822, 0.541);
+    \draw[WarnRed!85!black, thick, ->] (0.822, 0.541) -- (0.541, 0.541);
+    \draw[WarnRed!85!black, thick, ->] (0.541, 0.541) -- (0.541, 0.140);
+    \draw[WarnRed!85!black, thick, ->] (0.541, 0.140) -- (0.140, 0.140);
+    \node[font=\tiny\sffamily, color=WarnRed!90!black] at (0.58, 0.06) {一路逃出 $(3,4)$!};
+
+    % Succeeding cobweb from x0=3.5 (t=1.0):
+    % (3.5, 3.604)->(3.604, 3.604)->(3.604, 3.663)->(3.663, 3.663)->(3.663, 3.695)
+    \draw[DeepGreen, thick, ->] (1.0, 1.0) -- (1.0, 1.104);
+    \draw[DeepGreen, thick, ->] (1.0, 1.104) -- (1.104, 1.104);
+    \draw[DeepGreen, thick, ->] (1.104, 1.104) -- (1.104, 1.163);
+    \draw[DeepGreen, thick, ->] (1.104, 1.163) -- (1.163, 1.163);
+
+    % Intersection x*=3.733 (t=1.233)
+    \fill[NavyBlue] (1.233, 1.233) circle (0.9pt);
+    \node[above left, font=\tiny\bfseries, color=NavyBlue] at (1.22, 1.25) {$x^*\approx 3.73$};
+    \node[below, font=\tiny\bfseries, color=SlateGray] at (1.0, -0.14) {$x_0=3.5$};
+
+    \node[font=\scriptsize\bfseries\sffamily, color=DeepGreen] at (0.85, -0.34) {(b) 根 3 放大：同一初值 $3.5$，红逃绿收};
+  \end{scope}
+\end{tikzpicture}\\[-2pt]
+{\footnotesize\color{SlateGray}\sffamily 例 1 附图：(a) 画出 $y=3x^2$ 与 $y=e^x$ 一眼锁定 3 个交点区间；(b) 在 $(3,4)$ 从 $x_0=3.5$ 出发，红线 $\varphi_2$ 太陡往外逃，绿线 $\varphi_3$ 平缓稳稳爬向 $3.73$}
+\end{center}
 \end{example}
 
 \begin{example}[情形 2：用后验误差界严格控制何时停机（注意用弧度制！）]
