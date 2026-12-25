@@ -206,7 +206,12 @@ x_{k+1} = \varphi(x_k), \qquad k = 0, 1, 2, \dots
 $f(-1) = 3 - e^{-1} > 0$，$f(0) = -1 < 0$，$f(1) = 3 - e > 0$，$f(3) = 27 - e^3 > 0$，$f(4) = 48 - e^4 < 0$。\\
 3 个根分别在 $(-1, 0)$、$(0, 1)$、$(3, 4)$ 内。
 
-\textbf{第二步（把 $3x^2 = e^x$ 变形成 $x=\varphi(x)$：(1) 两边除 3 再开方得 $x=\pm e^{x/2}/\sqrt{3}$；(2) 两边取 $\ln$ 得 $x=\ln(3x^2)$）}：
+\textbf{第二步（把 $3x^2 = e^x$ 变形成 $x=\varphi(x)$，附上指对数完整拆步）}：
+\begin{itemize}
+  \item 变形 (1) 两边除 $3$ 再开方：$x^2 = \dfrac{e^x}{3} \implies x = \pm\sqrt{\dfrac{e^x}{3}} = \pm\dfrac{(e^x)^{1/2}}{\sqrt{3}} = \pm\dfrac{e^{x/2}}{\sqrt{3}}$（用到幂法则 $\sqrt{e^x}=(e^x)^{1/2}=e^{x/2}$；求导用 $(e^{kx})'=ke^{kx}$ 得导数 $\pm\frac{1}{2\sqrt{3}}e^{x/2}$）；
+  \item 变形 (2) 两边同时取自然对数 $\ln$：$\ln(3x^2) = \ln(e^x) = x$，即 $x = \ln(3x^2)$（用到 $\ln(e^x)=x$；求导前先拆开 $\ln(3x^2)=\ln 3 + 2\ln x$，求导立得 $\frac{2}{x}$）。
+\end{itemize}
+下面按 3 个根的区间分别检验 $|\varphi'(x)| < 1$：
 \begin{itemize}
   \item \textbf{根 1 $\in(-1,0)$}：开负平方根 $\varphi_1(x) = -\dfrac{e^{x/2}}{\sqrt{3}}$。导数 $|\varphi_1'(x)| = \dfrac{e^{x/2}}{2\sqrt{3}} \le \dfrac{1}{2\sqrt{3}} \approx 0.289 < 1$（\textbf{成功！}）。\\
   从 $x_0=-0.5$ 算：$x_1 = -0.4496 \to x_2 = -0.4611$（仅 2 步就接近真根 $-0.4590$）。

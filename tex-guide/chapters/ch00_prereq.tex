@@ -308,3 +308,66 @@ $\begin{bmatrix}a&b\\c&d\end{bmatrix}^{-1} = \dfrac{1}{ad-bc}\begin{bmatrix}d&-b
   \item \textbf{梯度与二次型求导}：多元函数 $\varphi(x)$ 的梯度记作 $\nabla\varphi(x) = \bigl(\frac{\partial\varphi}{\partial x_1},\dots,\frac{\partial\varphi}{\partial x_n}\bigr)^\T$；当 $A$ 为对称矩阵时，有 $\nabla\bigl(\frac{1}{2}x^\T Ax - b^\T x\bigr) = Ax - b$（第 3.4 节共轭梯度法直接用）。
   \item \textbf{大 $O$ 记号 $O(h^p)$}：表示当步长 $h\to 0$ 时误差绝对值不超过 $Ch^p$（$h$ 减半时，误差约缩为原来的 $\frac{1}{2^p}$）。
 \end{itemize}
+
+
+\subsection{指数与对数运算速查（方程变形、开方与求导全覆盖）}
+后面非线性方程改写（如把 $3x^2=e^x$ 变形为 $x=\pm e^{x/2}/\sqrt{3}$ 或 $x=\ln(3x^2)$）、最小二乘线性化（如把 $y=ae^{bx}$ 变成直线）以及数值积分求导都会频繁用到指数与对数。以下把全部必用规则浓缩成 3 组。
+
+\textbf{1. 指数（幂）的 6 条运算规则}（$a>0$，自然常数 $e\approx 2.71828$）：
+\begin{align*}
+a^0 &= 1,\qquad & a^{-n} &= \frac{1}{a^n},\qquad & a^{1/n} &= \sqrt[n]{a}\;\;(\text{特别地 }\sqrt{e^x}=(e^x)^{1/2}=e^{x/2}),\\
+a^m\cdot a^n &= a^{m+n},\qquad & \frac{a^m}{a^n} &= a^{m-n},\qquad & (a^m)^n &= a^{mn}.
+\end{align*}
+
+\textbf{2. 自然对数 $\ln$ 的核心定义与 6 条运算规则}（$\ln u$ 即以 $e$ 为底的对数 $\log_e u$，要求真数 $u>0$）：
+\begin{itemize}
+  \item \textbf{与指数互为反函数（解方程最关键的两条）}：
+  \[
+  \ln(e^x) = x \quad (\forall x\in\R), \qquad e^{\ln u} = u \quad (u>0).
+  \]
+  只要想把指数上的 $x$「拉下来」，就对等式两边同时取 $\ln$；想把 $\ln$ 里面的 $x$「放出来」，就对两边同时取 $e$ 为底的指数。
+  \item \textbf{四条拆合规则}（$A>0,\; B>0$）：
+  \[
+  \ln(AB) = \ln A + \ln B,\qquad
+  \ln\!\left(\frac{A}{B}\right) = \ln A - \ln B,\qquad
+  \ln(A^k) = k\ln A,\qquad
+  \ln 1 = 0,\;\; \ln e = 1.
+  \]
+  \item \textbf{换底公式}（遇到以 $10$ 或 $2$ 为底时用）：$\log_a b = \dfrac{\ln b}{\ln a}$（例如解 $2^n \ge 1000$，两边取 $\ln$ 得 $n\ln 2 \ge \ln 1000 \implies n \ge \dfrac{\ln 1000}{\ln 2} \approx 9.97$）。
+\end{itemize}
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth, scale=0.82]
+  \draw[->, SlateGray, thick] (-2.6, 0) -- (4.2, 0) node[right, font=\small] {$x$};
+  \draw[->, SlateGray, thick] (0, -2.2) -- (0, 3.8) node[above, font=\small] {$y$};
+  \draw[SlateGray, dashed, thick] (-1.9, -1.9) -- (3.5, 3.5) node[above left, font=\scriptsize] {$y=x$};
+  % y = e^x
+  \draw[NavyBlue, very thick, domain=-2.3:1.28, samples=50] plot (\x, {exp(\x)}) node[right, font=\scriptsize] {$y=e^x$};
+  % y = ln x
+  \draw[DeepGreen, very thick, domain=0.12:3.8, samples=60] plot (\x, {ln(\x)}) node[right, font=\scriptsize] {$y=\ln x$};
+  \fill[NavyBlue] (0, 1) circle (2.2pt) node[left, font=\scriptsize] {$(0,1)$};
+  \fill[DeepGreen] (1, 0) circle (2.2pt) node[below right, font=\scriptsize, xshift=-2pt] {$(1,0)$};
+  \node[font=\scriptsize\sffamily, color=SlateGray, align=left] at (2.55, -1.25) {关于 $y=x$ 对称：\\$\ln(e^x)=x,\; e^{\ln x}=x$};
+\end{tikzpicture}
+\end{center}
+
+\textbf{3. 常用指对数求导（配合链式法则）}：
+\[
+(e^x)' = e^x,\qquad (e^{kx})' = k e^{kx},\qquad (\ln x)' = \frac{1}{x},\qquad \big(\ln u(x)\big)' = \frac{u'(x)}{u(x)}.
+\]
+
+\begin{example}[全书最常遇到的 3 类指对数变形与求导]
+\begin{enumerate}
+  \item \textbf{方程变形（开方 vs 取对数）}：把 $3x^2 = e^x$ 变形为 $x=\varphi(x)$：
+  \begin{itemize}
+    \item 两边除以 $3$ 再开方：$x^2 = \dfrac{e^x}{3} \implies x = \pm\sqrt{\dfrac{e^x}{3}} = \pm\dfrac{(e^x)^{1/2}}{\sqrt{3}} = \pm\dfrac{e^{x/2}}{\sqrt{3}}$；其导数为 $\pm\dfrac{1}{2\sqrt{3}}e^{x/2}$。
+    \item 两边同时取 $\ln$：$\ln(3x^2) = \ln(e^x) = x$，即 $x = \ln(3x^2)$；先拆开 $\ln(3x^2)=\ln 3 + 2\ln x$ 再求导，立刻得 $\big(\ln(3x^2)\big)' = 0 + \dfrac{2}{x} = \dfrac{2}{x}$。
+  \end{itemize}
+  \item \textbf{曲线线性化（最小二乘常用）}：对 $y = a e^{bx}$ 两边取 $\ln$，利用乘积与幂规则拆开：
+  \[
+  \ln y = \ln(a e^{bx}) = \ln a + \ln(e^{bx}) = \ln a + bx,
+  \]
+  令 $Y = \ln y,\; c_0 = \ln a$，就变成一次直线 $Y = c_0 + bx$。
+  \item \textbf{求二分法步数}：由 $2^n \ge 1000$ 两边取 $\ln$ 得 $n\ln 2 \ge \ln 1000 \implies n \ge \dfrac{6.9078}{0.6931} \approx 9.97$，向上取整得 $n=10$。
+\end{enumerate}
+\end{example}
