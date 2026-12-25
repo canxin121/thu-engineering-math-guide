@@ -790,6 +790,13 @@ e_{k+1} = \varphi'(x^*)e_k + \frac{\varphi''(x^*)}{2!}e_k^2 + \dots + \frac{\var
 \end{enumerate}
 \end{example}
 
+\begin{example}[高频证明题型：待定参数构造最高阶收敛与最优松弛参数 $\lambda^*$]
+\begin{enumerate}
+  \item \textbf{待定参数凑 3 阶收敛（求 $x^*=a^{1/3}$）}：对含 3 个未知系数的格式 $\varphi(x) = c_1 x + c_2 \frac{a}{x^2} + c_3 \frac{a^2}{x^5}$，要使收敛阶尽量高，依次令「不动点条件 $\varphi(x^*)=x^*$、一阶导 $\varphi'(x^*)=0$、二阶导 $\varphi''(x^*)=0$」。利用 $a/(x^*)^3=1$ 直接化成线性方程组 $c_1+c_2+c_3=1,\; c_1-2c_2-5c_3=0,\; 6c_2+30c_3=0$，解得 $c_1=c_2=\frac{5}{9},\; c_3=-\frac{1}{9}$，再验 $\varphi'''(x^*)=\frac{10}{(x^*)^2}\neq 0$，即证达到 \textbf{3 阶收敛}。
+  \item \textbf{带参数格式 $x_{k+1} = x_k - \lambda f(x_k)$ 的收敛范围与最优 $\lambda^*$}：已知 $0 < d_0 \le f'(x) \le D_0$，则 $\varphi'(x) = 1 - \lambda f'(x) \in [1 - \lambda D_0,\; 1 - \lambda d_0]$。要使 $|\varphi'(x)|<1$ 必有 $0 < \lambda < \dfrac{2}{D_0}$；要使最大压缩系数 $\max(|1-\lambda d_0|, |1-\lambda D_0|)$ 最小，令两头绝对值相等 $1 - \lambda d_0 = \lambda D_0 - 1$，解得最优参数 $\mathbf{\lambda^* = \dfrac{2}{d_0 + D_0}}$。
+\end{enumerate}
+\end{example}
+
 \begin{center}
 \small
 \begin{tabular}{lp{3.4cm}p{2.8cm}p{4.3cm}}
