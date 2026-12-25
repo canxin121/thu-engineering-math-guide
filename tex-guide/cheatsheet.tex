@@ -214,7 +214,7 @@ $2$-范数 & $\sqrt{\sum x_i^2}$ & $\sqrt{\rho(A^\T A)}$ & 算 $A^\T A$ 最大�
     \item \textbf{单根（$f'(x^*)\neq 0$）}：$x_{k+1}=x_k - \dfrac{f(x_k)}{f'(x_k)}$（$2$ 阶）。\textbf{终止条件}：若区间上 $|f'(x)|\ge d_0>0$，有严格误差界 $|x_k - x^*| \le \dfrac{|f(x_k)|}{d_0} < \varepsilon$；实用亦看 $|x_{k+1}-x_k|<\varepsilon$。
     \item \textbf{$m$ 重根（$f(x^*)=\dots=f^{(m-1)}(x^*)=0,\; f^{(m)}(x^*)\neq 0$）}：普通牛顿法退化为 $1$ 阶，有两种 $2$ 阶修正：
     (a) \textbf{已知重数 $m$}：$x_{k+1}=x_k - m\dfrac{f(x_k)}{f'(x_k)}$；
-    (b) \textbf{未知重数 $m$}：令 $\mu(x)=\dfrac{f(x)}{f'(x)}$ 化为单根再套牛顿法，展开得 $x_{k+1} = x_k - \dfrac{f(x_k)f'(x_k)}{[f'(x_k)]^2 - f(x_k)f''(x_k)}$。\
+    (b) \textbf{未知重数 $m$}：令 $\mu(x)=\dfrac{f(x)}{f'(x)}$ 化为单根，先化简再套标准牛顿法 $x_{k+1} = x_k - \dfrac{\mu(x_k)}{\mu'(x_k)}$（不必背展开式）。\
     \textbf{重根终止条件}：因 $f'(x^*)=0$ 不存在 $d_0>0$，\textbf{不可用 $|f(x_k)|/d_0$}；两修正法均已恢复 $2$ 阶（$|x_{k+1}-x^*|\ll|x_{k+1}-x_k|$），实用看 $|x_{k+1}-x_k|<\varepsilon$（分母为 $0$ 立即停止）；严格界可对单根函数 $\mu(x)=f/f'$ 用 $|\mu'(x)|\ge d_\mu>0 \implies |x_k - x^*|\le |\mu(x_k)|/d_\mu < \varepsilon$。
   \end{itemize}
   \item \textbf{割线法（亦称割线法，免求导）}：给两个初值 $x_0, x_1$，算 $x_{k+1} = x_k - f(x_k)\dfrac{x_k - x_{k-1}}{f(x_k) - f(x_{k-1})}$（超线性 $1.618$ 阶）。\textbf{终止条件}：与牛顿法相同，严格界 $|x_k - x^*| \le |f(x_k)|/d_0 < \varepsilon$，实用看 $|x_{k+1}-x_k|<\varepsilon$（若 $f(x_k)=f(x_{k-1})$ 立即停止防除零）。
