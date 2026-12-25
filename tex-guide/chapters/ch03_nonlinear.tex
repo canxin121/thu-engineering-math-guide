@@ -502,7 +502,8 @@ $\dfrac{q}{1-q} = \dfrac{2/3}{1 - 2/3} = \dfrac{2/3}{1/3} = \mathbf{2}$，故每
   \end{itemize}
 \end{enumerate}
 
-\textbf{三、考场算题流水线（外层每 1 轮做这 3 个动作）}：(1) 试探 1 算 $u_k = \varphi(x_k)$；(2) 试探 2 算 $v_k = \varphi(u_k)$；(3) 外推合并——分子是「第一次试探跨度 $(u_k - x_k)$ 的平方」，分母是「两头相加减两倍中间 $v_k - 2u_k + x_k$」，用 $x_k$ 减去这个分数即得本轮最终结果 $x_{k+1}$。该法免求导，直接把 1 阶不动点加速到\textbf{2 阶收敛}。
+\textbf{三、考场算题流水线（外层每 1 轮做这 3 个动作）}：(1) 试探 1 算 $u_k = \varphi(x_k)$；(2) 试探 2 算 $v_k = \varphi(u_k)$；(3) 外推合并——分子是「第一次试探跨度 $(u_k - x_k)$ 的平方」，分母是「两头相加减两倍中间 $v_k - 2u_k + x_k$」，用 $x_k$ 减去这个分数即得本轮最终结果 $x_{k+1}$。该法免求导，直接把 1 阶不动点加速到\textbf{2 阶收敛}。\\
+\textbf{四、Steffensen 加速法的停止迭代条件（及与真实误差 $|x_k - x^*|$ 的关系）}：(1) \textbf{实用终止条件}：因为它是 $2$ 阶收敛，靠近真根时下一轮误差 $|x_{k+1}-x^*| = O(|x_k-x^*|^2) \ll |x_{k+1}-x_k|$，手算通常算到 $|x_{k+1}-x_k|<\varepsilon$ 即可停止（另外若分母 $v_k-2u_k+x_k=0$ 或 $u_k=x_k$，说明已命中真根，须立刻停止防除零）；(2) \textbf{严格误差界}：若原函数满足 $|\varphi'(x)|\le q<1$，利用每轮试探顺手算出的 $u_k=\varphi(x_k)$，由 $|x_k - x^*| \le |x_k - u_k| + |u_k - x^*| \le |u_k - x_k| + q|x_k - x^*|$ 移项即得 $|x_k - x^*| \le \dfrac{|u_k - x_k|}{1-q}$，因此算到 $\dfrac{|u_k - x_k|}{1-q} < \varepsilon$ 即可严格保证真实误差 $|x_k - x^*| < \varepsilon$ 并停止迭代。
 
 \begin{example}[外层仅 2 轮顶普通迭代 28 次：手把手用 Steffensen 解 $x = e^{-x}$]
 迭代函数 $\varphi(x) = e^{-x}$，从 $x_0 = 0.5$ 出发：
@@ -528,6 +529,7 @@ $\dfrac{q}{1-q} = \dfrac{2/3}{1 - 2/3} = \dfrac{2/3}{1/3} = \mathbf{2}$，故每
 \begin{itemize}
   \item \textbf{记不住通分公式？改背没化简的等比原式}：$\dfrac{u_k - x^*}{x_k - x^*} = \dfrac{v_k - x^*}{u_k - x^*}$（其中 $u_k = \varphi(x_k),\; v_k = \varphi(u_k)$），交叉相乘 15 秒就能现解出 $x^*$！
   \item \textbf{稳健版口诀}：$x_{k+1} = x_k - \dfrac{(u_k - x_k)^2}{v_k - 2u_k + x_k}$——「起点减分数：分子是第 1 次试探跨度的平方，分母是两头相加减两倍中间」。
+  \item \textbf{终止条件}：实用看 $|x_{k+1}-x_k|<\varepsilon$（分母为 $0$ 立即停止）；严格保误差看 $|x_k - x^*| \le \dfrac{|u_k - x_k|}{1-q} < \varepsilon$。
 \end{itemize}
 \end{membox}
 
