@@ -209,8 +209,14 @@ $2$-范数 & $\sqrt{\sum x_i^2}$ & $\sqrt{\rho(A^\T A)}$ & 算 $A^\T A$ 最大�
   \item \textbf{二分法}（$f(a)f(b)<0$）：取中点 $c=(a+b)/2$，哪边异号留哪边；第 $n$ 步区间宽 $\dfrac{b-a}{2^n}$，取中点有 $|x_n-x^*|\le\dfrac{b-a}{2^{n+1}}$（按区间宽控误差 $|x_n-x^*|\le\dfrac{b-a}{2^n}\le\varepsilon$ 即 $2^n\ge\dfrac{b-a}{\varepsilon}$ 时停止）。
   \item \textbf{不动点迭代 $x_{k+1}=\varphi(x_k)$}：在 $[a,b]$ 上收敛需满足 $a\le\varphi(x)\le b$（算完仍落回 $[a,b]$）且 $|\varphi'(x)|\le q < 1$（\textbf{三角函数必用弧度制}）；停止迭代用后验误差界 $|x_k - x^*| \le \dfrac{q}{1-q}|x_k - x_{k-1}| < \varepsilon$。
   \item \textbf{Steffensen（斯特芬森）加速法}：连算两步 $u_k=\varphi(x_k),\; v_k=\varphi(u_k)$，代入 $x_{k+1} = x_k - \dfrac{(u_k - x_k)^2}{v_k - 2u_k + x_k}$（免求导达 $2$ 阶）。\textbf{终止条件}：实用看 $|x_{k+1}-x_k|<\varepsilon$（$2$ 阶收敛时 $|x_{k+1}-x^*|\ll|x_{k+1}-x_k|$，若分母为 $0$ 立即停止防除零）；严格界可由 $|\varphi'(x)|\le q<1$ 得 $|x_k - x^*| \le \dfrac{|u_k - x_k|}{1-q} < \varepsilon$。
-  \item \textbf{牛顿法与重根修正}：单根用 $x_{k+1}=x_k - \dfrac{f(x_k)}{f'(x_k)}$（$2$ 阶）；若 $f(x^*)=f'(x^*)=\dots=f^{(m-1)}(x^*)=0,\; f^{(m)}(x^*)\neq 0$（$m$ 重根），改用 $x_{k+1}=x_k - m\dfrac{f(x_k)}{f'(x_k)}$（或对 $\mu=f/f'$ 用标准牛顿法）恢复 $2$ 阶。\\
-  \textbf{终止条件}：区间上 $|f'(x)|\ge d_0>0 \implies |x_k - x^*| \le |f(x_k)|/d_0$，算到 $|f(x_k)|/d_0 < \varepsilon$ 即可保证 $|x_k - x^*| < \varepsilon$ 并停止迭代。
+  \item \textbf{牛顿法与重根修正}（分清单根与 $m$ 重根，两者终止条件不同！）：
+  \begin{itemize}
+    \item \textbf{单根（$f'(x^*)\neq 0$）}：$x_{k+1}=x_k - \dfrac{f(x_k)}{f'(x_k)}$（$2$ 阶）。\textbf{终止条件}：若区间上 $|f'(x)|\ge d_0>0$，有严格误差界 $|x_k - x^*| \le \dfrac{|f(x_k)|}{d_0} < \varepsilon$；实用亦看 $|x_{k+1}-x_k|<\varepsilon$。
+    \item \textbf{$m$ 重根（$f(x^*)=\dots=f^{(m-1)}(x^*)=0,\; f^{(m)}(x^*)\neq 0$）}：普通牛顿法退化为 $1$ 阶，有两种 $2$ 阶修正：
+    (a) \textbf{已知重数 $m$}：$x_{k+1}=x_k - m\dfrac{f(x_k)}{f'(x_k)}$；
+    (b) \textbf{未知重数 $m$}：令 $\mu(x)=\dfrac{f(x)}{f'(x)}$ 化为单根再套牛顿法，展开得 $x_{k+1} = x_k - \dfrac{f(x_k)f'(x_k)}{[f'(x_k)]^2 - f(x_k)f''(x_k)}$。\
+    \textbf{重根终止条件}：因 $f'(x^*)=0$ 不存在 $d_0>0$，\textbf{不可用 $|f(x_k)|/d_0$}；两修正法均已恢复 $2$ 阶（$|x_{k+1}-x^*|\ll|x_{k+1}-x_k|$），实用看 $|x_{k+1}-x_k|<\varepsilon$（分母为 $0$ 立即停止）；严格界可对单根函数 $\mu(x)=f/f'$ 用 $|\mu'(x)|\ge d_\mu>0 \implies |x_k - x^*|\le |\mu(x_k)|/d_\mu < \varepsilon$。
+  \end{itemize}
   \item \textbf{割线法（亦称割线法，免求导）}：给两个初值 $x_0, x_1$，算 $x_{k+1} = x_k - f(x_k)\dfrac{x_k - x_{k-1}}{f(x_k) - f(x_{k-1})}$（超线性 $1.618$ 阶）。\textbf{终止条件}：与牛顿法相同，严格界 $|x_k - x^*| \le |f(x_k)|/d_0 < \varepsilon$，实用看 $|x_{k+1}-x_k|<\varepsilon$（若 $f(x_k)=f(x_{k-1})$ 立即停止防除零）。
   \item \textbf{考场证明“几阶收敛”}：算不动点 $\varphi(x)$ 在真根 $x^*$ 处的各阶导数，若 $\varphi'(x^*)=\dots=\varphi^{(p-1)}(x^*)=0$ 且 $\varphi^{(p)}(x^*)\neq 0$，即为 \textbf{$p$ 阶收敛}，渐近误差常数 $C = \dfrac{|\varphi^{(p)}(x^*)|}{p!}$。
 \end{enumerate}
