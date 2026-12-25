@@ -425,32 +425,37 @@ x_3^{(k+1)} = -0.2\,x_3^{(k)} + 0.6\bigl(2 + x_2^{(k+1)}\bigr).
 同样算 4 轮，SOR 的误差已降到 GS 的 $1/14$。
 \end{example}
 
-\textbf{3. 写成矩阵形式：3 行直接推出迭代矩阵 $B_\omega$}\\
+\textbf{3. 写成矩阵形式：只背 1 句加权平均，考场从 $Ax=b$ 现推 $B_\omega$}\\
 把系数矩阵 $A$ 拆成三块：$A = D - L - U$，其中 $D$ 是主对角阵，$-L$ 是严格下三角部分（即 $L$ 存主对角下方元素取反），$-U$ 是严格上三角部分（即 $U$ 存主对角上方元素取反）。对本节例题就是：
 \[
 D = \begin{bmatrix}2&0&0\\0&2&0\\0&0&2\end{bmatrix},\qquad
 L = \begin{bmatrix}0&0&0\\1&0&0\\0&1&0\end{bmatrix},\qquad
 U = \begin{bmatrix}0&1&0\\0&0&1\\0&0&0\end{bmatrix}.
 \]
-这里变化的主体是\textbf{解向量 $x$}：从第 $k$ 轮的旧解 $x^{(k)}$ 变到第 $k+1$ 轮的新解 $x^{(k+1)}$，差值 $x^{(k+1)} - x^{(k)}$ 就是这一轮\textbf{解向量的变化量}。按下面 3 步直接推出 $B_\omega$：
+考场上完全不需要硬背复杂的矩阵结果式，只需记住一句话——\textbf{新值是旧值与 GS 试算值的加权平均}（$\omega=1$ 退回 GS，绝不会把 $\omega$ 和 $1-\omega$ 记反），然后从原方程 $Ax=b$ 一步不跳推出矩阵式：
 \begin{enumerate}
-  \item \textbf{先算 GS 这一轮让解向量 $x$ 变化了多少}：把 $A = D - L - U$ 代入 $Ax = b$ 得 $Dx = Lx + Ux + b$，按 GS 规则（下三角 $L$ 用新值 $x^{(k+1)}$，上三角 $U$ 用旧值 $x^{(k)}$）并两边左乘 $D^{-1}$：
+  \item \textbf{拆分原方程 $Ax=b$}：代入 $A = D - L - U$ 得 $(D - L - U)x = b$，移项只留 $Dx$ 在左边：
   \[
-  x^{(k+1)} = D^{-1}\bigl(Lx^{(k+1)} + Ux^{(k)} + b\bigr).
+  Dx = Lx + Ux + b.
   \]
-  两边同时减去旧解 $x^{(k)}$，右边就是 GS 这一轮的\textbf{解向量变化量}：
+  \item \textbf{写出 GS 临时试算值 $\tilde{x}^{(k+1)}$ 满足的方程}：算到第 $i$ 行时，前面已算完的分量（对应 $L$）用本轮已定下的 SOR 新值 $x^{(k+1)}$，后面未算的分量（对应 $U$）用旧值 $x^{(k)}$，由此按 GS 公式算出的\textbf{临时中间值}记作带波浪号的 $\tilde{x}^{(k+1)}$（必须加波浪号，用来与最终定下来的 $x^{(k+1)}$ 区分）：
   \[
-  x^{(k+1)} - x^{(k)} = D^{-1}\bigl(Lx^{(k+1)} + Ux^{(k)} + b\bigr) - x^{(k)}.
+  D\tilde{x}^{(k+1)} = Lx^{(k+1)} + Ux^{(k)} + b
+  \quad\Longleftrightarrow\quad
+  \tilde{x}^{(k+1)} = D^{-1}\bigl(Lx^{(k+1)} + Ux^{(k)} + b\bigr),
   \]
-  \item \textbf{SOR 就是把这个变化量整体乘以 $\omega$}（与第 2 步逐分量式完全对应，只是把 $\frac{1}{a_{ii}}$ 换成了矩阵 $D^{-1}$）：
+  按第 $i$ 个分量写开就是 $\tilde{x}_i^{(k+1)} = \dfrac{1}{a_{ii}}\Bigl(b_i - \sum_{j<i}a_{ij}x_j^{(k+1)} - \sum_{j>i}a_{ij}x_j^{(k)}\Bigr)$。
+  \item \textbf{写出 SOR 加权平均原式}：把旧值 $x^{(k)}$ 与试算值 $\tilde{x}^{(k+1)}$ 按 $1-\omega$ 和 $\omega$ 加权，才得到本轮真正定下来的新值 $x^{(k+1)}$：
   \[
-  x^{(k+1)} - x^{(k)} = \omega\Bigl[D^{-1}\bigl(Lx^{(k+1)} + Ux^{(k)} + b\bigr) - x^{(k)}\Bigr].
+  x^{(k+1)} = (1 - \omega)x^{(k)} + \omega\,\tilde{x}^{(k+1)}.
   \]
-  \item \textbf{左乘 $D$ 消去 $D^{-1}$，再移项合并}：两边同时左乘 $D$ 得
-  \[
-  D\bigl(x^{(k+1)} - x^{(k)}\bigr) = \omega\bigl(Lx^{(k+1)} + Ux^{(k)} + b - Dx^{(k)}\bigr),
-  \]
-  把含 $x^{(k+1)}$ 的项移到左边，含 $x^{(k)}$ 的项留在右边：
+  \item \textbf{两边同时左乘 $D$，把 $D\tilde{x}^{(k+1)}$ 整体代进去并展开}：
+  \begin{align*}
+  Dx^{(k+1)} &= (1 - \omega)Dx^{(k)} + \omega\,D\tilde{x}^{(k+1)} \\
+  &= (1 - \omega)Dx^{(k)} + \omega\bigl(Lx^{(k+1)} + Ux^{(k)} + b\bigr) \\
+  &= (1 - \omega)Dx^{(k)} + \omega Lx^{(k+1)} + \omega Ux^{(k)} + \omega b.
+  \end{align*}
+  \item \textbf{移项合并}：把右边的 $\omega Lx^{(k+1)}$ 移到左边，分别提取 $x^{(k+1)}$ 和 $x^{(k)}$，即得 SOR 矩阵式：
   \[
   (D - \omega L)x^{(k+1)} = \bigl[(1 - \omega)D + \omega U\bigr]x^{(k)} + \omega b.
   \]
@@ -521,7 +526,7 @@ f_\omega = \omega(D - \omega L)^{-1}b.
 
 \begin{membox}
 \begin{itemize}
-  \item \textbf{千万别死背展开后的 $B_\omega$ 分块公式}！只背\textbf{没化简的加权原式}：$x_i^{(k+1)} = (1-\omega)x_i^{(k)} + \omega\,x_{i,\text{GS}}^{(k+1)}$，其中 $x_{i,\text{GS}}^{(k+1)} = \dfrac{1}{a_{ii}}\Bigl(b_i - \sum_{j<i}a_{ij}x_j^{(k+1)} - \sum_{j>i}a_{ij}x_j^{(k)}\Bigr)$ 就是把原方程第 $i$ 行留出 $x_i$ 后的 GS 右边式子（$j<i$ 用本轮新值、$j>i$ 用旧值；$\omega=1$ 自动退回 GS，1 秒防错）。
+  \item \textbf{千万别死背分量展开式或 $B_\omega$ 矩阵式}！只背\textbf{1 句加权原式}：$x^{(k+1)} = (1-\omega)x^{(k)} + \omega\,\tilde{x}^{(k+1)}$（$\omega=1$ 退回 GS，1 秒防反），其中带波浪号的 $\tilde{x}^{(k+1)}$ 是尚未加权的 GS 临时试算值：分量式 $\tilde{x}_i^{(k+1)} = \dfrac{1}{a_{ii}}\Bigl(b_i - \sum_{j<i}a_{ij}x_j^{(k+1)} - \sum_{j>i}a_{ij}x_j^{(k)}\Bigr)$ 直接代入即得手算公式；矩阵式把加权式两边左乘 $D$，代入 $D\tilde{x}^{(k+1)}=Lx^{(k+1)}+Ux^{(k)}+b$ 后把 $\omega Lx^{(k+1)}$ 移到左边即得 $(D-\omega L)x^{(k+1)} = \bigl[(1-\omega)D+\omega U\bigr]x^{(k)} + \omega b$。
   \item \textbf{必背 2 条结论}：(1) 收敛必要条件 $0 < \omega < 2$（$\omega \ge 2$ 必发散）；(2) 对称正定三对角阵最优松弛因子 $\omega_b = \dfrac{2}{1 + \sqrt{1 - \rho(B_J)^2}}$，且最优谱半径一步出答案 $\rho(B_{\omega_b}) = \omega_b - 1$（渐近收敛率 $R_\infty = -\ln(\omega_b - 1)$）。
 \end{itemize}
 \end{membox}

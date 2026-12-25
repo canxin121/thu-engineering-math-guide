@@ -265,7 +265,7 @@ B_G = \begin{bmatrix}0 & -a & 0\\ 0 & a^2 & -a\\ 0 & -a^3 & a^2\end{bmatrix}\qua
 \omega_b = \frac{2}{1+\sqrt{1-1/8}} = \frac{2}{1+\sqrt{7/8}} \approx \mathbf{1.0334},\qquad
 \rho(B_{\omega_b}) = \omega_b - 1 \approx \mathbf{0.0334}.
 \]
-(3) 先由 $Ax=b$ 每行解出 GS 分量式 $x_{i,\text{GS}}^{(k+1)}$（$j<i$ 用本轮新值、$j>i$ 用旧值），再与旧值加权套 SOR 式 $x_i^{(k+1)}=(1-\omega)x_i^{(k)}+\omega\,x_{i,\text{GS}}^{(k+1)}$（$\omega=1.05 \Rightarrow 1-\omega=-0.05,\; \frac{\omega}{4}=0.2625$）：
+(3) 先由 $Ax=b$ 每行写出 GS 临时试算值 $\tilde{x}_i^{(k+1)}$（$j<i$ 用本轮已定新值、$j>i$ 用旧值），再套加权平均 $x_i^{(k+1)}=(1-\omega)x_i^{(k)}+\omega\,\tilde{x}_i^{(k+1)}$（$\omega=1.05 \Rightarrow 1-\omega=-0.05,\; \frac{\omega}{4}=0.2625$）：
 \[
 \begin{cases}
 x_1^{(k+1)} = -0.05x_1^{(k)} + 0.2625\bigl(2 + x_2^{(k)}\bigr),\\
