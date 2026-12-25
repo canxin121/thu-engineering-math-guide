@@ -97,11 +97,28 @@
   \item \textbf{绝对值三角不等式}：对任意实数 $A, B$，恒有 $|A + B| \le |A| + |B|$。
 \end{enumerate}
 
-\textbf{第 1 步：什么是不动点迭代？}\\
-把原方程 $f(x)=0$ 等价改写成 $x = \varphi(x)$ 的形式（例如 $e^{-x}-x=0$ 改写成 $x = e^{-x}$）。满足 $x^* = \varphi(x^*)$ 的根 $x^*$ 称为 $\varphi$ 的\textbf{不动点}。任取初值 $x_0$，反复代入计算：
-\[
-x_{k+1} = \varphi(x_k), \qquad k = 0, 1, 2, \dots
-\]
+\textbf{第 1 步：什么是「改写」？不动点迭代怎么一步一步算？}
+\begin{enumerate}
+  \item \textbf{什么是「等价改写」}：原方程是 $f(x)=0$（等号右边是 $0$）。\textbf{改写}就是用移项、乘除、开方或取对数等普通代数变形，把\textbf{一个单独的 $x$ 留在等号左边}，其余含 $x$ 的式子全放到等号右边，写成 $x = \varphi(x)$。\\
+  同一个方程通常有好几种改写方式。例如 $x^2 - x - 1 = 0$：
+  \begin{itemize}
+    \item 移项把 $-x$ 放左边：得 $x = x^2 - 1$（此时 $\varphi(x)=x^2-1$）；
+    \item 移项成 $x^2 = x+1$ 再开方：得 $x = \sqrt{x+1}$（此时 $\varphi(x)=\sqrt{x+1}$）；
+    \item 两边同除以 $x$ 再移项：得 $x = 1 + \dfrac{1}{x}$（此时 $\varphi(x)=1+\frac{1}{x}$）。
+  \end{itemize}
+  满足 $x^* = \varphi(x^*)$ 的解 $x^*$（代入右边算完还是它自己）称为 $\varphi$ 的\textbf{不动点}，它与原方程 $f(x)=0$ 的根完全相同。
+  \item \textbf{怎么一步一步算（手算流程）}：挑好一个改写式 $x = \varphi(x)$ 后，任选一个初值 $x_0$，\textbf{反复把上一步算出的结果代回右边的 $\varphi(x)$}：
+  \[
+  x_{k+1} = \varphi(x_k), \qquad k = 0, 1, 2, \dots
+  \]
+  \textbf{具体算 3 步看看}（以 $e^{-x}-x=0$ 改写成 $x = e^{-x}$ 为例，取初值 $x_0 = 0.5$）：
+  \begin{itemize}
+    \item 把 $x_0 = 0.5$ 代入右边：$x_1 = e^{-0.5} \approx 0.6065$；
+    \item 把刚算出的 $x_1 = 0.6065$ 再代入右边：$x_2 = e^{-0.6065} \approx 0.5452$；
+    \item 把 $x_2 = 0.5452$ 再代入右边：$x_3 = e^{-0.5452} \approx 0.5797$；$\dots$（继续代下去就会逼近真根 $0.5671$）。
+  \end{itemize}
+\end{enumerate}
+\textbf{关键问题}：既然同一个方程有好几种改写方式，为什么有的改写代几步就越来越准（\textbf{成功改写}），有的改写越代越跑偏（\textbf{失败改写}）？下面用中值定理 3 行讲清判据。
 
 \textbf{第 2 步：3 行推出收敛充分条件（为什么看 $|\varphi'(x)| \le q < 1$？）}\\
 假设 $\varphi$ 把有根区间 $[a,b]$ 映回自身（即任意 $x\in[a,b]$ 都有 $\varphi(x)\in[a,b]$，迭代值不会跑出区间），且在 $[a,b]$ 上满足 $|\varphi'(x)| \le q < 1$（$q$ 是小于 $1$ 的常数）。\\
@@ -199,29 +216,50 @@ x_{k+1} = \varphi(x_k), \qquad k = 0, 1, 2, \dots
 \end{enumerate}
 算到 $\dfrac{q}{1-q}|x_k - x_{k-1}| < \varepsilon$ 时，即可严格保证真实误差 $|x_k - x^*| < \varepsilon$ 并停机。
 
-\begin{example}[情形 1：同一方程的失败改写 vs 成功改写]
+\begin{example}[情形 1：手把手演练「怎么改写、怎么判别、怎么代入算」]
 求 $f(x) = 3x^2 - e^x = 0$ 的 3 个实根。
 
-\textbf{第一步（代入整数点隔离区间）}：
+\textbf{第一步（先找根的大致区间）}：代入几个简单整数算正负号：
 $f(-1) = 3 - e^{-1} > 0$，$f(0) = -1 < 0$，$f(1) = 3 - e > 0$，$f(3) = 27 - e^3 > 0$，$f(4) = 48 - e^4 < 0$。\\
-3 个根分别在 $(-1, 0)$、$(0, 1)$、$(3, 4)$ 内。
+由变号知 3 个根分别落在 $(-1, 0)$、$(0, 1)$、$(3, 4)$ 内。
 
-\textbf{第二步（把 $3x^2 = e^x$ 变形成 $x=\varphi(x)$，附上指对数完整拆步）}：
+\textbf{第二步（把 $3x^2 = e^x$ 改写成 $x=\varphi(x)$，准备 2 种候选公式）}：
 \begin{itemize}
-  \item 变形 (1) 两边除 $3$ 再开方：$x^2 = \dfrac{e^x}{3} \implies x = \pm\sqrt{\dfrac{e^x}{3}} = \pm\dfrac{(e^x)^{1/2}}{\sqrt{3}} = \pm\dfrac{e^{x/2}}{\sqrt{3}}$（用到幂法则 $\sqrt{e^x}=(e^x)^{1/2}=e^{x/2}$；求导用 $(e^{kx})'=ke^{kx}$ 得导数 $\pm\frac{1}{2\sqrt{3}}e^{x/2}$）；
-  \item 变形 (2) 两边同时取自然对数 $\ln$：$\ln(3x^2) = \ln(e^x) = x$，即 $x = \ln(3x^2)$（用到 $\ln(e^x)=x$；求导前先拆开 $\ln(3x^2)=\ln 3 + 2\ln x$，求导立得 $\frac{2}{x}$）。
+  \item \textbf{候选式 (1)（两边除 $3$ 再开方，把左边 $x^2$ 变回 $x$）}：
+  \[
+  3x^2 = e^x \implies x^2 = \frac{e^x}{3} \implies x = \pm\sqrt{\frac{e^x}{3}} = \pm\frac{(e^x)^{1/2}}{\sqrt{3}} = \pm\frac{e^{x/2}}{\sqrt{3}}.
+  \]
+  （用到幂法则 $\sqrt{e^x}=(e^x)^{1/2}=e^{x/2}$；求导用 $(e^{kx})'=ke^{kx}$ 得导数 $\pm\dfrac{e^{x/2}}{2\sqrt{3}}$。）
+  \item \textbf{候选式 (2)（两边同时取 $\ln$，把右边指数里的 $x$ 拉下来）}：
+  \[
+  3x^2 = e^x \implies \ln(3x^2) = \ln(e^x) = x \implies x = \ln(3x^2).
+  \]
+  （用到 $\ln(e^x)=x$；求导前拆成 $\ln(3x^2)=\ln 3 + 2\ln x$，求导立得 $\dfrac{2}{x}$。）
 \end{itemize}
-下面按 3 个根的区间分别检验 $|\varphi'(x)| < 1$：
+
+\textbf{第三步（逐个区间检验 $|\varphi'(x)| < 1$，并一步步代入计算）}：
 \begin{itemize}
-  \item \textbf{根 1 $\in(-1,0)$}：开负平方根 $\varphi_1(x) = -\dfrac{e^{x/2}}{\sqrt{3}}$。导数 $|\varphi_1'(x)| = \dfrac{e^{x/2}}{2\sqrt{3}} \le \dfrac{1}{2\sqrt{3}} \approx 0.289 < 1$（\textbf{成功！}）。\\
-  从 $x_0=-0.5$ 算：$x_1 = -0.4496 \to x_2 = -0.4611$（仅 2 步就接近真根 $-0.4590$）。
-  \item \textbf{根 2 $\in(0,1)$}：开正平方根 $\varphi_2(x) = +\dfrac{e^{x/2}}{\sqrt{3}}$。导数 $|\varphi_2'(x)| \le \dfrac{\sqrt{e}}{2\sqrt{3}} \approx 0.476 < 1$（\textbf{成功！}）。\\
-  从 $x_0=0.5$ 算：$0.7413 \to 0.8364 \to 0.8771 \to 0.8952 \to 0.9033$（5 步接近真根 $0.9100$）。
-  \item \textbf{根 3 $\in(3,4)$}：
+  \item \textbf{根 1 $\in(-1,0)$（负根，取负号 $\varphi_1(x) = -\dfrac{e^{x/2}}{\sqrt{3}}$）}：\\
+  验导数：在 $(-1,0)$ 上 $e^{x/2}\le e^0=1$，故 $|\varphi_1'(x)| = \dfrac{e^{x/2}}{2\sqrt{3}} \le \dfrac{1}{2\sqrt{3}} \approx 0.289 < 1$（\textbf{能收敛！}）。\\
+  取中点 $x_0 = -0.5$ 代入公式 $x_{k+1} = -\dfrac{e^{x_k/2}}{\sqrt{3}}$：
+  \[
+  x_1 = -\frac{e^{-0.5/2}}{\sqrt{3}} = -\frac{e^{-0.25}}{1.7321} = -0.4496,\qquad
+  x_2 = -\frac{e^{-0.4496/2}}{\sqrt{3}} = -0.4611
+  \]
+  （仅 2 步就逼近真根 $-0.4590$）。
+  \item \textbf{根 2 $\in(0,1)$（正根，取正号 $\varphi_2(x) = +\dfrac{e^{x/2}}{\sqrt{3}}$）}：\\
+  验导数：在 $(0,1)$ 上 $|\varphi_2'(x)| \le \dfrac{e^{1/2}}{2\sqrt{3}} \approx 0.476 < 1$（\textbf{能收敛！}）。\\
+  从 $x_0=0.5$ 逐次代入：$x_1 = \dfrac{e^{0.25}}{\sqrt{3}} = 0.7413 \to x_2 = \dfrac{e^{0.7413/2}}{\sqrt{3}} = 0.8364 \to 0.8771 \to 0.8952 \to 0.9033$（逼近真根 $0.9100$）。
+  \item \textbf{根 3 $\in(3,4)$（对比「失败改写」与「成功改写」）}：
   \begin{itemize}
-    \item \textbf{失败改写}：若还用 $\varphi_2 = e^{x/2}/\sqrt{3}$，在 $x=3$ 处 $|\varphi_2'(3)| = e^{1.5}/(2\sqrt{3}) \approx 1.29 > 1$，迭代会发散；
-    \item \textbf{成功改写}：两边取自然对数得 $\varphi_3(x) = \ln(3x^2)$。导数 $|\varphi_3'(x)| = \dfrac{2}{x} \le \dfrac{2}{3} \approx 0.667 < 1$（\textbf{成功！}）。\\
-    从 $x_0=3.5$ 算：$3.6041 \to 3.6628 \to 3.6951 \to 3.7126 \to 3.7221 \to 3.7272 \to 3.7299$（接近真根 $3.7331$）。
+    \item \textbf{失败改写}：如果继续套用 $\varphi_2(x) = \dfrac{e^{x/2}}{\sqrt{3}}$，在区间 $(3,4)$ 上 $|\varphi_2'(3)| = \dfrac{e^{1.5}}{2\sqrt{3}} \approx 1.29 > 1$（不满足收敛条件）。真代入 $x_0=3.5$ 算一下：$x_1 = \dfrac{e^{1.75}}{\sqrt{3}} = 3.322 \to x_2 = 3.041 \to x_3 = 2.641 \dots$ 直接跑出 $(3,4)$，永远算不到根 3！
+    \item \textbf{成功改写}：换用候选式 (2) $\varphi_3(x) = \ln(3x^2)$。在 $(3,4)$ 上 $|\varphi_3'(x)| = \dfrac{2}{x} \le \dfrac{2}{3} \approx 0.667 < 1$（\textbf{满足条件！}）。\\
+    从 $x_0=3.5$ 逐次代入 $x_{k+1}=\ln(3x_k^2)$：
+    \begin{align*}
+    x_1 &= \ln(3\times 3.5^2) = \ln(36.75) = 3.6041,\\
+    x_2 &= \ln(3\times 3.6041^2) = 3.6628 \to 3.6951 \to 3.7126 \to \dots
+    \end{align*}
+    稳稳收敛到真根 $3.7331$。
   \end{itemize}
 \end{itemize}
 \end{example}
