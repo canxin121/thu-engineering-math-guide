@@ -533,7 +533,7 @@ $\dfrac{q}{1-q} = \dfrac{2/3}{1 - 2/3} = \dfrac{2/3}{1/3} = \mathbf{2}$，故每
 \end{itemize}
 \end{membox}
 
-\subsection{牛顿法（Newton）、弦截法（课件称割线法）与重根修正}
+\subsection{牛顿法（Newton）、割线法（亦称割线法）与重根修正}
 \textbf{第 0 步：前置工具（切线点斜式与 2 阶 Taylor 展开）}\\
 (1) 过曲线 $y=f(x)$ 上一点 $(x_k, f(x_k))$、斜率为导数 $f'(x_k)$ 的切线方程为 $y - f(x_k) = f'(x_k)(x - x_k)$；\\
 (2) 若 $f(x)$ 二阶可导，把 $f(x^*)$ 在 $x_k$ 处做 2 阶 Taylor 展开（注意真根满足 $f(x^*)=0$），存在介于 $x_k$ 与 $x^*$ 之间的 $\xi$ 使
@@ -541,7 +541,7 @@ $\dfrac{q}{1-q} = \dfrac{2/3}{1 - 2/3} = \dfrac{2/3}{1/3} = \mathbf{2}$，故每
 0 = f(x^*) = f(x_k) + f'(x_k)(x^* - x_k) + \frac{f''(\xi)}{2}(x^* - x_k)^2.
 \]
 
-\textbf{第 1 步：结合 3 帧分步图，零跳步推出牛顿法、2 阶收敛、弦截法与终止误差界}
+\textbf{第 1 步：结合 3 帧分步图，零跳步推出牛顿法、2 阶收敛、割线法与终止误差界}
 \begin{center}
 \begin{tikzpicture}[>=Stealth]
   % Frame 1: Newton step 0 -> 1
@@ -587,7 +587,7 @@ $\dfrac{q}{1-q} = \dfrac{2/3}{1 - 2/3} = \dfrac{2/3}{1/3} = \mathbf{2}$，故每
     \node[below, font=\tiny\bfseries, color=DeepGreen] at (2.12, -0.06) {$x_2$};
     \node[below, font=\tiny] at (2.9, -0.06) {$x_1$};
     \node[below, font=\tiny] at (4.3, -0.06) {$x_0$};
-    \node[font=\scriptsize\bfseries\sffamily, color=DeepGreen] at (2.4, -0.82) {对比：弦截法连两点免求导};
+    \node[font=\scriptsize\bfseries\sffamily, color=DeepGreen] at (2.4, -0.82) {对比：割线法连两点免求导};
   \end{scope}
 \end{tikzpicture}
 \end{center}
@@ -609,7 +609,7 @@ $\dfrac{q}{1-q} = \dfrac{2/3}{1 - 2/3} = \dfrac{2/3}{1/3} = \mathbf{2}$，故每
     \]
   \end{itemize}
   下一步误差正比于上一步误差的\textbf{平方}（$e_k = 10^{-2} \Rightarrow e_{k+1}\approx 10^{-4} \Rightarrow e_{k+2}\approx 10^{-8}$，有效数字每步翻倍）。
-  \item \textbf{推出弦截法（对照第 3 帧绿割线）}：不想求导 $f'(x_k)$ 时，用前两点 $(x_{k-1},\; f(x_{k-1}))$ 与 $(x_k,\; f(x_k))$ 的连线斜率替换牛顿公式分母里的 $f'(x_k)$：
+  \item \textbf{推出割线法（对照第 3 帧绿割线）}：不想求导 $f'(x_k)$ 时，用前两点 $(x_{k-1},\; f(x_{k-1}))$ 与 $(x_k,\; f(x_k))$ 的连线斜率替换牛顿公式分母里的 $f'(x_k)$：
   \[
   x_{k+1} = x_k - \frac{f(x_k)}{\dfrac{f(x_k)-f(x_{k-1})}{x_k-x_{k-1}}}
   = x_k - \frac{f(x_k)(x_k - x_{k-1})}{f(x_k) - f(x_{k-1})}.
@@ -655,7 +655,7 @@ f(x) = (x-x^*)^m \underbrace{\left[\frac{f^{(m)}(x^*)}{m!} + \frac{f^{(m+1)}(x^*
   \item \textbf{修正方法 2（未知重数 $m$）}：构造 $\mu(x) = \dfrac{f(x)}{f'(x)} = \dfrac{(x-x^*)g(x)}{m\,g(x)+(x-x^*)g'(x)}$，分子只剩一次因子 $(x-x^*)^1$，说明 $x^*$ 已变成 $\mu(x)=0$ 的\textbf{单根}，对 $\mu(x)=0$ 用标准牛顿法即可恢复 2 阶收敛。
 \end{enumerate}
 
-\begin{example}[{情形 1（单根）：牛顿法 vs 弦截法解 $f(x)=x^3-15x^2+319=0$（$[5,6]$，精度 $10^{-4}$）}]
+\begin{example}[{情形 1（单根）：牛顿法 vs 割线法解 $f(x)=x^3-15x^2+319=0$（$[5,6]$，精度 $10^{-4}$）}]
 算导数 $f'(x) = 3x^2 - 30x$。在 $[5,6]$ 上 $f(5)=69>0,\; f(6)=-5<0$；$f'(5)=-75,\; f'(6)=-72$，故导数绝对值下界 $|f'(x)|\ge 72 = d_0$。
 
 \textbf{牛顿法（取 $x_0=5$）}：
@@ -666,7 +666,7 @@ x_2 &= 5.92 - \frac{0.778688}{-72.4608} = 5.930746.
 \end{align*}
 检查误差：$|x_2 - x^*| \le |f(x_2)|/72 = 3.20\times 10^{-4}/72 = 4.44\times 10^{-6} < 10^{-4}$ $\checkmark$，停止迭代，仅 2 步完成！
 
-\textbf{弦截法（取 $x_0=5, x_1=6$）}：
+\textbf{割线法（取 $x_0=5, x_1=6$）}：
 \begin{align*}
 x_2 &= 6 - \frac{(-5)(6-5)}{-5 - 69} = 6 - \frac{5}{74} = 5.932432,\qquad f(x_2) = -0.121747,\\
 x_3 &= 5.932432 - \frac{(-0.121747)(5.932432 - 6)}{-0.121747 - (-5)} = 5.930746.
@@ -691,8 +691,8 @@ $x_1 = 0 - \frac{2}{-2} = 1$，$x_2 = 1 - \frac{1}{1} = 0$，$x_3 = 1\dots$ 在 
 
 \begin{membox}
 \begin{itemize}
-  \item \textbf{牛顿法与弦截法都不用死背}：画切线斜率 $f'(x_k) = \dfrac{f(x_k)-0}{x_k - x_{k+1}}$ 移项 1 秒写出 $x_{k+1} = x_k - \dfrac{f(x_k)}{f'(x_k)}$；把 $f'(x_k)$ 换成两点差商 $\dfrac{f(x_k)-f(x_{k-1})}{x_k-x_{k-1}}$ 就是弦截法。
-  \item \textbf{必背 2 条考场特技}：(1) 牛顿法与弦截法通用终止条件：严格误差界 $|x_k - x^*| \le \dfrac{|f(x_k)|}{d_0} < \varepsilon$（$d_0$ 为 $|f'(x)|$ 下界），实用看 $|x_{k+1}-x_k|<\varepsilon$（弦截法若分母 $f(x_k)-f(x_{k-1})=0$ 须立即停止防除零）；(2) $m$ 重根修正——已知 $m$ 就把牛顿步长乘以 $m$（$x_{k+1} = x_k - m\frac{f(x_k)}{f'(x_k)}$），未知 $m$ 就改对 $\mu(x)=f(x)/f'(x)$ 用标准牛顿法。
+  \item \textbf{牛顿法与割线法都不用死背}：画切线斜率 $f'(x_k) = \dfrac{f(x_k)-0}{x_k - x_{k+1}}$ 移项 1 秒写出 $x_{k+1} = x_k - \dfrac{f(x_k)}{f'(x_k)}$；把 $f'(x_k)$ 换成两点均差 $\dfrac{f(x_k)-f(x_{k-1})}{x_k-x_{k-1}}$ 就是割线法。
+  \item \textbf{必背 2 条考场特技}：(1) 牛顿法与割线法通用终止条件：严格误差界 $|x_k - x^*| \le \dfrac{|f(x_k)|}{d_0} < \varepsilon$（$d_0$ 为 $|f'(x)|$ 下界），实用看 $|x_{k+1}-x_k|<\varepsilon$（割线法若分母 $f(x_k)-f(x_{k-1})=0$ 须立即停止防除零）；(2) $m$ 重根修正——已知 $m$ 就把牛顿步长乘以 $m$（$x_{k+1} = x_k - m\frac{f(x_k)}{f'(x_k)}$），未知 $m$ 就改对 $\mu(x)=f(x)/f'(x)$ 用标准牛顿法。
 \end{itemize}
 \end{membox}
 
@@ -808,7 +808,7 @@ e_{k+1} = \varphi'(x^*)e_k + \frac{\varphi''(x^*)}{2!}e_k^2 + \dots + \frac{\var
 二分法 & 中点缩区间 & 线性（$1$ 阶，因子 $\frac{1}{2}$） & 只需 $f(a)f(b)<0$，必定收敛 \\
 不动点迭代 & $x_{k+1}=\varphi(x_k)$ & 通常 $1$ 阶（$\varphi'(x^*)=0$ 时 $\ge 2$ 阶） & 需 $|\varphi'(x)|\le q<1$ \\
 Steffensen & Aitken 外推 & $2$ 阶 & 免求导，把 $1$ 阶不动点提到 $2$ 阶 \\
-弦截法 & 割线代切线 & 超线性（$\frac{1+\sqrt{5}}{2}\approx 1.618$） & 免求导，需 2 个初值 \\
+割线法 & 割线代切线 & 超线性（$\frac{1+\sqrt{5}}{2}\approx 1.618$） & 免求导，需 2 个初值 \\
 牛顿法 & $x_{k+1}=x_k-\frac{f(x_k)}{f'(x_k)}$ & 单根 $2$ 阶；$m$ 重根退化为 $1$ 阶 & 需 $f'(x^*)\neq 0$；重根乘 $m$ 恢复 $2$ 阶 \\
 \bottomrule
 \end{tabular}

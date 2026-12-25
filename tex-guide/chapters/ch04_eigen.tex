@@ -303,10 +303,10 @@ A^k x^{(0)}
   \item 为防止 $\lambda_1^k$ 太大溢出或太小下溢，每步算完 $y^{(k)} = A x^{(k-1)}$ 后，取出 $y^{(k)}$ 中\textbf{绝对值最大且保留正负号的分量} $m_k$（例如 $y=(2,-5,1)^\T$ 必须取 $m_k=-5$），归一化令 $x^{(k)} = y^{(k)}/m_k$；收敛后 $m_k \to \lambda_1$，$x^{(k)} \to v_1$（归一化形式）。
 \end{itemize}
 
-\textbf{第 2 步：反幂法、原点位移反幂法与 Rayleigh 商的推导}
+\textbf{第 2 步：反幂法、带位移的反幂法与 Rayleigh 商的推导}
 \begin{enumerate}
   \item \textbf{反幂法（求按模最小特征值 $\lambda_n$）}：若 $A$ 可逆，由 $Av_i = \lambda_i v_i$ 两边左乘 $A^{-1}$ 得 $A^{-1}v_i = \dfrac{1}{\lambda_i}v_i$，所以 $A^{-1}$ 按模最大的特征值正是 $\dfrac{1}{\lambda_n}$。对 $A^{-1}$ 用幂法即算 $y^{(k)} = A^{-1}x^{(k-1)}$——实战\textbf{不求逆}，直接改为\textbf{解线性方程组 $A y^{(k)} = x^{(k-1)}$}，归一化后取倒数 $\dfrac{1}{m_k} \to \lambda_n$。
-  \item \textbf{原点位移反幂法（求离给定数 $p$ 最近的特征值）}：$(A - pI)v_i = (\lambda_i - p)v_i$，故 $(A - pI)^{-1}$ 的特征值为 $\dfrac{1}{\lambda_i - p}$，其中按模最大的正好对应 $|\lambda_i - p|$ 最小的那个特征值。每步解 $(A - pI)y^{(k)} = x^{(k-1)}$ 并归一化，收敛后 $m_k \to \dfrac{1}{\lambda - p}$，反解即得：
+  \item \textbf{带位移的反幂法（求离给定数 $p$ 最近的特征值）}：$(A - pI)v_i = (\lambda_i - p)v_i$，故 $(A - pI)^{-1}$ 的特征值为 $\dfrac{1}{\lambda_i - p}$，其中按模最大的正好对应 $|\lambda_i - p|$ 最小的那个特征值。每步解 $(A - pI)y^{(k)} = x^{(k-1)}$ 并归一化，收敛后 $m_k \to \dfrac{1}{\lambda - p}$，反解即得：
   \[
   \lambda \approx p + \frac{1}{m_k}.
   \]

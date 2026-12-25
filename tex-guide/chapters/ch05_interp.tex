@@ -93,9 +93,9 @@
 \end{itemize}
 \end{membox}
 
-\subsection{差商表与 Newton（牛顿）插值（节点乱序也能算！）}
-\textbf{第 1 步：差商定义与递推，3 行直接推出 Newton 插值公式}\\
-定义 0 阶差商 $f[x_i] = f(x_i)$，1 阶差商 $f[x_i, x_{i+1}] = \dfrac{f(x_{i+1}) - f(x_i)}{x_{i+1} - x_i}$，一般 $k$ 阶差商由相邻两个 $k-1$ 阶差商相减再除以首尾节点之差：
+\subsection{均差表（亦称均差表）与 Newton（牛顿）插值（节点乱序也能算！）}
+\textbf{第 1 步：均差定义与递推，3 行直接推出 Newton 插值公式}\\
+定义 0 阶均差 $f[x_i] = f(x_i)$，1 阶均差 $f[x_i, x_{i+1}] = \dfrac{f(x_{i+1}) - f(x_i)}{x_{i+1} - x_i}$，一般 $k$ 阶均差由相邻两个 $k-1$ 阶均差相减再除以首尾节点之差：
 \[
 f[x_i, \dots, x_{i+k}] = \frac{f[x_{i+1}, \dots, x_{i+k}] - f[x_i, \dots, x_{i+k-1}]}{x_{i+k} - x_i}.
 \]
@@ -106,18 +106,18 @@ f(x) &= f(x_0) + f[x, x_0](x - x_0) \\
      &= \underbrace{f(x_0) + f[x_0,x_1](x-x_0) + \dots + f[x_0,\dots,x_n]\prod_{j=0}^{n-1}(x-x_j)}_{N_n(x)}
         + \underbrace{f[x, x_0, \dots, x_n]\prod_{j=0}^{n}(x-x_j)}_{R_n(x)}.
 \end{align*}
-把刚推出的差商余项 $f(x)-P_n(x) = f[x_0,\dots,x_n,x]\prod_{i=0}^n(x-x_i)$ 与 Lagrange 插值余项 $f(x)-P_n(x) = \dfrac{f^{(n+1)}(\xi)}{(n+1)!}\prod_{i=0}^n(x-x_i)$ 放在一起比较，两边消去完全相同的乘积因子 $\prod_{i=0}^n(x-x_i)$，得到 $f[x_0,\dots,x_n,x] = \dfrac{f^{(n+1)}(\xi)}{(n+1)!}$（把节点数退一格即得 $n$ 阶差商与 $n$ 阶导数的关系）。由此得到\textbf{差商的 2 条必考性质}：
+把刚推出的均差余项 $f(x)-P_n(x) = f[x_0,\dots,x_n,x]\prod_{i=0}^n(x-x_i)$ 与 Lagrange 插值余项 $f(x)-P_n(x) = \dfrac{f^{(n+1)}(\xi)}{(n+1)!}\prod_{i=0}^n(x-x_i)$ 放在一起比较，两边消去完全相同的乘积因子 $\prod_{i=0}^n(x-x_i)$，得到 $f[x_0,\dots,x_n,x] = \dfrac{f^{(n+1)}(\xi)}{(n+1)!}$（把节点数退一格即得 $n$ 阶均差与 $n$ 阶导数的关系）。由此得到\textbf{均差的 2 条必考性质}：
 \begin{itemize}
-  \item \textbf{对称性}：节点顺序任意调换，差商值完全不变（因为 $N_k(x)$ 唯一，其首项系数 $f[x_0,\dots,x_k]$ 与节点排列顺序无关，所以差商表不要求节点从小到大排）。
+  \item \textbf{对称性}：节点顺序任意调换，均差值完全不变（因为 $N_k(x)$ 唯一，其首项系数 $f[x_0,\dots,x_k]$ 与节点排列顺序无关，所以均差表不要求节点从小到大排）。
   \item \textbf{与导数的关系}：对照两种余项公式，立即得 $f[x_0, x_1, \dots, x_k] = \dfrac{f^{(k)}(\xi)}{k!}$；当所有节点重合于 $x_0$ 时直接退化为 $f[\underbrace{x_0,\dots,x_0}_{k+1\text{个}}] = \dfrac{f^{(k)}(x_0)}{k!}$。
 \end{itemize}
 
-\begin{example}[乱序节点列差商表 + 4 点验算]
+\begin{example}[乱序节点列均差表 + 4 点验算]
 过点 $(1,3), (\frac{3}{2},\frac{13}{4}), (0,3), (2,\frac{5}{3})$ 求三次插值多项式 $N_3(x)$。
 \begin{center}
 \begin{tabular}{cccccc}
 \toprule
-$i$ & $x_i$ & $y_i$ & 一阶差商 & 二阶差商（分母跨 2 步） & 三阶差商（分母跨 3 步） \\
+$i$ & $x_i$ & $y_i$ & 一阶均差 & 二阶均差（分母跨 2 步） & 三阶均差（分母跨 3 步） \\
 \midrule
 0 & $1$ & $\mathbf{3}$ & & & \\
 1 & $3/2$ & $13/4$ & $\frac{13/4-3}{3/2-1}=\mathbf{\frac{1}{2}}$ & & \\
@@ -135,7 +135,7 @@ N_3(x) = 3 + \frac{1}{2}(x-1) + \frac{1}{3}(x-1)\!\left(x-\frac{3}{2}\right) - 2
 
 \begin{membox}
 \begin{itemize}
-  \item \textbf{只背「差商表 + 阶梯式」}：每格差商 $= (\text{下格} - \text{上格}) \div (\text{最下节点} - \text{最上节点})$；取表最上面一条斜对角线当系数，依次乘 $1,\; (x-x_0),\; (x-x_0)(x-x_1), \dots$ 相加即可。
+  \item \textbf{只背「均差表 + 阶梯式」}：每格均差 $= (\text{下格} - \text{上格}) \div (\text{最下节点} - \text{最上节点})$；取表最上面一条斜对角线当系数，依次乘 $1,\; (x-x_0),\; (x-x_0)(x-x_1), \dots$ 相加即可。
 \end{itemize}
 \end{membox}
 
@@ -215,7 +215,7 @@ R(x) = f(x) - H(x) = \frac{f^{(N)}(\xi)}{N!}\prod_{j}(x - x_j)^{m_j},
 \textbf{第 0 步：为什么要改用分段三次样条？（Runge 现象与 Chebyshev 节点）}\\
 等距节点过多时，单个高次插值多项式会在区间两端剧烈震荡（称为 \textbf{Runge 现象}）。解决办法有两条：(1) 改用 $[-1,1]$ 上的 \textbf{Chebyshev 节点} $x_k = \cos\!\left(\frac{2k+1}{2n+2}\pi\right)$（$k=0,\dots,n$），使余项因子 $\max_{[-1,1]}\bigl|\prod_{k=0}^n(x-x_k)\bigr|$ 达到理论最小值 $\dfrac{1}{2^n}$；(2) 保持原节点 $x_0 < x_1 < \dots < x_n$，每相邻两点间用一段\textbf{次数不超过 3} 的多项式 $s_i(x)$ 连接，并在所有内节点处保证函数值、一阶导数、二阶导数连续相等——这就是\textbf{三次样条}。
 
-\textbf{第 1 步：3 行推出段内公式与三弯矩方程}\\
+\textbf{第 1 步：3 行推出段内公式与三对角方程（三弯矩方程）}\\
 记每段步长 $h_i = x_{i+1}-x_i$、割线斜率 $\delta_i = \dfrac{y_{i+1}-y_i}{h_i}$、各节点二阶导数（弯矩）$M_i = s''(x_i)$，并令段内局部坐标 $u = x - x_i \in [0, h_i]$：
 \begin{enumerate}
   \item 因 $s_i(x)$ 是三次多项式，其二阶导数 $s_i''(x)$ 是一次线性函数，连接 $(0, M_i)$ 与 $(h_i, M_{i+1})$：
@@ -227,11 +227,11 @@ R(x) = f(x) - H(x) = \frac{f^{(N)}(\xi)}{N!}\prod_{j}(x - x_j)^{m_j},
   s_i(x) = y_i + b_i u + \frac{M_i}{2}u^2 + \frac{M_{i+1}-M_i}{6h_i}u^3,
   \qquad b_i = \delta_i - \frac{h_i}{6}(2M_i + M_{i+1}).
   \]
-  \item 求导算内节点 $x_i$ 处的左导数 $s_{i-1}'(x_i) = \delta_{i-1} + \frac{h_{i-1}}{6}(M_{i-1}+2M_i)$ 与右导数 $s_i'(x_i) = b_i = \delta_i - \frac{h_i}{6}(2M_i+M_{i+1})$，令两者相等并两边同乘 $6$，即得\textbf{三弯矩方程}：
+  \item 求导算内节点 $x_i$ 处的左导数 $s_{i-1}'(x_i) = \delta_{i-1} + \frac{h_{i-1}}{6}(M_{i-1}+2M_i)$ 与右导数 $s_i'(x_i) = b_i = \delta_i - \frac{h_i}{6}(2M_i+M_{i+1})$，令两者相等并两边同乘 $6$，即得\textbf{三对角方程（三弯矩方程）}：
   \[
   h_{i-1}M_{i-1} + 2(h_{i-1}+h_i)M_i + h_i M_{i+1} = 6(\delta_i - \delta_{i-1}) \qquad (i = 1, \dots, n-1).
   \]
-  自然边界直接补充 $M_0 = M_n = 0$；固支边界（给定两端切线斜率 $s_0'(x_0)=y_0'$ 与 $s_{n-1}'(x_n)=y_n'$）则把 $x=x_0$ 代入第 1 步推出的一阶导公式 $s_0'(x_0) = -\frac{h_0}{3}M_0 - \frac{h_0}{6}M_1 + \frac{y_1-y_0}{h_0} = y_0'$，两边同乘 $-\frac{6}{h_0}$ 整理成 $2M_0 + M_1 = \frac{6}{h_0}\!\left(\frac{y_1-y_0}{h_0} - y_0'\right)$（右端 $x=x_n$ 按完全相同的代入法整理成 $M_{n-1} + 2M_n = \frac{6}{h_{n-1}}\!\left(y_n' - \frac{y_n-y_{n-1}}{h_{n-1}}\right)$）。
+  自然边界直接补充 $M_0 = M_n = 0$；I 型边界条件（给定 $y_0',y_n'$）（给定两端切线斜率 $s_0'(x_0)=y_0'$ 与 $s_{n-1}'(x_n)=y_n'$）则把 $x=x_0$ 代入第 1 步推出的一阶导公式 $s_0'(x_0) = -\frac{h_0}{3}M_0 - \frac{h_0}{6}M_1 + \frac{y_1-y_0}{h_0} = y_0'$，两边同乘 $-\frac{6}{h_0}$ 整理成 $2M_0 + M_1 = \frac{6}{h_0}\!\left(\frac{y_1-y_0}{h_0} - y_0'\right)$（右端 $x=x_n$ 按完全相同的代入法整理成 $M_{n-1} + 2M_n = \frac{6}{h_{n-1}}\!\left(y_n' - \frac{y_n-y_{n-1}}{h_{n-1}}\right)$）。
 \end{enumerate}
 
 \begin{center}
@@ -271,7 +271,7 @@ R(x) = f(x) - H(x) = \frac{f^{(N)}(\xi)}{N!}\prod_{j}(x - x_j)^{m_j},
 
 \textbf{1. 算 $h_i, \delta_i$}：$h_0=1, h_1=3, h_2=3$；$\delta_0=\frac{0-2}{1}=-2$，$\delta_1=\frac{3-0}{3}=1$，$\delta_2=\frac{1-3}{3}=-\frac{2}{3}$；自然边界 $M_0=M_3=0$。
 
-\textbf{2. 列三弯矩方程解 $M_1, M_2$}（由 $i=1,2$ 两行拼成对称三对角阵，点多时可用追赶法）：
+\textbf{2. 列三对角方程（三弯矩方程）解 $M_1, M_2$}（由 $i=1,2$ 两行拼成对称三对角阵，点多时可用追赶法）：
 \[
 \begin{bmatrix}8 & 3\\ 3 & 12\end{bmatrix}\begin{bmatrix}M_1\\ M_2\end{bmatrix} = \begin{bmatrix}18\\ -10\end{bmatrix}
 \quad\Big(\text{即 } 2(1+3)M_1+3M_2=6(1+2),\; 3M_1+2(3+3)M_2=6(-\tfrac{2}{3}-1)\Big).
@@ -289,7 +289,7 @@ $(1)\times 4 - (2)$ 得 $29M_1 = 82 \implies M_1 = \dfrac{82}{29} = \dfrac{246}{
 \end{itemize}
 \end{example}
 
-\begin{example}[情形 2：固支边界三次样条（已知两端切线斜率 $y_0', y_n'$）]
+\begin{example}[情形 2：I 型边界条件（给定 $y_0',y_n'$）三次样条（已知两端切线斜率 $y_0', y_n'$）]
 若题目给定两端导数 $s'(x_0)=y_0',\; s'(x_n)=y_n'$，内节点方程不变，只需把 $M_0=M_n=0$ 换成两个端点方程：
 \[
 2h_0 M_0 + h_0 M_1 = 6(\delta_0 - y_0'),\qquad
@@ -305,7 +305,7 @@ h_{n-1} M_{n-1} + 2h_{n-1} M_n = 6(y_n' - \delta_{n-1}).
 
 \begin{membox}
 \begin{itemize}
-  \item \textbf{只背 1 条三弯矩方程}：$h_{i-1}M_{i-1} + 2(h_{i-1}+h_i)M_i + h_i M_{i+1} = 6(\delta_i - \delta_{i-1})$（等距直接记成 $M_{i-1} + 4M_i + M_{i+1} = \frac{6}{h}(\delta_i - \delta_{i-1})$）；自然边界补 $M_0 = M_n = 0$。
+  \item \textbf{只背 1 条三对角方程（三弯矩方程）}：$h_{i-1}M_{i-1} + 2(h_{i-1}+h_i)M_i + h_i M_{i+1} = 6(\delta_i - \delta_{i-1})$（等距直接记成 $M_{i-1} + 4M_i + M_{i+1} = \frac{6}{h}(\delta_i - \delta_{i-1})$）；自然边界补 $M_0 = M_n = 0$。
   \item \textbf{段内表达式省脑法}：别死背 $b_i$ 的展开式，记住 $s_i(x) = y_i + b_i u + \frac{M_i}{2}u^2 + \frac{M_{i+1}-M_i}{6h_i}u^3$（$u=x-x_i$），把右端点 $u=h_i$ 处 $s_i(x_{i+1})=y_{i+1}$ 代入 10 秒现解出 $b_i$！
 \end{itemize}
 \end{membox}

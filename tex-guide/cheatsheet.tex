@@ -211,7 +211,7 @@ $2$-范数 & $\sqrt{\sum x_i^2}$ & $\sqrt{\rho(A^\T A)}$ & 算 $A^\T A$ 最大�
   \item \textbf{Steffensen（斯特芬森）加速法}：连算两步 $u_k=\varphi(x_k),\; v_k=\varphi(u_k)$，代入 $x_{k+1} = x_k - \dfrac{(u_k - x_k)^2}{v_k - 2u_k + x_k}$（免求导达 $2$ 阶）。\textbf{终止条件}：实用看 $|x_{k+1}-x_k|<\varepsilon$（$2$ 阶收敛时 $|x_{k+1}-x^*|\ll|x_{k+1}-x_k|$，若分母为 $0$ 立即停止防除零）；严格界可由 $|\varphi'(x)|\le q<1$ 得 $|x_k - x^*| \le \dfrac{|u_k - x_k|}{1-q} < \varepsilon$。
   \item \textbf{牛顿法与重根修正}：单根用 $x_{k+1}=x_k - \dfrac{f(x_k)}{f'(x_k)}$（$2$ 阶）；若 $f(x^*)=f'(x^*)=\dots=f^{(m-1)}(x^*)=0,\; f^{(m)}(x^*)\neq 0$（$m$ 重根），改用 $x_{k+1}=x_k - m\dfrac{f(x_k)}{f'(x_k)}$（或对 $\mu=f/f'$ 用标准牛顿法）恢复 $2$ 阶。\\
   \textbf{终止条件}：区间上 $|f'(x)|\ge d_0>0 \implies |x_k - x^*| \le |f(x_k)|/d_0$，算到 $|f(x_k)|/d_0 < \varepsilon$ 即可保证 $|x_k - x^*| < \varepsilon$ 并停止迭代。
-  \item \textbf{弦截法（课件称割线法，免求导）}：给两个初值 $x_0, x_1$，算 $x_{k+1} = x_k - f(x_k)\dfrac{x_k - x_{k-1}}{f(x_k) - f(x_{k-1})}$（超线性 $1.618$ 阶）。\textbf{终止条件}：与牛顿法相同，严格界 $|x_k - x^*| \le |f(x_k)|/d_0 < \varepsilon$，实用看 $|x_{k+1}-x_k|<\varepsilon$（若 $f(x_k)=f(x_{k-1})$ 立即停止防除零）。
+  \item \textbf{割线法（亦称割线法，免求导）}：给两个初值 $x_0, x_1$，算 $x_{k+1} = x_k - f(x_k)\dfrac{x_k - x_{k-1}}{f(x_k) - f(x_{k-1})}$（超线性 $1.618$ 阶）。\textbf{终止条件}：与牛顿法相同，严格界 $|x_k - x^*| \le |f(x_k)|/d_0 < \varepsilon$，实用看 $|x_{k+1}-x_k|<\varepsilon$（若 $f(x_k)=f(x_{k-1})$ 立即停止防除零）。
   \item \textbf{考场证明“几阶收敛”}：算不动点 $\varphi(x)$ 在真根 $x^*$ 处的各阶导数，若 $\varphi'(x^*)=\dots=\varphi^{(p-1)}(x^*)=0$ 且 $\varphi^{(p)}(x^*)\neq 0$，即为 \textbf{$p$ 阶收敛}，渐近误差常数 $C = \dfrac{|\varphi^{(p)}(x^*)|}{p!}$。
 \end{enumerate}
 \end{stepbox}
@@ -233,7 +233,7 @@ $2$-范数 & $\sqrt{\sum x_i^2}$ & $\sqrt{\rho(A^\T A)}$ & 算 $A^\T A$ 最大�
   \begin{itemize}
     \item \textbf{标准幂法（最大模 $\lambda_1$）}：算 $y^{(k)}=Ax^{(k-1)}$，取 $y^{(k)}$ 中\textbf{绝对值最大且保留正负号的分量} $m_k$，令 $x^{(k)}=y^{(k)}/m_k$；收敛后 $m_k\to\lambda_1$（主特征值不唯一如 $\pm 1$ 会震荡失效）。
     \item \textbf{反幂法（最小模 $\lambda_n$）}：不求逆，每步解方程组 $Ay^{(k)}=x^{(k-1)}$ 并归一化，收敛后 $1/m_k \to \lambda_n$。
-    \item \textbf{原点位移反幂法（离 $p$ 最近的特征值）}：每步解 $(A-pI)y^{(k)}=x^{(k-1)}$，收敛后 $\lambda \approx p + 1/m_k$。
+    \item \textbf{带位移的反幂法（离 $p$ 最近的特征值）}：每步解 $(A-pI)y^{(k)}=x^{(k-1)}$，收敛后 $\lambda \approx p + 1/m_k$。
     \item \textbf{Rayleigh 商（瑞利商）加速（对称阵 $A^\T=A$）}：$\mu_k = \dfrac{(x^{(k)})^\T A x^{(k)}}{(x^{(k)})^\T x^{(k)}}$，精度平方级提升。
     \item \textbf{幂法终止条件}：特征值与向量同时达标 $|m_k-m_{k-1}|<\varepsilon$ 且 $\|x^{(k)}-x^{(k-1)}\|_\infty<\varepsilon$（正矩阵还可用分量比界住真值 $\min_i\frac{(Av)_i}{v_i}\le\lambda_1\le\max_i\frac{(Av)_i}{v_i}$）。
   \end{itemize}
@@ -247,21 +247,21 @@ $2$-范数 & $\sqrt{\sum x_i^2}$ & $\sqrt{\rho(A^\T A)}$ & 算 $A^\T A$ 最大�
 \begin{enumerate}
   \item \textbf{Lagrange（拉格朗日）插值}：对每个点写基函数 $\ell_k(x)$（分子乘遍 $(x-x_j)$ 但\textbf{去掉 $j=k$}，分母把 $x$ 换成 $x_k$），再算 $\sum y_k \ell_k(x)$。\\
   \textbf{总误差界} $= \underbrace{\dfrac{\max|f^{(n+1)}|}{(n+1)!}\prod_{k=0}^n|x-x_k|}_{\text{截断误差}} + \underbrace{\varepsilon\sum_{k=0}^n|\ell_k(x)|}_{\text{舍入误差}}$（单点表值误差 $\le\varepsilon$）。
-  \item \textbf{Newton（牛顿）差商表（节点乱序照算）}：从左往右逐列算「右列相邻两数之差 $\div$ 首尾对应的 $x$ 之差」，最后沿\textbf{最上斜边}抄系数：
+  \item \textbf{Newton（牛顿）均差表（节点乱序照算）}：从左往右逐列算「右列相邻两数之差 $\div$ 首尾对应的 $x$ 之差」，最后沿\textbf{最上斜边}抄系数：
   \[
   N_n(x) = f[x_0] + f[x_0,x_1](x-x_0) + \dots + f[x_0,\dots,x_n](x-x_0)\cdots(x-x_{n-1}).
   \]
-  必背性质：节点任意换序差商不变；$f[x_0,\dots,x_k]=\dfrac{f^{(k)}(\xi)}{k!}$（节点全重合时退化为 $\dfrac{f^{(k)}(x_0)}{k!}$）。
+  必背性质：节点任意换序均差不变；$f[x_0,\dots,x_k]=\dfrac{f^{(k)}(\xi)}{k!}$（节点全重合时退化为 $\dfrac{f^{(k)}(x_0)}{k!}$）。
   \item \textbf{Hermite（埃尔米特）插值（2 种考场题型）}：
   \begin{itemize}
     \item \textbf{重零点巧解}：如 $p(x_0)=p'(x_0)=0$，直接设 $p(x)=(x-x_0)^2(ax+b)$ 代入其余条件秒解；余项分母为 $(\text{总条件数})!$，二重节点处写 $(x-x_0)^2$。
     \item \textbf{两点三次标准式（$[0,1]$）}：$H_3(t) = y_0(1+2t)(1-t)^2 + y_1(3-2t)t^2 + y_0't(1-t)^2 + y_1't^2(t-1)$（一般区间 $[a,b]$ 令 $t=(x-a)/h$，导数乘 $h$）；余项 $R_3(x)=\dfrac{f^{(4)}(\xi)}{24}(x-x_0)^2(x-x_1)^2$。
   \end{itemize}
   \item \textbf{Runge 现象与 Chebyshev 节点}：等距高次插值端点震荡；$[-1,1]$ 上选 $x_k=\cos\!\left(\frac{2k+1}{2n+2}\pi\right)$（$k=0,\dots,n$）使 $\max|\prod(x-x_k)|$ 最小为 $\dfrac{1}{2^n}$。
-  \item \textbf{三次样条（3 步手算）}：记弯矩 $M_i=s''(x_i)$，先算每段步长 $h_i=x_{i+1}-x_i$ 与割线斜率 $\delta_i=(y_{i+1}-y_i)/h_i$：
+  \item \textbf{三次样条（3 步手算）}：记节点二阶导数 $M_i=s''(x_i)$，先算每段步长 $h_i=x_{i+1}-x_i$ 与割线斜率 $\delta_i=(y_{i+1}-y_i)/h_i$：
   \begin{itemize}
     \item \textbf{内节点方程（$i=1,\dots,n-1$）}：$\mu_i M_{i-1} + 2M_i + \lambda_i M_{i+1} = d_i$，其中 $\mu_i=\dfrac{h_{i-1}}{h_{i-1}+h_i}$，$\lambda_i=1-\mu_i$，$d_i=\dfrac{6(\delta_i-\delta_{i-1})}{h_{i-1}+h_i}$；
-    \item \textbf{边界条件}：自然边界 $M_0=M_n=0$；固支边界补 $2M_0+M_1=\dfrac{6(\delta_0-y_0')}{h_0}$ 与 $M_{n-1}+2M_n=\dfrac{6(y_n'-\delta_{n-1})}{h_{n-1}}$；
+    \item \textbf{边界条件}：自然边界 $M_0=M_n=0$；I 型边界（给定 $y_0',y_n'$）补 $2M_0+M_1=\dfrac{6(\delta_0-y_0')}{h_0}$ 与 $M_{n-1}+2M_n=\dfrac{6(y_n'-\delta_{n-1})}{h_{n-1}}$；
     \item \textbf{解 $M_i$}：用第 1 章追赶法解出所有 $M_i$，再代入每段三次样条公式。
   \end{itemize}
 \end{enumerate}
@@ -332,7 +332,7 @@ Chebyshev（切比雪夫）$T_k(x)$ & $\dfrac{1}{\sqrt{1-x^2}}$ & $T_0=1,\; T_1=
 \begin{itemize}
   \item \textbf{显式 Euler（欧拉，1 阶）}：$y_{n+1} = y_n + h f(x_n, y_n)$。
   \item \textbf{改进 Euler（欧拉，2 阶，预估-校正）}：先预估 $\tilde{y}_{n+1} = y_n + hf(x_n,y_n)$，再校正 $y_{n+1} = y_n + \dfrac{h}{2}\bigl[f(x_n,y_n)+f(x_{n+1},\tilde{y}_{n+1})\bigr]$。
-  \item \textbf{隐式梯形法（2 阶，A-稳定）}：$y_{n+1} = y_n + \dfrac{h}{2}\bigl[f(x_n,y_n)+f(x_{n+1},y_{n+1})\bigr]$（线性方程直接移项解出 $y_{n+1}$）。
+  \item \textbf{梯形方法（2 阶，隐式、A-稳定）}：$y_{n+1} = y_n + \dfrac{h}{2}\bigl[f(x_n,y_n)+f(x_{n+1},y_{n+1})\bigr]$（线性方程直接移项解出 $y_{n+1}$）。
   \item \textbf{经典四阶 Runge-Kutta（龙格-库塔，简称 RK4）}：算 4 个斜率按 $1:2:2:1$ 加权：
   \[
   k_1 = f(x_n, y_n),\quad
@@ -355,7 +355,7 @@ Chebyshev（切比雪夫）$T_k(x)$ & $\dfrac{1}{\sqrt{1-x^2}}$ & $T_0=1,\; T_1=
 改进 Euler（2 阶） & $1 + z + \frac{1}{2}z^2$ & $-2 < h\lambda < 0$（$h < 2/|\lambda|$） \\
 经典 RK4（4 阶） & $1 + z + \frac{z^2}{2!} + \frac{z^3}{3!} + \frac{z^4}{4!}$ & $-2.785 < h\lambda < 0$（$h < 2.785/|\lambda|$） \\
 隐式 Euler（1 阶） & $\dfrac{1}{1 - z}$ & 整个左半平面 $\operatorname{Re}(z)<0$（\textbf{A-稳定}，任意 $h>0$ 不爆） \\
-隐式梯形法（2 阶） & $\dfrac{1 + z/2}{1 - z/2}$ & 整个左半平面 $\operatorname{Re}(z)<0$（\textbf{A-稳定}，任意 $h>0$ 不爆） \\
+梯形方法（2 阶，隐式） & $\dfrac{1 + z/2}{1 - z/2}$ & 整个左半平面 $\operatorname{Re}(z)<0$（\textbf{A-稳定}，任意 $h>0$ 不爆） \\
 \bottomrule
 \end{tabular}
 \end{center}
