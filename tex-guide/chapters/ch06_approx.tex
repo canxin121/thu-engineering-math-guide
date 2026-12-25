@@ -29,6 +29,25 @@
 \]
 （千万别把 $(f-a_0-a_1x)^2$ 展开再积分，直接套此式省 80\% 计算量。）
 
+\begin{center}
+\begin{tikzpicture}[>=Stealth, x=2.6cm, y=0.45cm]
+  \draw[->, SlateGray, thick] (-0.18, 0) -- (2.35, 0) node[right, font=\scriptsize] {$x$};
+  \draw[->, SlateGray, thick] (0, -0.5) -- (0, 8.2) node[above, font=\scriptsize] {$y$};
+  % Shaded error area between e^x and 0.1945 + 3x
+  \fill[SoftAmber, opacity=0.75] plot[domain=0:2, samples=40] (\x, {exp(\x)}) -- plot[domain=2:0, samples=2] (\x, {0.1945 + 3*\x}) -- cycle;
+  % Curve y = e^x
+  \draw[NavyBlue, very thick, domain=0:2, samples=50] plot (\x, {exp(\x)}) node[right, font=\scriptsize] {$y=e^x$};
+  % Best L2 line y = 0.1945 + 3x
+  \draw[DeepGreen, very thick, domain=0:2] plot (\x, {0.1945 + 3*\x}) node[right, font=\scriptsize\bfseries] {$p_1^*(x)\approx 0.19+3x$};
+
+  \foreach \x in {0, 1, 2} {
+    \draw[SlateGray] (\x, 0) -- (\x, -0.25) node[below, font=\scriptsize] {$\x$};
+  }
+  \node[font=\scriptsize\sffamily, color=WarnRed!85!black] at (1.15, 5.6) {阴影为误差平方积分 $\int_0^2 (e^x - p_1)^2\,\mathrm{d}x$（全局最小）};
+\end{tikzpicture}\\[-2pt]
+{\footnotesize\color{SlateGray}\sffamily 图 7.1：连续函数 $e^x$ 在 $[0,2]$ 上的最佳平方一次逼近（不强求过端点，而是让整体误差平方积分最小）}
+\end{center}
+
 \begin{example}[{$[0,2]$ 上用直线 $a_0+a_1x$ 逼近 $e^x$}]
 \textbf{1. 算 5 个定积分}：
 \begin{align*}
@@ -62,6 +81,23 @@
 \begin{bmatrix}n & \sum x_i\\ \sum x_i & \sum x_i^2\end{bmatrix}\begin{bmatrix}b\\ a\end{bmatrix} = \begin{bmatrix}\sum y_i\\ \sum x_i y_i\end{bmatrix}.
 \]
 \textbf{2 秒防错自检}：上面的第 1 条偏导等式 $\sum_{i=1}^n (y_i - b - ax_i) = 0$ 直接告诉我们——把全部残差 $r_i = y_i - (b+ax_i)$ 加起来，\textbf{结果必为 0}。
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth, scale=0.88]
+  \draw[->, SlateGray, thick] (-0.2, 0) -- (7.2, 0) node[right, font=\scriptsize] {$x$};
+  \draw[->, SlateGray, thick] (0, -0.2) -- (0, 4.3) node[above, font=\scriptsize] {$y$};
+  % Fitted line y = 0.6 + 0.5x
+  \draw[NavyBlue, very thick] (0.3, 0.75) -- (6.7, 3.95) node[right, font=\scriptsize] {$\hat{y}=a_0+a_1 x$};
+
+  % Scatter points with vertical residual bars (sum of residuals = 0)
+  \foreach \x/\y in {1.0/1.45, 2.0/1.25, 3.0/2.45, 4.0/2.25, 5.0/3.45, 6.0/3.25} {
+    \draw[WarnRed, very thick] (\x, \y) -- (\x, {0.6 + 0.5*\x});
+    \fill[DeepGreen] (\x, \y) circle (2.5pt);
+  }
+  \node[font=\scriptsize\sffamily, color=WarnRed] at (3.6, 1.05) {红竖线 = 残差 $r_i = y_i - \hat{y}_i$（正负抵消 $\sum r_i = 0$，平方和最小）};
+\end{tikzpicture}\\[-2pt]
+{\footnotesize\color{SlateGray}\sffamily 图 7.2：离散最小二乘拟合（使全部红色竖直残差的平方和 $\sum r_i^2$ 达到最小）}
+\end{center}
 
 \begin{example}[完整 8 组数据直线拟合 + 全部 8 个残差验算]
 拟合 8 个点：$(-1,10),(0,9),(1,7),(2,5),(3,4),(4,3),(5,0),(6,-1)$（$n=8$）。
@@ -119,6 +155,36 @@ n & \sum x_i & \sum x_i^2\\
 倒数型 $y = \frac{1}{a+bx}$ & 两边取倒数 & $\frac{1}{y} = a + bx$ & $a = B,\; b = A$ \\
 \bottomrule
 \end{tabular}
+\end{center}
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth]
+  % Left: original exponential curve y = c e^(ax)
+  \begin{scope}[xshift=0cm, scale=0.82]
+    \draw[->, SlateGray, thick] (-0.2, 0) -- (4.8, 0) node[right, font=\scriptsize] {$x$};
+    \draw[->, SlateGray, thick] (0, -0.2) -- (0, 3.8) node[above, font=\scriptsize] {$y$};
+    \draw[NavyBlue, very thick, domain=0.2:4.1, samples=45] plot (\x, {0.35*exp(0.56*\x)});
+    \foreach \x/\y in {0.6/0.52, 1.4/0.72, 2.2/1.28, 3.0/1.80, 3.8/3.05} {
+      \fill[DeepGreen] (\x, \y) circle (2.5pt);
+    }
+    \node[font=\scriptsize\sffamily\bfseries, color=NavyBlue] at (2.2, -0.75) {(a) 原数据：$y = ce^{ax}$（弯曲）};
+  \end{scope}
+
+  % Transformation arrow
+  \draw[->, WarnRed, very thick] (4.8, 1.6) -- (6.8, 1.6) node[midway, above, font=\scriptsize\bfseries\sffamily, color=WarnRed] {取对数 $Y=\ln y$} node[midway, below, font=\tiny\sffamily, color=SlateGray] {拉直成直线};
+
+  % Right: linearized Y = ln c + a x
+  \begin{scope}[xshift=7.5cm, scale=0.82]
+    \draw[->, SlateGray, thick] (-0.2, 0) -- (4.8, 0) node[right, font=\scriptsize] {$x$};
+    \draw[->, SlateGray, thick] (0, -0.2) -- (0, 3.8) node[above, font=\scriptsize] {$Y=\ln y$};
+    \draw[DeepGreen, very thick] (0.2, 0.55) -- (4.2, 3.25) node[above left, font=\scriptsize] {$Y = c_0 + ax$};
+    \foreach \x/\y in {0.6/0.88, 1.4/1.30, 2.2/1.98, 3.0/2.38, 3.8/3.02} {
+      \fill[NavyBlue] (\x, \y) circle (2.5pt);
+    }
+    \node[font=\scriptsize\sffamily\bfseries, color=DeepGreen] at (2.2, -0.75) {(b) 代换后：直线拟合，再还原 $c=e^{c_0}$};
+  \end{scope}
+\end{tikzpicture}\\[-2pt]
+{\footnotesize\color{SlateGray}\sffamily 图 7.3：非线性最小二乘变量代换拉直流程（先取 $\ln$ 做直线拟合，最后别忘指数还原参数）}
 \end{center}
 
 \begin{example}[指数曲线 $y = ce^{ax}$ 完整拟合]

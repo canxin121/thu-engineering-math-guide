@@ -31,6 +31,34 @@
   \]
 \end{enumerate}
 
+\begin{center}
+\begin{tikzpicture}[>=Stealth, x=2.6cm, y=1.8cm]
+  \draw[->, SlateGray, thick] (-0.25, 0) -- (2.45, 0) node[right, font=\scriptsize] {$x$};
+  \draw[->, SlateGray, thick] (0, -0.45) -- (0, 1.35) node[above, font=\scriptsize] {$\ell_k(x)$};
+  \draw[SlateGray!50, dashed] (-0.15, 1) -- (2.25, 1);
+  \node[left, font=\scriptsize] at (-0.05, 1) {$1$};
+
+  % l_0(x) = (x-1)(x-2)/2
+  \draw[NavyBlue, very thick, domain=0:2, samples=40] plot (\x, {0.5*(\x-1)*(\x-2)});
+  \node[above right, font=\scriptsize, color=NavyBlue] at (0.05, 0.95) {$\ell_0(x)$};
+  % l_1(x) = -x(x-2)
+  \draw[DeepGreen, very thick, domain=0:2, samples=40] plot (\x, {-\x*(\x-2)});
+  \node[above, font=\scriptsize\bfseries, color=DeepGreen] at (1.0, 1.03) {$\ell_1(x)$};
+  % l_2(x) = x(x-1)/2
+  \draw[WarnRed, very thick, domain=0:2, samples=40] plot (\x, {0.5*\x*(\x-1)});
+  \node[above left, font=\scriptsize, color=WarnRed] at (1.96, 0.95) {$\ell_2(x)$};
+
+  % Highlight Kronecker delta values (1 at self, 0 at others)
+  \fill[NavyBlue] (0, 1) circle (2.2pt);
+  \fill[DeepGreen] (1, 1) circle (2.2pt);
+  \fill[WarnRed] (2, 1) circle (2.2pt);
+  \foreach \x/\lbl in {0/$x_0$, 1/$x_1$, 2/$x_2$} {
+    \fill[SlateGray] (\x, 0) circle (1.8pt) node[below, font=\scriptsize] {\lbl};
+  }
+\end{tikzpicture}\\[-2pt]
+{\footnotesize\color{SlateGray}\sffamily 图 6.1：二次 Lagrange 基函数（每个 $\ell_k$ 只在自家节点 $x_k$ 处为 $1$、在其余节点处全为 $0$，加权相加必严丝合缝过全部节点）}
+\end{center}
+
 \begin{example}[一次（2 点）vs 二次（3 点）插值 + 截断与舍入双误差界]
 已知表值 $e^{0.82}=2.270500$，$e^{0.83}=2.293319$，$e^{0.84}=2.316367$（6 位小数，单点舍入误差 $\varepsilon=0.5\times 10^{-6}$），估算 $e^{0.826}$ 并算总误差界。
 
@@ -102,6 +130,35 @@ R(x) = f(x) - H(x) = \frac{f^{(N)}(\xi)}{N!}\prod_{j}(x - x_j)^{m_j},
 \]
 其中 $m_j$ 是节点 $x_j$ 处给出的条件个数（只给函数值取 $m_j=1$，同时给函数值与一阶导数取 $m_j=2$），且 $\sum m_j = N$。手算时最快的做法是\textbf{利用零点简化设多项式}或\textbf{直接待定系数}。
 
+\begin{center}
+\begin{tikzpicture}[>=Stealth, scale=0.95]
+  \draw[->, SlateGray, thick] (-0.3, 0) -- (6.2, 0) node[right, font=\scriptsize] {$x$};
+  \draw[->, SlateGray, thick] (0, -0.3) -- (0, 3.2) node[above, font=\scriptsize] {$y$};
+
+  % Cubic Hermite on [1, 5]: y(1)=1.0, y'(1)=1.2; y(5)=2.2, y'(5)=-0.8
+  % t = (x-1)/4 in [0,1], h00=2t^3-3t^2+1, h10=t^3-2t^2+t, h01=-2t^3+3t^2, h11=t^3-t^2
+  % H(t) = 1.0*h00 + 4.8*h10 + 2.2*h01 - 3.2*h11
+  \draw[NavyBlue, very thick, domain=1:5, samples=60] plot (\x, {
+    1.0*(2*((\x-1)/4)^3 - 3*((\x-1)/4)^2 + 1)
+    + 4.8*(((\x-1)/4)^3 - 2*((\x-1)/4)^2 + ((\x-1)/4))
+    + 2.2*(-2*((\x-1)/4)^3 + 3*((\x-1)/4)^2)
+    - 3.2*(((\x-1)/4)^3 - ((\x-1)/4)^2)
+  });
+
+  % Tangent segments at x0=1 and x1=5
+  \draw[<->, WarnRed, very thick] (0.3, 0.16) -- (1.9, 2.08);
+  \node[above left, font=\scriptsize, color=WarnRed] at (1.55, 1.9) {给定斜率 $y_0'$};
+  \draw[<->, WarnRed, very thick] (4.2, 2.84) -- (5.7, 1.64);
+  \node[above right, font=\scriptsize, color=WarnRed] at (4.55, 2.55) {给定斜率 $y_1'$};
+
+  \fill[DeepGreen] (1, 1.0) circle (2.5pt) node[below right, font=\scriptsize] {$(x_0, y_0)$};
+  \fill[DeepGreen] (5, 2.2) circle (2.5pt) node[below left, font=\scriptsize] {$(x_1, y_1)$};
+  \draw[dashed, SlateGray!60] (1, 0) -- (1, 1.0);
+  \draw[dashed, SlateGray!60] (5, 0) -- (5, 2.2);
+\end{tikzpicture}\\[-2pt]
+{\footnotesize\color{SlateGray}\sffamily 图 6.2：两点三次 Hermite 插值（不仅穿过两端的绿点，两端切线也严格贴合给定的红色斜率 $y_0', y_1'$）}
+\end{center}
+
 \begin{example}[题型 1：重零点巧解法 + 写余项]
 求次数 $\le 3$ 的多项式 $p(x)$ 使 $p(0)=p'(0)=0,\; p(1)=1,\; p(2)=1$，并写余项。
 \begin{enumerate}
@@ -150,6 +207,35 @@ R(x) = f(x) - H(x) = \frac{f^{(N)}(\xi)}{N!}\prod_{j}(x - x_j)^{m_j},
   \]
   自然边界补充 $M_0 = M_n = 0$；固支边界（给定 $s'(x_0)=y_0',\; s'(x_n)=y_n'$）则由 $s_0'(x_0)=y_0'$ 和 $s_{n-1}'(x_n)=y_n'$ 直接得出两端方程。
 \end{enumerate}
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth, x=2.3cm, y=1.15cm]
+  \draw[->, SlateGray, thick] (-0.25, 0) -- (3.5, 0) node[right, font=\scriptsize] {$x$};
+  \draw[->, SlateGray, thick] (0, -0.45) -- (0, 2.75) node[above, font=\scriptsize] {$S(x)$};
+
+  % Segment 1 on [1,2]: M1=-4.2, M2=3.6 -> S1(t) = 1.3 t^3 - 2.1 t^2 - 0.4 t + 2 (t = x-1)
+  % Check: t=0 -> 2; t=1 -> 1.3-2.1-0.4+2 = 0.8?? Wait let's use exact spline formula:
+  % For h=1, y=(1,2,0,1): 4M1+M2 = 6((-2)-(1)) = -18; M1+4M2 = 6((1)-(-2)) = 18
+  % Solve: 15M1 = -90 -> M1 = -6, M2 = 6!! (Let's check: 4(-6)+6=-18, -6+24=18! Exact!)
+  % S0(x) = (-6/6)x^3 + (2 - 1 + 6/6)x + 1 = -x^3 + 2x + 1 (at 0:1, at 1:2, S0'(1)=-1, S0''(1)=-6)
+  % S1(t) = ((6-(-6))/6)t^3 + (-6/2)t^2 + (-1)t + 2 = 2t^3 - 3t^2 - t + 2 (at 0:2, at 1:0, S1'(1)=6-6-1=-1, S1''(1)=6)
+  % S2(t) = ((0-6)/6)t^3 + (6/2)t^2 + (-1)t + 0 = -t^3 + 3t^2 - t (at 0:0, at 1:1, S2''(1)=0)
+  \draw[NavyBlue, very thick, domain=0:1, samples=35] plot (\x, {-\x*\x*\x + 2*\x + 1});
+  \draw[DeepGreen, very thick, domain=1:2, samples=35] plot (\x, {2*(\x-1)^3 - 3*(\x-1)^2 - (\x-1) + 2});
+  \draw[WarnRed, very thick, domain=2:3, samples=35] plot (\x, {-(\x-2)^3 + 3*(\x-2)^2 - (\x-2)});
+
+  % Knots
+  \fill[NavyBlue] (0, 1) circle (2.2pt) node[left, font=\scriptsize] {$(0,1)$};
+  \fill[DeepGreen] (1, 2) circle (2.2pt) node[above right, font=\scriptsize] {$(1,2)$（$C^2$ 光滑衔接）};
+  \fill[WarnRed] (2, 0) circle (2.2pt) node[below, font=\scriptsize] {$(2,0)$};
+  \fill[WarnRed] (3, 1) circle (2.2pt) node[right, font=\scriptsize] {$(3,1)$};
+
+  \node[font=\tiny\sffamily, color=NavyBlue] at (0.45, 2.25) {$S_0$（$M_0=0$）};
+  \node[font=\tiny\sffamily, color=DeepGreen] at (1.55, 1.35) {$S_1$};
+  \node[font=\tiny\sffamily, color=WarnRed] at (2.55, 0.25) {$S_2$（$M_3=0$）};
+\end{tikzpicture}\\[-2pt]
+{\footnotesize\color{SlateGray}\sffamily 图 6.3：自然三次样条分段拼接示意图（三段颜色不同的三次曲线在内部节点一阶导、二阶导全连续，两端曲率 $M_0=M_3=0$）}
+\end{center}
 
 \begin{example}[完整手算 4 节点自然三次样条 + 全部端点验算]
 节点 $(-3,2), (-2,0), (1,3), (4,1)$。

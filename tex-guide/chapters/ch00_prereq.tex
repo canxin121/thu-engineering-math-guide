@@ -13,6 +13,38 @@
   \item \textbf{顺带区分：三维叉积 $u\times v$（物理/高数常也叫“外积”）}：仅对三维向量定义，结果是垂直于两者的三维向量（例如 $(1,0,0)^\T\times(0,1,0)^\T=(0,0,1)^\T$）。\textbf{本课程只用上面的内积 $u^\T v$ 和矩阵外积 $uv^\T$，不用叉积}，写在此处仅防名字混淆。
 \end{itemize}
 
+\begin{center}
+\begin{tikzpicture}[>=Stealth, scale=0.95]
+  % Left: dot product & projection
+  \begin{scope}[xshift=0cm]
+    \draw[->, SlateGray!60] (-0.3, 0) -- (4.6, 0);
+    \draw[->, SlateGray!60] (0, -0.3) -- (0, 2.7);
+    \draw[->, NavyBlue, very thick] (0, 0) -- (3.8, 0.6) node[right, font=\small] {$v$};
+    \draw[->, DeepGreen, very thick] (0, 0) -- (2.1, 2.15) node[above right, font=\small] {$u$};
+    % Projection of u onto v: v_hat = (3.8,0.6)/3.847 = (0.9878, 0.1560), dot = 2.1*0.9878+2.15*0.1560 = 2.410
+    % P = 2.410 * v_hat = (2.38, 0.376)
+    \draw[dashed, WarnRed, thick] (2.1, 2.15) -- (2.38, 0.376);
+    \draw[->, WarnRed, very thick] (0, 0) -- (2.38, 0.376);
+    \node[below, font=\scriptsize, color=WarnRed] at (1.55, 0.08) {投影长度 $\|u\|_2\cos\theta$};
+    \draw[SlateGray, thick] (0.75, 0.12) arc (9:45:0.76);
+    \node[font=\scriptsize, color=SlateGray] at (1.02, 0.45) {$\theta$};
+    \node[font=\scriptsize\sffamily\bfseries, color=NavyBlue] at (2.1, -0.58) {(a) 内积 $u^\T v = \|u\|_2\|v\|_2\cos\theta$};
+  \end{scope}
+
+  % Right: orthogonal u^T v = 0
+  \begin{scope}[xshift=7.0cm]
+    \draw[->, SlateGray!60] (-0.3, 0) -- (4.2, 0);
+    \draw[->, SlateGray!60] (0, -0.3) -- (0, 2.7);
+    \draw[->, NavyBlue, very thick] (0, 0) -- (3.2, 0.8) node[right, font=\small] {$v$};
+    \draw[->, DeepGreen, very thick] (0, 0) -- (-0.55, 2.2) node[above, font=\small] {$u$};
+    % Right angle symbol
+    \draw[WarnRed, thick] (0.388, 0.097) -- (0.291, 0.485) -- (-0.097, 0.388);
+    \node[font=\scriptsize, color=WarnRed] at (1.25, 1.35) {$90^\circ \iff u^\T v = 0$};
+    \node[font=\scriptsize\sffamily\bfseries, color=DeepGreen] at (1.8, -0.58) {(b) 正交（垂直）：内积为 $0$};
+  \end{scope}
+\end{tikzpicture}
+\end{center}
+
 \begin{example}[拿同两个向量 $u=(1,2,2)^\T,\; v=(2,-1,0)^\T$，一次对比内积、长度与矩阵外积]
 \begin{itemize}
   \item \textbf{内积（点积）}：$u^\T v = \begin{bmatrix}1&2&2\end{bmatrix}\begin{bmatrix}2\\-1\\0\end{bmatrix} = 1\times 2 + 2\times(-1) + 2\times 0 = \mathbf{0}$（互相垂直！）。
@@ -193,6 +225,22 @@ $\begin{bmatrix}a&b\\c&d\end{bmatrix}^{-1} = \dfrac{1}{ad-bc}\begin{bmatrix}d&-b
   \item \textbf{相似不变性}：若 $P$ 可逆，则 $P^{-1}AP$ 与 $A$ 具有完全相同的特征值（QR 迭代、Givens/Householder 相似变换均基于此）。
   \item \textbf{矩阵运算的特征值}：若 $A$ 的特征值为 $\lambda_i$，则 $A^k$ 的特征值为 $\lambda_i^k$，$A^{-1}$（$A$ 可逆时）为 $1/\lambda_i$，$A - pI$ 为 $\lambda_i - p$（平移反幂法直接用）。
 \end{itemize}
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth, scale=0.88]
+  \draw[->, SlateGray, thick] (-3.2, 0) -- (3.5, 0) node[right, font=\small] {$\operatorname{Re}(\lambda)$};
+  \draw[->, SlateGray, thick] (0, -2.6) -- (0, 2.7) node[above, font=\small] {$\operatorname{Im}(\lambda)$};
+  % Spectral radius circle r = 2.24 (for -1 +/- 2i -> sqrt(5) = 2.236)
+  \draw[NavyBlue, dashed, thick, fill=SoftBlue, fill opacity=0.45] (0, 0) circle (2.236);
+  \draw[->, WarnRed, thick] (0, 0) -- (-1.0, 2.0);
+  \fill[WarnRed] (-1.0, 2.0) circle (2.4pt) node[above left, font=\scriptsize] {$\lambda_1 = \alpha+\mathrm{i}\beta$};
+  \fill[WarnRed] (-1.0, -2.0) circle (2.4pt) node[below left, font=\scriptsize] {$\lambda_2 = \alpha-\mathrm{i}\beta$};
+  \fill[DeepGreen] (1.6, 0) circle (2.4pt) node[below right, font=\scriptsize] {$\lambda_3$};
+  \node[font=\scriptsize, color=WarnRed, rotate=-63] at (-0.28, 1.18) {$|\lambda_1|=\sqrt{\alpha^2+\beta^2}$};
+  \draw[->, NavyBlue, thick] (0, 0) -- (1.58, 1.58) node[above right, font=\scriptsize\bfseries] {谱半径 $\rho(A)=\max|\lambda_i|$};
+\end{tikzpicture}\\[-2pt]
+{\footnotesize\color{SlateGray}\sffamily 图 1.1：复平面上的特征值分布与谱半径 $\rho(A)$（把全部特征值包住的最小圆半径）}
+\end{center}
 
 \begin{example}[覆盖 3 种常见情形]
 \textbf{情形 1（实特征值）}：$A=\begin{bmatrix}4&1\\2&3\end{bmatrix}$。

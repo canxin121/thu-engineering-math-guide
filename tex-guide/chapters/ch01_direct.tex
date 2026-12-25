@@ -190,6 +190,49 @@ I_n + 5I_{n-1} = \int_0^1 \frac{x^n + 5x^{n-1}}{x+5}\,\mathrm{d}x
 
 \textbf{2. 手算口诀（完全不用背公式）}：把 $LU=A$ 写出来，按「\textbf{$U$ 第 1 行 $\to$ $L$ 第 1 列 $\to$ $U$ 第 2 行 $\to$ $L$ 第 2 列 $\dots$}」交替填数。每填一格，只用第 0 章的\textbf{矩阵乘法规则“$L$ 第 $i$ 行 $\times$ $U$ 第 $j$ 列 $= a_{ij}$”}，前面已经算出的数直接代入，每条等式里永远只剩 \textbf{1 个未知数}！
 
+\begin{center}
+\begin{tikzpicture}[scale=0.62]
+  % A = L * U
+  \begin{scope}[xshift=0cm]
+    \fill[NavyBlue!18] (0,0) rectangle (2.4,2.4);
+    \draw[NavyBlue, thick] (0,0) rectangle (2.4,2.4);
+    \node[font=\small\bfseries, color=NavyBlue] at (1.2, 1.2) {$A$};
+    \node[font=\small] at (2.9, 1.2) {$=$};
+
+    % L (unit lower triangular)
+    \fill[DeepGreen!22] (3.4,0) -- (3.4,2.4) -- (5.8,0) -- cycle;
+    \draw[DeepGreen, thick] (3.4,0) rectangle (5.8,2.4);
+    \draw[DeepGreen!70, dashed] (3.4,2.4) -- (5.8,0);
+    \node[font=\scriptsize, color=DeepGreen!90!black] at (4.15, 0.75) {$L$};
+    \node[font=\tiny, color=SlateGray] at (5.15, 1.75) {$0$};
+    \node[font=\tiny, color=DeepGreen, rotate=-45] at (4.7, 1.3) {$1,1,\dots,1$};
+
+    \node[font=\small] at (6.2, 1.2) {$\times$};
+
+    % U (upper triangular)
+    \fill[WarnRed!18] (6.6,2.4) -- (9.0,2.4) -- (9.0,0) -- cycle;
+    \draw[WarnRed, thick] (6.6,0) rectangle (9.0,2.4);
+    \draw[WarnRed!70, dashed] (6.6,2.4) -- (9.0,0);
+    \node[font=\scriptsize, color=WarnRed!90!black] at (8.25, 1.65) {$U$};
+    \node[font=\tiny, color=SlateGray] at (7.35, 0.65) {$0$};
+
+    \node[font=\scriptsize\sffamily\bfseries, color=NavyBlue] at (4.5, -0.65) {(a) Doolittle 分解：$A = LU$（$L$ 对角全 $1$）};
+  \end{scope}
+
+  % Tridiagonal structure on right
+  \begin{scope}[xshift=11.6cm]
+    \draw[NavyBlue, thick] (0,0) rectangle (2.8,2.8);
+    \fill[NavyBlue!30] (0,2.8) -- (0.55,2.8) -- (2.8,0.55) -- (2.8,0) -- (2.25,0) -- (0,2.25) -- cycle;
+    \draw[NavyBlue!80, thick] (0,2.8) -- (2.8,0);
+    \node[font=\tiny, color=SlateGray] at (2.1, 2.2) {全 $0$};
+    \node[font=\tiny, color=SlateGray] at (0.7, 0.6) {全 $0$};
+    \node[font=\tiny\bfseries, color=NavyBlue, rotate=-45] at (1.4, 1.4) {仅 3 条带};
+    \node[font=\scriptsize\sffamily\bfseries, color=NavyBlue] at (1.4, -0.65) {(b) 三对角阵（追赶法 $O(n)$）};
+  \end{scope}
+\end{tikzpicture}\\[-2pt]
+{\footnotesize\color{SlateGray}\sffamily 图 2.1：矩阵分解结构对比（把稠密 $A$ 拆成下三角 $L$ 与上三角 $U$ 后，只需前代 + 回代即可求解）}
+\end{center}
+
 \begin{example}[完整 4×4 LU 分解 + 解方程 $Ax=b$（含正负数与 0，每格写出矩阵乘法过程）]
 分解 $A=\begin{bmatrix}2&-1&0&3\\-4&4&-1&-5\\0&6&-6&5\\2&-3&7&2\end{bmatrix}$，并解 $Ax = \begin{bmatrix}-3\\0\\-28\\15\end{bmatrix}$。
 
@@ -441,6 +484,60 @@ y_1 = \mathbf{6},\\
     \item \textbf{对称阵捷径}：若 $A^\T = A$，则 $\|A\|_2 = \rho(A) = \max_i|\lambda_i|$；若还可逆，则 $\operatorname{cond}_2(A) = \dfrac{\max_i|\lambda_i|}{\min_i|\lambda_i|}$。
   \end{enumerate}
 \end{itemize}
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth]
+  % Panel (a): Unit balls of 1-norm, 2-norm, inf-norm
+  \begin{scope}[xshift=0cm, scale=1.18]
+    \draw[->, SlateGray, thick] (-1.45, 0) -- (1.55, 0) node[right, font=\scriptsize] {$x_1$};
+    \draw[->, SlateGray, thick] (0, -1.45) -- (0, 1.55) node[above, font=\scriptsize] {$x_2$};
+    % inf-norm square
+    \draw[WarnRed, thick, fill=SoftAmber, fill opacity=0.45] (-1,-1) rectangle (1,1);
+    % 2-norm circle
+    \draw[NavyBlue, very thick, fill=SoftBlue, fill opacity=0.55] (0,0) circle (1);
+    % 1-norm diamond
+    \draw[DeepGreen, very thick, fill=SoftGreen, fill opacity=0.65] (1,0) -- (0,1) -- (-1,0) -- (0,-1) -- cycle;
+    \node[font=\tiny\bfseries, color=WarnRed] at (1.12, 1.12) {$\|x\|_\infty=1$};
+    \node[font=\tiny\bfseries, color=NavyBlue] at (-0.98, 0.88) {$\|x\|_2=1$};
+    \node[font=\tiny\bfseries, color=DeepGreen] at (0, -0.35) {$\|x\|_1=1$};
+    \node[font=\scriptsize\sffamily\bfseries, color=NavyBlue] at (0, -1.85) {(a) 三种向量范数单位球};
+  \end{scope}
+
+  % Panel (b): Well-conditioned lines (nearly perpendicular)
+  \begin{scope}[xshift=5.2cm, scale=0.92]
+    \draw[->, SlateGray, thick] (-0.2, 0) -- (3.8, 0);
+    \draw[->, SlateGray, thick] (0, -0.2) -- (0, 3.2);
+    % Line 1 & perturbed
+    \draw[NavyBlue, very thick] (0.3, 0.3) -- (3.3, 2.9);
+    \draw[NavyBlue, dashed] (0.3, 0.52) -- (3.3, 3.12);
+    % Line 2
+    \draw[DeepGreen, very thick] (0.6, 2.9) -- (3.0, 0.3);
+    \fill[WarnRed] (1.76, 1.58) circle (2.4pt);
+    \fill[WarnRed!50] (1.66, 1.71) circle (2pt);
+    \node[font=\tiny\sffamily, color=DeepGreen] at (2.2, 2.75) {夹角大，扰动后交点几乎不动};
+    \node[font=\scriptsize\sffamily\bfseries, color=DeepGreen] at (1.8, -0.65) {(b) 良态：$\operatorname{cond}(A)$ 小};
+  \end{scope}
+
+  % Panel (c): Ill-conditioned lines (nearly parallel)
+  \begin{scope}[xshift=10.3cm, scale=0.92]
+    \draw[->, SlateGray, thick] (-0.2, 0) -- (4.2, 0);
+    \draw[->, SlateGray, thick] (0, -0.2) -- (0, 3.2);
+    % Two nearly parallel lines
+    \draw[NavyBlue, very thick] (0.2, 0.65) -- (3.9, 2.50);
+    \draw[WarnRed, very thick] (0.2, 0.90) -- (3.9, 2.38);
+    \draw[WarnRed, dashed, thick] (0.2, 1.08) -- (3.9, 2.56);
+    % Intersections:
+    % L1: y = 0.65 + 0.5*(x-0.2) = 0.55 + 0.5x
+    % L2: y = 0.90 + 0.4*(x-0.2) = 0.82 + 0.4x -> intersect at x=2.7, y=1.90
+    % L2': y = 1.00 + 0.4x -> intersect at x=4.5 -> let's adjust slightly so both intersections fit in [0.2, 3.9]:
+    \fill[NavyBlue] (2.7, 1.90) circle (2.3pt) node[below right, font=\tiny] {原解 $x$};
+    \fill[WarnRed] (3.85, 2.48) circle (2.3pt) node[above left, font=\tiny, color=WarnRed] {扰动解 $x+\Delta x$};
+    \draw[->, WarnRed, thick] (2.7, 1.35) -- (3.85, 1.35) node[midway, below, font=\tiny\sffamily] {解剧烈漂移！};
+    \node[font=\scriptsize\sffamily\bfseries, color=WarnRed] at (2.0, -0.65) {(c) 病态：$\operatorname{cond}(A)$ 极大};
+  \end{scope}
+\end{tikzpicture}\\[-2pt]
+{\footnotesize\color{SlateGray}\sffamily 图 2.2：(a) 二维三种范数单位球嵌套关系；(b)(c) 良态与病态方程组的几何本质（近平行直线一碰就大偏）}
+\end{center}
 
 \begin{example}[含负号非对称矩阵：区分 1-范数与 $\infty$-范数 + 完整验算病态条件数]
 对 $A=\begin{bmatrix}1&-2\\1&-2.01\end{bmatrix}$：

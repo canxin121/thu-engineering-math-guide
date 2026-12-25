@@ -48,6 +48,50 @@
   \end{itemize}
 \end{enumerate}
 
+\begin{center}
+\begin{tikzpicture}[>=Stealth, node distance=0.8cm]
+  % Left: Jacobi (all from old x^(k))
+  \begin{scope}[xshift=0cm]
+    \node[draw=NavyBlue, fill=SoftBlue, rounded corners=2pt, font=\scriptsize, minimum width=1.1cm] (jo1) at (0, 1.8) {$x_1^{(k)}$};
+    \node[draw=NavyBlue, fill=SoftBlue, rounded corners=2pt, font=\scriptsize, minimum width=1.1cm] (jo2) at (0, 0.9) {$x_2^{(k)}$};
+    \node[draw=NavyBlue, fill=SoftBlue, rounded corners=2pt, font=\scriptsize, minimum width=1.1cm] (jo3) at (0, 0.0) {$x_3^{(k)}$};
+
+    \node[draw=DeepGreen, fill=SoftGreen, rounded corners=2pt, font=\scriptsize, minimum width=1.3cm] (jn1) at (3.2, 1.8) {$x_1^{(k+1)}$};
+    \node[draw=DeepGreen, fill=SoftGreen, rounded corners=2pt, font=\scriptsize, minimum width=1.3cm] (jn2) at (3.2, 0.9) {$x_2^{(k+1)}$};
+    \node[draw=DeepGreen, fill=SoftGreen, rounded corners=2pt, font=\scriptsize, minimum width=1.3cm] (jn3) at (3.2, 0.0) {$x_3^{(k+1)}$};
+
+    \draw[->, SlateGray, thick] (jo2.east) -- (jn1.west);
+    \draw[->, SlateGray, thick] (jo3.east) -- (jn1.west);
+    \draw[->, SlateGray, thick] (jo1.east) -- (jn2.west);
+    \draw[->, SlateGray, thick] (jo3.east) -- (jn2.west);
+    \draw[->, SlateGray, thick] (jo1.east) -- (jn3.west);
+    \draw[->, SlateGray, thick] (jo2.east) -- (jn3.west);
+
+    \node[font=\scriptsize\sffamily\bfseries, color=NavyBlue] at (1.6, -0.75) {(a) Jacobi：整轮全用旧值（并行）};
+  \end{scope}
+
+  % Right: Gauss-Seidel (immediate use of newest values)
+  \begin{scope}[xshift=6.8cm]
+    \node[draw=NavyBlue, fill=SoftBlue, rounded corners=2pt, font=\scriptsize, minimum width=1.1cm] (go2) at (0, 0.9) {$x_2^{(k)}$};
+    \node[draw=NavyBlue, fill=SoftBlue, rounded corners=2pt, font=\scriptsize, minimum width=1.1cm] (go3) at (0, 0.0) {$x_3^{(k)}$};
+
+    \node[draw=DeepGreen, fill=SoftGreen, rounded corners=2pt, font=\scriptsize, minimum width=1.3cm] (gn1) at (3.4, 1.8) {$x_1^{(k+1)}$};
+    \node[draw=DeepGreen, fill=SoftGreen, rounded corners=2pt, font=\scriptsize, minimum width=1.3cm] (gn2) at (3.4, 0.9) {$x_2^{(k+1)}$};
+    \node[draw=DeepGreen, fill=SoftGreen, rounded corners=2pt, font=\scriptsize, minimum width=1.3cm] (gn3) at (3.4, 0.0) {$x_3^{(k+1)}$};
+
+    \draw[->, SlateGray] (go2.east) -- (gn1.west);
+    \draw[->, SlateGray] (go3.east) -- (gn1.west);
+    \draw[->, SlateGray] (go3.east) -- (gn2.west);
+    \draw[->, WarnRed, very thick] (gn1.south) -- (gn2.north) node[midway, right, font=\tiny\sffamily, color=WarnRed] {立刻代入};
+    \draw[->, WarnRed, very thick] (gn2.south) -- (gn3.north) node[midway, right, font=\tiny\sffamily, color=WarnRed] {立刻代入};
+    \draw[->, WarnRed, thick, bend left=32] (gn1.east) to (gn3.east);
+
+    \node[font=\scriptsize\sffamily\bfseries, color=WarnRed] at (1.9, -0.75) {(b) Gauss-Seidel：刚算出就立刻用（串联）};
+  \end{scope}
+\end{tikzpicture}\\[-2pt]
+{\footnotesize\color{SlateGray}\sffamily 图 3.1：Jacobi 与 Gauss-Seidel 一轮更新的数据流对比（GS 靠红色即时回代通常比 Jacobi 快一倍）}
+\end{center}
+
 \begin{example}[先动手算 2 轮：直观对比 Jacobi 与 Gauss-Seidel]
 解 $Ax=b$，其中 $A=\begin{bmatrix}10&-1&0\\-1&10&-2\\0&-2&10\end{bmatrix},\; b=\begin{bmatrix}9\\7\\6\end{bmatrix}$，取初值 $x^{(0)}=(0,0,0)^\T$。按上面第 1 步写出更新公式：
 \[
@@ -278,6 +322,45 @@ x_i^{(k+1)}
   \item $0 < \omega < 1$：缩小每步变化量（\textbf{低松弛}，用于抑制震荡）。
 \end{itemize}
 计算顺序与 GS 完全相同：从 $i=1$ 算到 $i=n$，算完 $x_i^{(k+1)}$ 后立刻代入下一行。
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth]
+  % Left: step length intuition on 1D line
+  \begin{scope}[xshift=0cm]
+    \draw[->, SlateGray, thick] (0, 0.9) -- (6.0, 0.9);
+    \fill[NavyBlue] (0.5, 0.9) circle (2.3pt) node[below, font=\scriptsize] {$x^{(k)}$};
+    \fill[SlateGray] (3.0, 0.9) circle (2.3pt) node[below, font=\scriptsize] {$x_{\text{GS}}$（$\omega=1$）};
+    \fill[DeepGreen] (4.3, 0.9) circle (2.5pt) node[below, font=\scriptsize\bfseries, color=DeepGreen] {SOR（$\omega>1$）};
+    \fill[WarnRed] (4.9, 0.9) circle (2.2pt) node[above, font=\scriptsize, color=WarnRed] {$x^*$};
+
+    \draw[->, NavyBlue, thick, bend left=22] (0.5, 1.05) to node[above, font=\tiny\sffamily] {GS 走 1 步} (3.0, 1.05);
+    \draw[->, DeepGreen, very thick, bend right=26] (0.5, 0.72) to node[below, font=\tiny\sffamily, yshift=-8pt] {超松弛多迈一段：$\omega\in(1,2)$} (4.3, 0.72);
+    \node[font=\scriptsize\sffamily\bfseries, color=NavyBlue] at (3.0, -0.55) {(a) 松弛因子 $\omega$ 的步长含义};
+  \end{scope}
+
+  % Right: rho(B_omega) vs omega V-shaped curve
+  \begin{scope}[xshift=7.6cm, scale=0.88]
+    \draw[->, SlateGray, thick] (0, 0) -- (5.2, 0) node[right, font=\scriptsize] {$\omega$};
+    \draw[->, SlateGray, thick] (0, 0) -- (0, 3.0) node[above, font=\scriptsize] {$\rho(B_\omega)$};
+    \draw[WarnRed, dashed, thick] (0, 2.2) -- (4.8, 2.2) node[right, font=\tiny, color=WarnRed] {$1$（收敛红线）};
+    % Ticks omega = 0, 1, omega_b=1.35, 2
+    \node[below, font=\tiny] at (0, -0.05) {$0$};
+    \node[below, font=\tiny] at (2.2, -0.05) {$1$ (GS)};
+    \node[below, font=\tiny\bfseries, color=DeepGreen] at (3.0, -0.05) {$\omega_b$};
+    \node[below, font=\tiny, color=WarnRed] at (4.4, -0.05) {$2$};
+
+    % Curve: starts at (0, 2.2), drops to (2.2, 1.55) at GS, plunges to (3.0, 0.75) at omega_b, then rises linearly to (4.4, 2.2)
+    \draw[NavyBlue, very thick] (0, 2.2) .. controls (1.2, 1.95) and (2.6, 1.5) .. (3.0, 0.75);
+    \draw[DeepGreen, very thick] (3.0, 0.75) -- (4.4, 2.2);
+    \fill[DeepGreen] (3.0, 0.75) circle (2.5pt) node[right, font=\tiny\bfseries\sffamily, color=DeepGreen, xshift=2pt] {最快收敛点};
+    \draw[dotted, DeepGreen] (3.0, 0.75) -- (3.0, 0);
+    \draw[dotted, SlateGray] (2.2, 1.55) -- (2.2, 0);
+    \fill[NavyBlue] (2.2, 1.55) circle (2pt);
+    \node[font=\scriptsize\sffamily\bfseries, color=DeepGreen] at (2.4, -0.68) {(b) $\rho(B_\omega)$ 在 $\omega_b$ 处骤降最低};
+  \end{scope}
+\end{tikzpicture}\\[-2pt]
+{\footnotesize\color{SlateGray}\sffamily 图 3.2：SOR 超松弛的步长意义与谱半径随 $\omega$ 的经典 V 形变化（$\omega\ge 2$ 必不收敛）}
+\end{center}
 
 \begin{example}[同一道题手算 SOR（$\omega = 1.2$）前两轮，并与 GS 对比]
 沿用上面的方程组 $A=\begin{bmatrix}2&-1&0\\-1&2&-1\\0&-1&2\end{bmatrix}$，$b=(2,2,2)^\T$，取 $\omega=1.2$（此时 $1-\omega = -0.2$，$\dfrac{\omega}{2} = 0.6$）。\\
@@ -612,6 +695,45 @@ p^{(k+1)} = r^{(k+1)} + \beta_k p^{(k)}.
   \end{enumerate}
 \end{enumerate}
 \textbf{2 秒防错自检}：每算完 $r^{(k+1)}$ 顺手验 $(r^{(k+1)})^\T r^{(k)} = 0$（残差正交）；每算完 $Ap^{(k+1)}$ 顺手验 $(p^{(k)})^\T A p^{(k+1)} = 0$（方向 $A$-共轭）。
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth, scale=0.92]
+  % Left: Steepest Descent zigzag
+  \begin{scope}[xshift=0cm]
+    % Tilted ellipses centered at (2.8, 1.8)
+    \begin{scope}[shift={(2.8, 1.8)}, rotate=20]
+      \draw[NavyBlue!25, thick] (0,0) ellipse (2.2 and 0.95);
+      \draw[NavyBlue!40, thick] (0,0) ellipse (1.5 and 0.65);
+      \draw[NavyBlue!60, thick] (0,0) ellipse (0.8 and 0.35);
+    \end{scope}
+    \fill[NavyBlue] (2.8, 1.8) circle (2.2pt) node[above right, font=\scriptsize\bfseries] {$x^*$};
+    % Zigzag path starting at (0.8, 1.0)
+    \fill[SlateGray] (0.8, 1.0) circle (2pt) node[left, font=\scriptsize] {$x^{(0)}$};
+    \draw[WarnRed, very thick, ->] (0.8, 1.0) -- (1.45, 2.05);
+    \draw[WarnRed, very thick, ->] (1.45, 2.05) -- (1.98, 1.32);
+    \draw[WarnRed, very thick, ->] (1.98, 1.32) -- (2.28, 1.88);
+    \draw[WarnRed, very thick, ->] (2.28, 1.88) -- (2.52, 1.58);
+    \draw[WarnRed, thick, ->] (2.52, 1.58) -- (2.72, 1.78);
+    \node[font=\scriptsize\sffamily\bfseries, color=WarnRed] at (2.8, 0.15) {(a) 最速下降法：沿负梯度走「之」字锯齿};
+  \end{scope}
+
+  % Right: Conjugate Gradient 2 steps directly to x*
+  \begin{scope}[xshift=7.0cm]
+    \begin{scope}[shift={(2.8, 1.8)}, rotate=20]
+      \draw[NavyBlue!25, thick] (0,0) ellipse (2.2 and 0.95);
+      \draw[NavyBlue!40, thick] (0,0) ellipse (1.5 and 0.65);
+      \draw[NavyBlue!60, thick] (0,0) ellipse (0.8 and 0.35);
+    \end{scope}
+    \fill[NavyBlue] (2.8, 1.8) circle (2.4pt) node[above right, font=\scriptsize\bfseries] {$x^* = x^{(2)}$};
+    \fill[SlateGray] (0.8, 1.0) circle (2pt) node[left, font=\scriptsize] {$x^{(0)}$};
+    \draw[DeepGreen, very thick, ->] (0.8, 1.0) -- (1.45, 2.05) node[midway, left, font=\scriptsize, color=DeepGreen] {$p^{(0)}$};
+    \fill[DeepGreen] (1.45, 2.05) circle (2pt) node[above, font=\scriptsize] {$x^{(1)}$};
+    \draw[DeepGreen, very thick, ->] (1.45, 2.05) -- (2.75, 1.81) node[midway, above, font=\scriptsize, color=DeepGreen] {$p^{(1)}$};
+    \node[font=\scriptsize\sffamily\bfseries, color=DeepGreen] at (2.8, 0.15) {(b) 共轭梯度法（CG）：$A$-共轭方向 2 步直达};
+  \end{scope}
+\end{tikzpicture}\\[-2pt]
+{\footnotesize\color{SlateGray}\sffamily 图 3.3：二维二次函数 $\varphi(x)=\frac{1}{2}x^\T Ax - b^\T x$ 等高线上，最速下降锯齿震荡 vs 共轭梯度 2 步直达中心}
+\end{center}
 
 \begin{example}[CG 三步精确解 3×3 对称正定方程组（含自检与 $A$-共轭验算）]
 解 $A=\begin{bmatrix}2&-1&0\\-1&2&-1\\0&-1&2\end{bmatrix}$，$b=\begin{bmatrix}4\\0\\0\end{bmatrix}$，取初值 $x^{(0)}=(0,0,0)^\T$。

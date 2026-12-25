@@ -28,6 +28,31 @@
   \item \textbf{列圆盘同样成立（取交集更紧）}：因 $\det(\lambda I - A^\T) = \det((\lambda I - A)^\T) = \det(\lambda I - A)$，$A^\T$ 与 $A$ 特征值完全相同；对 $A^\T$ 用行圆盘就是对 $A$ 按\textbf{列半径} $C_j = \sum_{i\neq j}|a_{ij}|$ 画列圆盘，\textbf{行圆盘并集与列圆盘并集的交集}给出的范围更紧。
 \end{itemize}
 
+\begin{center}
+\begin{tikzpicture}[>=Stealth, scale=0.88]
+  % Axes
+  \draw[->, SlateGray, thick] (-0.8, 0) -- (11.8, 0) node[right, font=\small] {$\operatorname{Re}(\lambda)$};
+  \draw[->, SlateGray, thick] (0, -1.7) -- (0, 2.0) node[above, font=\small] {$\operatorname{Im}(\lambda)$};
+  % D2: center 1, r=1; D3: center 3, r=1 (tangent at 2)
+  \draw[NavyBlue, very thick, fill=SoftBlue, fill opacity=0.65] (1, 0) circle (1);
+  \draw[NavyBlue, very thick, fill=SoftBlue, fill opacity=0.65] (3, 0) circle (1);
+  % D1: center 10, r=1 (isolated!)
+  \draw[DeepGreen, very thick, fill=SoftGreen, fill opacity=0.7] (10, 0) circle (1);
+
+  \fill[NavyBlue] (1, 0) circle (2pt) node[below, font=\scriptsize] {$1$};
+  \fill[NavyBlue] (3, 0) circle (2pt) node[below, font=\scriptsize] {$3$};
+  \fill[SlateGray] (2, 0) circle (1.8pt) node[below, font=\tiny] {$2$};
+  \fill[DeepGreen] (10, 0) circle (2pt) node[below, font=\scriptsize] {$10$};
+  \node[below, font=\tiny, color=SlateGray] at (9, -0.05) {$9$};
+  \node[below, font=\tiny, color=SlateGray] at (11, -0.05) {$11$};
+
+  \node[above, font=\scriptsize\bfseries\sffamily, color=NavyBlue] at (2.0, 1.15) {$D_2 \cup D_3$（连通，共含 2 个特征值）};
+  \node[above, font=\scriptsize\bfseries\sffamily, color=DeepGreen] at (10.0, 1.15) {$D_1$（孤立，必含 1 个实特征值）};
+  \draw[<->, DeepGreen, thin] (10, 0) -- (10.71, 0.71) node[midway, below right, font=\tiny, xshift=-2pt] {$r_1=1$};
+\end{tikzpicture}\\[-2pt]
+{\footnotesize\color{SlateGray}\sffamily 图 5.1：例 1 的 Gershgorin 圆盘复平面分布（圆心取主对角元 $a_{ii}$，半径取同行非对角元绝对值之和）}
+\end{center}
+
 \begin{example}[孤立圆盘 + 相切连通圆盘同时出现]
 定位 $A=\begin{bmatrix}4&1&0\\1&0&-1\\1&1&-4\end{bmatrix}$ 的 3 个特征值。
 \begin{enumerate}
@@ -81,6 +106,42 @@
 G^\T G = \begin{bmatrix}c^2+s^2 & 0\\ 0 & c^2+s^2\end{bmatrix} = I.
 \]
 在 $n$ 维里，把这 4 个数嵌进单位阵第 $i, j$ 行列交叉处，就能只改第 $i, j$ 行、不动其余行，精确把第 $j$ 个分量旋成 $0$。
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth]
+  % Left: Householder reflection
+  \begin{scope}[xshift=0cm, scale=0.92]
+    \draw[->, SlateGray, thick] (-0.4, 0) -- (5.0, 0) node[right, font=\scriptsize] {$e_1$ 轴};
+    \draw[->, SlateGray, thick] (0, -0.4) -- (0, 3.6);
+    % Mirror hyperplane passing through origin at angle 22.5 deg (bisector of x at 45 deg and e1 at 0 deg)
+    \draw[WarnRed, dashed, very thick] (-0.3, -0.12) -- (4.5, 1.86) node[right, font=\scriptsize\sffamily, color=WarnRed] {镜面 $v^\perp$};
+    % Vector x = (2.6, 2.6) -> length 3.677
+    \draw[->, NavyBlue, very thick] (0, 0) -- (2.6, 2.6) node[above, font=\scriptsize] {$x$};
+    % Reflected vector Hx = (3.677, 0)
+    \draw[->, DeepGreen, very thick] (0, 0) -- (3.677, 0) node[below, font=\scriptsize\bfseries, color=DeepGreen] {$Hx = \|x\|_2 e_1$};
+    % Difference vector v = x - Hx = (-1.077, 2.6)
+    \draw[->, WarnRed, thick] (3.677, 0) -- (2.6, 2.6) node[midway, right, font=\scriptsize, color=WarnRed] {$v = x - \sigma e_1$};
+    \node[font=\scriptsize\sffamily\bfseries, color=NavyBlue] at (2.3, -0.78) {(a) Householder：沿镜面一次反射消零};
+  \end{scope}
+
+  % Right: Givens rotation
+  \begin{scope}[xshift=7.2cm, scale=0.92]
+    \draw[->, SlateGray, thick] (-0.4, 0) -- (4.8, 0) node[right, font=\scriptsize] {第 $i$ 维};
+    \draw[->, SlateGray, thick] (0, -0.4) -- (0, 3.6) node[above, font=\scriptsize] {第 $j$ 维};
+    % Vector (a, b) = (2.4, 2.4) -> length 3.394
+    \draw[->, NavyBlue, very thick] (0, 0) -- (2.4, 2.4) node[above right, font=\scriptsize] {$(a,\, b)^\T$};
+    % Rotated vector (r, 0) = (3.394, 0)
+    \draw[->, DeepGreen, very thick] (0, 0) -- (3.394, 0) node[below, font=\scriptsize\bfseries, color=DeepGreen] {$(r,\, 0)^\T$};
+    % Rotation arc
+    \draw[->, WarnRed, very thick] (2.4, 2.4) arc (45:2:3.394);
+    \node[font=\scriptsize, color=WarnRed] at (3.62, 1.55) {顺转 $\theta$};
+    \draw[SlateGray, thin] (1.1, 0) arc (0:45:1.1);
+    \node[font=\scriptsize, color=SlateGray] at (1.35, 0.45) {$\theta$};
+    \node[font=\scriptsize\sffamily\bfseries, color=DeepGreen] at (2.2, -0.78) {(b) Givens：在 $(i,j)$ 平面转角消去 $b$};
+  \end{scope}
+\end{tikzpicture}\\[-2pt]
+{\footnotesize\color{SlateGray}\sffamily 图 5.2：两种保长正交变换的几何本质（两者都保持 $\|x\|_2$ 不变，故不会放大舍入误差）}
+\end{center}
 
 \begin{example}[同个向量 $b=(1,1,1,1)^\T$：Householder 一刀切 vs Givens 逐个转]
 先算长度 $\|b\|_2 = \sqrt{1^2+1^2+1^2+1^2} = 2$，取目标向量 $y = (2, 0, 0, 0)^\T$。
@@ -222,6 +283,41 @@ A^k x^{(0)}
   \]
   当 $A^\T = A$ 且 $x^{(k)}$ 误差为 $O(\varepsilon)$ 时，$\mu_k$ 的特征值误差直接达到 $O(\varepsilon^2)$，比 $m_k$ 快一倍。
 \end{enumerate}
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth]
+  % Left: Gram-Schmidt orthogonalization
+  \begin{scope}[xshift=0cm, scale=0.95]
+    \draw[->, NavyBlue, very thick] (0, 0) -- (3.8, 0) node[below, font=\scriptsize] {$q_1$（已单位化）};
+    \draw[->, SlateGray, very thick] (0, 0) -- (2.5, 2.5) node[above, font=\scriptsize] {$a_2$（原列向量）};
+    % Projection (q1^T a2) q1
+    \draw[->, WarnRed, very thick] (0, 0) -- (2.5, 0) node[midway, below, font=\tiny, color=WarnRed] {投影 $r_{12}q_1$};
+    \draw[dashed, SlateGray] (2.5, 2.5) -- (2.5, 0);
+    % Orthogonal component u2 = a2 - r12 q1
+    \draw[->, DeepGreen, very thick] (0, 0) -- (0, 2.5) node[left, font=\scriptsize\bfseries, color=DeepGreen] {$u_2 = a_2 - r_{12}q_1$};
+    \draw[->, DeepGreen!60!black, dashed] (2.5, 0) -- (2.5, 2.5);
+    \draw[DeepGreen, thin] (0, 0.3) -- (0.3, 0.3) -- (0.3, 0);
+    \node[font=\scriptsize\sffamily\bfseries, color=NavyBlue] at (1.9, -0.75) {(a) Gram-Schmidt：减投影得垂直分量};
+  \end{scope}
+
+  % Right: Power method converging to dominant eigenvector u1
+  \begin{scope}[xshift=7.0cm, scale=0.95]
+    \draw[->, SlateGray!60] (-0.2, 0) -- (4.8, 0);
+    \draw[->, SlateGray!60] (0, -0.2) -- (0, 2.8);
+    % Dominant eigenvector direction u1 (at 18 deg)
+    \draw[DeepGreen, dashed, thick] (0, 0) -- (4.5, 1.46) node[right, font=\scriptsize\bfseries, color=DeepGreen] {主特征方向 $u_1$};
+    % Sequence of normalized iterates approaching u1
+    \draw[->, SlateGray, thick] (0, 0) -- (1.1, 2.4) node[above, font=\tiny] {$v^{(0)}$};
+    \draw[->, NavyBlue!70, thick] (0, 0) -- (2.0, 1.85) node[above, font=\tiny] {$v^{(1)}$};
+    \draw[->, NavyBlue, thick] (0, 0) -- (2.75, 1.42) node[above, font=\tiny] {$v^{(2)}$};
+    \draw[->, DeepGreen, very thick] (0, 0) -- (3.35, 1.15) node[below right, font=\tiny\bfseries] {$v^{(k)}\to u_1$};
+    \draw[->, WarnRed, thick, bend left=20] (1.25, 2.15) to (3.1, 1.32);
+    \node[font=\tiny\sffamily, color=WarnRed] at (2.8, 2.15) {每乘一次 $A$，向主方向拉近};
+    \node[font=\scriptsize\sffamily\bfseries, color=DeepGreen] at (2.3, -0.75) {(b) 幂法：反复左乘 $A$ 拉向主特征向量};
+  \end{scope}
+\end{tikzpicture}\\[-2pt]
+{\footnotesize\color{SlateGray}\sffamily 图 5.3：(a) Gram-Schmidt 去投影保正交的几何构造；(b) 幂法因 $|\lambda_1|>|\lambda_2|$ 迅速倒向主特征方向}
+\end{center}
 
 \begin{example}[情形 1：标准幂法算最大特征值；情形 2：反幂法算最小特征值]
 \textbf{情形 1（标准幂法）}：$A=\begin{bmatrix}6&2&1\\2&3&1\\1&1&1\end{bmatrix}$，取初值 $x^{(0)}=(1,1,1)^\T$：

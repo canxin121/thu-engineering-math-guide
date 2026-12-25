@@ -141,6 +141,52 @@ R(x^4) = \frac{2}{5}h^5 - \frac{2}{3}h^5 = -\frac{4}{15}h^5 = 4!\,k = 24k \impli
   记 $M_4 = \max_{x\in[a,b]}|f^{(4)}(x)|$，于是按大段数 $n$（步长 $H=(b-a)/n$）记为 $\dfrac{b-a}{2880}H^4 M_4$，按偶数总段数 $N=2n$（半步长 $h=(b-a)/N$）记为 $\dfrac{b-a}{180}h^4 M_4$，两种记号对应的总节点数完全一致（都是 $2n+1 = N+1$ 个点）。
 \end{itemize}
 
+\begin{center}
+\begin{tikzpicture}[>=Stealth]
+  % Left: Composite Trapezoidal (straight chord segments)
+  \begin{scope}[xshift=0cm, scale=0.88]
+    \draw[->, SlateGray, thick] (-0.2, 0) -- (5.2, 0) node[right, font=\scriptsize] {$x$};
+    \draw[->, SlateGray, thick] (0, -0.2) -- (0, 3.4) node[above, font=\scriptsize] {$y$};
+    % Smooth concave curve y = 0.6 + 2.2*sin(0.55*x) + 0.25*x on [0.5, 4.5]
+    % Nodes x = 0.5, 1.5, 2.5, 3.5, 4.5
+    % Values: f(0.5)=1.32, f(1.5)=2.59, f(2.5)=3.38, f(3.5)=3.54, f(4.5)=3.09 -> scale nicely with y = 0.5 + 2.3*sin(0.55*(x-0.2))
+    % Use clean parabola/cubic: f(x) = 2.8 - 0.35*(x-2.3)^2 -> f(0.5)=1.67, f(1.5)=2.58, f(2.5)=2.79, f(3.5)=2.30, f(4.5)=1.11
+    % Fill trapezoids
+    \fill[SoftBlue, opacity=0.8] (0.5,0) -- (0.5,1.67) -- (1.5,2.58) -- (2.5,2.79) -- (3.5,2.30) -- (4.5,1.11) -- (4.5,0) -- cycle;
+    \foreach \x/\y in {0.5/1.67, 1.5/2.58, 2.5/2.79, 3.5/2.30, 4.5/1.11} {
+      \draw[NavyBlue!60, dashed] (\x, 0) -- (\x, \y);
+    }
+    % True curve
+    \draw[SlateGray, very thick, domain=0.5:4.5, samples=50] plot (\x, {2.8 - 0.35*(\x-2.3)*(\x-2.3)});
+    % Trapezoid straight top edges
+    \draw[WarnRed, very thick] (0.5,1.67) -- (1.5,2.58) -- (2.5,2.79) -- (3.5,2.30) -- (4.5,1.11);
+    \foreach \x/\y in {0.5/1.67, 1.5/2.58, 2.5/2.79, 3.5/2.30, 4.5/1.11} {
+      \fill[WarnRed] (\x, \y) circle (2pt);
+    }
+    \node[font=\tiny\sffamily, color=WarnRed] at (2.5, 1.2) {权重 $1,\,2,\,2,\,2,\,1$};
+    \node[font=\scriptsize\sffamily\bfseries, color=WarnRed] at (2.5, -0.68) {(a) 复合梯形：直线连点（留弓形缝隙）};
+  \end{scope}
+
+  % Right: Composite Simpson (parabolic arcs)
+  \begin{scope}[xshift=7.2cm, scale=0.88]
+    \draw[->, SlateGray, thick] (-0.2, 0) -- (5.2, 0) node[right, font=\scriptsize] {$x$};
+    \draw[->, SlateGray, thick] (0, -0.2) -- (0, 3.4) node[above, font=\scriptsize] {$y$};
+    % Fill exact parabolic arches (exact on quadratic!)
+    \fill[SoftGreen, opacity=0.85] (0.5,0) -- plot[domain=0.5:4.5, samples=50] (\x, {2.8 - 0.35*(\x-2.3)*(\x-2.3)}) -- (4.5,0) -- cycle;
+    \foreach \x/\y in {0.5/1.67, 1.5/2.58, 2.5/2.79, 3.5/2.30, 4.5/1.11} {
+      \draw[DeepGreen!60, dashed] (\x, 0) -- (\x, \y);
+    }
+    \draw[DeepGreen, very thick, domain=0.5:4.5, samples=50] plot (\x, {2.8 - 0.35*(\x-2.3)*(\x-2.3)});
+    \foreach \x/\y in {0.5/1.67, 1.5/2.58, 2.5/2.79, 3.5/2.30, 4.5/1.11} {
+      \fill[DeepGreen] (\x, \y) circle (2pt);
+    }
+    \node[font=\tiny\sffamily, color=DeepGreen!85!black] at (2.5, 1.2) {权重 $1,\,4,\,2,\,4,\,1$（每 3 点配抛物线）};
+    \node[font=\scriptsize\sffamily\bfseries, color=DeepGreen] at (2.5, -0.68) {(b) 复合 Simpson：抛物线拱严丝合缝};
+  \end{scope}
+\end{tikzpicture}\\[-2pt]
+{\footnotesize\color{SlateGray}\sffamily 图 8.1：同一组 5 个节点下，复合梯形（折线逼近，$O(h^2)$）与复合 Simpson（抛物线拱逼近，$O(h^4)$）几何对比}
+\end{center}
+
 \begin{example}[{手算对比：用同一组 5 个点算 $\int_0^1 \frac{1}{1+x}\,\mathrm{d}x$（精确值 $\ln 2 \approx 0.693147$）}]
 分成 $N=4$ 段（$h=0.25$），先算 5 个点的值：$f(0)=1,\; f(0.25)=0.8,\; f(0.5)\approx 0.666667,\; f(0.75)\approx 0.571429,\; f(1)=0.5$。
 \begin{itemize}
@@ -198,6 +244,39 @@ T\!\left(\frac{h}{2}\right) = I + \frac{c_1}{4}h^2 + \frac{c_2}{16}h^4 + \frac{c
 T(j, m) = T(j, m-1) + \frac{T(j, m-1) - T(j-1, m-1)}{4^m - 1} \qquad (m = 1, 2, \dots, j).
 \]
 对照表格位置记忆：\textbf{右格 $=$ 左格 $+$ (左格 $-$ 左上格) $\div (4^m - 1)$}，第 1、2、3 列的除数依次为 $4^1-1=3$、$4^2-1=15$、$4^3-1=63$。当对角线相邻两项 $|T(j,j) - T(j-1,j-1)| < \varepsilon$ 时停止。
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth]
+  % Left: Node reuse across j=0, 1, 2
+  \begin{scope}[xshift=0cm]
+    \node[font=\scriptsize\bfseries\sffamily, color=NavyBlue] at (2.3, 2.45) {(a) 步长减半：旧点 100\% 复用，只补绿点};
+    % j=0
+    \draw[SlateGray, thick] (0.5, 1.8) -- (4.5, 1.8);
+    \node[left, font=\scriptsize] at (0.35, 1.8) {$j=0$};
+    \foreach \x in {0.5, 4.5} \fill[NavyBlue] (\x, 1.8) circle (2.6pt);
+    % j=1
+    \draw[SlateGray, thick] (0.5, 1.0) -- (4.5, 1.0);
+    \node[left, font=\scriptsize] at (0.35, 1.0) {$j=1$};
+    \foreach \x in {0.5, 4.5} \fill[NavyBlue] (\x, 1.0) circle (2.4pt);
+    \fill[DeepGreen] (2.5, 1.0) circle (2.8pt);
+    % j=2
+    \draw[SlateGray, thick] (0.5, 0.2) -- (4.5, 0.2);
+    \node[left, font=\scriptsize] at (0.35, 0.2) {$j=2$};
+    \foreach \x in {0.5, 2.5, 4.5} \fill[NavyBlue] (\x, 0.2) circle (2.4pt);
+    \foreach \x in {1.5, 3.5} \fill[DeepGreen] (\x, 0.2) circle (2.8pt);
+  \end{scope}
+
+  % Right: Extrapolation stencil (left + upper-left -> right)
+  \begin{scope}[xshift=6.8cm]
+    \node[font=\scriptsize\bfseries\sffamily, color=DeepGreen] at (2.8, 2.45) {(b) 三角表外推依赖（左格 $+$ 左上格 $\to$ 右格）};
+    \node[draw=NavyBlue, fill=SoftBlue, rounded corners=2pt, font=\scriptsize, minimum width=1.6cm] (ul) at (1.1, 1.6) {$T(j-1,m-1)$};
+    \node[draw=NavyBlue, fill=SoftBlue, rounded corners=2pt, font=\scriptsize, minimum width=1.6cm] (l) at (1.1, 0.4) {$T(j,m-1)$};
+    \node[draw=DeepGreen, fill=SoftGreen, rounded corners=2pt, font=\scriptsize\bfseries, minimum width=1.5cm] (r) at (4.4, 0.4) {$T(j,m)$};
+    \draw[->, WarnRed, thick] (ul.east) -- (r.north west) node[midway, above right, font=\tiny, color=WarnRed, xshift=-4pt] {消去 $O(h^{2m})$};
+    \draw[->, DeepGreen, very thick] (l.east) -- (r.west) node[midway, below, font=\tiny, color=DeepGreen] {$\div(4^m-1)$};
+  \end{scope}
+\end{tikzpicture}
+\end{center}
 
 \begin{example}[Romberg 求 $\int_0^1 e^x\,\mathrm{d}x$（精确值 $e-1\approx 1.7182818$，附前两行完整算式）]
 \begin{itemize}
@@ -281,6 +360,33 @@ x = \frac{a+b}{2} + \frac{b-a}{2}t \quad (t\in[-1,1]),\qquad \mathrm{d}x = \frac
 \]
 切记最前面必须乘上雅可比因子 $\dfrac{b-a}{2}$。
 
+\begin{center}
+\begin{tikzpicture}[>=Stealth, x=2.6cm, y=1.35cm]
+  % Number line [-1, 1]
+  \draw[->, SlateGray, thick] (-1.25, 0) -- (1.35, 0) node[right, font=\scriptsize] {$t$};
+  \draw[SlateGray] (-1, 0.06) -- (-1, -0.06) node[below, font=\scriptsize] {$-1$};
+  \draw[SlateGray] (0, 0.06) -- (0, -0.06) node[below, font=\scriptsize] {$0$};
+  \draw[SlateGray] (1, 0.06) -- (1, -0.06) node[below, font=\scriptsize] {$+1$};
+
+  % Equidistant Simpson 3 points (dashed gray stems)
+  \foreach \x/\w in {-1/0.333, 0/1.333, 1/0.333} {
+    \draw[SlateGray!60, dashed, thick] (\x, 0) -- (\x, \w);
+    \fill[SlateGray!70] (\x, \w) circle (1.8pt);
+  }
+  \node[above, font=\tiny\sffamily, color=SlateGray] at (-1, 0.36) {Simpson 端点};
+
+  % Gauss-Legendre 3 points: t = +/- sqrt(3/5) = +/- 0.7746, w = 5/9 = 0.556; t=0, w = 8/9 = 0.889
+  \draw[DeepGreen, very thick] (-0.775, 0) -- (-0.775, 0.556);
+  \draw[DeepGreen, very thick] (0, 0) -- (0, 0.889);
+  \draw[DeepGreen, very thick] (0.775, 0) -- (0.775, 0.556);
+  \fill[DeepGreen] (-0.775, 0.556) circle (2.6pt) node[above, font=\scriptsize, color=DeepGreen] {$-\sqrt{\frac{3}{5}}\;(\frac{5}{9})$};
+  \fill[DeepGreen] (0, 0.889) circle (2.6pt) node[above right, font=\scriptsize, color=DeepGreen] {$0\;(\frac{8}{9})$};
+  \fill[DeepGreen] (0.775, 0.556) circle (2.6pt) node[above, font=\scriptsize, color=DeepGreen] {$+\sqrt{\frac{3}{5}}\;(\frac{5}{9})$};
+  \node[right, font=\tiny\sffamily, color=NavyBlue] at (0.08, 1.30) {同样 3 个点：Simpson 精度 3 阶，Gauss 精度 5 阶！};
+\end{tikzpicture}\\[-2pt]
+{\footnotesize\color{SlateGray}\sffamily 图 8.2：3 点 Gauss-Legendre 节点与正权重分布（节点从端点向内移到 Legendre 多项式零点，代数精度从 3 跃升至 5）}
+\end{center}
+
 \begin{example}[{题型 1：从零构造带权 $1/\sqrt{x}$ 的 2 点 Gauss 公式（$[0,1]$）}]
 求 $A_0, A_1, x_0, x_1$ 使 $\int_0^1 \frac{f(x)}{\sqrt{x}}\,\mathrm{d}x \approx A_0 f(x_0) + A_1 f(x_1)$ 对 $1, x, x^2, x^3$ 全精确。
 
@@ -340,6 +446,30 @@ I = \int_a^b f(x)\,\mathrm{d}x = (b-a)\,\mathbb{E}[f(X)].
   \]
 \end{enumerate}
 \textbf{为什么高维积分必须用蒙特卡罗？} 在 1 维中，误差按 $1/\sqrt{N}$ 缩小很慢（精度提高 10 倍，样本量 $N$ 要扩大 100 倍）。但在 $d$ 维空间中，若用网格型求积法（如复合梯形），每维取 $m$ 个点总共需要 $N = m^d$ 个点，总误差阶退化为 $O(N^{-2/d})$（$d=10$ 时每维仅取 10 点就要 $10^{10}$ 个节点，即维度灾难）；而蒙特卡罗的误差阶始终是 $O(1/\sqrt{N})$，\textbf{与维数 $d$ 完全无关}。
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth, scale=2.7]
+  \draw[->, SlateGray, thick] (-0.08, 0) -- (1.18, 0) node[right, font=\scriptsize] {$x$};
+  \draw[->, SlateGray, thick] (0, -0.08) -- (0, 1.15) node[above, font=\scriptsize] {$y=x^2$};
+  \draw[SlateGray!40, dashed] (1, 0) -- (1, 1) -- (0, 1);
+  \node[below, font=\tiny] at (1, -0.03) {$1$};
+  \node[left, font=\tiny] at (-0.03, 1) {$1$};
+
+  % True area under y = x^2
+  \fill[SoftBlue, opacity=0.7] (0,0) -- plot[domain=0:1, samples=40] (\x, {\x*\x}) -- (1,0) -- cycle;
+  \draw[NavyBlue, very thick, domain=0:1, samples=40] plot (\x, {\x*\x});
+
+  % 4 random sample heights from Example 8: 0.2, 0.5, 0.7, 0.9
+  \foreach \x/\y in {0.2/0.04, 0.5/0.25, 0.7/0.49, 0.9/0.81} {
+    \draw[DeepGreen, very thick] (\x, 0) -- (\x, \y);
+    \fill[DeepGreen] (\x, \y) circle (0.9pt);
+    \node[below, font=\tiny, color=DeepGreen] at (\x, -0.02) {$\x$};
+  }
+  % Mean height line y = 0.3975
+  \draw[WarnRed, dashed, very thick] (0, 0.3975) -- (1.05, 0.3975) node[right, font=\scriptsize, color=WarnRed] {平均高度 $0.3975$（真值 $0.333$）};
+\end{tikzpicture}\\[-2pt]
+{\footnotesize\color{SlateGray}\sffamily 图 8.3：蒙特卡罗积分示意图（随机抽样 4 个点的竖条高度求平均再乘区间宽度，误差阶 $O(1/\sqrt{N})$ 与维数无关）}
+\end{center}
 
 \begin{example}[4 个随机点手算演示蒙特卡罗估 $\int_0^1 x^2\,\mathrm{d}x$（真值 $1/3 \approx 0.333$）]
 在 $[0,1]$ 随机抽 4 个数：$0.2,\; 0.5,\; 0.7,\; 0.9$，分别算平方：$0.04,\; 0.25,\; 0.49,\; 0.81$。\\
