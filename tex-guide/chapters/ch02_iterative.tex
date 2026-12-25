@@ -4,7 +4,7 @@
 
 本章按\textbf{「先会手算（3.1） $\to$ 搞懂收敛/发散及怎么判断（3.2） $\to$ 用参数加速（3.3） $\to$ 对称正定阵 $n$ 步精确解（3.4）」}的顺序展开。
 
-\subsection{Jacobi 与 Gauss-Seidel：先会手算，再写成矩阵形式}
+\subsection{Jacobi（雅可比，J 法）与 Gauss-Seidel（赛德尔，GS 法）：先会手算，再写矩阵}
 \textbf{1. 零门槛手算做法（3 步彻底看懂什么叫迭代）}\\
 前提：系数阵 $A$ 的主对角元 $a_{ii}\neq 0$（若有 $0$，先交换行把它换掉，如 $\begin{bmatrix}0&3\\2&1\end{bmatrix}$ 换两行让对角元变 $2,3$）。
 \begin{enumerate}
@@ -277,7 +277,7 @@ x_3^{(k+1)} &= -2(-2x_2^{(k)} + 2x_3^{(k)}) - (2x_2^{(k)} - 3x_3^{(k)}) = 2x_2^{
 \end{itemize}
 \end{membox}
 
-\subsection{SOR（超松弛法）与最优参数 \texorpdfstring{$\omega_b$}{omega-b}}
+\subsection{SOR（逐次超松弛法）与最优参数 \texorpdfstring{$\omega_b$}{omega-b}}
 
 \textbf{1. 先看具体问题：为什么 Gauss-Seidel（GS）还不够快？}\\
 考虑 $3\times 3$ 线性方程组 $Ax = b$（精确解为 $x^* = (3, 4, 3)^\T$）：
@@ -526,7 +526,7 @@ f_\omega = \omega(D - \omega L)^{-1}b.
 \end{itemize}
 \end{membox}
 
-\subsection{共轭梯度法（CG）：对称正定阵 \texorpdfstring{$n$}{n} 步必出精确解}
+\subsection{共轭梯度法（Conjugate Gradient，简称 CG）：对称正定阵 \texorpdfstring{$n$}{n} 步精确解}
 当系数阵 $A$ 是 \textbf{$n\times n$ 对称正定方阵} 时，共轭梯度法（CG）在无舍入误差下至多 $n$ 步必得精确解。本节完全自包含：先备齐所有前置数学工具，再按严格先后顺序，从零一步步推完整个算法，不跳过任何等号，也不用翻前面章节。
 
 \textbf{第 0 步：先备齐 5 条前置工具（下面推导只用这 5 条）}
@@ -804,7 +804,7 @@ p^{(k+1)} = r^{(k+1)} + \beta_k p^{(k)}.
 \midrule
 Jacobi & $a_{ii}\neq 0$，需 $\rho(B_J)<1$ & 整轮全用旧值，易并行 & 最慢 \\
 Gauss-Seidel & $a_{ii}\neq 0$，对称正定必收敛 & 算出新值立刻代入下一行 & 通常比 Jacobi 快 1 倍 \\
-SOR & 须 $0<\omega<2$（SPD 必收敛） & 旧值与 GS 建议值按 $\omega$ 加权 & 选好 $\omega_b$ 后极快 \\
+SOR & 须 $0<\omega<2$（对称正定 SPD 必收敛） & 旧值与 GS 建议值按 $\omega$ 加权 & 选好 $\omega_b$ 后极快 \\
 共轭梯度（CG） & 须 $n\times n$ 对称正定阵 & 沿 $A$-共轭方向，无需猜 $\omega$ & 无舍入 $\le n$ 步精确解 \\
 \bottomrule
 \end{tabular}

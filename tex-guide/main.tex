@@ -130,6 +130,55 @@
 \tableofcontents
 \newpage
 
+\section*{全书算法与术语中英简称总对照表}
+\addcontentsline{toc}{section}{全书算法与术语中英简称总对照表}
+\noindent 课件与教材常混用英文原名、中文音译名、教材别名与字母简称；下表按章节一次对齐，做题看卷子不再懵。
+\begin{center}
+\footnotesize
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{@{}>{\bfseries}l l l c@{}}
+\toprule
+英文名 / 符号 & 中文常用名 / 课件别名 & 考场简称 & 所在章 \\
+\midrule
+Symmetric Positive Definite & 对称正定矩阵 & SPD & 第 1 章 \\
+Sylvester 准则 & 西尔维斯特准则（顺序主子式全 $>0$） & 顺序主子式法 & 第 1 章 \\
+Lagrange 中值定理 & 拉格朗日中值定理 & 中值定理 & 第 1 章 \\
+Gauss 消去法 & 高斯消去法（列主元消去法） & 列主元法 & 第 2 章 \\
+Doolittle 分解 & 杜利特分解（单位下三角 $L$ 乘上三角 $U$） & LU 分解 & 第 2 章 \\
+Cholesky 分解 & 乔列斯基分解（教材称\textbf{平方根法}） & $LL^\T$ 分解 & 第 2 章 \\
+Thomas 算法 & 三对角方程组追赶法 & 追赶法 & 第 2 章 \\
+Jacobi 迭代法 & 雅可比迭代法 & J 法 & 第 3 章 \\
+Gauss-Seidel 迭代法 & 高斯-赛德尔迭代法 & GS 法 & 第 3 章 \\
+Successive Over-Relaxation & 逐次超松弛迭代法 & SOR 法 & 第 3 章 \\
+Conjugate Gradient & 共轭梯度法 & CG 法 & 第 3 章 \\
+Steffensen 加速法 & 斯特芬森（史蒂芬森）加速法 & 埃特金加速迭代 & 第 4 章 \\
+Aitken 加速法 & 埃特金 $\Delta^2$ 加速法 & Aitken 加速 & 第 4 章 \\
+Newton 法 & 牛顿法（切线法） & 牛顿迭代 & 第 4 章 \\
+Secant Method & 弦截法（课件称\textbf{割线法}） & 弦截 / 割线法 & 第 4 章 \\
+Gershgorin 圆盘定理 & 盖尔圆盘 / 盖氏圆盘定理 & 圆盘定理 & 第 5 章 \\
+Householder 变换 & 豪斯霍尔德变换（镜像反射变换） & 反射变换 $P$ & 第 5 章 \\
+Givens 变换 & 吉文斯变换（平面旋转变换） & 旋转变换 $G_{ij}$ & 第 5 章 \\
+Gram-Schmidt 正交化 & 格拉姆-施密特正交化 & GS 正交 / QR 分解 & 第 5 章 \\
+Upper Hessenberg & 上海森伯格矩阵（拟上三角矩阵） & 上 Hessenberg 阵 & 第 5 章 \\
+Rayleigh 商 & 瑞利商（对称阵特征值加速） & 瑞利商加速 & 第 5 章 \\
+Lagrange 插值 & 拉格朗日插值 & $L_n(x)$ & 第 6 章 \\
+Newton 插值 & 牛顿差商（均差）插值 & $N_n(x)$ & 第 6 章 \\
+Hermite 插值 & 埃尔米特（赫米特）插值（含导数条件） & $H_3(x)$ & 第 6 章 \\
+Cubic Spline & 三次样条插值（自然边界 $M_0=M_n=0$） & 自然三次样条 & 第 6 章 \\
+Legendre 多项式 & 勒让德正交多项式（$[-1,1],\; w=1$） & $P_k(x)$ & 第 7 章 \\
+Chebyshev 多项式 & 切比雪夫正交多项式（$w=1/\sqrt{1-x^2}$） & $T_k(x)$ & 第 7 章 \\
+Newton-Cotes 公式 & 牛顿-科茨求积公式（梯形/辛普森总称） & NC 公式 & 第 8 章 \\
+Simpson 公式 & 辛普森（抛物线）求积公式 & 复合 Simpson & 第 8 章 \\
+Romberg 算法 & 龙贝格（外推加速）求积算法 & Romberg 填表 & 第 8 章 \\
+Gauss-Legendre 求积 & 高斯-勒让德求积公式 & 2 点 / 3 点 Gauss & 第 8 章 \\
+Monte Carlo 积分 & 蒙特卡罗（随机抽样）积分 & MC 积分 & 第 8 章 \\
+ODE / Euler 法 & 常微分方程 / 欧拉法（显式、隐式、改进） & Euler 法 & 第 9 章 \\
+Runge-Kutta 法 & 经典四阶龙格-库塔法 & RK4 & 第 9 章 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\newpage
+
 \input{chapters/ch00_prereq}
 \newpage
 \input{chapters/ch01_direct}

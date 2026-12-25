@@ -2,7 +2,7 @@
 
 给定 $n+1$ 个\textbf{横坐标 $x_0,\dots,x_n$ 互不相同}的节点 $(x_0,y_0),\dots,(x_n,y_n)$，找一条光滑曲线\textbf{精确穿过每个点}。本章每节先从零讲清唯一性、构造原理与误差推导，再用完整例题演示手算。
 
-\subsection{Lagrange 插值与总误差界（一次 vs 二次对比）}
+\subsection{Lagrange（拉格朗日）插值与总误差界（一次 vs 二次对比）}
 \textbf{第 1 步：1 行证明插值多项式的唯一性}\\
 经过 $n+1$ 个互异节点的\textbf{次数不超过 $n$} 的多项式必唯一：若有两个次数 $\le n$ 的多项式 $P(x), Q(x)$ 都穿过这 $n+1$ 个点，则差多项式 $D(x) = P(x) - Q(x)$ 次数 $\le n$ 却有 $n+1$ 个不同零点 $x_0,\dots,x_n$，由代数基本定理只能恒有 $D(x)\equiv 0$，即 $P(x)\equiv Q(x)$。因此 Lagrange 和 Newton 只是同一多项式的两种不同写法。
 
@@ -93,7 +93,7 @@
 \end{itemize}
 \end{membox}
 
-\subsection{差商表与 Newton 插值（节点乱序也能算！）}
+\subsection{差商表与 Newton（牛顿）插值（节点乱序也能算！）}
 \textbf{第 1 步：差商定义与递推，3 行直接推出 Newton 插值公式}\\
 定义 0 阶差商 $f[x_i] = f(x_i)$，1 阶差商 $f[x_i, x_{i+1}] = \dfrac{f(x_{i+1}) - f(x_i)}{x_{i+1} - x_i}$，一般 $k$ 阶差商由相邻两个 $k-1$ 阶差商相减再除以首尾节点之差：
 \[
@@ -139,7 +139,7 @@ N_3(x) = 3 + \frac{1}{2}(x-1) + \frac{1}{3}(x-1)\!\left(x-\frac{3}{2}\right) - 2
 \end{itemize}
 \end{membox}
 
-\subsection{Hermite 插值：不仅穿过点，连切线斜率也要对上（2 种题型）}
+\subsection{Hermite（埃尔米特）插值：不仅穿过点，连切线斜率也要对上（2 种题型）}
 \textbf{核心原理}：若在节点上同时给出函数值与导数值，总共给出 $N$ 个独立条件，则唯一确定一个次数 $\le N-1$ 的插值多项式 $H(x)$。用与上节完全相同的 Rolle 定理推导，其截断余项为：
 \[
 R(x) = f(x) - H(x) = \frac{f^{(N)}(\xi)}{N!}\prod_{j}(x - x_j)^{m_j},

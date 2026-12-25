@@ -1,4 +1,4 @@
-\section{数值积分与 Gauss 求积}
+\section{数值积分与 Gauss（高斯）求积}
 
 \subsection{代数精度与待定系数法（普通型 + 含导数型全覆盖）}
 实际工程中许多定积分 $\int_a^b f(x)\,\mathrm{d}x$ 找不到初等原函数（如 $\int_0^1 e^{-x^2}\,\mathrm{d}x$），或者被积函数只给出若干离散测量点 $(x_k, f(x_k))$。数值积分的基本思路是：用有限个节点上的函数值（或导数值）的线性组合
@@ -75,7 +75,7 @@ k = \frac{I(x^{m+1}) - Q(x^{m+1})}{(m+1)!}.
 \end{itemize}
 \end{membox}
 
-\subsection{复合梯形 vs 复合 Simpson（公式推导、误差界与反推份数）}
+\subsection{复合梯形 vs 复合 Simpson（辛普森）（公式推导、误差界与反推份数）}
 直接在大区间 $[a,b]$ 上做高次等距插值再积分（高阶 Newton-Cotes 公式），当阶数 $n\ge 8$ 时会出现负权重导致数值不稳定。工程上的标准做法是把 $[a,b]$ 等分成很多小段，在每一小段上用低阶公式（梯形或 Simpson）再求和。
 
 \textbf{第 0 步：先推导单段梯形公式与单段余项}
@@ -219,7 +219,7 @@ R(x^4) = \frac{2}{5}h^5 - \frac{2}{3}h^5 = -\frac{4}{15}h^5 = 4!\,k = 24k \impli
 \end{itemize}
 \end{membox}
 
-\subsection{Romberg 外推加速：步长减半 + 加权消误差}
+\subsection{Romberg（龙贝格）外推加速：步长减半 + 加权消误差}
 复合梯形虽然实现简单，但误差是 $O(h^2)$，收敛较慢。Romberg 算法把「步长减半复用旧点」和「Richardson 外推逐级消去 $h^2, h^4, h^6, \dots$ 误差项」结合起来，仅算梯形值就能获得极高阶精度。
 
 \textbf{第 0 步：步长减半时为什么不用重算旧节点？}
@@ -332,7 +332,7 @@ $j$ & 份数 & $T(j,0)$ 梯形 & $T(j,1)$ ($\div 3$) & $T(j,2)$ ($\div 15$) & $T
 \end{itemize}
 \end{membox}
 
-\subsection{Gauss 求积：核心定理证明与 2 种必考题型}
+\subsection{Gauss（高斯）求积：核心定理证明与 2 种必考题型}
 前面讨论的梯形和 Simpson 公式都把节点\textbf{固定在等距位置}，只靠调节权重 $A_k$ 来凑代数精度，因此 $n+1$ 个点通常只能保证 $n$ 次代数精度（偶数 $n$ 时因对称多赚 1 次）。如果把\textbf{节点位置 $x_0,\dots,x_n$ 和权重 $A_0,\dots,A_n$ 共 $2n+2$ 个自由度一起优化}，求积公式
 \[
 \int_a^b w(x)f(x)\,\mathrm{d}x \approx \sum_{k=0}^n A_k f(x_k) \qquad (w(x) \ge 0,\; \int_a^b w(x)\,\mathrm{d}x > 0)
@@ -465,7 +465,7 @@ x = \frac{a+b}{2} + \frac{b-a}{2}t \quad (t\in[-1,1]),\qquad \mathrm{d}x = \frac
 \end{itemize}
 \end{membox}
 
-\subsection{蒙特卡罗积分（概率推导与高维优势）}
+\subsection{蒙特卡罗积分（Monte Carlo，简称 MC）：概率推导与高维优势}
 \textbf{第 0 步：把定积分写成随机变量的数学期望}
 设随机变量 $X \sim U(a,b)$ 服从区间 $[a,b]$ 上的均匀分布，其概率密度为 $p(x) = \dfrac{1}{b-a}$。那么函数 $f(X)$ 的数学期望恰好是定积分除以区间长度：
 \[

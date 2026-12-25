@@ -142,7 +142,7 @@ A^{-1} = \frac{1}{6}\begin{bmatrix}2 & -2\\ -2 & 5\end{bmatrix} = \begin{bmatrix
 (2) 分子有理化变加法：$\sqrt{101}-10 = \dfrac{1}{\sqrt{101}+10} \approx \dfrac{1}{10.05+10} = \dfrac{1}{20.05} \approx \mathbf{0.04988}$。
 \end{sol}
 
-\begin{prob}{题 1.2}{列主元 Gauss 消去法（含换行）}
+\begin{prob}{题 1.2}{列主元 Gauss（高斯）消去法（含换行）}
 用列主元 Gauss 消去法解方程组（写出增广矩阵与换行步骤）：
 \[
 \begin{cases}
@@ -166,7 +166,7 @@ x_1 + 2x_2 + x_3 = 6,\\
 回代得 $x_3 = \mathbf{1}$，$\frac{7}{3}x_2 = 5-\frac{1}{3}=\frac{14}{3}\implies x_2 = \mathbf{2}$，$3x_1 = 3+2-2=3\implies x_1 = \mathbf{1}$。精确解 $x = (1, 2, 1)^\T$。
 \end{sol}
 
-\begin{prob}{题 1.3}{Doolittle LU 分解与 Cholesky 平方根分解}
+\begin{prob}{题 1.3}{Doolittle（杜利特）LU 分解与 Cholesky（平方根法）分解}
 (1) 求 $A = \begin{bmatrix}2 & 1 & 1\\ 4 & 5 & 3\\ -2 & 2 & 4\end{bmatrix}$ 的 Doolittle 分解 $A = LU$，并用它解 $Ax = (5, 15, 8)^\T$；\\
 (2) 验证 $C = \begin{bmatrix}4 & -2 & 2\\ -2 & 5 & -1\\ 2 & -1 & 5\end{bmatrix}$ 对称正定，并求其 Cholesky 分解 $C = LL^\T$。
 \end{prob}
@@ -225,7 +225,7 @@ $\operatorname{cond}_2(A) = \dfrac{|\lambda_{\max}|}{|\lambda_{\min}|} = \dfrac{
 
 \section{第 2 章：线性方程组迭代法}
 
-\begin{prob}{题 2.1}{Jacobi 与 Gauss-Seidel 手算对比}
+\begin{prob}{题 2.1}{Jacobi（雅可比，J 法）与 Gauss-Seidel（赛德尔，GS 法）手算对比}
 对 $\begin{bmatrix}5 & -1 & 0\\ -1 & 5 & -1\\ 0 & -1 & 5\end{bmatrix}\begin{bmatrix}x_1\\x_2\\x_3\end{bmatrix} = \begin{bmatrix}3\\6\\13\end{bmatrix}$（精确解 $x^*=(1,2,3)^\T$），从 $x^{(0)}=(0,0,0)^\T$ 出发，分别用 Jacobi 法与 Gauss-Seidel 法手算前 2 轮，比较两者的最大分量误差 $\|x^{(2)}-x^*\|_{\infty}$。
 \end{prob}
 \begin{sol}{题 2.1}
@@ -252,7 +252,7 @@ B_G = \begin{bmatrix}0 & -a & 0\\ 0 & a^2 & -a\\ 0 & -a^3 & a^2\end{bmatrix}\qua
 (3) 令 $\sqrt{2}|a|<1$ 且 $2a^2<1$，解得 $\mathbf{-\dfrac{\sqrt{2}}{2} < a < \dfrac{\sqrt{2}}{2}}$。
 \end{sol}
 
-\begin{prob}{题 2.3}{三对角对称正定阵 SOR 最优参数 $\omega_b$}
+\begin{prob}{题 2.3}{三对角对称正定阵 SOR（逐次超松弛）最优参数 $\omega_b$}
 对三对角矩阵 $A = \begin{bmatrix}4 & -1 & 0\\ -1 & 4 & -1\\ 0 & -1 & 4\end{bmatrix}$：
 (1) 验证可套 Young 公式的前提；
 (2) 求 $\rho(B_J)$、最优松弛因子 $\omega_b$ 与最优谱半径 $\rho(B_{\omega_b})$；
@@ -335,7 +335,7 @@ $B_G = \begin{bmatrix}0 & 0.5 & -0.5\\ 0 & -0.5 & -0.5\\ 0 & 0 & -0.5\end{bmatri
 由不动点 $p$ 阶收敛判别定理，该迭代法为\textbf{2 阶收敛}，渐近误差常数 $C = \dfrac{|\varphi''(\sqrt{a})|}{2!} = \mathbf{\dfrac{1}{2\sqrt{a}}}$。
 \end{sol}
 
-\begin{prob}{题 3.3}{牛顿法 vs 弦截法 + 二重根修正牛顿法}
+\begin{prob}{题 3.3}{牛顿法 vs 弦截法（割线法）+ 二重根修正牛顿法}
 (1) 对 $f(x) = x^2 - 3 = 0$，取 $x_0 = 2$ 用牛顿法算 $x_1, x_2$；另取 $x_0 = 2, x_1 = 1.5$ 用弦截法算 $x_2$；\\
 (2) 方程 $g(x) = (x-2)^2(x+1) = 0$ 在 $x^*=2$ 处为几重根？写出恢复 2 阶收敛的修正牛顿法公式。
 \end{prob}
@@ -375,7 +375,7 @@ $B_G = \begin{bmatrix}0 & 0.5 & -0.5\\ 0 & -0.5 & -0.5\\ 0 & 0 & -0.5\end{bmatri
 再算一步：$f'(x_1)=12.891912 \implies x_2 = 2.301587 - \frac{0.287446}{12.891912} = \mathbf{2.279291}$，此时 $|x_2 - x^*| \le |f(x_2)|/9 = 0.003422/9 \approx \mathbf{3.80\times 10^{-4} < 10^{-3}}$，严格达标并停止迭代！
 \end{sol}
 
-\begin{prob}{题 3.7}{Steffensen 加速法手算 1 轮}
+\begin{prob}{题 3.7}{Steffensen（斯特芬森）加速法手算 1 轮}
 对不动点方程 $x = \cos x$（弧度制），从 $x_0 = 0.7$ 出发，用 Steffensen 加速法手算 1 轮，求出 $x_1$（保留 6 位小数）。
 \end{prob}
 \begin{sol}{题 3.7}
@@ -407,7 +407,7 @@ $B_G = \begin{bmatrix}0 & 0.5 & -0.5\\ 0 & -0.5 & -0.5\\ 0 & 0 & -0.5\end{bmatri
 
 \section{第 4 章：特征值计算与正交变换}
 
-\begin{prob}{题 4.1}{Gershgorin 行/列圆盘与孤立实特征值}
+\begin{prob}{题 4.1}{Gershgorin（盖氏）行/列圆盘与孤立实特征值}
 设 $A = \begin{bmatrix}5 & 1 & 0\\ 0 & 1 & 1\\ 0 & 1 & -4\end{bmatrix}$，写出全部行圆盘与列圆盘，指出能确定存在孤立实特征值的圆盘范围。
 \end{prob}
 \begin{sol}{题 4.1}
@@ -416,7 +416,7 @@ $B_G = \begin{bmatrix}0 & 0.5 & -0.5\\ 0 & -0.5 & -0.5\\ 0 & 0 & -0.5\end{bmatri
 \textbf{结论}：$A$ 是实矩阵，三个行圆盘各自孤立，故 $[4,6], [0,2], [-5,-3]$ 内各恰有 1 个实特征值；结合列圆盘 $C_1$ 更可直接锁定 $\mathbf{\lambda_1 = 5}$。
 \end{sol}
 
-\begin{prob}{题 4.2}{Householder 反射 + Gram-Schmidt QR 分解与 QR 迭代}
+\begin{prob}{题 4.2}{Householder（镜像反射）+ Gram-Schmidt QR 分解与 QR 迭代}
 (1) 构造 Householder 矩阵 $P$，把向量 $b = (3, 4)^\T$ 变换为 $y = (-5, 0)^\T$；\\
 (2) 对 $A_0 = \begin{bmatrix}3 & 1\\ 4 & 2\end{bmatrix}$ 做 Gram-Schmidt QR 分解 $A_0 = Q_0 R_0$，并算 1 轮 QR 迭代 $A_1 = R_0 Q_0$（用迹验算）。
 \end{prob}
@@ -450,7 +450,7 @@ A_1 = R_0 Q_0 = \begin{bmatrix}4.76 & -2.68\\ 0.32 & 0.24\end{bmatrix}.
 \end{sol}
 
 
-\begin{prob}{题 4.4}{Givens 旋转消元与正交相似约化为上 Hessenberg 矩阵}
+\begin{prob}{题 4.4}{Givens（平面旋转）消元与正交相似约化为上 Hessenberg（拟上三角）阵}
 (1) 用两次 Givens 旋转将向量 $b = (3, 4, 12)^\T$ 化为 $(13, 0, 0)^\T$，写出 $G_{12}$ 与 $G_{13}$；\\
 (2) 用一次 Givens 正交相似变换 $H = G_{23} A G_{23}^\T$，将 $A = \begin{bmatrix}1 & 2 & -1\\ 3 & 0 & 4\\ 4 & 1 & 2\end{bmatrix}$ 化为上 Hessenberg 矩阵（即消去 $(3,1)$ 元），并用迹验算相似性。
 \end{prob}
@@ -469,7 +469,7 @@ H = G_{23} A G_{23}^\T = \frac{1}{25}\begin{bmatrix}25 & 10 & -55\\ 125 & 92 & 4
 
 \section{第 5 章：插值法与三次样条}
 
-\begin{prob}{题 5.1}{二次 Lagrange 插值与截断/舍入总误差界}
+\begin{prob}{题 5.1}{二次 Lagrange（拉格朗日）插值与截断/舍入总误差界}
 已知 $f(x)=\ln x$ 在 $x_0=1,\; x_1=1.5,\; x_2=2$ 处的 4 位小数表值：$y_0=0.0000,\; y_1=0.4055,\; y_2=0.6931$（单点舍入误差 $\varepsilon=0.5\times 10^{-4}$）。用二次 Lagrange 插值估算 $\ln 1.2$，并计算总误差界（截断误差 $+$ 舍入误差）。
 \end{prob}
 \begin{sol}{题 5.1}
@@ -481,7 +481,7 @@ $\ell_0(1.2)=\frac{(-0.3)(-0.8)}{(-0.5)(-1)}=0.48$，$\ell_1(1.2)=\frac{(0.2)(-0
 总误差界 $= \mathbf{0.016062}$。
 \end{sol}
 
-\begin{prob}{题 5.2}{乱序节点 Newton 差商表 + 重零点 Hermite 插值}
+\begin{prob}{题 5.2}{乱序节点 Newton（牛顿）差商表 + 重零点 Hermite（埃尔米特）插值}
 (1) 对乱序节点 $(-1,-1),\; (1,3),\; (0,1),\; (2,11)$ 列差商表，写出 Newton 插值多项式 $N_3(x)$；\\
 (2) 求次数 $\le 2$ 的多项式 $H_2(x)$ 满足 $H_2(0)=H_2'(0)=0,\; H_2(1)=2$，并写出余项公式。
 \end{prob}
@@ -507,7 +507,7 @@ $[1,2]$ 上 $\mathbf{s(x) = \dfrac{1}{2}(x-2)^3 - \dfrac{3}{2}(x-2)}$（验算 $
 \end{sol}
 
 
-\begin{prob}{题 5.4}{标准两点三次 Hermite 插值 $H_3(x)$ 与余项估计}
+\begin{prob}{题 5.4}{标准两点三次 Hermite（埃尔米特）插值 $H_3(x)$ 与余项估计}
 已知函数 $f(x)$ 在 $x_0=0,\; x_1=1$ 处满足 $f(0)=1,\; f'(0)=2,\; f(1)=3,\; f'(1)=-1$：\\
 (1) 构造满足全部 4 个条件的两点三次 Hermite 插值多项式 $H_3(x)$；\\
 (2) 写出余项 $R_3(x)$ 表达式；若已知 $[0,1]$ 上 $|f^{(4)}(x)| \le 12$，求 $[0,1]$ 上的最大截断误差界。
@@ -570,7 +570,7 @@ $A \approx 0.7403,\; B \approx -0.0118$。还原 $c = e^B \approx 0.9883,\; a = 
 (2) 复合梯形误差界 $\frac{1-0}{12}h^2 M_2 = \frac{e}{12n^2} \le 10^{-4} \implies n \ge \sqrt{\frac{10000\,e}{12}} \approx 47.6$，至少等分 \textbf{48 份}。
 \end{sol}
 
-\begin{prob}{题 7.2}{Romberg 外推填表 + 2 点 Gauss-Legendre 换元计算}
+\begin{prob}{题 7.2}{Romberg（龙贝格）外推填表 + 2 点 Gauss-Legendre（高斯-勒让德）换元}
 (1) 对 $\int_0^1 \dfrac{1}{1+x}\,\mathrm{d}x$（真值 $\ln 2 \approx 0.693147$），用复合梯形算 $T_1, T_2, T_4$ 并用 Romberg 外推算出 $S_1, S_2, C_1$；\\
 (2) 用 2 点 Gauss-Legendre 公式计算 $\int_0^2 e^x\,\mathrm{d}x$（换元到 $[-1,1]$，保留 4 位小数）。
 \end{prob}
@@ -584,7 +584,7 @@ $A \approx 0.7403,\; B \approx -0.0118$。还原 $c = e^B \approx 0.9883,\; a = 
 \end{sol}
 
 
-\begin{prob}{题 7.3}{含导数节点的求积公式与复合 Simpson 步数估算}
+\begin{prob}{题 7.3}{含导数节点的求积公式与复合 Simpson（辛普森）步数估算}
 (1) 确定 $C_0, C_1, B_1$ 使求积公式 $\int_0^1 f(x)\,\mathrm{d}x \approx C_0 f(0) + C_1 f(1) + B_1 f'(1)$ 具有最高代数精度，指出其代数精度并求余项 $R(f) = k f'''(\xi)$ 中的常数 $k$；\\
 (2) 用复合 Simpson 公式计算 $\int_0^1 e^x\,\mathrm{d}x$ 要求误差 $\le 10^{-5}$，问区间 $[0,1]$ 至少分为多少等份？
 \end{prob}
@@ -597,7 +597,7 @@ $C_0 + C_1 = 1$；$C_1 + B_1 = \frac{1}{2}$；$C_1 + 2B_1 = \frac{1}{3}$。\\
 (2) 复合 Simpson 余项界 $|R_S| \le \dfrac{b-a}{2880} h^4 M_4 = \dfrac{1}{2880 n^4} e \le 10^{-5} \implies n^4 \ge \dfrac{e\cdot 10^5}{2880} \approx 94.38 \implies n \ge 3.12$，故至少分为 $n = 4$ 等份（同精度下复合梯形需 $151$ 等份）。
 \end{sol}
 
-\begin{prob}{题 7.4}{带权函数 $\rho(x)=x$ 构造 2 点 Gauss 型求积公式}
+\begin{prob}{题 7.4}{带权函数 $\rho(x)=x$ 构造 2 点 Gauss（高斯）型求积公式}
 试构造带权 2 点 Gauss 型求积公式 $\int_0^1 x f(x)\,\mathrm{d}x \approx A_0 f(x_0) + A_1 f(x_1)$，使其具有最高代数精度 $3$。
 \end{prob}
 \begin{sol}{题 7.4}
@@ -617,7 +617,7 @@ $A_0 = \dfrac{9-\sqrt{6}}{36} \approx 0.1820,\; A_1 = \dfrac{9+\sqrt{6}}{36} \ap
 
 \section{第 8 章：常微分方程数值解法}
 
-\begin{prob}{题 8.1}{四种核心单步法同题手算对比}
+\begin{prob}{题 8.1}{四种核心单步法（Euler 欧拉 / 梯形 / RK4 龙格-库塔）同题手算对比}
 对初值问题 $y' = -2y + 2x + 1,\; y(0) = 1$（真解 $y(x)=x+e^{-2x}$，$y(0.1)\approx 0.918731$），取步长 $h=0.1$，分别用\textbf{显式 Euler、改进 Euler、隐式梯形法、经典 RK4} 算第 1 步 $y_1$，比较各法误差。
 \end{prob}
 \begin{sol}{题 8.1}

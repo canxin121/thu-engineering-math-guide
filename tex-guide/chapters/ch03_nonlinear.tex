@@ -385,7 +385,7 @@ $\dfrac{q}{1-q} = \dfrac{2/3}{1 - 2/3} = \dfrac{2/3}{1/3} = \mathbf{2}$，故每
 \end{itemize}
 \end{membox}
 
-\subsection{Steffensen 加速法（免求导，把 1 阶不动点加速到 2 阶）}
+\subsection{Steffensen（斯特芬森）加速法（免求导，把 1 阶不动点加速到 2 阶）}
 普通不动点迭代往往爬得很慢（例如 $x=e^{-x}$ 要连续代入 28 次才准到 6 位）。Steffensen 加速法把迭代分成\textbf{外层「轮」}与\textbf{单轮内部的 3 个动作}：\textbf{每一轮（从 $x_k$ 到 $x_{k+1}$）内部先做 2 次普通试探拿到曲线上的两个点 $P_1, P_2$，再连直线 $P_1P_2$ 去撞 $y=x$，直接外推跳到下一轮起点 $x_{k+1}$！}
 
 \textbf{一、先认清 5 个符号，再看懂单轮（$x_k \to x_{k+1}$）内部的 3 个动作}
@@ -531,7 +531,7 @@ $\dfrac{q}{1-q} = \dfrac{2/3}{1 - 2/3} = \dfrac{2/3}{1/3} = \mathbf{2}$，故每
 \end{itemize}
 \end{membox}
 
-\subsection{牛顿法、弦截法与重根修正（单根 + 重根全覆盖）}
+\subsection{牛顿法（Newton）、弦截法（课件称割线法）与重根修正}
 \textbf{第 0 步：前置工具（切线点斜式与 2 阶 Taylor 展开）}\\
 (1) 过曲线 $y=f(x)$ 上一点 $(x_k, f(x_k))$、斜率为导数 $f'(x_k)$ 的切线方程为 $y - f(x_k) = f'(x_k)(x - x_k)$；\\
 (2) 若 $f(x)$ 二阶可导，把 $f(x^*)$ 在 $x_k$ 处做 2 阶 Taylor 展开（注意真根满足 $f(x^*)=0$），存在介于 $x_k$ 与 $x^*$ 之间的 $\xi$ 使

@@ -231,7 +231,7 @@ n & \sum x_i & \sum x_i^2\\
 \end{itemize}
 \end{membox}
 
-\subsection{正交多项式速查：为什么正交基能把病态法方程直接变成对角阵？}
+\subsection{正交多项式速查（Legendre 勒让德 / Chebyshev 切比雪夫）}
 \textbf{第 1 步：2 行推导正交基的直接系数公式}\\
 用普通幂基 $\{1, x, x^2, \dots, x^n\}$ 做高次平方逼近时，法方程系数矩阵元素为 $(x^i, x^j) = \int_0^1 x^{i+j}\,\mathrm{d}x = \frac{1}{i+j+1}$（著名的严重病态 Hilbert 矩阵，条件数随 $n$ 指数爆炸）。\\
 改用带权内积 $(u,v) = \int_a^b w(x)u(x)v(x)\,\mathrm{d}x$ 下两两正交的基 $\{\varphi_0, \varphi_1, \dots, \varphi_n\}$（满足 $(\varphi_i, \varphi_j) = 0,\; i\neq j$），把 $p_n^*(x) = \sum_{k=0}^n a_k \varphi_k(x)$ 代入法方程 $\sum_{j=0}^n (\varphi_i, \varphi_j)a_j = (f, \varphi_i)$：所有 $j\neq i$ 项全为 $0$，矩阵直接变成对角阵，每一行独立解出：

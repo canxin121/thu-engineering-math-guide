@@ -83,7 +83,7 @@ I_n + 5I_{n-1} = \int_0^1 \frac{x^n + 5x^{n-1}}{x+5}\,\mathrm{d}x
 \end{itemize}
 \end{membox}
 
-\subsection{列主元 Gauss 消去法（用增广矩阵消成上三角，为什么要换行？）}
+\subsection{列主元 Gauss（高斯）消去法（用增广矩阵消成上三角，为什么要换行？）}
 \textbf{一句话规则}：把线性方程组 $Ax=b$ 写成\textbf{增广矩阵 $[A\mid b]$}，用第 0 章的初等行变换把 $A$ 消成上三角阵再回代。消第 $k$ 列前，先看第 $k$ 列从第 $k$ 行往下的所有元素，把\textbf{绝对值最大的那一行换到第 $k$ 行}（列主元），再往下消——这样乘子绝对值永远 $\le 1$，误差绝不爆炸。
 
 \begin{example}[情形 1：增广矩阵不换行 vs 换行（为什么小主元致命？全程保留 3 位有效数字）]
@@ -184,7 +184,7 @@ I_n + 5I_{n-1} = \int_0^1 \frac{x^n + 5x^{n-1}}{x+5}\,\mathrm{d}x
 \end{itemize}
 \end{membox}
 
-\subsection{Doolittle（LU）分解：把矩阵拆成“下三角 × 上三角”}
+\subsection{Doolittle（杜利特 LU）分解：把矩阵拆成“下三角 × 上三角”}
 \textbf{1. 是什么、为什么要用它？}
 \begin{itemize}
   \item \textbf{定义}：把 $n\times n$ 方阵 $A$ 分解为 $A = LU$，其中 $L$ 是\textbf{单位下三角方阵}（主对角全为 $1$，右上全为 $0$），$U$ 是\textbf{上三角方阵}（左下全为 $0$）。
@@ -309,7 +309,7 @@ I_n + 5I_{n-1} = \int_0^1 \frac{x^n + 5x^{n-1}}{x+5}\,\mathrm{d}x
 \end{itemize}
 \end{membox}
 
-\subsection{Cholesky（平方根法）分解：对称正定矩阵的“省一半”LU}
+\subsection{Cholesky（乔列斯基 / 平方根法）分解：对称正定矩阵的“省一半”LU}
 \textbf{1. 是什么、为什么比普通 LU 好？}
 \begin{itemize}
   \item \textbf{定义与前提}：当 $n\times n$ 方阵 $A$ \textbf{对称正定}（$A^\T=A$ 且 $x^\T A x > 0$，见第 0 章）时，可唯一分解为

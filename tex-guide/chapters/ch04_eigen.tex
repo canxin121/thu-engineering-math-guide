@@ -2,7 +2,7 @@
 
 解高阶特征方程 $\det(\lambda I - A) = 0$ 在 $n \ge 5$ 时没有求根公式，必须用数值方法。本章按\textbf{「先圈范围（Gershgorin） $\to$ 两种正交消零工具（Householder / Givens） $\to$ QR 分解与 QR 迭代算全部特征值 $\to$ 幂法/反幂法算最大与最小特征值」}的顺序，每节先备齐前置性质并给出完整推导。
 
-\subsection{Gershgorin 圆盘：不用解方程，一眼圈出特征值范围}
+\subsection{Gershgorin（盖氏 / 盖尔）圆盘：不用解方程，一眼圈出特征值范围}
 \textbf{第 1 步：3 行严格证明 Gershgorin 圆盘定理}\\
 设 $\lambda$ 是 $n\times n$ 方阵 $A=(a_{ij})$ 的任意特征值，$x=(x_1,\dots,x_n)^\T \neq 0$ 是对应特征向量，满足 $Ax = \lambda x$。
 \begin{enumerate}
@@ -76,7 +76,7 @@
 \end{itemize}
 \end{membox}
 
-\subsection{Householder 镜面反射 vs Givens 平面旋转（把向量消零的两种正交变换）}
+\subsection{Householder（豪斯霍尔德镜像反射）vs Givens（吉文斯平面旋转）}
 \textbf{第 0 步：前置工具（为什么一定要用正交矩阵？）}\\
 实方阵 $Q$ 满足 $Q^\T Q = I$（即 $Q^{-1} = Q^\T$）称为\textbf{正交矩阵}。它有两条核心性质：
 \begin{enumerate}
@@ -212,7 +212,7 @@ G^\T G = \begin{bmatrix}c^2+s^2 & 0\\ 0 & c^2+s^2\end{bmatrix} = I.
 \end{itemize}
 \end{membox}
 
-\subsection{Gram-Schmidt QR 分解：为什么「减投影、除长度」就等于 \texorpdfstring{$A = QR$}{A=QR}？}
+\subsection{Gram-Schmidt（格拉姆-施密特）QR 分解：为什么「减投影、除长度」就等于 \texorpdfstring{$A = QR$}{A=QR}？}
 \textbf{第 1 步：把 $A = QR$ 按列展开，3 行推出全部公式}\\
 设 $n\times n$ 可逆矩阵 $A = [a_1, a_2, \dots, a_n]$（各列线性无关），目标是分解成 $A = QR$，其中 $Q = [q_1, q_2, \dots, q_n]$ 是正交方阵（满足 $q_i^\T q_j = 0\;(i\neq j)$ 且 $\|q_i\|_2 = 1$），$R = (r_{ij})$ 是主对角元全为正的上三角矩阵。把矩阵乘法 $A = QR$ 逐列写开：
 \[
