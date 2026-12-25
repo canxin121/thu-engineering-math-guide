@@ -21,6 +21,62 @@
   \]
 \end{enumerate}
 
+\begin{center}
+\begin{tikzpicture}[>=Stealth, scale=1.0]
+  % Axes for f(x) = x^3 - x - 1 mapped: x in [1,2] -> X in [1.0, 9.0] (X = 1 + 8*(x-1))
+  % y scaled cleanly: y_plot = 0.52 * (x^3 - x - 1) so y(1)=-0.52, y(1.5)=0.455, y(2)=2.6 -> clamp/scale nicely
+  % Use smooth representative curve matching signs & exact x-positions:
+  % a0=1 -> X=1.0, c1=1.25 -> X=3.0, x*=1.325 -> X=3.6, c2=1.375 -> X=4.0, c0=1.5 -> X=5.0, b0=2 -> X=9.0
+  % Shade discarded regions
+  \fill[WarnRed!8] (5.0, -1.05) rectangle (9.0, 2.35);
+  \fill[SlateGray!10] (1.0, -1.05) rectangle (3.0, 2.35);
+  \node[font=\scriptsize\sffamily, color=WarnRed!80!black] at (7.0, 2.08) {第 1 步同号扔掉 $[1.5,2]$};
+  \node[font=\scriptsize\sffamily, color=SlateGray] at (2.0, 2.08) {第 2 步扔掉};
+
+  % Axes
+  \draw[->, SlateGray, thick] (0.4, 0) -- (9.7, 0) node[right, font=\small] {$x$};
+  \draw[->, SlateGray, thick] (0.7, -1.2) -- (0.7, 2.5) node[above, font=\small] {$y = f(x)$};
+
+  % Curve y = 0.38*((X-1)/4)^3 ... let's plot exact polynomial passing through:
+  % (1.0, -0.75), (3.0, -0.25), (3.6, 0), (4.0, 0.19), (5.0, 0.65), (9.0, 2.15)
+  \draw[NavyBlue, very thick, smooth] plot coordinates {(0.85, -0.82) (1.0, -0.75) (2.0, -0.52) (3.0, -0.25) (3.6, 0) (4.0, 0.19) (5.0, 0.65) (7.0, 1.48) (9.0, 2.15)};
+
+  % Vertical dashed lines & dots
+  \draw[dashed, SlateGray!70] (1.0, 0) -- (1.0, -0.75);
+  \draw[dashed, SlateGray!70] (9.0, 0) -- (9.0, 2.15);
+  \draw[dashed, WarnRed!75] (5.0, 0) -- (5.0, 0.65);
+  \draw[dashed, NavyBlue!75] (3.0, 0) -- (3.0, -0.25);
+
+  \fill[NavyBlue] (1.0, -0.75) circle (2pt) node[below left, font=\scriptsize] {$f(a_0)<0$};
+  \fill[NavyBlue] (9.0, 2.15) circle (2pt) node[above left, font=\scriptsize] {$f(b_0)>0$};
+  \fill[WarnRed] (5.0, 0.65) circle (2.2pt) node[above left, font=\scriptsize] {$f(c_0)>0$};
+  \fill[NavyBlue] (3.0, -0.25) circle (2.2pt) node[below right, font=\scriptsize, xshift=-2pt] {$f(c_1)<0$};
+  \fill[DeepGreen] (3.6, 0) circle (2.6pt) node[above left, font=\scriptsize\bfseries, color=DeepGreen, yshift=1pt] {$x^*$};
+
+  % Ticks on x-axis
+  \node[above, font=\scriptsize] at (1.0, 0.04) {$a_0=1$};
+  \node[below, font=\scriptsize] at (9.0, -0.04) {$b_0=2$};
+  \node[below, font=\scriptsize, color=WarnRed!85!black] at (5.0, -0.04) {$c_0=1.5$};
+  \node[above, font=\scriptsize, color=NavyBlue] at (3.0, 0.04) {$c_1=1.25$};
+
+  % Interval contraction bars below
+  \begin{scope}[yshift=-1.65cm]
+    \draw[|-|, NavyBlue, very thick] (1.0, 0) -- (9.0, 0);
+    \node[left, font=\scriptsize\sffamily, color=SlateGray] at (0.85, 0) {初始};
+    \node[right, font=\scriptsize, color=NavyBlue] at (9.15, 0) {$[1,\,2],\;\; L_0 = 1$};
+
+    \draw[|-|, NavyBlue, very thick] (1.0, -0.45) -- (5.0, -0.45);
+    \node[left, font=\scriptsize\sffamily, color=SlateGray] at (0.85, -0.45) {第 1 步};
+    \node[right, font=\scriptsize, color=NavyBlue] at (5.15, -0.45) {$[1,\,1.5],\;\; L_1 = L_0/2$};
+
+    \draw[|-|, DeepGreen, very thick] (3.0, -0.90) -- (5.0, -0.90);
+    \node[left, font=\scriptsize\sffamily, color=SlateGray] at (0.85, -0.90) {第 2 步};
+    \node[right, font=\scriptsize, color=DeepGreen] at (5.15, -0.90) {$[1.25,\,1.5],\;\; L_2 = L_0/4$};
+  \end{scope}
+\end{tikzpicture}\\[-2pt]
+{\footnotesize\color{SlateGray}\sffamily 图 4.1：二分法区间逐次折半过程（以 $f(x)=x^3-x-1$ 为例，每次保留异号半区间，长度严格减半）}
+\end{center}
+
 \begin{example}[{二分法求 $f(x) = x^3 - x - 1 = 0$ 在 $[1,2]$ 内的根（算前 3 步 + 估步数）}]
 多项式 $f(x)$ 处处连续；先验端点：$f(1) = 1-1-1 = -1 < 0$，$f(2) = 8-2-1 = +5 > 0$，异号，故根必在 $(1,2)$ 内。
 \begin{enumerate}
@@ -61,6 +117,75 @@ x_{k+1} = \varphi(x_k), \qquad k = 0, 1, 2, \dots
 |x_k - x^*| \le q\,|x_{k-1} - x^*| \le q^2 |x_{k-2} - x^*| \le \dots \le q^k |x_0 - x^*| \xrightarrow{k\to\infty} 0.
 \]
 因此对 $[a,b]$ 内\textbf{任意初值 $x_0$ 必收敛}于唯一不动点 $x^*$（且 $q$ 越小收敛越快）。相反，若在根附近 $|\varphi'(x^*)| > 1$，每步误差都被放大，迭代必然\textbf{发散}，必须换一种等价改写方式。
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth]
+  % Left: Convergent |phi'(x*)| < 1
+  \begin{scope}[xshift=0cm, scale=0.92]
+    \draw[->, SlateGray, thick] (-0.2, 0) -- (5.2, 0) node[right, font=\small] {$x$};
+    \draw[->, SlateGray, thick] (0, -0.2) -- (0, 4.7) node[above, font=\small] {$y$};
+    % y = x
+    \draw[SlateGray, dashed, thick] (0, 0) -- (4.5, 4.5) node[above left, font=\scriptsize] {$y=x$};
+    % y = phi(x) = 1.7 + 0.45*x -> intersects y=x at x* = 1.7/0.55 = 3.0909
+    \draw[NavyBlue, very thick] (0.2, 1.79) -- (4.8, 3.86) node[right, font=\scriptsize] {$y=\varphi(x)$};
+
+    % Cobweb from x0 = 0.7:
+    % x0=0.7 -> y0=2.015 -> x1=2.015 -> y1=2.607 -> x2=2.607 -> y2=2.873 -> x3=2.873 -> y3=2.993
+    \draw[DeepGreen, thick, ->] (0.7, 0) -- (0.7, 2.015);
+    \draw[DeepGreen, thick, ->] (0.7, 2.015) -- (2.015, 2.015);
+    \draw[DeepGreen, thick, ->] (2.015, 2.015) -- (2.015, 2.607);
+    \draw[DeepGreen, thick, ->] (2.015, 2.607) -- (2.607, 2.607);
+    \draw[DeepGreen, thick, ->] (2.607, 2.607) -- (2.607, 2.873);
+    \draw[DeepGreen, thick] (2.607, 2.873) -- (2.873, 2.873);
+
+    % Projection ticks
+    \draw[dotted, SlateGray] (2.015, 2.015) -- (2.015, 0);
+    \draw[dotted, SlateGray] (2.607, 2.607) -- (2.607, 0);
+    \draw[dotted, DeepGreen] (3.091, 3.091) -- (3.091, 0);
+
+    \fill[DeepGreen] (3.091, 3.091) circle (2.6pt);
+    \node[below, font=\scriptsize] at (0.7, -0.05) {$x_0$};
+    \node[below, font=\scriptsize] at (2.015, -0.05) {$x_1$};
+    \node[below, font=\scriptsize] at (2.607, -0.05) {$x_2$};
+    \node[below, font=\scriptsize\bfseries, color=DeepGreen] at (3.18, -0.05) {$x^*$};
+
+    \node[font=\footnotesize\bfseries\sffamily, color=DeepGreen] at (2.5, -0.78) {(a) 收敛：$|\varphi'(x^*)| < 1$（斜率平缓）};
+  \end{scope}
+
+  % Right: Divergent |phi'(x*)| > 1
+  \begin{scope}[xshift=7.4cm, scale=0.92]
+    \draw[->, SlateGray, thick] (-0.2, 0) -- (5.2, 0) node[right, font=\small] {$x$};
+    \draw[->, SlateGray, thick] (0, -0.2) -- (0, 4.7) node[above, font=\small] {$y$};
+    % y = x
+    \draw[SlateGray, dashed, thick] (0, 0) -- (4.5, 4.5) node[above left, font=\scriptsize] {$y=x$};
+    % y = phi(x) = 1.65*(x - 1.5) + 1.5 = 1.65*x - 0.975 -> intersects y=x at x*=1.5
+    \draw[WarnRed, very thick] (0.75, 0.26) -- (3.5, 4.8) node[right, font=\scriptsize] {$y=\varphi(x)$};
+
+    % Cobweb from x0 = 1.9:
+    % x0=1.9 -> y0=2.16 -> x1=2.16 -> y1=2.589 -> x2=2.589 -> y2=3.297 -> x3=3.297 -> y3=4.465
+    \draw[WarnRed!85!black, thick, ->] (1.9, 0) -- (1.9, 2.16);
+    \draw[WarnRed!85!black, thick, ->] (1.9, 2.16) -- (2.16, 2.16);
+    \draw[WarnRed!85!black, thick, ->] (2.16, 2.16) -- (2.16, 2.589);
+    \draw[WarnRed!85!black, thick, ->] (2.16, 2.589) -- (2.589, 2.589);
+    \draw[WarnRed!85!black, thick, ->] (2.589, 2.589) -- (2.589, 3.297);
+    \draw[WarnRed!85!black, thick, ->] (2.589, 3.297) -- (3.297, 3.297);
+    \draw[WarnRed!85!black, thick, ->] (3.297, 3.297) -- (3.297, 4.465);
+
+    \draw[dotted, SlateGray] (1.5, 1.5) -- (1.5, 0);
+    \draw[dotted, SlateGray] (2.589, 2.589) -- (2.589, 0);
+    \draw[dotted, SlateGray] (3.297, 3.297) -- (3.297, 0);
+
+    \fill[NavyBlue] (1.5, 1.5) circle (2.5pt);
+    \node[below, font=\scriptsize\bfseries, color=NavyBlue] at (1.5, -0.05) {$x^*$};
+    \node[below, font=\scriptsize] at (1.95, -0.05) {$x_0$};
+    \node[below, font=\scriptsize] at (2.589, -0.05) {$x_2$};
+    \node[below, font=\scriptsize] at (3.297, -0.05) {$x_3$};
+
+    \node[font=\footnotesize\bfseries\sffamily, color=WarnRed] at (2.5, -0.78) {(b) 发散：$|\varphi'(x^*)| > 1$（斜率过陡）};
+  \end{scope}
+\end{tikzpicture}\\[-2pt]
+{\footnotesize\color{SlateGray}\sffamily 图 4.2：不动点迭代蛛网图（垂直上曲线得 $\varphi(x_k)$，水平碰 $y=x$ 换回 $x$ 轴；斜率绝对值 $<1$ 才向交点收缩）}
+\end{center}
 
 \textbf{第 3 步：3 行推出后验停机误差界（用相邻两步差控制真实误差）}\\
 真根 $x^*$ 未知，没法直接算 $|x_k - x^*|$；我们把它用已知的相邻两步差 $|x_k - x_{k-1}|$ 框住：
@@ -139,6 +264,57 @@ x_{k+1} = \frac{z_k x_k - y_k^2}{z_k - 2y_k + x_k}
 \]
 \textbf{特点}：完全不需要求导，就能把普通 1 阶不动点迭代（甚至发散的迭代！）直接加速到\textbf{2 阶收敛}。
 
+\begin{center}
+\begin{tikzpicture}[>=Stealth, scale=1.02]
+  % Axes
+  \draw[->, SlateGray, thick] (-0.2, 0) -- (7.2, 0) node[right, font=\small] {$x$};
+  \draw[->, SlateGray, thick] (0, -0.2) -- (0, 5.2) node[above, font=\small] {$y$};
+
+  % y = x
+  \draw[SlateGray, dashed, thick] (0, 0) -- (5.0, 5.0) node[above left, font=\scriptsize] {$y=x$};
+  % Gently curved phi(x): approx 1.85 + 0.62*x - 0.015*x^2
+  % Let's use exact points for clean geometry:
+  % curve y = 1.65 + 0.65*x - 0.015*(x-1)^2
+  % at xk=0.8: yk = 1.65 + 0.52 - 0.0006 = 2.17
+  % at yk=2.17: zk = 1.65 + 1.4105 - 0.0205 = 3.04
+  % intersection of line through P1(0.8, 2.17) and P2(2.17, 3.04):
+  % slope m = (3.04-2.17)/(2.17-0.8) = 0.87/1.37 = 0.6350
+  % line: y = 2.17 + 0.635*(x - 0.8), meets y=x at x = (2.17 - 0.508)/(1 - 0.635) = 1.662/0.365 = 4.553
+  % curve at 4.553: 1.65 + 2.959 - 0.189 = 4.42 (true x* approx 4.25!)
+  % Let's make curve slightly curved so x* is around 4.35 and x_{k+1} = 4.55 is super close!
+  \draw[NavyBlue, very thick, domain=0.2:5.6, samples=60] plot (\x, {1.65 + 0.65*\x - 0.015*(\x-1)*(\x-1)}) node[right, font=\scriptsize] {$y=\varphi(x)$};
+
+  % Ordinary 2-step cobweb
+  \draw[SlateGray!80, thick, ->] (0.8, 0) -- (0.8, 2.17);
+  \draw[SlateGray!80, thick, ->] (0.8, 2.17) -- (2.17, 2.17);
+  \draw[SlateGray!80, thick, ->] (2.17, 2.17) -- (2.17, 3.04);
+  \draw[SlateGray!80, thick, ->] (2.17, 3.04) -- (3.04, 3.04);
+
+  % Secant line through P1(0.8, 2.17) and P2(2.17, 3.04) to (4.553, 4.553)
+  \draw[DeepGreen, very thick] (0.5, 1.98) -- (4.553, 4.553);
+  \draw[DeepGreen, thick, dashed, ->] (4.553, 4.553) -- (4.553, 0);
+
+  % Points
+  \fill[NavyBlue] (0.8, 2.17) circle (2.3pt) node[above left, font=\scriptsize] {$P_1(x_k,\, y_k)$};
+  \fill[NavyBlue] (2.17, 3.04) circle (2.3pt) node[above left, font=\scriptsize] {$P_2(y_k,\, z_k)$};
+  \fill[DeepGreen] (4.553, 4.553) circle (2.6pt) node[above left, font=\scriptsize\bfseries, color=DeepGreen, xshift=-2pt] {外推交点};
+  \fill[WarnRed] (4.24, 4.24) circle (2.2pt);
+  \node[right, font=\scriptsize, color=WarnRed] at (4.35, 4.05) {真根 $x^*$};
+
+  % Ticks on x-axis
+  \draw[dotted, SlateGray] (2.17, 2.17) -- (2.17, 0);
+  \draw[dotted, SlateGray] (3.04, 3.04) -- (3.04, 0);
+  \node[below, font=\scriptsize] at (0.8, -0.05) {$x_k$};
+  \node[below, font=\scriptsize] at (2.17, -0.05) {$y_k$};
+  \node[below, font=\scriptsize] at (3.04, -0.05) {$z_k$};
+  \node[below, font=\scriptsize\bfseries, color=DeepGreen] at (4.60, -0.05) {$x_{k+1}$};
+
+  % Explanatory callout
+  \node[align=left, font=\scriptsize\sffamily, color=DeepGreen!85!black, fill=SoftGreen, draw=DeepGreen!40, rounded corners=2pt, inner sep=4pt] at (5.65, 1.55) {过 $P_1, P_2$ 连直线\\直接交 $y=x$ 得 $x_{k+1}$\\跳过大量慢步阶梯！};
+\end{tikzpicture}\\[-2pt]
+{\footnotesize\color{SlateGray}\sffamily 图 4.3：Steffensen 加速几何意义（利用连续两步普通迭代的点 $P_1, P_2$ 做直线外推，一步跳到真根附近）}
+\end{center}
+
 \begin{example}[2 轮顶 28 步：解 $x = e^{-x}$]
 从 $x_0 = 0.5$ 出发：
 \begin{itemize}
@@ -173,6 +349,70 @@ x_{k+1} = \frac{z_k x_k - y_k^2}{z_k - 2y_k + x_k}
   \]
   \item \textbf{停机误差检查}：若区间上 $|f'(x)|\ge m > 0$，由中值定理 $|f(x_k)|=|f(x_k)-f(x^*)|=|f'(\xi)||x_k-x^*|\ge m|x_k-x^*|$，故只要 $|f(x_k)|/m < \varepsilon$ 即可确保真实误差 $|x_k - x^*| < \varepsilon$。
 \end{enumerate}
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth]
+  % Left: Newton's method
+  \begin{scope}[xshift=0cm, scale=0.92]
+    \draw[->, SlateGray, thick] (-0.2, 0) -- (5.4, 0) node[right, font=\small] {$x$};
+    \draw[->, SlateGray, thick] (0, -0.6) -- (0, 4.6) node[above, font=\small] {$y$};
+
+    % Curve f(x) = 0.25*(x^2 - 2.25) -> root at x*=1.5; at x0=4.2: f=3.8475, f'=2.1
+    % tangent at x0=4.2: x1 = 4.2 - 3.8475/2.1 = 2.368
+    % at x1=2.368: f=0.839, f'=1.184 -> x2 = 2.368 - 0.839/1.184 = 1.659
+    \draw[NavyBlue, very thick, domain=0.6:4.5, samples=50] plot (\x, {0.25*(\x*\x - 2.25)}) node[left, font=\scriptsize, xshift=-2pt] {$y=f(x)$};
+
+    % Step 0 -> 1
+    \draw[dashed, SlateGray] (4.2, 0) -- (4.2, 3.8475);
+    \draw[WarnRed, very thick] (4.2, 3.8475) -- (2.368, 0);
+    \fill[NavyBlue] (4.2, 3.8475) circle (2.2pt) node[right, font=\scriptsize] {$(x_0, f(x_0))$};
+    \node[font=\scriptsize, color=WarnRed, rotate=62] at (3.12, 1.98) {切线斜率 $f'(x_0)$};
+
+    % Step 1 -> 2
+    \draw[dashed, SlateGray] (2.368, 0) -- (2.368, 0.839);
+    \draw[WarnRed, thick] (2.368, 0.839) -- (1.659, 0);
+    \fill[NavyBlue] (2.368, 0.839) circle (2pt);
+
+    \fill[DeepGreen] (1.5, 0) circle (2.5pt);
+    \node[below, font=\scriptsize\bfseries, color=DeepGreen] at (1.32, -0.08) {$x^*$};
+    \node[below, font=\scriptsize] at (1.78, -0.08) {$x_2$};
+    \node[below, font=\scriptsize] at (2.42, -0.08) {$x_1$};
+    \node[below, font=\scriptsize] at (4.2, -0.08) {$x_0$};
+
+    \node[font=\footnotesize\bfseries\sffamily, color=WarnRed] at (2.6, -0.92) {(a) 牛顿法：每步沿切线交 $x$ 轴};
+  \end{scope}
+
+  % Right: Secant method
+  \begin{scope}[xshift=7.4cm, scale=0.92]
+    \draw[->, SlateGray, thick] (-0.2, 0) -- (5.4, 0) node[right, font=\small] {$x$};
+    \draw[->, SlateGray, thick] (0, -0.6) -- (0, 4.6) node[above, font=\small] {$y$};
+
+    % Same curve f(x) = 0.25*(x^2 - 2.25)
+    % x0 = 4.4 (f=4.2775), x1 = 3.0 (f=1.6875)
+    % secant slope = (4.2775-1.6875)/(4.4-3.0) = 2.59/1.4 = 1.85
+    % x2 = 3.0 - 1.6875/1.85 = 2.088
+    \draw[NavyBlue, very thick, domain=0.6:4.5, samples=50] plot (\x, {0.25*(\x*\x - 2.25)}) node[left, font=\scriptsize, xshift=-2pt] {$y=f(x)$};
+
+    \draw[dashed, SlateGray] (4.4, 0) -- (4.4, 4.2775);
+    \draw[dashed, SlateGray] (3.0, 0) -- (3.0, 1.6875);
+    % Secant line through (4.4, 4.2775) and (3.0, 1.6875) down to (2.088, 0)
+    \draw[DeepGreen, very thick] (4.4, 4.2775) -- (2.088, 0);
+
+    \fill[NavyBlue] (4.4, 4.2775) circle (2.2pt) node[right, font=\scriptsize] {$(x_0, f(x_0))$};
+    \fill[NavyBlue] (3.0, 1.6875) circle (2.2pt) node[left, font=\scriptsize, yshift=3pt] {$(x_1, f(x_1))$};
+    \node[font=\scriptsize, color=DeepGreen!85!black, rotate=60] at (3.48, 2.20) {两点割线（免求导）};
+
+    \fill[DeepGreen] (1.5, 0) circle (2.5pt);
+    \node[below, font=\scriptsize\bfseries, color=DeepGreen] at (1.42, -0.08) {$x^*$};
+    \node[below, font=\scriptsize\bfseries, color=DeepGreen] at (2.14, -0.08) {$x_2$};
+    \node[below, font=\scriptsize] at (3.0, -0.08) {$x_1$};
+    \node[below, font=\scriptsize] at (4.4, -0.08) {$x_0$};
+
+    \node[font=\footnotesize\bfseries\sffamily, color=DeepGreen] at (2.6, -0.92) {(b) 弦截法：用前两点割线代切线};
+  \end{scope}
+\end{tikzpicture}\\[-2pt]
+{\footnotesize\color{SlateGray}\sffamily 图 4.4：牛顿法（单点求导做切线，2 阶收敛）与弦截法（两点连线做割线，免求导，1.618 阶收敛）几何对比}
+\end{center}
 
 \textbf{第 2 步：为什么遇到 $m$ 重根牛顿法会变慢？怎么修正？}\\
 若 $x^*$ 是 $f(x)=0$ 的 \textbf{$m$ 重根}（即 $f(x^*)=f'(x^*)=\dots=f^{(m-1)}(x^*)=0$ 且 $f^{(m)}(x^*)\neq 0$），则可写成 $f(x) = (x-x^*)^m g(x)$（其中 $g(x^*)\neq 0$）。求导得 $f'(x) = m(x-x^*)^{m-1}g(x) + (x-x^*)^m g'(x)$，相除在 $x_k \to x^*$ 时有：
@@ -238,6 +478,53 @@ e_{k+1} = \varphi(x_k) - \varphi(x^*)
 \varphi'(x^*) = \varphi''(x^*) = \dots = \varphi^{(p-1)}(x^*) = 0, \qquad \varphi^{(p)}(x^*) \neq 0,
 \]
 前 $p-1$ 项全部消失，只剩下 $\dfrac{|e_{k+1}|}{|e_k|^p} \to \dfrac{|\varphi^{(p)}(x^*)|}{p!} \neq 0$，该迭代法恰好是\textbf{$p$ 阶收敛}，且渐近误差常数为 $C = \dfrac{|\varphi^{(p)}(x^*)|}{p!}$。
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth, x=1.55cm, y=0.33cm]
+  % Grid & Axes: k from 0 to 6, log10|e_k| from 0 down to -12
+  \foreach \y in {0, -2, -4, -6, -8, -10, -12} {
+    \draw[SlateGray!18, thin] (0, \y) -- (6.2, \y);
+    \node[left, font=\scriptsize, color=SlateGray] at (-0.08, \y) {$10^{\y}$};
+  }
+  \foreach \x in {0, 1, 2, 3, 4, 5, 6} {
+    \draw[SlateGray!18, thin] (\x, 0) -- (\x, -12.3);
+    \node[above, font=\scriptsize, color=SlateGray] at (\x, 0.25) {$k=\x$};
+  }
+
+  \draw[->, SlateGray, thick] (0, 0) -- (6.45, 0) node[right, font=\scriptsize\sffamily] {迭代步数 $k$};
+  \draw[->, SlateGray, thick] (0, 0.5) -- (0, -12.8) node[below, font=\scriptsize\sffamily] {误差量级 $|e_k|$};
+
+  % 1. Bisection (p=1, q=0.5, e0=0.5): log10(0.5^(k+1)) = -0.301*(k+1)
+  \draw[SlateGray, very thick, mark=*] plot coordinates {
+    (0, -0.30) (1, -0.60) (2, -0.90) (3, -1.20) (4, -1.51) (5, -1.81) (6, -2.11)
+  };
+  \foreach \p in {(0,-0.30),(1,-0.60),(2,-0.90),(3,-1.20),(4,-1.51),(5,-1.81),(6,-2.11)}
+    \fill[SlateGray] \p circle (2pt);
+  \node[right, font=\scriptsize\sffamily, color=SlateGray] at (6.08, -2.11) {二分法（1 阶，$q=0.5$）};
+
+  % 2. Linear fixed-point (p=1, q=0.2, e0=0.5): log10(0.5 * 0.2^k) = -0.30 - 0.70*k
+  \draw[NavyBlue, very thick] plot coordinates {
+    (0, -0.30) (1, -1.00) (2, -1.70) (3, -2.40) (4, -3.10) (5, -3.80) (6, -4.50)
+  };
+  \foreach \p in {(0,-0.30),(1,-1.00),(2,-1.70),(3,-2.40),(4,-3.10),(5,-3.80),(6,-4.50)}
+    \fill[NavyBlue] \p circle (2pt);
+  \node[right, font=\scriptsize\sffamily, color=NavyBlue] at (6.08, -4.50) {不动点迭代（1 阶，$q=0.2$）};
+
+  % 3. Quadratic Newton / Steffensen (p=2, e_{k+1}=0.5*e_k^2, e0=0.5):
+  % e0=0.5 (-0.30), e1=0.125 (-0.90), e2=0.00781 (-2.11), e3=3.05e-5 (-4.52), e4=4.66e-10 (-9.33)
+  \draw[DeepGreen, very thick] plot coordinates {
+    (0, -0.30) (1, -0.90) (2, -2.11) (3, -4.52) (4, -9.33)
+  };
+  \foreach \p in {(0,-0.30),(1,-0.90),(2,-2.11),(3,-4.52),(4,-9.33)}
+    \fill[DeepGreen] \p circle (2.3pt);
+  \node[right, font=\scriptsize\bfseries\sffamily, color=DeepGreen] at (4.12, -9.33) {牛顿 / Steffensen（2 阶，4 步达 $10^{-9}$！）};
+
+  % Annotation callouts
+  \node[font=\scriptsize\sffamily, color=NavyBlue, fill=SoftBlue, rounded corners=2pt, inner sep=3pt] at (3.3, -2.8) {1 阶：对数图呈直线};
+  \node[font=\scriptsize\sffamily, color=DeepGreen, fill=SoftGreen, rounded corners=2pt, inner sep=3pt] at (1.85, -7.2) {2 阶：陡降弯曲，每步有效数字翻倍};
+\end{tikzpicture}\\[-2pt]
+{\footnotesize\color{SlateGray}\sffamily 图 4.5：1 阶线性收敛与 2 阶平方收敛的误差衰减速度对比（纵轴为对数刻度，初值误差均取 $|e_0|=0.5$）}
+\end{center}
 
 \begin{center}
 \small
