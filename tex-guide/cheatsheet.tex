@@ -180,8 +180,9 @@ $2$-范数 & $\sqrt{\sum x_i^2}$ & $\sqrt{\rho(A^\T A)}$ & 算 $A^\T A$ 最大�
   \[
   \text{GS 法：}\,(D-L)x^{(k+1)} = Ux^{(k)} + b \implies x^{(k+1)} = \underbrace{(D-L)^{-1}U}_{B_G}x^{(k)} + \underbrace{(D-L)^{-1}b}_{g_G}.
   \]
-  \item \textbf{手算 Jacobi（雅可比，J 法）与 Gauss-Seidel（赛德尔，GS 法）}：把方程组第 $i$ 行的主对角未知数 $x_i$ 留在左边、其余移到右边并除以 $a_{ii}$。\\
-  \textbf{Jacobi}：整轮全部代入上一轮旧值 $x^{(k)}$；\textbf{GS}：从 $i=1$ 算到 $n$，刚算出的 $x_i^{(k+1)}$ 立刻代入下一行。
+  \item \textbf{手算 Jacobi（雅可比，J 法）与 Gauss-Seidel（赛德尔，GS 法）}：把第 $i$ 行主对角未知数 $x_i$ 留左边、其余移右边并除以 $a_{ii}$：\\
+  \textbf{J 法（全用旧值）}：$x_i^{(k+1)} = \dfrac{1}{a_{ii}}\Bigl(b_i - \sum_{j\neq i} a_{ij}x_j^{(k)}\Bigr)$；\\
+  \textbf{GS 法（$j<i$ 用本轮新值，$j>i$ 用旧值）}：$x_i^{(k+1)} = \dfrac{1}{a_{ii}}\Bigl(b_i - \sum_{j<i} a_{ij}x_j^{(k+1)} - \sum_{j>i} a_{ij}x_j^{(k)}\Bigr)$。
   \item \textbf{手算求 $B_J$（1 步）}：把常数项 $b$ 改成 $0$，每行解出 $x_i$，直接抄右边系数矩阵即得 $B_J$（主对角必全为 $0$）。
   \item \textbf{手算求 $B_G$（3 步逐行代换法，考试核心！）}：
   \begin{enumerate}
@@ -199,7 +200,10 @@ $2$-范数 & $\sqrt{\sum x_i^2}$ & $\sqrt{\rho(A^\T A)}$ & 算 $A^\T A$ 最大�
   \end{itemize}
   \item \textbf{SOR（逐次超松弛法）手算与最优 $\omega_b$}：
   \begin{itemize}
-    \item \textbf{手算迭代}：先写出具体分量式 $x_i^{(k+1)} = (1-\omega)x_i^{(k)} + \omega\cdot(\text{GS 右边式子})$，按 GS 顺序逐行代入。
+    \item \textbf{手算迭代}：左端为新分量 $x_i^{(k+1)}$，右端是「旧值 $x_i^{(k)}$」与「上面 GS 分量式右边（$j<i$ 用新值、$j>i$ 用旧值）」按 $(1-\omega)$ 与 $\omega$ 加权：
+    \[
+    x_i^{(k+1)} = (1-\omega)x_i^{(k)} + \frac{\omega}{a_{ii}}\Bigl(b_i - \sum_{j<i} a_{ij}x_j^{(k+1)} - \sum_{j>i} a_{ij}x_j^{(k)}\Bigr).
+    \]
     \item \textbf{矩阵式与 1 秒验错}：$(D-\omega L)x^{(k+1)} = \bigl[(1-\omega)D+\omega U\bigr]x^{(k)} + \omega b$（验错：左边矩阵 $-$ 右边矩阵 $= \omega A$）。
     \item \textbf{收敛范围}：$0 < \omega < 2$ 是\textbf{必要条件}（不满足必发散，满足也未必收敛；$A$ 对称正定时才保证收敛）。
     \item \textbf{三对角对称正定阵求最优 $\omega_b$（2 步）}：先算 $\rho(B_J)$，再套公式：
@@ -258,7 +262,7 @@ $2$-范数 & $\sqrt{\sum x_i^2}$ & $\sqrt{\rho(A^\T A)}$ & 算 $A^\T A$ 最大�
   P = I - 2\frac{uu^\T}{u^\T u}\qquad (\text{对称正交，满足 }Pb = y).
   \]
   \item \textbf{Givens（吉文斯平面旋转，一次只消 1 个数）}：对 $(a,b)^\T$ 消去 $b$，算 $r=\sqrt{a^2+b^2},\; c=a/r,\; s=b/r$，在对应两行两列填 $\begin{bmatrix}c&s\\-s&c\end{bmatrix}$。\textbf{防错}：化上 Hessenberg 阵（主对角下方仅留第 1 条次下对角线，$i>j+1$ 全为 $0$）时，必须\textbf{左右同乘} $G A G^\T$ 才保特征值！
-  \item \textbf{Gram-Schmidt（格拉姆-施密特）QR 分解（$A=QR$，$Q$ 正交、$R$ 上三角且主对角 $>0$）}：第 1 列直接除长度得 $q_1$；后面每列 $a_j$ 先减去它在前面各列上的投影 $\sum_{i<j}(q_i^\T a_j)q_i$（系数即为 $r_{ij}$），再除以剩余长度（即为 $r_{jj}$）得 $q_j$。
+  \item \textbf{Gram-Schmidt（格拉姆-施密特）QR 分解（$A=QR$，$Q$ 正交、$R$ 上三角且主对角 $>0$）}：第 1 列 $r_{11}=\|a_1\|_2,\; q_1=a_1/r_{11}$；后面每列先算投影系数 $r_{ij}=q_i^\T a_j$（$i<j$）与正交余量 $\tilde{q}_j = a_j - \sum_{i<j} r_{ij}q_i$，再归一化 $r_{jj}=\|\tilde{q}_j\|_2,\; q_j=\tilde{q}_j/r_{jj}$。
   \item \textbf{QR 迭代}：把 $A_0$ 做 QR 分解 $A_0=Q_0R_0$，再\textbf{倒过来乘} $A_1=R_0Q_0$ 反复进行（每轮检验 $\operatorname{tr}(A_k)$ 不变）。
   \item \textbf{幂法家族手算步骤}：
   \begin{itemize}
@@ -334,8 +338,8 @@ Chebyshev（切比雪夫）$T_k(x)$ & $\dfrac{1}{\sqrt{1-x^2}}$ & $T_0=1,\; T_1=
   \item \textbf{求代数精度与余项常数 $k$}：依次代入 $f(x)=1, x, x^2, \dots$ 令“精确积分 $=$ 公式值”解出系数；继续往高次测，直到首次不等的 $x^{m+1}$，代数精度为 $m$；若余项 $R(f)=kf^{(m+1)}(\xi)$，直接代 $x^{m+1}$ 得 $k = \dfrac{R(x^{m+1})}{(m+1)!}$。
   \item \textbf{复合梯形 vs 复合 Simpson（辛普森，$n$ 等分，$h=(b-a)/n$；Simpson 必取偶数 $n$）}：
   \begin{itemize}
-    \item \textbf{复合梯形}：端点权重 $1$、中间全 $2$，总和乘 $\dfrac{h}{2}$；误差界 $\le \dfrac{b-a}{12}h^2 M_2$（$M_2=\max|f''|$）。
-    \item \textbf{复合 Simpson}：权重按 $1,\; 4,\; 2,\; 4,\; \dots,\; 4,\; 1$ 交替，总和乘 $\dfrac{h}{3}$；误差界 $\le \dfrac{b-a}{180}h^4 M_4$（若按 $m$ 段宽 $H=2h$ 写则分母为 $2880$，完全等价）。
+    \item \textbf{复合梯形}：$T_n = \dfrac{h}{2}\bigl[f(x_0)+2\sum_{k=1}^{n-1}f(x_k)+f(x_n)\bigr]$（权 $1,2,\dots,2,1$）；误差界 $\le \dfrac{b-a}{12}h^2 M_2$（$M_2=\max|f''|$）。
+    \item \textbf{复合 Simpson}：$S_n = \dfrac{h}{3}\bigl[f(x_0)+4f(x_1)+2f(x_2)+\dots+4f(x_{n-1})+f(x_n)\bigr]$；误差界 $\le \dfrac{b-a}{180}h^4 M_4$（若按 $m$ 段宽 $H=2h$ 写则分母为 $2880$，完全等价）。
   \end{itemize}
   \item \textbf{Romberg（龙贝格）外推（逐列填表）}：步长减半加密 $T_{2n} = \dfrac{1}{2}T_n + \dfrac{h}{2}\sum_{k=1}^n f(x_{k-1/2})$；向右依次套权重外推：
   \[

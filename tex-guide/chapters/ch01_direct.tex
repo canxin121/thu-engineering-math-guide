@@ -386,7 +386,7 @@ I_n + 5I_{n-1} = \int_0^1 \frac{x^n + 5x^{n-1}}{x+5}\,\mathrm{d}x
 
 \begin{membox}
 \begin{itemize}
-  \item \textbf{同样别背下标求和公式}！直接摆出 $LL^\T = A$（$L$ 下三角，对角元正数），按列从左到右算：对角元开平方 $l_{jj} = \sqrt{a_{jj} - \text{同行左边已有项平方和}}$，同列下方元素除以刚算出的 $l_{jj}$。
+  \item \textbf{同样别背下标求和公式}！直接摆出 $LL^\T = A$（$L$ 下三角，对角元正数），按列从左到右算：对角元开平方 $l_{jj} = \sqrt{a_{jj} - \sum_{k=1}^{j-1} l_{jk}^2}$（$a_{jj}$ 减同行左边已有项平方和），同列下方 $l_{ij} = \dfrac{a_{ij} - \sum_{k=1}^{j-1} l_{ik}l_{jk}}{l_{jj}}$（$i>j$）。
   \item \textbf{适用前提}：必须先确认 $A$ 是\textbf{对称正定矩阵}（否则开方会遇到负数）。
 \end{itemize}
 \end{membox}
