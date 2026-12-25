@@ -101,6 +101,24 @@
   \item \textbf{对称正定（SPD）判定}：先看对称（$A^\T=A$），再算左上角顺序主子式 $\Delta_1,\dots,\Delta_n$ 全 $>0$。包含关系：$\text{三对角对称正定}\subset\text{对称正定}\subset\text{正定}$。
   \item \textbf{微积分 4 项工具}：求导 $(x^k)'=kx^{k-1},\; (e^{ax})'=ae^{ax},\; (\ln x)'=1/x,\; (\sin x)'=\cos x,\; (\cos x)'=-\sin x$；积分 $\int x^k\,\mathrm{d}x=\frac{x^{k+1}}{k+1},\; \int e^{ax}\,\mathrm{d}x=\frac{1}{a}e^{ax},\; \int u\,\mathrm{d}v=uv-\int v\,\mathrm{d}u$；中值定理 $f(b)-f(a)=f'(\xi)(b-a)$；Taylor 展开余项 $\frac{f^{(n+1)}(\xi)}{(n+1)!}(x-x_0)^{n+1}$；对称阵二次型梯度 $\nabla(\frac{1}{2}x^\T Ax-b^\T x)=Ax-b$。
 \end{itemize}
+\textbf{易混矩阵形态防混速查（同一个字母 $L, U$ 在不同章含义完全不同，务必分清主对角线！）}：
+\begin{center}
+\scriptsize
+\setlength{\tabcolsep}{4.5pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}l l l l@{}}
+\toprule
+所在章与算法 & 矩阵式 & 主对角线特征 & 其余非零位置 \\
+\midrule
+第 1 章 Doolittle 分解 & $A = LU$（乘积） & $L$ \textbf{全为 $1$}；$U$ 为待求 $u_{ii}$ & $L$ 严格下三角；$U$ 严格上三角 \\
+第 1 章 Cholesky 平方根法 & $A = LL^\T$（乘积） & $L$ \textbf{严格 $>0$}（不是 $1$！） & $L$ 严格下三角；$L^\T$ 严格上三角 \\
+第 1 章 三对角追赶法 & $A = LU$（乘积） & $L$ \textbf{全为 $1$}；$U$ 为待求 $u_i$ & $L$ 仅次下对角 $l_i$；$U$ 仅次上对角 $c_i$ \\
+第 2 章 迭代法三分块 & $A = D-L-U$（加减） & $D$ 存 $a_{ii}$；$L,U$ \textbf{主对角全为 $0$} & $-L$ 严格下三角、$-U$ 严格上三角（\textbf{取负号}） \\
+第 4 章 QR 分解 & $A = QR$（乘积） & $R$ 主对角 $>0$；$Q$ 满足 $Q^\T Q=I$ & $Q$ 满阵正交；$R$ 严格上三角 \\
+第 4 章 上 Hessenberg 阵 & $H = GAG^\T$（相似） & 主对角任意 & 上三角 $+$ \textbf{第 1 条次下对角线}（$i>j+1$ 全 $0$） \\
+\bottomrule
+\end{tabular}
+\end{center}
 \end{stepbox}
 
 % ============================================================
@@ -120,7 +138,7 @@
     \item 每填一格只用矩阵乘法「\textbf{$L$ 第 $i$ 行 $\times U$ 第 $j$ 列 $= a_{ij}$}」，永远只剩 1 个未知数；
     \item 解方程分两步：先从上往下前代解 $Ly=b$，再从下往上回代解 $Ux=y$。（无需换行存在唯一的充要条件：$\Delta_1,\dots,\Delta_{n-1}\neq 0$。）
   \end{itemize}
-  \item \textbf{Cholesky（乔列斯基 / 平方根法，$A$ 对称正定，$A=LL^\T$）}：摆出下三角 $L$ 与 $L^\T$，按列从左往右填——每列先算主对角元（开根号），再算同列下方各格（除以该列对角元 $l_{jj}$）$\to$ 前代 $Ly=b$，回代 $L^\T x=y$。
+  \item \textbf{Cholesky（乔列斯基 / 平方根法，$A$ 对称正定，$A=LL^\T$）}：摆出下三角 $L$（主对角\textbf{严格 $>0$，不是 $1$}）与 $L^\T$，按列从左往右填——每列先算主对角元（开根号），再算同列下方各格（除以该列对角元 $l_{jj}$）$\to$ 前代 $Ly=b$，回代 $L^\T x=y$。
   \item \textbf{三对角追赶法（直接背 $LU=A,\; Ly=f,\; Ux=y$ 原式，无负号无分数！）}：读出下/主/上三条对角线 $a_i, b_i, c_i$（首行 $u_1=b_1$，上对角 $c_i$ 原样照抄）：
   \begin{itemize}
     \item \textbf{分解原式（$i=2,\dots,n$）}：$\mathbf{l_i u_{i-1} = a_i}$，$\mathbf{l_i c_{i-1} + u_i = b_i}$；
@@ -155,7 +173,7 @@ $2$-范数 & $\sqrt{\sum x_i^2}$ & $\sqrt{\rho(A^\T A)}$ & 算 $A^\T A$ 最大�
 
 \begin{stepbox}[矩阵三分块 $A=D-L-U$、手算迭代与求 $B_J, B_G$（绝不手求 $(D-L)^{-1}$！）]
 \begin{enumerate}
-  \item \textbf{矩阵三分块约定（与课件一致）}：将系数矩阵拆成 $A = D - L - U$，其中 $D$ 为主对角阵，$-L$ 为严格下三角部分（即 $L$ 存主对角下方元素\textbf{取负号}），$-U$ 为严格上三角部分（即 $U$ 存主对角上方元素\textbf{取负号}）。由此得迭代矩阵：$B_J = D^{-1}(L+U)$，$B_G = (D-L)^{-1}U$（手算时按下面第 3、4 步更省事）。
+  \item \textbf{矩阵三分块约定（与课件一致，勿与第 1 章 $A=LU$ 混淆！）}：将 $A$ 按加减拆成 $A = D - L - U$，其中 $D$ 只留主对角元 $a_{ii}$；$L$ 为\textbf{严格下三角阵（主对角全为 $0$，下方元素取负号）}；$U$ 为\textbf{严格上三角阵（主对角全为 $0$，上方元素取负号）}。由此得迭代矩阵：$B_J = D^{-1}(L+U)$，$B_G = (D-L)^{-1}U$（手算时按下面第 3、4 步更省事）。
   \item \textbf{手算 Jacobi（雅可比，J 法）与 Gauss-Seidel（赛德尔，GS 法）}：把方程组第 $i$ 行的主对角未知数 $x_i$ 留在左边、其余移到右边并除以 $a_{ii}$。\\
   \textbf{Jacobi}：整轮全部代入上一轮旧值 $x^{(k)}$；\textbf{GS}：从 $i=1$ 算到 $n$，刚算出的 $x_i^{(k+1)}$ 立刻代入下一行。
   \item \textbf{手算求 $B_J$（1 步）}：把常数项 $b$ 改成 $0$，每行解出 $x_i$，直接抄右边系数矩阵即得 $B_J$（主对角必全为 $0$）。
@@ -233,8 +251,8 @@ $2$-范数 & $\sqrt{\sum x_i^2}$ & $\sqrt{\rho(A^\T A)}$ & 算 $A^\T A$ 最大�
   \[
   P = I - 2\frac{uu^\T}{u^\T u}\qquad (\text{对称正交，满足 }Pb = y).
   \]
-  \item \textbf{Givens（吉文斯平面旋转，一次只消 1 个数）}：对 $(a,b)^\T$ 消去 $b$，算 $r=\sqrt{a^2+b^2},\; c=a/r,\; s=b/r$，在对应两行两列填 $\begin{bmatrix}c&s\\-s&c\end{bmatrix}$。\textbf{防错}：化上 Hessenberg（拟上三角）阵时，必须\textbf{左右同乘} $G A G^\T$ 才保特征值！
-  \item \textbf{Gram-Schmidt（格拉姆-施密特）QR 分解（$A=QR$）}：第 1 列直接除长度得 $q_1$；后面每列 $a_j$ 先减去它在前面各列上的投影 $\sum_{i<j}(q_i^\T a_j)q_i$（系数即为 $r_{ij}$），再除以剩余长度（即为 $r_{jj}$）得 $q_j$。
+  \item \textbf{Givens（吉文斯平面旋转，一次只消 1 个数）}：对 $(a,b)^\T$ 消去 $b$，算 $r=\sqrt{a^2+b^2},\; c=a/r,\; s=b/r$，在对应两行两列填 $\begin{bmatrix}c&s\\-s&c\end{bmatrix}$。\textbf{防错}：化上 Hessenberg 阵（主对角下方仅留第 1 条次下对角线，$i>j+1$ 全为 $0$）时，必须\textbf{左右同乘} $G A G^\T$ 才保特征值！
+  \item \textbf{Gram-Schmidt（格拉姆-施密特）QR 分解（$A=QR$，$Q$ 正交、$R$ 上三角且主对角 $>0$）}：第 1 列直接除长度得 $q_1$；后面每列 $a_j$ 先减去它在前面各列上的投影 $\sum_{i<j}(q_i^\T a_j)q_i$（系数即为 $r_{ij}$），再除以剩余长度（即为 $r_{jj}$）得 $q_j$。
   \item \textbf{QR 迭代}：把 $A_0$ 做 QR 分解 $A_0=Q_0R_0$，再\textbf{倒过来乘} $A_1=R_0Q_0$ 反复进行（每轮检验 $\operatorname{tr}(A_k)$ 不变）。
   \item \textbf{幂法家族手算步骤}：
   \begin{itemize}
@@ -269,7 +287,8 @@ $2$-范数 & $\sqrt{\sum x_i^2}$ & $\sqrt{\rho(A^\T A)}$ & 算 $A^\T A$ 最大�
   \begin{itemize}
     \item \textbf{内节点方程（$i=1,\dots,n-1$）}：$\mu_i M_{i-1} + 2M_i + \lambda_i M_{i+1} = d_i$，其中 $\mu_i=\dfrac{h_{i-1}}{h_{i-1}+h_i}$，$\lambda_i=1-\mu_i$，$d_i=\dfrac{6(\delta_i-\delta_{i-1})}{h_{i-1}+h_i}$；
     \item \textbf{边界条件}：自然边界 $M_0=M_n=0$；I 型边界（给定 $y_0',y_n'$）补 $2M_0+M_1=\dfrac{6(\delta_0-y_0')}{h_0}$ 与 $M_{n-1}+2M_n=\dfrac{6(y_n'-\delta_{n-1})}{h_{n-1}}$；
-    \item \textbf{解 $M_i$}：用第 1 章追赶法解出所有 $M_i$，再代入每段三次样条公式。
+    \item \textbf{解 $M_i$ 并写每段多项式}：用第 1 章追赶法解出所有 $M_i$，在第 $i$ 段 $[x_i,x_{i+1}]$ 上令 $u=x-x_i$，直接代入：
+    $\displaystyle s_i(x) = y_i + b_i u + \frac{M_i}{2}u^2 + \frac{M_{i+1}-M_i}{6h_i}u^3$，其中 $b_i = \delta_i - \frac{h_i(2M_i+M_{i+1})}{6}$（或由 $s_i(x_{i+1})=y_{i+1}$ 现解 $b_i$）。
   \end{itemize}
 \end{enumerate}
 \end{stepbox}
