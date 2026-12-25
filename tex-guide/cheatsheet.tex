@@ -206,6 +206,9 @@ $2$-范数 & $\sqrt{\sum x_i^2}$ & $\sqrt{\rho(A^\T A)}$ & 算 $A^\T A$ 最大�
     \tilde{x}_i^{(k+1)} = \frac{1}{a_{ii}}\Bigl(b_i - \sum_{j<i} a_{ij}x_j^{(k+1)} - \sum_{j>i} a_{ij}x_j^{(k)}\Bigr).
     \]
     （波浪号 $\tilde{x}^{(k+1)}$ 表示尚未加权的 GS 试算值；手算分量时把 $\tilde{x}_i^{(k+1)}$ 代入加权式即可，注意 $j<i$ 用本轮已定新值 $x_j^{(k+1)}$。）
+    \item \textbf{手算微示例}：解 $\begin{cases}4x_1-x_2=8\\-x_1+4x_2=10\end{cases}$，取 $\omega=1.2$（$1-\omega=-0.2$）、$x^{(0)}=(0,0)^\T$，算第 1 轮：
+    先每行解出主对角得 $\tilde{x}_1^{(1)}=\dfrac{8+x_2^{(0)}}{4}=2 \Rightarrow x_1^{(1)}=-0.2(0)+1.2(2)=\mathbf{2.4}$；
+    第 2 行立刻代入刚算出的新值 $\mathbf{x_1^{(1)}=2.4}$，得 $\tilde{x}_2^{(1)}=\dfrac{10+\mathbf{2.4}}{4}=3.1 \Rightarrow x_2^{(1)}=-0.2(0)+1.2(3.1)=\mathbf{3.72}$。
     \item \textbf{2 步推矩阵式（不用死背）}：由 $Ax=(D-L-U)x=b$ 得 GS 试算方程 $D\tilde{x}^{(k+1)} = Lx^{(k+1)} + Ux^{(k)} + b$；把加权式两边左乘 $D$ 得 $Dx^{(k+1)} = (1-\omega)Dx^{(k)} + \omega\bigl(Lx^{(k+1)}+Ux^{(k)}+b\bigr)$，把 $\omega Lx^{(k+1)}$ 移到左边合并即得：
     \[
     (D-\omega L)x^{(k+1)} = \bigl[(1-\omega)D+\omega U\bigr]x^{(k)} + \omega b \qquad (\text{1 秒验错：左矩阵} - \text{右矩阵} = \omega A).
