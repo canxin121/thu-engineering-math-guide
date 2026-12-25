@@ -167,7 +167,7 @@ b_n - a_n = \frac{b - a}{2^n}.
 \end{itemize}
 
 \textbf{第 2 步：零跳步推出收敛充分条件（为什么看 $|\varphi'(x)| \le q < 1$？）}\\
-假设 $\varphi$ 把有根区间 $[a,b]$ 映回自身（即任意 $x\in[a,b]$ 都有 $\varphi(x)\in[a,b]$，迭代值不会跑出区间），且在 $[a,b]$ 上处处满足 $|\varphi'(x)| \le q < 1$（$q$ 是严格小于 $1$ 的常数）。我们一步步算第 $k+1$ 步的误差 $|x_{k+1} - x^*|$：
+假设 $\varphi$ 在有根区间 $[a,b]$ 上的值域仍落回 $[a,b]$ 内（即任意 $x\in[a,b]$ 都有 $a \le \varphi(x) \le b$，每步算出的结果都留在 $[a,b]$ 里），且在 $[a,b]$ 上处处满足 $|\varphi'(x)| \le q < 1$（$q$ 是严格小于 $1$ 的常数）。我们一步步算第 $k+1$ 步的误差 $|x_{k+1} - x^*|$：
 \begin{enumerate}
   \item 因为 $x_{k+1} = \varphi(x_k)$ 且真根满足 $x^* = \varphi(x^*)$，两式直接相减得：
   \[
