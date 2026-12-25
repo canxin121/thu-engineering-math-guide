@@ -72,7 +72,7 @@
 
 \begin{membox}
 \begin{itemize}
-  \item \textbf{只背 2 句话}：(1) 第 $i$ 个圆盘以主对角元 $a_{ii}$ 为圆心、以该行其余元素绝对值之和 $r_i = \sum_{j\neq i}|a_{ij}|$ 为半径；(2) $k$ 个连通的圆盘如果与其余圆盘完全不相交，里面恰好有 $k$ 个特征值（孤立圆盘必含 1 个实特征值）。
+  \item \textbf{只背 2 句话}：(1) 第 $i$ 个圆盘以主对角元 $a_{ii}$ 为圆心、以该行其余元素绝对值之和 $r_i = \sum_{j\neq i}|a_{ij}|$ 为半径；(2) $k$ 个连通的圆盘如果与其余圆盘完全不相交，里面恰好有 $k$ 个特征值（\textbf{实矩阵}的孤立圆盘必含 1 个实特征值）。
 \end{itemize}
 \end{membox}
 
@@ -209,6 +209,7 @@ G^\T G = \begin{bmatrix}c^2+s^2 & 0\\ 0 & c^2+s^2\end{bmatrix} = I.
 \begin{itemize}
   \item \textbf{Householder 只背 2 行}：$u = b - y$（选 $y_1$ 与 $b_1$ 异号防大数相减丢精度），$P = I - \dfrac{2}{u^\T u} u u^\T$。
   \item \textbf{Givens 只背 1 个 $2\times 2$ 块}：$\begin{bmatrix}c & s\\ -s & c\end{bmatrix}$，其中 $c = a/r,\; s = b/r,\; r = \sqrt{a^2+b^2}$（验证只需看第二行 $-s a + c b = 0$，1 秒防正负号写反）。
+  \item \textbf{化上 Hessenberg（拟上三角）阵防错}：必须做\textbf{左右同乘正交相似变换} $H = G A G^\T$（或 $P A P^\T$），只左乘会改变特征值，右乘 $G^\T$ 既保特征值又不破坏刚消出的零元。
 \end{itemize}
 \end{membox}
 
