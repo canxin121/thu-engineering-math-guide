@@ -273,6 +273,7 @@ x_3^{(k+1)} &= -2(-2x_2^{(k)} + 2x_3^{(k)}) - (2x_2^{(k)} - 3x_3^{(k)}) = 2x_2^{
 \begin{itemize}
   \item \textbf{必背充要条件}：迭代 $x^{(k+1)} = Bx^{(k)} + g$ 对任意初值收敛 $\iff \rho(B) < 1$（先算谱半径，算不出或怕慢再用充分条件「任一矩阵范数 $\|B\| < 1$」或「$A$ 严格对角占优」）。
   \item \textbf{手算 $B_G$ 省脑法}：别死求 $(D-L)^{-1}U$，直接令常数项 $b=0$，按 GS 逐行把 $x^{(k+1)}$ 全部代换成 $x^{(k)}$ 的线性组合，系数排成矩阵就是 $B_G$（第 1 列必全 0，1 秒自检）。
+  \item \textbf{渐近收敛率与速度之比}：定义渐近收敛率 $R_\infty(B) = -\ln\rho(B)$（越大越快）；比较两种方法的收敛速度之比时直接算 $\dfrac{R_\infty(B_G)}{R_\infty(B_J)} = \dfrac{\ln\rho(B_G)}{\ln\rho(B_J)}$（若 $\rho(B_G)=\rho(B_J)^2$，则 GS 恰好比 J 快 2 倍）。
 \end{itemize}
 \end{membox}
 

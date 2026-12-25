@@ -185,7 +185,7 @@ L = \begin{bmatrix}2 & 0 & 0\\ -1 & 2 & 0\\ 1 & 0 & 2\end{bmatrix}\qquad (\text{
 
 \begin{prob}{题 1.4}{三对角追赶法 + 矩阵范数与条件数}
 (1) 用追赶法解三对角方程组 $\begin{bmatrix}4 & -1 & 0\\ -1 & 4 & -1\\ 0 & -1 & 4\end{bmatrix}\begin{bmatrix}x_1\\x_2\\x_3\end{bmatrix} = \begin{bmatrix}2\\4\\10\end{bmatrix}$；\\
-(2) 计算非对称矩阵 $M = \begin{bmatrix}2 & -3\\ 1 & -1.55\end{bmatrix}$ 的 $\|M\|_1$、$\|M\|_\infty$ 与 $\operatorname{cond}_\infty(M)$，判断其是否病态。
+(2) 计算非对称矩阵 $M = \begin{bmatrix}2 & -3\\ 1 & -1.55\end{bmatrix}$ 的 $\|M\|_1$、$\|M\|_{\infty}$ 与 $\operatorname{cond}_{\infty}(M)$，判断其是否病态。
 \end{prob}
 \begin{sol}{题 1.4}
 (1) $a_2=a_3=-1,\; b=(4,4,4),\; c_1=c_2=-1$。分解：$u_1=4$；$4l_2=-1 \Rightarrow l_2=-\frac{1}{4}$，$(-\frac{1}{4})(-1)+u_2=4 \Rightarrow u_2=\frac{15}{4}$；$\frac{15}{4}l_3=-1 \Rightarrow l_3=-\frac{4}{15}$，$(-\frac{4}{15})(-1)+u_3=4 \Rightarrow u_3=\frac{56}{15}$，得
@@ -195,20 +195,43 @@ U = \begin{bmatrix}4 & -1 & 0\\ 0 & \frac{15}{4} & -1\\ 0 & 0 & \frac{56}{15}\en
 \]
 追（前代 $Ly=f$）：$y_1=2$，$-\frac{1}{4}(2)+y_2=4 \Rightarrow y_2=\frac{9}{2}$，$-\frac{4}{15}(\frac{9}{2})+y_3=10 \Rightarrow y_3=\frac{56}{5}$。\\
 赶（回代 $Ux=y$）：$\frac{56}{15}x_3=\frac{56}{5} \Rightarrow x_3=\mathbf{3}$，$\frac{15}{4}x_2-3=\frac{9}{2} \Rightarrow x_2=\mathbf{2}$，$4x_1-2=2 \Rightarrow x_1=\mathbf{1}$，即 $\mathbf{x=(1, 2, 3)^\T}$。\\
-(2) 列和 $|2|+|1|=3,\; |-3|+|-1.55|=4.55 \implies \mathbf{\|M\|_1=4.55}$；行和 $|2|+|-3|=5,\; |1|+|-1.55|=2.55 \implies \mathbf{\|M\|_\infty=5}$。\\
-$\det(M)=2(-1.55)-(-3)(1)=-0.1$，故 $M^{-1}=-10\begin{bmatrix}-1.55&3\\-1&2\end{bmatrix}=\begin{bmatrix}15.5&-30\\10&-20\end{bmatrix}$，$\|M^{-1}\|_\infty = 45.5$，
-$\mathbf{\operatorname{cond}_\infty(M) = 5\times 45.5 = 227.5}$（约 $10^2$ 量级，输入相对误差最高放大 $227.5$ 倍、约损失 2--3 位有效数字，故偏病态）。
+(2) 列和 $|2|+|1|=3,\; |-3|+|-1.55|=4.55 \implies \mathbf{\|M\|_1=4.55}$；行和 $|2|+|-3|=5,\; |1|+|-1.55|=2.55 \implies \mathbf{\|M\|_{\infty}=5}$。\\
+$\det(M)=2(-1.55)-(-3)(1)=-0.1$，故 $M^{-1}=-10\begin{bmatrix}-1.55&3\\-1&2\end{bmatrix}=\begin{bmatrix}15.5&-30\\10&-20\end{bmatrix}$，$\|M^{-1}\|_{\infty} = 45.5$，
+$\mathbf{\operatorname{cond}_{\infty}(M) = 5\times 45.5 = 227.5}$（约 $10^2$ 量级，输入相对误差最高放大 $227.5$ 倍、约损失 2--3 位有效数字，故偏病态）。
+\end{sol}
+
+
+\begin{prob}{题 1.5}{含参数对称正定矩阵的参数范围判定}
+确定实数 $a$ 的取值范围，使实对称矩阵
+$A = \begin{bmatrix}1 & a & 1\\ a & 4 & 2\\ 1 & 2 & 5\end{bmatrix}$
+为对称正定矩阵。
+\end{prob}
+\begin{sol}{题 1.5}
+$A^\T = A$ 对一切实数 $a$ 成立，由 Sylvester 准则需全部顺序主子式严格大于 $0$：\\
+$D_1 = 1 > 0$；$D_2 = 4 - a^2 > 0 \iff -2 < a < 2$；\\
+$D_3 = \det(A) = 1(20-4) - a(5a-2) + 1(2a-4) = -5a^2 + 4a + 12 = -(5a+6)(a-2) > 0 \iff -\dfrac{6}{5} < a < 2$。\\
+取三者交集，得 $A$ 对称正定的充要条件为 $-\dfrac{6}{5} < a < 2$。
+\end{sol}
+
+\begin{prob}{题 1.6}{对称三对角阵的范数、谱半径与 2-条件数}
+设对称三对角矩阵 $A = \begin{bmatrix}3 & -1 & 0\\ -1 & 3 & -1\\ 0 & -1 & 3\end{bmatrix}$，求 $\|A\|_1$、$\|A\|_{\infty}$、$\rho(A)$、$\|A\|_2$ 与 $\operatorname{cond}_2(A)$。
+\end{prob}
+\begin{sol}{题 1.6}
+列和与行和绝对值最大均在第 2 列/行，故 $\|A\|_1 = \|A\|_{\infty} = |-1|+|3|+|-1| = 5$。\\
+求特征值：$\det(\lambda I - A) = (\lambda-3)[(\lambda-3)^2 - 2] = 0 \implies \lambda_1 = 3-\sqrt{2},\; \lambda_2 = 3,\; \lambda_3 = 3+\sqrt{2}$。\\
+因 $A$ 实对称，故 $\|A\|_2 = \rho(A) = 3+\sqrt{2} \approx 4.4142$，且
+$\operatorname{cond}_2(A) = \dfrac{|\lambda_{\max}|}{|\lambda_{\min}|} = \dfrac{3+\sqrt{2}}{3-\sqrt{2}} = \dfrac{11+6\sqrt{2}}{7} \approx 2.7836$（良态）。
 \end{sol}
 
 \section{第 2 章：线性方程组迭代法}
 
 \begin{prob}{题 2.1}{Jacobi 与 Gauss-Seidel 手算对比}
-对 $\begin{bmatrix}5 & -1 & 0\\ -1 & 5 & -1\\ 0 & -1 & 5\end{bmatrix}\begin{bmatrix}x_1\\x_2\\x_3\end{bmatrix} = \begin{bmatrix}3\\6\\13\end{bmatrix}$（精确解 $x^*=(1,2,3)^\T$），从 $x^{(0)}=(0,0,0)^\T$ 出发，分别用 Jacobi 法与 Gauss-Seidel 法手算前 2 轮，比较两者的最大分量误差 $\|x^{(2)}-x^*\|_\infty$。
+对 $\begin{bmatrix}5 & -1 & 0\\ -1 & 5 & -1\\ 0 & -1 & 5\end{bmatrix}\begin{bmatrix}x_1\\x_2\\x_3\end{bmatrix} = \begin{bmatrix}3\\6\\13\end{bmatrix}$（精确解 $x^*=(1,2,3)^\T$），从 $x^{(0)}=(0,0,0)^\T$ 出发，分别用 Jacobi 法与 Gauss-Seidel 法手算前 2 轮，比较两者的最大分量误差 $\|x^{(2)}-x^*\|_{\infty}$。
 \end{prob}
 \begin{sol}{题 2.1}
 各行解出：$x_1=\frac{3+x_2}{5},\; x_2=\frac{6+x_1+x_3}{5},\; x_3=\frac{13+x_2}{5}$。
 \begin{itemize}
-  \item \textbf{Jacobi}：$x^{(1)}=(0.6,\; 1.2,\; 2.6)^\T$；$x^{(2)}=(0.84,\; 1.84,\; 2.84)^\T$，最大误差 $\|x^{(2)}-x^*\|_\infty = \mathbf{0.1600}$。
+  \item \textbf{Jacobi}：$x^{(1)}=(0.6,\; 1.2,\; 2.6)^\T$；$x^{(2)}=(0.84,\; 1.84,\; 2.84)^\T$，最大误差 $\|x^{(2)}-x^*\|_{\infty} = \mathbf{0.1600}$。
   \item \textbf{GS}：$x^{(1)}=(0.6,\; 1.32,\; 2.864)^\T$；$x^{(2)}=(0.864,\; 1.9456,\; 2.9891)^\T$，最大误差 $\mathbf{0.1360}$（明显更快）。
 \end{itemize}
 \end{sol}
@@ -271,6 +294,19 @@ x_3^{(1)} &= -0.05(0) + 0.2625(10 + \mathbf{1.1878}) = 0.2625\times 11.1878 \app
   \item \textbf{第 2 步（$k=1$）}：$Ap^{(1)}=\left(0, -\frac{9}{4}\right)^\T$（自检 $(p^{(0)})^\T Ap^{(1)}=0\;\checkmark$），$(p^{(1)})^\T Ap^{(1)}=\frac{27}{8} \implies \alpha_1=\frac{9/4}{27/8}=\frac{2}{3}$；
   $x^{(2)}=\left(\frac{3}{2},0\right)^\T+\frac{2}{3}\left(\frac{3}{4},-\frac{3}{2}\right)^\T=\mathbf{(2, -1)^\T}$，$r^{(2)}=(0,0)^\T$，2 步精确停机。
 \end{itemize}
+\end{sol}
+
+
+\begin{prob}{题 2.5}{J 法与 GS 法独立收敛判别与渐近收敛率之比}
+(1) 对 $A = \begin{bmatrix}2 & -1 & 1\\ 2 & 2 & 2\\ -1 & -1 & 2\end{bmatrix}$，分别求 $\rho(B_J)$ 与 $\rho(B_G)$，判断 J 法与 GS 法是否收敛（验证两者收敛性互不蕴含）；\\
+(2) 对 $C = \begin{bmatrix}3 & 1\\ 1 & 3\end{bmatrix}$，求 $\rho(B_J)$、$\rho(B_G)$ 及渐近收敛率之比 $\dfrac{R_{\infty}(B_G)}{R_{\infty}(B_J)}$。
+\end{prob}
+\begin{sol}{题 2.5}
+(1) $B_J = -D^{-1}(L+U) = \begin{bmatrix}0 & 0.5 & -0.5\\ -1 & 0 & -1\\ 0.5 & 0.5 & 0\end{bmatrix}$，特征多项式 $\det(\lambda I - B_J) = \lambda(\lambda^2 + \frac{5}{4}) = 0$，故 $\rho(B_J) = \dfrac{\sqrt{5}}{2} \approx 1.118 > 1$（\textbf{J 法发散}）。\\
+令 $b=0$ 逐行代换求 $B_G$：$x_1^{(k+1)} = 0.5x_2^{(k)} - 0.5x_3^{(k)}$；代入第 2 行得 $x_2^{(k+1)} = -x_1^{(k+1)} - x_3^{(k)} = -0.5x_2^{(k)} - 0.5x_3^{(k)}$；再代入第 3 行得 $x_3^{(k+1)} = 0.5(x_1^{(k+1)}+x_2^{(k+1)}) = -0.5x_3^{(k)}$。于是
+$B_G = \begin{bmatrix}0 & 0.5 & -0.5\\ 0 & -0.5 & -0.5\\ 0 & 0 & -0.5\end{bmatrix}$（上三角阵！），特征值为 $0, -0.5, -0.5$，故 $\rho(B_G) = 0.5 < 1$（\textbf{GS 法收敛}）。\\
+(2) $B_J = \begin{bmatrix}0 & -1/3\\ -1/3 & 0\end{bmatrix} \implies \rho(B_J) = \dfrac{1}{3}$；逐行代换得 $B_G = \begin{bmatrix}0 & -1/3\\ 0 & 1/9\end{bmatrix} \implies \rho(B_G) = \dfrac{1}{9} = \rho(B_J)^2$。\\
+渐近收敛率之比 $\dfrac{R_{\infty}(B_G)}{R_{\infty}(B_J)} = \dfrac{-\ln(1/9)}{-\ln(1/3)} = 2$，即 GS 法渐近收敛速度是 J 法的 $2$ 倍。
 \end{sol}
 
 \section{第 3 章：非线性方程求根}
@@ -381,13 +417,13 @@ x_3^{(1)} &= -0.05(0) + 0.2625(10 + \mathbf{1.1878}) = 0.2625\times 11.1878 \app
 \end{sol}
 
 \begin{prob}{题 4.2}{Householder 反射 + Gram-Schmidt QR 分解与 QR 迭代}
-(1) 构造 Householder 矩阵 $H$，把向量 $x = (3, 4)^\T$ 变换为 $(-5, 0)^\T$；\\
+(1) 构造 Householder 矩阵 $P$，把向量 $b = (3, 4)^\T$ 变换为 $y = (-5, 0)^\T$；\\
 (2) 对 $A_0 = \begin{bmatrix}3 & 1\\ 4 & 2\end{bmatrix}$ 做 Gram-Schmidt QR 分解 $A_0 = Q_0 R_0$，并算 1 轮 QR 迭代 $A_1 = R_0 Q_0$（用迹验算）。
 \end{prob}
 \begin{sol}{题 4.2}
-(1) $\|x\|_2 = 5$，$\sigma=-5$，$v = x - \sigma e_1 = (8, 4)^\T$，$v^\T v = 80$：
+(1) $\|b\|_2 = 5$，$y = -5e_1$，$u = b - y = (8, 4)^\T$，$u^\T u = 80$：
 \[
-H = I - \frac{2}{80}\begin{bmatrix}64 & 32\\ 32 & 16\end{bmatrix} = \begin{bmatrix}-0.6 & -0.8\\ -0.8 & 0.6\end{bmatrix}\qquad (\text{验算 }Hx=(-5,0)^\T\;\checkmark).
+P = I - \frac{2}{80}\begin{bmatrix}64 & 32\\ 32 & 16\end{bmatrix} = \begin{bmatrix}-0.6 & -0.8\\ -0.8 & 0.6\end{bmatrix}\qquad (\text{验算 }Pb=(-5,0)^\T\;\checkmark).
 \]
 (2) $q_1=(0.6, 0.8)^\T,\; r_{11}=5$；$r_{12}=q_1^\T a_2 = 0.6(1)+0.8(2)=2.2$；$\tilde{q}_2=(1,2)^\T-2.2(0.6,0.8)^\T=(-0.32,0.24)^\T$，$r_{22}=0.4$，$q_2=(-0.8, 0.6)^\T$。故
 \[
@@ -411,6 +447,24 @@ A_1 = R_0 Q_0 = \begin{bmatrix}4.76 & -2.68\\ 0.32 & 0.24\end{bmatrix}.
   \item $k=3$：$y^{(3)}=(-4.8182, 2.5909)^\T \implies m_3\approx \mathbf{-4.8182}$（逼近主特征值 $-5$）。
 \end{itemize}
 (2) 取 $p=1.8$（离 $2$ 最近），每步解线性方程组 $\mathbf{(A - 1.8I)y^{(k)} = x^{(k-1)}}$ 并按 $m_k$ 归一化，收敛后特征值 $\mathbf{\lambda \approx 1.8 + \dfrac{1}{m_k}}$。
+\end{sol}
+
+
+\begin{prob}{题 4.4}{Givens 旋转消元与正交相似约化为上 Hessenberg 矩阵}
+(1) 用两次 Givens 旋转将向量 $b = (3, 4, 12)^\T$ 化为 $(13, 0, 0)^\T$，写出 $G_{12}$ 与 $G_{13}$；\\
+(2) 用一次 Givens 正交相似变换 $H = G_{23} A G_{23}^\T$，将 $A = \begin{bmatrix}1 & 2 & -1\\ 3 & 0 & 4\\ 4 & 1 & 2\end{bmatrix}$ 化为上 Hessenberg 矩阵（即消去 $(3,1)$ 元），并用迹验算相似性。
+\end{prob}
+\begin{sol}{题 4.4}
+(1) 第 1 次在 $(1,2)$ 平面消去 $4$：$r_1=\sqrt{3^2+4^2}=5$，$c_1=\frac{3}{5},\; s_1=\frac{4}{5}$，
+$G_{12}=\begin{bmatrix}3/5 & 4/5 & 0\\ -4/5 & 3/5 & 0\\ 0 & 0 & 1\end{bmatrix}$，得 $G_{12}b = (5, 0, 12)^\T$。\\
+第 2 次在 $(1,3)$ 平面消去 $12$：$r_2=\sqrt{5^2+12^2}=13$，$c_2=\frac{5}{13},\; s_2=\frac{12}{13}$，
+$G_{13}=\begin{bmatrix}5/13 & 0 & 12/13\\ 0 & 1 & 0\\ -12/13 & 0 & 5/13\end{bmatrix}$，得 $G_{13}G_{12}b = (13, 0, 0)^\T$。\\
+(2) 针对第 1 列第 $2,3$ 分量 $(3, 4)^\T$，取 $r=5,\; c=\frac{3}{5},\; s=\frac{4}{5}$，$G_{23}=\begin{bmatrix}1 & 0 & 0\\ 0 & 3/5 & 4/5\\ 0 & -4/5 & 3/5\end{bmatrix}$。\\
+先左乘 $G_{23}A = \frac{1}{5}\begin{bmatrix}5 & 10 & -5\\ 25 & 4 & 20\\ 0 & 3 & -10\end{bmatrix}$（$(3,1)$ 元已为 $0$），再右乘 $G_{23}^\T$（只混合第 $2,3$ 列，不破坏第 1 列的零元）：
+\[
+H = G_{23} A G_{23}^\T = \frac{1}{25}\begin{bmatrix}25 & 10 & -55\\ 125 & 92 & 44\\ 0 & -31 & -42\end{bmatrix}.
+\]
+验算：$\operatorname{tr}(H) = \frac{25+92-42}{25} = 3 = 1+0+2 = \operatorname{tr}(A)$ $\checkmark$。
 \end{sol}
 
 \section{第 5 章：插值法与三次样条}
@@ -452,6 +506,20 @@ $[0,1]$ 上 $\mathbf{s(x) = -\dfrac{1}{2}x^3 + \dfrac{3}{2}x}$；
 $[1,2]$ 上 $\mathbf{s(x) = \dfrac{1}{2}(x-2)^3 - \dfrac{3}{2}(x-2)}$（验算 $s(1)=1, s'(1)=0, s''(1)=-3\;\checkmark$）。
 \end{sol}
 
+
+\begin{prob}{题 5.4}{标准两点三次 Hermite 插值 $H_3(x)$ 与余项估计}
+已知函数 $f(x)$ 在 $x_0=0,\; x_1=1$ 处满足 $f(0)=1,\; f'(0)=2,\; f(1)=3,\; f'(1)=-1$：\\
+(1) 构造满足全部 4 个条件的两点三次 Hermite 插值多项式 $H_3(x)$；\\
+(2) 写出余项 $R_3(x)$ 表达式；若已知 $[0,1]$ 上 $|f^{(4)}(x)| \le 12$，求 $[0,1]$ 上的最大截断误差界。
+\end{prob}
+\begin{sol}{题 5.4}
+(1) 设 $H_3(x) = a + bx + cx^2 + dx^3$。由 $H_3(0)=1,\; H_3'(0)=2$ 直接得 $a=1,\; b=2$。\\
+再代入 $x=1$ 的两个条件：$H_3(1) = 3 + c + d = 3 \implies c + d = 0$；$H_3'(1) = 2 + 2c + 3d = -1 \implies 2c + 3d = -3$。\\
+联立解得 $d = -3,\; c = 3$，故 $H_3(x) = 1 + 2x + 3x^2 - 3x^3$（验算四条件全满足 $\checkmark$）。\\
+(2) 两点三次 Hermite 余项为 $R_3(x) = \dfrac{f^{(4)}(\xi)}{4!}x^2(x-1)^2$（$\xi\in(0,1)$）。在 $[0,1]$ 上 $[x(1-x)]^2$ 于 $x=\frac{1}{2}$ 取最大值 $\frac{1}{16}$，故
+$|R_3(x)| \le \dfrac{12}{24}\cdot\dfrac{1}{16} = \dfrac{1}{32} = 0.03125$。
+\end{sol}
+
 \section{第 6 章：函数逼近与最小二乘法}
 
 \begin{prob}{题 6.1}{连续最佳平方逼近 + 快捷均方误差 + 正交多项式}
@@ -472,6 +540,21 @@ $[1,2]$ 上 $\mathbf{s(x) = \dfrac{1}{2}(x-2)^3 - \dfrac{3}{2}(x-2)}$（验算 $
 (1) 节点关于 $0$ 对称，$\sum x_i=\sum x_i^3=0$，$\sum x_i^2=10$，$\sum x_i^4=34$，$\sum y_i=17$，$\sum x_iy_i=0$，$\sum x_i^2y_i=52$。\\
 解 $10a_1=0 \implies a_1=0$，及 $\begin{cases}5a_0+10a_2=17,\\ 10a_0+34a_2=52\end{cases} \implies \mathbf{a_2=\dfrac{9}{7},\; a_0=\dfrac{29}{35}}$，故 $y = \dfrac{29}{35} + \dfrac{9}{7}x^2$。\\
 (2) 两边取自然对数得 $\ln y = \ln c + ax$（令 $Z=\ln y,\; B=\ln c,\; A=a$ 做直线拟合），算完还原 $\mathbf{c = e^B,\; a = A}$。
+\end{sol}
+
+
+\begin{prob}{题 6.3}{非标准区间平移正交逼近与指数模型完整数值拟合}
+(1) 在 $[0, 2]$ 上求 $f(x) = x^2$ 的一次最佳平方逼近 $p_1^*(x)$（先平移 $t = x - 1 \in [-1, 1]$，利用正交基 $\{1, t\}$ 免解方程组）；\\
+(2) 已知 4 组散点 $(0, 1.0),\; (1, 2.0),\; (2, 4.5),\; (3, 9.0)$，用线性化法 $Y = \ln y = B + A x$ 求指数拟合曲线 $y = c e^{ax}$（保留 4 位小数）。
+\end{prob}
+\begin{sol}{题 6.3}
+(1) 令 $t = x - 1 \in [-1, 1]$，则 $x = t+1$，$f(t+1) = t^2 + 2t + 1$。在 $[-1,1]$ 上 $\{1, t\}$ 正交且 $(1,1)=2,\; (t,t)=\frac{2}{3}$：\\
+$c_0 = \dfrac{\int_{-1}^1 (t^2+2t+1)\,\mathrm{d}t}{2} = \dfrac{8/3}{2} = \dfrac{4}{3}$，
+$c_1 = \dfrac{\int_{-1}^1 (t^2+2t+1)t\,\mathrm{d}t}{2/3} = \dfrac{4/3}{2/3} = 2$。\\
+代回 $t = x-1$ 得 $p_1^*(x) = \dfrac{4}{3} + 2(x-1) = 2x - \dfrac{2}{3}$。\\
+(2) 令 $Y_i = \ln y_i$，算得 $Y = (0,\; 0.693147,\; 1.504077,\; 2.197225)$。汇总求和：$n=4,\; \sum x_i = 6,\; \sum x_i^2 = 14,\; \sum Y_i \approx 4.394449,\; \sum x_i Y_i \approx 10.292976$。\\
+法方程组 $\begin{bmatrix}4 & 6\\ 6 & 14\end{bmatrix}\begin{bmatrix}B\\ A\end{bmatrix} = \begin{bmatrix}4.394449\\ 10.292976\end{bmatrix}$（行列式 $56-36=20$），解得
+$A \approx 0.7403,\; B \approx -0.0118$。还原 $c = e^B \approx 0.9883,\; a = A \approx 0.7403$，即 $y \approx 0.9883 e^{0.7403x}$。
 \end{sol}
 
 \section{第 7 章：数值积分与 Gauss 求积}
@@ -498,6 +581,38 @@ $[1,2]$ 上 $\mathbf{s(x) = \dfrac{1}{2}(x-2)^3 - \dfrac{3}{2}(x-2)}$（验算 $
 \[
 \int_0^2 e^x\,\mathrm{d}x \approx e^{1-0.5774} + e^{1+0.5774} = e^{0.4226} + e^{1.5774} \approx 1.5259 + 4.8424 = \mathbf{6.3683}\quad(\text{真值 }e^2-1\approx 6.3891).
 \]
+\end{sol}
+
+
+\begin{prob}{题 7.3}{含导数节点的求积公式与复合 Simpson 步数估算}
+(1) 确定 $C_0, C_1, B_1$ 使求积公式 $\int_0^1 f(x)\,\mathrm{d}x \approx C_0 f(0) + C_1 f(1) + B_1 f'(1)$ 具有最高代数精度，指出其代数精度并求余项 $R(f) = k f'''(\xi)$ 中的常数 $k$；\\
+(2) 用复合 Simpson 公式计算 $\int_0^1 e^x\,\mathrm{d}x$ 要求误差 $\le 10^{-5}$，问区间 $[0,1]$ 至少分为多少等份？
+\end{prob}
+\begin{sol}{题 7.3}
+(1) 令公式对 $f(x)=1, x, x^2$ 精确成立：
+$C_0 + C_1 = 1$；$C_1 + B_1 = \frac{1}{2}$；$C_1 + 2B_1 = \frac{1}{3}$。\\
+后两式相减得 $B_1 = -\frac{1}{6}$，代回得 $C_1 = \frac{2}{3},\; C_0 = \frac{1}{3}$。\\
+验算 $f(x)=x^3$：真值 $\frac{1}{4}$，公式值 $0 + \frac{2}{3}(1) - \frac{1}{6}(3) = \frac{1}{6} \neq \frac{1}{4}$，故代数精度为 $m=2$。\\
+将 $f(x)=x^3$ 代入余项：$R(x^3) = \frac{1}{4} - \frac{1}{6} = \frac{1}{12} = k \cdot 3! = 6k \implies k = \dfrac{1}{72}$。\\
+(2) 复合 Simpson 余项界 $|R_S| \le \dfrac{b-a}{2880} h^4 M_4 = \dfrac{1}{2880 n^4} e \le 10^{-5} \implies n^4 \ge \dfrac{e\cdot 10^5}{2880} \approx 94.38 \implies n \ge 3.12$，故至少分为 $n = 4$ 等份（同精度下复合梯形需 $151$ 等份）。
+\end{sol}
+
+\begin{prob}{题 7.4}{带权函数 $\rho(x)=x$ 构造 2 点 Gauss 型求积公式}
+试构造带权 2 点 Gauss 型求积公式 $\int_0^1 x f(x)\,\mathrm{d}x \approx A_0 f(x_0) + A_1 f(x_1)$，使其具有最高代数精度 $3$。
+\end{prob}
+\begin{sol}{题 7.4}
+\textbf{第 1 步（算矩）}：$\mu_k = \int_0^1 x \cdot x^k\,\mathrm{d}x = \dfrac{1}{k+2}$，即 $\mu_0=\frac{1}{2},\; \mu_1=\frac{1}{3},\; \mu_2=\frac{1}{4},\; \mu_3=\frac{1}{5}$。\\
+\textbf{第 2 步（求 2 次正交多项式与节点）}：设首一正交多项式 $\omega_2(x)=x^2+ax+b$ 与 $1, x$ 正交：
+\[
+\begin{cases}
+\mu_2 + a\mu_1 + b\mu_0 = \frac{1}{4} + \frac{1}{3}a + \frac{1}{2}b = 0,\\[3pt]
+\mu_3 + a\mu_2 + b\mu_1 = \frac{1}{5} + \frac{1}{4}a + \frac{1}{3}b = 0.
+\end{cases}
+\implies a = -\frac{6}{5},\quad b = \frac{3}{10}.
+\]
+解 $10x^2 - 12x + 3 = 0$ 得节点 $x_0 = \dfrac{6-\sqrt{6}}{10} \approx 0.3551,\; x_1 = \dfrac{6+\sqrt{6}}{10} \approx 0.8449$。\\
+\textbf{第 3 步（求系数）}：由 $A_0+A_1=\frac{1}{2}$ 与 $A_0 x_0 + A_1 x_1 = \frac{1}{3}$，解得
+$A_0 = \dfrac{9-\sqrt{6}}{36} \approx 0.1820,\; A_1 = \dfrac{9+\sqrt{6}}{36} \approx 0.3180$（均大于 $0$ 且对 $1, x, x^2, x^3$ 均精确成立）。
 \end{sol}
 
 \section{第 8 章：常微分方程数值解法}
@@ -527,5 +642,19 @@ $\lambda = -20$，$z = -20h$，按绝对稳定条件 $|R(z)|<1$：
 \end{itemize}
 \end{sol}
 
+
+
+\begin{prob}{题 8.3}{局部截断误差与阶数证明 + 二阶 ODE 化为一阶方程组}
+(1) 对 $y' = f(x, y)$，用 Taylor 展开证明显式 Euler 法的局部截断误差为 $T_{n+1} = \dfrac{h^2}{2}y''(x_n) + O(h^3)$（1 阶方法），并验证显式中点法 $y_{n+1} = y_n + h f\!\left(x_n+\frac{h}{2},\; y_n + \frac{h}{2}f(x_n,y_n)\right)$ 为 2 阶方法；\\
+(2) 将二阶初值问题 $y'' + 2y' + 5y = 0,\; y(0)=1,\; y'(0)=0$ 改写为一阶常微分方程组，并用显式 Euler 法（$h=0.1$）算第 1 步。
+\end{prob}
+\begin{sol}{题 8.3}
+(1) 将真解在 $x_n$ 处展开：$y(x_{n+1}) = y(x_n) + h y'(x_n) + \frac{h^2}{2}y''(x_n) + O(h^3)$。\\
+对显式 Euler 法，局部截断误差 $T_{n+1} = y(x_{n+1}) - [y(x_n) + h f(x_n, y(x_n))] = \frac{h^2}{2}y''(x_n) + O(h^3) = O(h^2)$，故为 1 阶方法。\\
+对显式中点法，用二元 Taylor 展开 $f(x_n+\frac{h}{2}, y_n+\frac{h}{2}f) = f + \frac{h}{2}(f_x + f_y f) + O(h^2) = y' + \frac{h}{2}y'' + O(h^2)$，乘以 $h$ 后恰好消去 $h$ 与 $h^2$ 两项，得 $T_{n+1} = O(h^3)$，故为 2 阶方法。\\
+(2) 令 $u_1 = y,\; u_2 = y'$，化为一阶方程组：
+$u_1' = u_2,\; u_2' = -5u_1 - 2u_2$，初值 $u^{(0)} = (1, 0)^\T$。\\
+显式 Euler 第 1 步（$h=0.1$）：$u_1^{(1)} = 1 + 0.1(0) = 1$，$u_2^{(1)} = 0 + 0.1(-5\cdot 1 - 2\cdot 0) = -0.5$，即 $y(0.1)\approx 1,\; y'(0.1)\approx -0.5$。
+\end{sol}
 
 \end{document}
