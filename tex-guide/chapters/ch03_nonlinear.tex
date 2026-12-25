@@ -376,29 +376,30 @@ $\dfrac{q}{1-q} = \dfrac{2/3}{1 - 2/3} = \dfrac{2/3}{1/3} = \mathbf{2}$，故每
 
 \textbf{第 0 步：先认清 5 个符号，再对照 3 帧分步图走一遍几何过程}
 \begin{itemize}
-  \item $x_k$：本轮出发点（已知的具体数，如 $x_0=0.5$）；
-  \item $y_k = \varphi(x_k)$：把 $x_k$ 代入公式算\textbf{第 1 步}得到的数；
-  \item $z_k = \varphi(y_k)$：把刚算出的 $y_k$ 再代入公式算\textbf{第 2 步}得到的数；
-  \item $x^*$：想求但还不知道的精确真根（蓝曲线与 $y=x$ 的交点）；
+  \item $x_k$：本轮在 $x$ 轴上的出发点（已知的具体数，如 $x_0=0.5$）；
+  \item $x_k^{(1)} = \varphi(x_k)$：把 $x_k$ 代入公式算\textbf{第 1 次普通试探}得到的数（依然是 $x$ 轴上的数）；
+  \item $x_k^{(2)} = \varphi\bigl(x_k^{(1)}\bigr)$：把刚算出的 $x_k^{(1)}$ 再代入公式算\textbf{第 2 次普通试探}得到的数（依然是 $x$ 轴上的数）；
+  \item $x^*$：想求但还不知道的精确真根（蓝曲线与 $y=x$ 的交点横坐标）；
   \item $L = \varphi'(x^*)$：导函数 $\varphi'(x)$ 在真根 $x^*$ 处的取值（一个固定常数；下面第 1 步立刻证明为什么每走 1 步误差都近似乘以它）。
 \end{itemize}
+（注：部分教材把这两步试探值记为 $y_k, z_k$；为避免与坐标系的纵轴 $y$ 轴、$z$ 轴混淆，本教程统一记为 $x_k^{(1)}, x_k^{(2)}$，一眼即可看出它们全都是 $x$ 轴上的数。）
 
 \begin{center}
 \begin{tikzpicture}[>=Stealth]
-  % Frame 1: Ordinary step 1 -> P1(xk, yk)
+  % Frame 1: Ordinary step 1 -> P1(xk, xk^(1))
   \begin{scope}[xshift=0cm, scale=0.72]
     \draw[->, SlateGray, thick] (-0.2, 0) -- (5.5, 0) node[right, font=\tiny] {$x$};
     \draw[->, SlateGray, thick] (0, -0.2) -- (0, 5.0) node[above, font=\tiny] {$y$};
     \draw[SlateGray, dashed, thick] (0, 0) -- (4.8, 4.8) node[above left, font=\tiny] {$y=x$};
     \draw[NavyBlue, very thick, domain=0.2:5.2, samples=40] plot (\x, {1.65 + 0.65*\x - 0.015*(\x-1)*(\x-1)});
     \draw[DeepGreen, very thick, ->] (0.8, 0) -- (0.8, 2.17);
-    \fill[DeepGreen] (0.8, 2.17) circle (2.6pt) node[above left, font=\tiny\bfseries, color=DeepGreen] {$P_1(x_k, y_k)$};
+    \fill[DeepGreen] (0.8, 2.17) circle (2.6pt) node[above left, font=\tiny\bfseries, color=DeepGreen] {$P_1(x_k, x_k^{(1)})$};
     \fill[WarnRed] (4.24, 4.24) circle (2.2pt) node[right, font=\tiny, color=WarnRed] {$x^*$};
     \node[below, font=\tiny] at (0.8, -0.05) {$x_k$};
     \node[font=\scriptsize\bfseries\sffamily, color=NavyBlue] at (2.7, -0.82) {状态 1：普通走第 1 步得 $P_1$};
   \end{scope}
 
-  % Frame 2: Move to y=x and take step 2 -> P2(yk, zk)
+  % Frame 2: Move to y=x and take step 2 -> P2(xk^(1), xk^(2))
   \begin{scope}[xshift=5.15cm, scale=0.72]
     \draw[->, SlateGray, thick] (-0.2, 0) -- (5.5, 0) node[right, font=\tiny] {$x$};
     \draw[->, SlateGray, thick] (0, -0.2) -- (0, 5.0) node[above, font=\tiny] {$y$};
@@ -408,9 +409,9 @@ $\dfrac{q}{1-q} = \dfrac{2/3}{1 - 2/3} = \dfrac{2/3}{1/3} = \mathbf{2}$，故每
     \draw[DeepGreen, very thick, ->] (0.8, 2.17) -- (2.17, 2.17);
     \draw[DeepGreen, very thick, ->] (2.17, 2.17) -- (2.17, 3.04);
     \fill[NavyBlue] (0.8, 2.17) circle (2.3pt) node[above left, font=\tiny] {$P_1$};
-    \fill[DeepGreen] (2.17, 3.04) circle (2.6pt) node[above left, font=\tiny\bfseries, color=DeepGreen] {$P_2(y_k, z_k)$};
+    \fill[DeepGreen] (2.17, 3.04) circle (2.6pt) node[above left, font=\tiny\bfseries, color=DeepGreen] {$P_2(x_k^{(1)}, x_k^{(2)})$};
     \fill[WarnRed] (4.24, 4.24) circle (2.2pt);
-    \draw[dotted, SlateGray] (2.17, 2.17) -- (2.17, 0) node[below, font=\tiny] {$y_k$};
+    \draw[dotted, SlateGray] (2.17, 2.17) -- (2.17, 0) node[below, font=\tiny] {$x_k^{(1)}$};
     \node[below, font=\tiny] at (0.8, -0.05) {$x_k$};
     \node[font=\scriptsize\bfseries\sffamily, color=NavyBlue] at (2.7, -0.82) {状态 2：再走第 2 步得 $P_2$};
   \end{scope}
@@ -433,63 +434,63 @@ $\dfrac{q}{1-q} = \dfrac{2/3}{1 - 2/3} = \dfrac{2/3}{1/3} = \mathbf{2}$，故每
   \end{scope}
 \end{tikzpicture}
 \end{center}
-对照上面 3 帧图看懂每一步动作：\textbf{状态 1} 从 $x_k$ 竖碰蓝线拿到 $P_1(x_k, y_k)$；\textbf{状态 2} 横碰虚线搬到 $y_k$ 再竖碰蓝线拿到 $P_2(y_k, z_k)$；\textbf{状态 3} 不再爬阶梯，直接把 $P_1, P_2$ 连成绿直线延长去撞虚线 $y=x$，撞击点落回横轴就是加速后的 $x_{k+1}$！
+对照上面 3 帧图看懂每一步动作：\textbf{状态 1} 从 $x_k$ 竖碰蓝线拿到 $P_1\bigl(x_k, x_k^{(1)}\bigr)$；\textbf{状态 2} 横碰虚线搬到横轴上的 $x_k^{(1)}$，再竖碰蓝线拿到 $P_2\bigl(x_k^{(1)}, x_k^{(2)}\bigr)$；\textbf{状态 3} 不再爬阶梯，直接把 $P_1, P_2$ 连成绿直线延长去撞虚线 $y=x$，撞击点落回横轴就是加速后的 $x_{k+1}$！
 
 \textbf{第 1 步：零跳步推出绿线交点的精确公式（与等比消元完全等价）}
 \begin{enumerate}
   \item \textbf{零跳步证明：为什么每走 1 步，误差都近似乘以固定常数 $L = \varphi'(x^*)$？}
   \begin{itemize}
-    \item 先看第 1 步的误差 $y_k - x^*$：因为 $y_k = \varphi(x_k)$，而真根满足 $x^* = \varphi(x^*)$，两式相减得 $y_k - x^* = \varphi(x_k) - \varphi(x^*)$；
-    \item 对右边套 Lagrange 中值定理，必存在夹在 $x_k$ 与 $x^*$ 之间的点 $\xi_1$，使得 $y_k - x^* = \varphi'(\xi_1)(x_k - x^*)$；
+    \item 先看第 1 步的误差 $x_k^{(1)} - x^*$：因为 $x_k^{(1)} = \varphi(x_k)$，而真根满足 $x^* = \varphi(x^*)$，两式相减得 $x_k^{(1)} - x^* = \varphi(x_k) - \varphi(x^*)$；
+    \item 对右边套 Lagrange 中值定理，必存在夹在 $x_k$ 与 $x^*$ 之间的点 $\xi_1$，使得 $x_k^{(1)} - x^* = \varphi'(\xi_1)(x_k - x^*)$；
     \item 当 $x_k$ 已经走到真根 $x^*$ 附近时，夹在它们中间的 $\xi_1$ 也被夹得无限接近 $x^*$；又因导函数 $\varphi'(x)$ 连续，所以 $\varphi'(\xi_1)$ 几乎等于固定常数 $\varphi'(x^*)$！我们把这个固定常数简记作 $L = \varphi'(x^*)$，代入即得第 1 步误差比例：
     \[
-    y_k - x^* \approx L\,(x_k - x^*).
+    x_k^{(1)} - x^* \approx L\,(x_k - x^*).
     \]
-    \item 再看第 2 步的误差 $z_k - x^*$（把上面过程里的 $x_k$ 换成 $y_k$、$y_k$ 换成 $z_k$）：因为 $z_k = \varphi(y_k)$ 且 $x^*=\varphi(x^*)$，套中值定理存在夹在 $y_k$ 与 $x^*$ 之间的点 $\xi_2$ 使 $z_k - x^* = \varphi'(\xi_2)(y_k - x^*)$；同样 $\xi_2$ 贴近 $x^*$，故 $\varphi'(\xi_2) \approx \varphi'(x^*) = L$，即得第 2 步误差比例：
+    \item 再看第 2 步的误差 $x_k^{(2)} - x^*$（把上面过程里的 $x_k$ 换成 $x_k^{(1)}$、$x_k^{(1)}$ 换成 $x_k^{(2)}$）：因为 $x_k^{(2)} = \varphi\bigl(x_k^{(1)}\bigr)$ 且 $x^*=\varphi(x^*)$，套中值定理存在夹在 $x_k^{(1)}$ 与 $x^*$ 之间的点 $\xi_2$ 使 $x_k^{(2)} - x^* = \varphi'(\xi_2)\bigl(x_k^{(1)} - x^*\bigr)$；同样 $\xi_2$ 贴近 $x^*$，故 $\varphi'(\xi_2) \approx \varphi'(x^*) = L$，即得第 2 步误差比例：
     \[
-    z_k - x^* \approx L\,(y_k - x^*).
+    x_k^{(2)} - x^* \approx L\,\bigl(x_k^{(1)} - x^*\bigr).
     \]
   \end{itemize}
   \item \textbf{消去未知比例 $L$}：两式分别除以括号解出 $L$，令它们相等：
   \[
-  \frac{y_k - x^*}{x_k - x^*} = \frac{z_k - x^*}{y_k - x^*}.
+  \frac{x_k^{(1)} - x^*}{x_k - x^*} = \frac{x_k^{(2)} - x^*}{x_k^{(1)} - x^*}.
   \]
-  （注：这在几何上就是要求点 $P_1(x_k, y_k)$、$P_2(y_k, z_k)$ 与交点 $(x^*, x^*)$ 三点共线——正是状态 3 里那条绿色直线！）
+  （注：这在几何上就是要求点 $P_1\bigl(x_k, x_k^{(1)}\bigr)$、$P_2\bigl(x_k^{(1)}, x_k^{(2)}\bigr)$ 与交点 $(x^*, x^*)$ 三点共线——正是状态 3 里那条绿色直线！）
   \item \textbf{交叉相乘并逐行解出 $x^*$}：
   \begin{align*}
-  (z_k - x^*)(x_k - x^*) &= (y_k - x^*)^2 \\
-  z_k x_k - z_k x^* - x_k x^* + (x^*)^2 &= y_k^2 - 2y_k x^* + (x^*)^2.
+  \bigl(x_k^{(2)} - x^*\bigr)(x_k - x^*) &= \bigl(x_k^{(1)} - x^*\bigr)^2 \\
+  x_k^{(2)} x_k - x_k^{(2)} x^* - x_k x^* + (x^*)^2 &= \bigl(x_k^{(1)}\bigr)^2 - 2x_k^{(1)} x^* + (x^*)^2.
   \end{align*}
-  两边完全相同的 $(x^*)^2$ 抵消；把 $-z_k x^* - x_k x^*$ 移到右边、$y_k^2$ 移到左边：
+  两边完全相同的 $(x^*)^2$ 抵消；把 $-x_k^{(2)} x^* - x_k x^*$ 移到右边、$\bigl(x_k^{(1)}\bigr)^2$ 移到左边：
   \[
-  z_k x_k - y_k^2 = (z_k - 2y_k + x_k)\,x^*
-  \implies x^* = \frac{z_k x_k - y_k^2}{z_k - 2y_k + x_k}.
+  x_k^{(2)} x_k - \bigl(x_k^{(1)}\bigr)^2 = \bigl(x_k^{(2)} - 2x_k^{(1)} + x_k\bigr)\,x^*
+  \implies x^* = \frac{x_k^{(2)} x_k - \bigl(x_k^{(1)}\bigr)^2}{x_k^{(2)} - 2x_k^{(1)} + x_k}.
   \]
   \item \textbf{改写成「$x_k$ 减修正项」的稳健形式}（防分子相近大数相减丢精度；通分逐项核对两边恒等）：
-  \[
-  x_{k+1} = x_k - \frac{(y_k - x_k)^2}{z_k - 2y_k + x_k}
-  = \frac{x_k(z_k - 2y_k + x_k) - (y_k^2 - 2y_k x_k + x_k^2)}{z_k - 2y_k + x_k}
-  = \frac{z_k x_k - y_k^2}{z_k - 2y_k + x_k}.
-  \]
+  \begin{align*}
+  x_{k+1} &= x_k - \frac{\bigl(x_k^{(1)} - x_k\bigr)^2}{x_k^{(2)} - 2x_k^{(1)} + x_k} \\
+  &= \frac{x_k\bigl(x_k^{(2)} - 2x_k^{(1)} + x_k\bigr) - \Bigl(\bigl(x_k^{(1)}\bigr)^2 - 2x_k^{(1)} x_k + x_k^2\Bigr)}{x_k^{(2)} - 2x_k^{(1)} + x_k}
+  = \frac{x_k^{(2)} x_k - \bigl(x_k^{(1)}\bigr)^2}{x_k^{(2)} - 2x_k^{(1)} + x_k}.
+  \end{align*}
 \end{enumerate}
 
-\textbf{考场 3 步算题流水线}：(1) 算一步 $y_k = \varphi(x_k)$；(2) 再算一步 $z_k = \varphi(y_k)$；(3) 分子是「第 1 步跨度 $(y_k - x_k)$ 的平方」，分母是「两头相加减两倍中间 $z_k - 2y_k + x_k$」，用 $x_k$ 减去这个分数即得加速后的 $x_{k+1}$。该法免求导，直接把 1 阶不动点加速到\textbf{2 阶收敛}。
+\textbf{考场 3 步算题流水线}：(1) 算一步 $x_k^{(1)} = \varphi(x_k)$；(2) 再算一步 $x_k^{(2)} = \varphi\bigl(x_k^{(1)}\bigr)$；(3) 分子是「第 1 步跨度 $\bigl(x_k^{(1)} - x_k\bigr)$ 的平方」，分母是「两头相加减两倍中间 $x_k^{(2)} - 2x_k^{(1)} + x_k$」，用 $x_k$ 减去这个分数即得加速后的 $x_{k+1}$。该法免求导，直接把 1 阶不动点加速到\textbf{2 阶收敛}。
 
 \begin{example}[2 轮顶 28 步：手把手用 Steffensen 解 $x = e^{-x}$]
 迭代函数 $\varphi(x) = e^{-x}$，从 $x_0 = 0.5$ 出发：
 \begin{itemize}
   \item \textbf{第 1 轮}：
   \begin{enumerate}
-    \item 算两步普通迭代：$y_0 = e^{-0.5} = 0.606531$，$z_0 = e^{-0.606531} = 0.545239$；
-    \item 算分子：$(y_0 - x_0)^2 = (0.606531 - 0.5)^2 = 0.106531^2 = 0.011349$；
-    \item 算分母：$z_0 - 2y_0 + x_0 = 0.545239 - 2(0.606531) + 0.5 = -0.167823$；
+    \item 算两步普通迭代：$x_0^{(1)} = e^{-0.5} = 0.606531$，$x_0^{(2)} = e^{-0.606531} = 0.545239$；
+    \item 算分子：$\bigl(x_0^{(1)} - x_0\bigr)^2 = (0.606531 - 0.5)^2 = 0.106531^2 = 0.011349$；
+    \item 算分母：$x_0^{(2)} - 2x_0^{(1)} + x_0 = 0.545239 - 2(0.606531) + 0.5 = -0.167823$；
     \item 合并外推：$x_1 = 0.5 - \dfrac{0.011349}{-0.167823} = 0.5 + 0.067625 = \mathbf{0.567625}$。
   \end{enumerate}
   \item \textbf{第 2 轮}（把 $x_1 = 0.567625$ 当作新起点重复同样 4 步）：
   \begin{enumerate}
-    \item 算两步普通迭代：$y_1 = e^{-0.567625} = 0.566870$，$z_1 = e^{-0.566870} = 0.567298$；
-    \item 算分子：$(y_1 - x_1)^2 = (0.566870 - 0.567625)^2 = (-0.000755)^2 = 5.70\times 10^{-7}$；
-    \item 算分母：$z_1 - 2y_1 + x_1 = 0.567298 - 2(0.566870) + 0.567625 = 0.001183$；
+    \item 算两步普通迭代：$x_1^{(1)} = e^{-0.567625} = 0.566870$，$x_1^{(2)} = e^{-0.566870} = 0.567298$；
+    \item 算分子：$\bigl(x_1^{(1)} - x_1\bigr)^2 = (0.566870 - 0.567625)^2 = (-0.000755)^2 = 5.70\times 10^{-7}$；
+    \item 算分母：$x_1^{(2)} - 2x_1^{(1)} + x_1 = 0.567298 - 2(0.566870) + 0.567625 = 0.001183$；
     \item 合并外推：$x_2 = 0.567625 - \dfrac{5.70\times 10^{-7}}{0.001183} = \mathbf{0.567143}$（6 位有效数字全准！普通迭代要算 28 步）。
   \end{enumerate}
 \end{itemize}

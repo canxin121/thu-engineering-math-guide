@@ -207,7 +207,7 @@ $2$-范数 & $\sqrt{\sum x_i^2}$ & $\sqrt{\rho(A^\T A)}$ & 算 $A^\T A$ 最大�
 \begin{enumerate}
   \item \textbf{二分法}（$f(a)f(b)<0$）：取中点 $c=(a+b)/2$，哪边异号留哪边；达误差 $\varepsilon$ 至少二分 $n$ 次满足 $2^n \ge \dfrac{b-a}{\varepsilon}$。
   \item \textbf{不动点迭代 $x_{k+1}=\varphi(x_k)$}：先验 $|\varphi'(x)|\le q < 1$ 且不出区间（\textbf{三角函数必用弧度制}）；手算停机用后验界 $\dfrac{q}{1-q}|x_k - x_{k-1}| < \varepsilon$。
-  \item \textbf{Steffensen 加速}：连算两步 $y_k=\varphi(x_k),\; z_k=\varphi(y_k)$，代入 $x_{k+1} = x_k - \dfrac{(y_k - x_k)^2}{z_k - 2y_k + x_k}$（免求导达 $2$ 阶）。
+  \item \textbf{Steffensen 加速}：连算两步 $x_k^{(1)}=\varphi(x_k),\; x_k^{(2)}=\varphi\bigl(x_k^{(1)}\bigr)$，代入 $x_{k+1} = x_k - \dfrac{\bigl(x_k^{(1)} - x_k\bigr)^2}{x_k^{(2)} - 2x_k^{(1)} + x_k}$（免求导达 $2$ 阶）。
   \item \textbf{牛顿法与重根修正}：单根用 $x_{k+1}=x_k - \dfrac{f(x_k)}{f'(x_k)}$（$2$ 阶）；若 $f(x^*)=f'(x^*)=\dots=f^{(m-1)}(x^*)=0,\; f^{(m)}(x^*)\neq 0$（$m$ 重根），改用 $x_{k+1}=x_k - m\dfrac{f(x_k)}{f'(x_k)}$（或对 $\mu=f/f'$ 用标准牛顿法）恢复 $2$ 阶。\\
   \textbf{停机检查}：区间上 $|f'(x)|\ge m_0>0 \implies$ 只要 $|f(x_k)|/m_0 < \varepsilon$ 即可停机。
   \item \textbf{弦截法（免求导）}：给两个初值 $x_0, x_1$，算 $x_{k+1} = x_k - f(x_k)\dfrac{x_k - x_{k-1}}{f(x_k) - f(x_{k-1})}$（超线性 $1.618$ 阶）。
