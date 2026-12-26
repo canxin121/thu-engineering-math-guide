@@ -268,12 +268,12 @@ $2$-范数 & $\sqrt{\sum x_i^2}$ & $\sqrt{\rho(A^\T A)}$ & 算 $A^\T A$ 最大�
 \begin{enumerate}
   \item \textbf{Gershgorin（盖氏）圆盘 —— 复平面画圆圈根}：第 $i$ 行画圆「圆心 $=$ 主对角 $a_{ii}$，半径 $=$ 同行其余绝对值和 $R_i=\sum_{j\neq i}|a_{ij}|$」（列圆盘同理，行列取交集更紧）；$k$ 个相连圆盘恰含 $k$ 个特征值，\textbf{实矩阵孤立圆盘必含 $1$ 个实特征值}。\\
   {\color{NavyBlue}\textbf{例}}：$A=\begin{bmatrix}4&1&0\\1&0&-1\\1&1&-4\end{bmatrix}$ 三圆实轴范围为 $[3,5]$、$[-2,2]$、$[-6,-2]$ $\implies$ $[3,5]$ 孤立必有 $1$ 实根，另两圆在 $-2$ 相切共含 $2$ 根。
-  \item \textbf{Householder（架镜子一刀翻到 $e_1$ 轴，把第 2 项起全消成 0）}：对 $b$ 算长度 $\|b\|_2$，取目标 $y=\pm\|b\|_2 e_1$（与 $b_1$ 异号防相消），镜面法向量 $u=b-y$，代入 $P=I-2\dfrac{uu^\T}{u^\T u}$（满足 $Pb=y$）。\\
+  \item \textbf{Householder（镜像反射到 $e_1$ 轴，一次把第 2 项起全变成 0）}：对 $b$ 算长度 $\|b\|_2$，取目标 $y=\pm\|b\|_2 e_1$（与 $b_1$ 异号防相消），镜面法向量 $u=b-y$，代入 $P=I-2\dfrac{uu^\T}{u^\T u}$（满足 $Pb=y$）。\\
   {\color{NavyBlue}\textbf{例}}：$b=(3,4)^\T \Rightarrow \|b\|_2=5$，取 $y=(-5,0)^\T$，$u=(8,4)^\T$，$u^\T u=80 \Rightarrow P=I-\frac{1}{40}uu^\T=\begin{bmatrix}-0.6&-0.8\\-0.8&0.6\end{bmatrix}$（验 $Pb=(-5,0)^\T$）。
   \item \textbf{Givens（二维平面顺转 $\theta$，一次只消 1 个数）}：消 $(a,b)^\T$ 中的 $b$，算 $r=\sqrt{a^2+b^2},\; c=a/r,\; s=b/r$，在对应两行两列填 $\begin{bmatrix}c&s\\-s&c\end{bmatrix}$（验第二行 $-sa+cb=0$）。\textbf{化上 Hessenberg 防错}：必须\textbf{左右同乘 $GAG^\T$} 才保特征值且不破坏已消的 $0$！\\
   {\color{NavyBlue}\textbf{例}}：消 $(3,4)^\T$ 的 $4 \Rightarrow r=5, c=\frac{3}{5}, s=\frac{4}{5}$，$\begin{bmatrix}0.6&0.8\\-0.8&0.6\end{bmatrix}\begin{bmatrix}3\\4\end{bmatrix}=\begin{bmatrix}5\\0\end{bmatrix}$。
-  \item \textbf{Gram-Schmidt QR（$A=QR$：扣掉影子变垂直，再除长度单位化）}：第 1 列 $r_{11}=\|a_1\|_2,\; q_1=a_1/r_{11}$；后面每列算投影长度 $r_{ij}=q_i^\T a_j$ 顺手填 $R$，扣掉影子 $\tilde{q}_j=a_j-\sum_{i<j}r_{ij}q_i$，再算 $r_{jj}=\|\tilde{q}_j\|_2,\; q_j=\tilde{q}_j/r_{jj}$。\\
-  {\color{NavyBlue}\textbf{例}}：$a_1=(3,4)^\T, a_2=(5,0)^\T \Rightarrow r_{11}=5, q_1=(0.6,0.8)^\T$；$r_{12}=q_1^\T a_2=3$，扣影子 $\tilde{q}_2=(5,0)^\T-3(0.6,0.8)^\T=(3.2,-2.4)^\T \Rightarrow r_{22}=4, q_2=(0.8,-0.6)^\T$。
+  \item \textbf{Gram-Schmidt QR（$A=QR$：减去投影分量正交化，再除以模长单位化）}：第 1 列 $r_{11}=\|a_1\|_2,\; q_1=a_1/r_{11}$；后面每列算投影长度 $r_{ij}=q_i^\T a_j$ 填入 $R$，减去投影 $\tilde{q}_j=a_j-\sum_{i<j}r_{ij}q_i$，再算 $r_{jj}=\|\tilde{q}_j\|_2,\; q_j=\tilde{q}_j/r_{jj}$。\\
+  {\color{NavyBlue}\textbf{例}}：$a_1=(3,4)^\T, a_2=(5,0)^\T \Rightarrow r_{11}=5, q_1=(0.6,0.8)^\T$；$r_{12}=q_1^\T a_2=3$，减投影 $\tilde{q}_2=(5,0)^\T-3(0.6,0.8)^\T=(3.2,-2.4)^\T \Rightarrow r_{22}=4, q_2=(0.8,-0.6)^\T$。
   \item \textbf{QR 迭代（分解再倒乘，下三角逐渐归零）}：$A_k=Q_kR_k \to A_{k+1}=R_kQ_k$（保特征值，每轮查 $\operatorname{tr}(A_k)$ 不变）。\\
   {\color{NavyBlue}\textbf{例}}：$A_0=\begin{bmatrix}3&1\\1&0\end{bmatrix}$ 做 1 轮得 $A_1=\begin{bmatrix}3.3&-0.1\\-0.1&-0.3\end{bmatrix}$，对角线立刻逼近真值 $(3.303,-0.303)$。
   \item \textbf{幂法家族（几何：反复乘 $A$ 把向量拉向主特征方向）}：

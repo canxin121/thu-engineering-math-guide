@@ -45,17 +45,17 @@
 \end{tikzpicture}
 \end{center}
 \begin{figguide}
-\textbf{怎么看这张图}：(1) 左图把绿箭头 $u$ 垂直往下打影子（红色虚线）到蓝箭头 $v$ 上，红色实线长度就是投影 $\|u\|_2\cos\theta$；内积 $u^\T v$ 就是「投影长 $\times$ 蓝箭头长」，它衡量两个向量有多同向。(2) 右图当夹角 $\theta=90^\circ$ 时，影子缩成原点（长度 $0$），故 $u^\T v = 0$ 就是「垂直（正交）」的代数判定。
+\textbf{怎么看这张图}：(1) 左图过向量 $u$ 终点向非零向量 $v$ 作垂线（红色虚线），红色实线段即为 $u$ 在 $v$ 方向上的正交投影，其长度为 $\|u\|_2\cos\theta$；内积 $u^\T v$ 等于「投影长度 $\times$ 向量 $v$ 的模长」，用于衡量两向量的同向程度。(2) 右图当夹角 $\theta=90^\circ$ 时，投影退化为原点（长度为 $0$），故 $u^\T v = 0$ 即为两向量垂直（正交）的代数判定。
 \end{figguide}
 
 \textbf{3. 向量投影公式（第 4 章 Householder 反射与 Gram-Schmidt QR 共用，2 步推出）}：\\
-对照本节内积示意图 (a)（绿箭头 $u$ 往非零蓝箭头 $v$ 上打红影子），把这段红色影子写成\textbf{投影向量}（而不只是长度）：
+对照本节内积示意图 (a)（向量 $u$ 向非零向量 $v$ 作正交投影），将这段红色投影线段写成\textbf{投影向量}（而不只是投影长度）：
 \begin{enumerate}
-  \item \textbf{先算影子长度（实数）}：由图 (a) 点积公式 $u^\T v = \|u\|_2\|v\|_2\cos\theta$ 两边同除以 $\|v\|_2$，得影子长度为 $\|u\|_2\cos\theta = \dfrac{u^\T v}{\|v\|_2}$；
+  \item \textbf{先算投影长度（实数）}：由图 (a) 内积公式 $u^\T v = \|u\|_2\|v\|_2\cos\theta$ 两边同除以 $\|v\|_2$，得投影长度为 $\|u\|_2\cos\theta = \dfrac{u^\T v}{\|v\|_2}$；
   \item \textbf{再乘上底座 $v$ 方向的单位向量 $\dfrac{v}{\|v\|_2}$}（并用 $\|v\|_2^2 = v^\T v$），把长度变成沿 $v$ 方向的向量：
   \[
   \text{$u$ 在 $v$ 上的投影向量}
-  = \underbrace{\frac{u^\T v}{\|v\|_2}}_{\text{影子长度}} \cdot \underbrace{\frac{v}{\|v\|_2}}_{\text{底座单位方向}}
+  = \underbrace{\frac{u^\T v}{\|v\|_2}}_{\text{投影长度}} \cdot \underbrace{\frac{v}{\|v\|_2}}_{\text{目标单位方向}}
   = \frac{u^\T v}{\|v\|_2^2}\,v
   = \frac{u^\T v}{v^\T v}\,v.
   \]
