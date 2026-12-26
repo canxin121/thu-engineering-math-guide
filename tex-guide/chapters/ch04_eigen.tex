@@ -243,6 +243,7 @@
   G\begin{bmatrix}3\\4\end{bmatrix} = \begin{bmatrix}0.6 & 0.8\\ -0.8 & 0.6\end{bmatrix}\begin{bmatrix}3\\4\end{bmatrix} = \begin{bmatrix}5\\0\end{bmatrix}\;\checkmark
   \qquad (\text{1 秒防反：看第二行 }-sa+cb=0).
   \]
+  \textbf{为什么 Givens 不需要像 Householder 那样选异号？} Householder 构造 $u=b-y$ 时第 1 项是 $b_1-(\pm\|b\|_2)$，若同号会出现相近大数相减丢精度，所以必须选异号变成相加；而 Givens 全程只做\textbf{平方相加} $r=\sqrt{a^2+b^2}$ 与\textbf{除法} $c=a/r,\; s=b/r$，根本没有相近数相减，天然数值稳定，直接取 $r>0$ 即可（数值实现中若 $a,b$ 极大或极小，只做防溢出改写如 $r=|a|\sqrt{1+(b/a)^2}$）。
 \end{itemize}
 
 \begin{example}[4 维实战：同一向量 $b=(1,1,1,1)^\T$，Householder 一次清零 vs Givens 逐个清零]
