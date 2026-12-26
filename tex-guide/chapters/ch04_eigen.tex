@@ -109,7 +109,26 @@
 \textbf{怎么看这张图}：两张图干的都是同一件事——把斜着的蓝箭头掰到横轴上变成绿箭头（让下面的分量全变成 $0$），且箭头长度不变。(1) 左图 (a) Householder：在蓝箭头 $b$ 和目标绿箭头 $y$ 的角平分线上架一面红虚线镜子，镜子法向量正好是两箭头之差 $u = b - y$；照一次镜子直接把 $b$ 翻到 $e_1$ 轴，\textbf{一刀把第 2 项起全清零}。(2) 右图 (b) Givens：只在某两维 $(i,j)$ 平面里把蓝箭头顺时针转角 $\theta$ 落到横轴上，\textbf{精准只消掉第 $j$ 个数 $b$}。
 \end{figguide}
 
-\textbf{2. 2 维热身：10 秒上手两种消零套路（以 $b = (3, 4)^\T$ 为例）}
+\textbf{2. 从几何图直接写出两个公式（先定义，再做题）}
+\begin{itemize}
+  \item \textbf{Householder 反射矩阵 $P$ 的定义与几何来源}：对照图 5.2(a)，把向量 $b$ 关于法向量为 $u$ 的镜面对称翻过去，几何上就是沿法向量 $u$ 方向\textbf{扣掉 2 倍投影}（扣 1 倍正好落到镜面上，再扣 1 倍翻到镜像点）：
+  \[
+  Pb = b - 2\cdot\underbrace{\frac{u^\T b}{u^\T u}\,u}_{b\text{ 在 }u\text{ 上的投影}}
+  = \left(I - \frac{2}{u^\T u}uu^\T\right)b
+  \;\implies\;
+  \text{定义 Householder 矩阵 } P = I - \frac{2}{u^\T u}uu^\T.
+  \]
+  其中 $u^\T u$ 是实数，$uu^\T$ 是第 $(i,j)$ 格等于 $u_i u_j$ 的 $n\times n$ 矩阵。要让 $Pb$ 恰好翻到目标 $y = \pm\|b\|_2 e_1$（选 $y_1$ 与 $b_1$ \textbf{异号}防相消），镜面法向量就是两箭头之差 $u = b - y$。
+  \item \textbf{Givens 旋转矩阵 $G$ 的定义与几何来源}：对照图 5.2(b)，在平面里把 $(a,b)^\T$ 顺时针转角 $\theta$ 落到横轴 $(r,0)^\T$ 上，斜边 $r=\sqrt{a^2+b^2}$，$\cos\theta = c = \dfrac{a}{r}$，$\sin\theta = s = \dfrac{b}{r}$，对应的二维顺时针旋转矩阵定义为
+  \[
+  G = \begin{bmatrix}\cos\theta & \sin\theta \\ -\sin\theta & \cos\theta\end{bmatrix}
+    = \begin{bmatrix}c & s \\ -s & c\end{bmatrix}
+  \qquad (\text{1 秒验错：第二行 }-sa+cb = -\frac{ba}{r}+\frac{ab}{r} = 0).
+  \]
+  在 $n$ 维里，把这 4 个数嵌进单位阵第 $i,j$ 行列交叉处，就能只改第 $i,j$ 行，精准把第 $j$ 个分量 $b$ 旋成 $0$。
+\end{itemize}
+
+\textbf{3. 2 维热身：用上面刚定义的公式 10 秒上手（以 $b = (3, 4)^\T$ 为例）}
 \begin{itemize}
   \item \textbf{Householder 3 步套路}：(1) 算长度 $\|b\|_2 = \sqrt{3^2+4^2}=5$，取目标 $y=(-5,0)^\T$（选 $y_1$ 与 $b_1$ \textbf{异号}防相消）；(2) 算镜面法向量 $u = b - y = (8, 4)^\T$ 及 $u^\T u = 80$；(3) 代入公式 $P = I - \dfrac{2}{u^\T u}uu^\T$：
   \[
@@ -173,7 +192,7 @@
 \end{enumerate}
 \end{example}
 
-\textbf{3. 原理解释（为什么 $P$ 对称正交且一步给出 $Pb=y$？）}\\
+\textbf{4. 补充证明（为什么 $P$ 对称正交且一步给出 $Pb=y$？）}\\
 由 $(uu^\T)^\T=uu^\T$ 知 $P^\T=P$；又 $(uu^\T)^2 = (u^\T u)uu^\T$，展开得 $P^\T P = P^2 = I - \frac{4}{u^\T u}uu^\T + \frac{4}{u^\T u}uu^\T = I$。当 $u=b-y$ 且 $\|y\|_2=\|b\|_2$ 时，有 $u^\T u = b^\T b - 2b^\T y + y^\T y = 2(b-y)^\T b = 2u^\T b$，故 $\frac{2u^\T b}{u^\T u}=1$，从而 $Pb = b - \frac{2u^\T b}{u^\T u}u = b - u = y$。
 
 \begin{membox}
@@ -207,7 +226,15 @@
 \textbf{怎么看这张图}：已知水平单位蓝向量 $q_1$，要把斜着的灰向量 $a_2$ 掰成垂直于 $q_1$。(1) 先做点积 $r_{12}=q_1^\T a_2$，算出 $a_2$ 落在 $q_1$ 上的红色影子长度（顺手填进 $R$ 第 1 行第 2 列）；(2) 从 $a_2$ 里扣掉红色影子 $r_{12}q_1$，剩下的绿箭头 $u_2 = a_2 - r_{12}q_1$ 就严格垂直于 $q_1$；(3) 算绿箭头长度 $r_{22}=\|u_2\|_2$（填进 $R$ 对角线），再除以长度就得到 $q_2$！
 \end{figguide}
 
-\textbf{2. 2 维热身（对照图 5.3 一眼看懂）}\\
+\textbf{2. 通用手算公式（把图 5.3 推广到第 $k$ 列）}\\
+第 1 列直接算长度 $r_{11}=\|a_1\|_2$、单位化 $q_1=a_1/r_{11}$；对后面第 $k$ 列（$k=2,\dots,n$），依次做 3 步：
+\[
+r_{jk} = q_j^\T a_k\;(j<k),\qquad
+u_k = a_k - \sum_{j=1}^{k-1} r_{jk}q_j,\qquad
+r_{kk} = \|u_k\|_2,\quad q_k = \frac{u_k}{r_{kk}}.
+\]
+
+\textbf{3. 2 维热身（对照图 5.3 与上式一眼看懂）}\\
 对 $A=\begin{bmatrix}3&5\\4&0\end{bmatrix}$ 做 $A=QR$（$a_1=(3,4)^\T,\; a_2=(5,0)^\T$）：
 \begin{itemize}
   \item 第 1 列：长度 $r_{11}=\|a_1\|_2=5$，单位化 $q_1=(0.6,\; 0.8)^\T$；
@@ -229,7 +256,7 @@
 拼出 $Q=\dfrac{1}{3}\begin{bmatrix}1&2&2\\2&1&-2\\2&-2&1\end{bmatrix}$，$R=\begin{bmatrix}3&-3&3\\0&3&-3\\0&0&3\end{bmatrix}$。验算第 3 列：$3q_1-3q_2+3q_3=(1,-1,5)^\T=a_3$ $\checkmark$。
 \end{example}
 
-\textbf{3. 原理解释（为什么正好满足 $A = QR$？）}\\
+\textbf{4. 原理解释（为什么正好满足 $A = QR$？）}\\
 把上述每一步移项写成 $a_1 = r_{11}q_1,\; a_2 = r_{12}q_1 + r_{22}q_2,\; \dots,\; a_k = \sum_{j=1}^{k-1}r_{jk}q_j + r_{kk}q_k$，拼成矩阵乘法正好就是 $[a_1,\dots,a_n] = [q_1,\dots,q_n]R$，即 $A=QR$（$Q$ 各列单位正交，$R$ 主对角元 $r_{kk}>0$ 上三角）。
 
 \begin{membox}
