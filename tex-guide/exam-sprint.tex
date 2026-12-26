@@ -1,0 +1,805 @@
+%!TEX program = xelatex
+\documentclass[10.5pt, a4paper, UTF8]{ctexart}
+
+\usepackage[top=1.65cm, bottom=1.65cm, left=1.75cm, right=1.75cm, headheight=14pt]{geometry}
+\usepackage{amsmath, amssymb, mathtools}
+\usepackage{booktabs, array, multirow}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, calc}
+\usepackage{fancyhdr}
+\usepackage[colorlinks=true, linkcolor=NavyBlue, urlcolor=NavyBlue, bookmarksnumbered=true]{hyperref}
+
+% --- 字体 ---
+\setCJKmainfont{Noto Serif CJK SC}[BoldFont=Noto Serif CJK SC Bold]
+\setCJKsansfont{Noto Sans CJK SC}
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+\setmonofont{Latin Modern Mono}
+
+% --- 配色 ---
+\definecolor{NavyBlue}{RGB}{22, 66, 118}
+\definecolor{DeepGreen}{RGB}{21, 115, 71}
+\definecolor{SlateGray}{RGB}{71, 85, 105}
+\definecolor{WarnRed}{RGB}{185, 28, 28}
+\definecolor{SoftBlue}{RGB}{240, 246, 255}
+\definecolor{SoftGreen}{RGB}{238, 250, 243}
+\definecolor{SoftAmber}{RGB}{255, 248, 235}
+
+% --- 排版 ---
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlist[enumerate]{leftmargin=1.7em, itemsep=2pt, topsep=2pt}
+\setlist[itemize]{leftmargin=1.5em, itemsep=2pt, topsep=2pt}
+\renewcommand{\arraystretch}{1.22}
+
+% --- 页眉页脚 ---
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{SlateGray}\leftmark}
+\fancyhead[R]{\small\color{SlateGray}工程数学（数值方法）应试速通版}
+\fancyfoot[C]{\small\color{SlateGray}第 \thepage\ 页}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% --- 章节样式 ---
+\ctexset{
+  section = {
+    format = \Large\bfseries\sffamily\color{NavyBlue},
+    beforeskip = 12pt,
+    afterskip = 4pt
+  },
+  subsection = {
+    format = \large\bfseries\sffamily\color{NavyBlue!85!black},
+    beforeskip = 8pt,
+    afterskip = 3pt
+  }
+}
+
+% --- 应试速通三色盒 ---
+\newtcolorbox{examprob}[1][例题]{
+  breakable,
+  colback=SoftBlue, colframe=NavyBlue!80!black,
+  boxrule=0.6pt, leftrule=3pt, arc=2pt,
+  left=7pt, right=7pt, top=5pt, bottom=5pt,
+  fonttitle=\bfseries\sffamily\small, title={#1}
+}
+
+\newtcolorbox{procbox}[1][只记过程式，考场现推结果]{
+  breakable,
+  colback=SoftGreen, colframe=DeepGreen!85!black,
+  boxrule=0.6pt, leftrule=3pt, arc=2pt,
+  left=7pt, right=7pt, top=5pt, bottom=5pt,
+  fonttitle=\bfseries\sffamily\small, title={#1}
+}
+
+\newtcolorbox{checktrap}[1][考场验算与避坑]{
+  breakable,
+  colback=SoftAmber, colframe=WarnRed!75!black,
+  boxrule=0.6pt, leftrule=3pt, arc=2pt,
+  left=7pt, right=7pt, top=5pt, bottom=5pt,
+  fonttitle=\bfseries\sffamily\small, title={#1}
+}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\T}{\mathsf{T}}
+\newcommand{\norm}[1]{\left\lVert #1 \right\rVert}
+
+\begin{document}
+
+% ==================== 封面头 ====================
+\begin{center}
+  {\LARGE\bfseries\sffamily\color{NavyBlue} 工程数学（数值方法）应试速通版}\\[4pt]
+  {\normalsize\sffamily\color{SlateGray} 以题带点 $\cdot$ 记过程式考场现推 $\cdot$ 数形结合 $\cdot$ 零复杂证明}\\[6pt]
+  \rule{\linewidth}{1pt}
+\end{center}
+
+\textbf{使用说明}：本册专为考前高效通关编写，砍掉全部复杂定理证明，全书按\textbf{「直接看例题 $\to$ 搞懂题中每个符号与公式含义 $\to$ 只记最简过程式考场现推结果 $\to$ 零跳步手算 + 验算」}的节奏推进，覆盖全部 8 大核心考试模块。
+
+\tableofcontents
+\vspace{4pt}
+
+% ==================== 考前 3 分钟必认符号 ====================
+\section*{考前 3 分钟必认符号与防混总表}
+\addcontentsline{toc}{section}{考前 3 分钟必认符号与防混总表}
+
+做题前先把下面两张表认熟，后面 8 个模块所有符号都不会再看混：
+
+\begin{center}
+\small
+\begin{tabular}{@{}cllp{6.2cm}@{}}
+\toprule
+\textbf{符号} & \textbf{含义与形状} & \textbf{主要出现章节} & \textbf{最易混淆点} \\
+\midrule
+$D,\; L,\; U$ & 对角阵、严格下三角、严格上三角 & 第 2、3 章 & 迭代法里写成 $A = D - L - U$（注意减号！） \\
+$L,\; U$（LU） & 单位下三角（对角全 1）、上三角 & 第 2 章 & $A = LU$ 里的 $L$ 主对角元全为 $1$ \\
+$G$（Cholesky） & 下三角阵（$A=GG^\T$，对称正定） & 第 2 章 & 区别于第 5 章的 Givens 旋转阵 $G_{ij}$ \\
+$Q,\; R$ & 正交阵（$Q^\T Q=I$）、上三角阵 & 第 5 章 & $Q^{-1}=Q^\T$；Householder 对称 $P^\T=P$，Givens 不对称 \\
+$H$ & 上 Hessenberg 阵（次对角线以下全 0） & 第 5 章 & $3\times 3$ 里只要求左下角 $h_{31}=0$ \\
+\midrule
+$x_k$ & 标量第 $k$ 步迭代值 / 插值节点 & 第 4、6、7、8 章 & 下标无括号：表示第 $k$ 个标量或节点 \\
+$x^{(k)},\; x_i^{(k)}$ & 第 $k$ 步迭代向量 / 其第 $i$ 个分量 & 第 3、5 章 & 上标带括号表示迭代步数，避免与幂次 $x^k$ 混淆 \\
+$f^{(k)}(x)$ & 函数 $f$ 的 $k$ 阶导数 & 第 4、6、7 章 & 标量函数的上标括号表示求导阶数 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{procbox}[全书通用前置：向量 $u$ 在非零向量 $v$ 上的投影公式（第 5 章共用）]
+设两向量夹角为 $\theta$，由内积 $u^\T v = \|u\|_2\|v\|_2\cos\theta$ 得投影长度为 $\|u\|_2\cos\theta = \dfrac{u^\T v}{\|v\|_2}$，乘以 $v$ 方向单位向量 $\dfrac{v}{\|v\|_2}$ 即得投影向量：
+\[
+\operatorname{proj}_v(u) = \frac{u^\T v}{\|v\|_2}\cdot\frac{v}{\|v\|_2} = \frac{u^\T v}{v^\T v}\,v.
+\]
+\textbf{记法}：$\dfrac{\text{点积}}{\text{目标向量长度平方}}\times\text{目标向量}$；当 $v$ 已单位化（$v^\T v=1$，如 Gram-Schmidt 的 $q_j$）时，分母消失，直接变成 $(q_j^\T u)q_j$。
+\end{procbox}
+
+% ==================== 模块 1 ====================
+\section{误差分析与数值稳定性}
+
+\subsection{题型 1.1：有效数字位数与绝对/相对误差限}
+
+\begin{examprob}[例 1.1：判定有效数字位数并求误差限]
+已知真值 $x = 3.1415926\dots$，近似值 $x^* = 3.142$。问 $x^*$ 有几位有效数字？其绝对误差限与相对误差限各是多少？
+\end{examprob}
+
+\textbf{符号含义}：把近似值写成规范浮点数 $x^* = \pm 0.a_1 a_2 \dots a_n \times 10^m$（$a_1 \neq 0$），$m$ 是小数点移动位数（如 $3.142 = 0.3142 \times 10^1$ 中 $m=1,\; a_1=3$），$n$ 是有效数字位数。
+
+\begin{procbox}[只记 1 条判据：误差不超过末位数字的半个单位]
+若 $|x - x^*| \le \dfrac{1}{2}\times 10^{m-n}$，则 $x^*$ 具有 $n$ 位有效数字（其中 $10^{m-n}$ 就是第 $n$ 位有效数字所在的位权）。相对误差限直接用绝对误差限除以近似值下界 $a_1 \times 10^{m-1}$ 现场推出：
+\[
+\varepsilon_r = \frac{|x-x^*|}{|x^*|} \le \frac{\frac{1}{2}\times 10^{m-n}}{a_1 \times 10^{m-1}} = \frac{1}{2 a_1}\times 10^{-(n-1)}.
+\]
+\end{procbox}
+
+\textbf{零跳步手算}：
+\begin{enumerate}
+  \item $x^* = 3.142 = 0.3142 \times 10^1$（$m=1,\; a_1=3$），末位在 $10^{-3}$ 位，半个末位是 $0.5\times 10^{-3} = 0.0005$。
+  \item 算绝对误差：$|x - x^*| = |3.1415926 - 3.142| = 0.0004074 \le 0.5\times 10^{-3} = \frac{1}{2}\times 10^{1-4}$，故有 \textbf{4 位有效数字}（$n=4$），绝对误差限 $\varepsilon = 0.5\times 10^{-3}$。
+  \item 相对误差限：$\varepsilon_r \le \dfrac{1}{2\times 3}\times 10^{-(4-1)} = \dfrac{1}{6}\times 10^{-3} \approx 1.67\times 10^{-4}$。
+\end{enumerate}
+
+\subsection{题型 1.2：防相近大数相减（等价改写）}
+
+\begin{examprob}[例 1.2：4 位有效数字下计算 $\sqrt{101} - 10$]
+在 4 位有效数字（每一步运算结果均四舍五入保留 4 位有效数字）下计算 $\sqrt{101} - 10$，对比直接相减与等价改写的结果。
+\end{examprob}
+
+\begin{procbox}[考场改写 3 招（把相近数相减变成相加或乘除）]
+(1) 根式相减 $\to$ \textbf{分子有理化}（乘共轭 $\frac{\sqrt{a}+\sqrt{b}}{\sqrt{a}+\sqrt{b}}$）；
+(2) 三角相减如 $1-\cos x$ $\to$ \textbf{半角公式} $2\sin^2(x/2)$；
+(3) 对数相减 $\ln(x+1)-\ln x$ $\to$ \textbf{合并为} $\ln(1+1/x)$，或用 Taylor 展开。
+\end{procbox}
+
+\textbf{零跳步手算}：
+\begin{enumerate}
+  \item \textbf{直接相减（错误示范）}：$\sqrt{101} \approx 10.0498756 \xrightarrow{\text{4 位}} 10.05$；直接相减 $10.05 - 10 = 0.05$（仅剩 1 位有效数字，相对误差高达 $0.25\%$）。
+  \item \textbf{分子有理化改写}：
+  \[
+  \sqrt{101} - 10 = \frac{(\sqrt{101}-10)(\sqrt{101}+10)}{\sqrt{101}+10} = \frac{1}{\sqrt{101}+10}.
+  \]
+  每步保留 4 位有效数字：$\sqrt{101} \to 10.05$；分母 $10.05 + 10 = 20.05$（4 位）；相除 $1 / 20.05 = 0.049875\dots \to 0.04988$（4 位有效数字全部保住！真值 $0.0498756\dots$）。
+\end{enumerate}
+
+\subsection{题型 1.3：递推公式的数值稳定性（顺推 vs 倒推）}
+
+\begin{examprob}[例 1.3：判断 $I_n = \frac{1}{n} - 5I_{n-1}$ 的稳定性并改写]
+已知 $I_n = \int_0^1 \frac{x^n}{x+5}\,dx$ 满足递推 $I_n = \frac{1}{n} - 5I_{n-1}$。从 $I_0 = \ln(6/5)$ 顺推算 $I_8$ 稳定吗？怎么改稳定？
+\end{examprob}
+
+\begin{procbox}[只记 1 句判据：看误差每步乘以几]
+设 $I_k$ 的误差为 $e_k$，递推 $I_n = c_n + a I_{n-1}$ 中误差满足 $e_n = a\, e_{n-1}$：
+\begin{itemize}
+  \item 若 $|a| > 1$（本题 $|-5|=5>1$），顺推每步误差放大 $|a|$ 倍，\textbf{不稳定}；
+  \item 把递推反解成\textbf{倒推公式} $I_{n-1} = \frac{1}{a}(I_n - c_n)$，误差每步乘以 $\frac{1}{|a|} < 1$，迅速衰减，\textbf{稳定}！
+\end{itemize}
+\end{procbox}
+
+\textbf{零跳步手算}：
+(1) 顺推时 $e_n = -5 e_{n-1} \implies |e_8| = 5^8 |e_0| = 390625\,|e_0|$，误差放大近 40 万倍，严重不稳定。
+(2) 反解倒推：$I_{n-1} = \dfrac{1}{5}\left(\dfrac{1}{n} - I_n\right)$，每倒推一步误差缩小为原来的 $\dfrac{1}{5}$。只要取足够大的 $N$（如 $N=15$），由 $0 < I_N < \frac{1}{5(N+1)}$ 估计初值 $I_{15} \approx \frac{1}{2}(\frac{1}{6\times 16}+\frac{1}{5\times 16})$，往回推到 $I_8$ 即可高精度收敛。
+
+% ==================== 模块 2 ====================
+\section{线性方程组直接法（LU、Cholesky、范数与条件数）}
+
+\subsection{题型 2.1：LU 分解与列主元 \texorpdfstring{$PA=LU$}{PA=LU}}
+
+\begin{examprob}[例 2.1：对 $3\times 3$ 矩阵做 LU 分解并解方程组]
+对 $A = \begin{bmatrix}2&1&1\\4&-6&0\\-2&7&2\end{bmatrix}$ 做 $A = LU$ 分解，并解 $Ax = (5,-2,9)^\T$。
+\end{examprob}
+
+\textbf{符号含义}：$L$ 是单位下三角阵（主对角线全为 $1$），$U$ 是上三角阵。若主元（当前对角元）绝对值不是本列最大，则先交换行（把交换记录在置换阵 $P$ 中），得到列主元分解 $PA = LU$。
+
+\begin{procbox}[不用背 $L,U$ 展开公式，只记「消元乘数原地填进 $L$」]
+\begin{enumerate}
+  \item 按普通高斯消元把 $A$ 化成上三角阵，得到的就是 $U$；
+  \item 第 $j$ 步用第 $j$ 行消第 $i$ 行（$i>j$）时，算出的\textbf{消元乘数} $l_{ij} = \dfrac{a_{ij}^{(j)}}{a_{jj}^{(j)}}$（即「新行 $i$ $=$ 原行 $i - l_{ij}\cdot$行 $j$」），直接填入 $L$ 的 $(i,j)$ 位置；
+  \item 解 $Ax=b \iff LUx=b$ 分两步三角方程组：\textbf{先解 $Ly=b$（前代，从上往下）}，\textbf{再解 $Ux=y$（回代，从下往上）}。
+\end{enumerate}
+\end{procbox}
+
+\textbf{零跳步手算}：
+\begin{enumerate}
+  \item \textbf{第 1 列消元}（主元 $a_{11}=2$）：
+  $l_{21} = \frac{4}{2} = 2$（行 2 $- 2\times$行 1 $\to [0,-8,-2]$）；
+  $l_{31} = \frac{-2}{2} = -1$（行 3 $- (-1)\times$行 1 $\to [0,8,3]$）。
+  \item \textbf{第 2 列消元}（主元 $-8$）：
+  $l_{32} = \frac{8}{-8} = -1$（行 3 $- (-1)\times$行 2 $\to [0,0,1]$）。
+  \item \textbf{直接写出 $L, U$}：
+  \[
+  L = \begin{bmatrix}1&0&0\\2&1&0\\-1&-1&1\end{bmatrix},\qquad
+  U = \begin{bmatrix}2&1&1\\0&-8&-2\\0&0&1\end{bmatrix}.
+  \]
+  \item \textbf{前代解 $Ly = (5,-2,9)^\T$}：$y_1 = 5$；$2y_1+y_2=-2 \Rightarrow y_2=-12$；$-y_1-y_2+y_3=9 \Rightarrow y_3=2$。
+  \item \textbf{回代解 $Ux = (5,-12,2)^\T$}：$x_3=2$；$-8x_2-2(2)=-12 \Rightarrow x_2=1$；$2x_1+1+2=5 \Rightarrow x_1=1$。故 $x=(1,1,2)^\T$。
+\end{enumerate}
+
+\begin{checktrap}[列主元 $PA=LU$ 换行防错]
+做列主元分解时，每交换一次当前行，\textbf{三处必须同步换}：(1) 矩阵当前行；(2) $L$ 中已填好的左半部分乘数；(3) 置换阵 $P$ 的对应行。最后先算 $Pb$ 再解 $Ly=Pb$。
+\end{checktrap}
+
+\subsection{题型 2.2：Cholesky（平方根法）分解 \texorpdfstring{$A = GG^\T$}{A = GGT}}
+
+\begin{examprob}[例 2.2：对称正定阵做 Cholesky 分解]
+对对称正定阵 $A = \begin{bmatrix}4&2&-2\\2&10&2\\-2&2&5\end{bmatrix}$ 做 Cholesky 分解 $A = GG^\T$（$G$ 为下三角阵，主对角元 $>0$）。
+\end{examprob}
+
+\begin{procbox}[只记「先算对角开根号，再算该列下方」2 行过程式]
+按列从左到右算 $G$ 的第 $j$ 列（$j=1,2,\dots,n$）：
+\begin{itemize}
+  \item \textbf{对角元}：$g_{jj} = \sqrt{a_{jj} - \text{第 }j\text{ 行左边已算元素的平方和}}$；
+  \item \textbf{下方元（$i>j$）}：$g_{ij} = \dfrac{a_{ij} - (\text{第 }i\text{ 行左边}\cdot\text{第 }j\text{ 行左边})}{\,g_{jj}\,}$。
+\end{itemize}
+\end{procbox}
+
+\textbf{零跳步手算}：
+\begin{enumerate}
+  \item \textbf{第 1 列}（左边无元素）：$g_{11}=\sqrt{4}=2$；$g_{21}=\frac{2}{2}=1$；$g_{31}=\frac{-2}{2}=-1$。
+  \item \textbf{第 2 列}：$g_{22}=\sqrt{10-1^2}=\sqrt{9}=3$；$g_{32}=\frac{2 - (-1)\cdot 1}{3}=\frac{3}{3}=1$。
+  \item \textbf{第 3 列}：$g_{33}=\sqrt{5 - (-1)^2 - 1^2}=\sqrt{3}$。
+\end{enumerate}
+故 $G = \begin{bmatrix}2&0&0\\1&3&0\\-1&1&\sqrt{3}\end{bmatrix}$（验算 $GG^\T$ 对角线：$4,\; 1+9=10,\; 1+1+3=5$ $\checkmark$）。
+
+\subsection{题型 2.3：向量/矩阵范数与条件数 \texorpdfstring{$\operatorname{cond}(A)$}{cond(A)}}
+
+\begin{examprob}[例 2.3：计算矩阵三种范数与无穷条件数]
+求 $A = \begin{bmatrix}2&-1\\1&3\end{bmatrix}$ 的 $\|A\|_1,\; \|A\|_\infty,\; \|A\|_2$ 与 $\operatorname{cond}_\infty(A)$。
+\end{examprob}
+
+\begin{procbox}[3 种范数 + 条件数速记]
+\begin{itemize}
+  \item $\|A\|_1 = \max_j \sum_i |a_{ij}|$（\textbf{列绝对值和最大}）；$\|A\|_\infty = \max_i \sum_j |a_{ij}|$（\textbf{行绝对值和最大}）；
+  \item $\|A\|_2 = \sqrt{\lambda_{\max}(A^\T A)}$（对称阵时直接等于 $\max|\lambda_i(A)|$）；
+  \item 条件数 $\operatorname{cond}(A) = \|A\|\cdot\|A^{-1}\|$（$2\times 2$ 逆矩阵口诀：$\begin{bmatrix}a&b\\c&d\end{bmatrix}^{-1} = \frac{1}{ad-bc}\begin{bmatrix}d&-b\\-c&a\end{bmatrix}$）。
+\end{itemize}
+\end{procbox}
+
+\textbf{零跳步手算}：
+(1) 列和：$|2|+|1|=3,\; |-1|+|3|=4 \implies \|A\|_1 = 4$；
+(2) 行和：$|2|+|-1|=3,\; |1|+|3|=4 \implies \|A\|_\infty = 4$；
+(3) $A^\T A = \begin{bmatrix}5&1\\1&10\end{bmatrix}$，特征方程 $(5-\lambda)(10-\lambda)-1=0 \Rightarrow \lambda^2-15\lambda+49=0 \Rightarrow \lambda_{\max}=\frac{15+\sqrt{29}}{2}$，故 $\|A\|_2 = \sqrt{\frac{15+\sqrt{29}}{2}}$；
+(4) $A^{-1} = \frac{1}{7}\begin{bmatrix}3&1\\-1&2\end{bmatrix}$，行和最大为 $\frac{4}{7}$，故 $\operatorname{cond}_\infty(A) = 4 \times \frac{4}{7} = \frac{16}{7}$。
+
+% ==================== 模块 3 ====================
+\section{线性方程组迭代法（Jacobi、GS、SOR、CG）}
+
+\subsection{题型 3.1：Jacobi / Gauss-Seidel / SOR 手算迭代与迭代矩阵}
+
+\begin{examprob}[例 3.1：用 J、GS、SOR 算 1 步并写出 SOR 迭代矩阵]
+解 $\begin{cases}4x_1 - x_2 = 8 \\ -x_1 + 4x_2 = 10\end{cases}$，取初值 $x^{(0)} = (0,0)^\T$、松弛因子 $\omega = 1.2$。(1) 用 Jacobi、GS、SOR 各算 1 步；(2) 写出 SOR 的矩阵迭代形式 $x^{(k+1)} = B_\omega x^{(k)} + g_\omega$。
+\end{examprob}
+
+\begin{procbox}[绝不死背复杂矩阵公式：记「移项拆分 + 1 条加权平均」，考场 2 步现推！]
+把 $Ax=b$ 写成 $A = D - L - U$（$D$ 主对角，$-L$ 严格下三角，$-U$ 严格上三角）：
+\begin{enumerate}
+  \item \textbf{Jacobi（J）}：左边只留 $Dx^{(k+1)}$，其余全移右边 $\implies Dx^{(k+1)} = (L+U)x^{(k)} + b \implies B_J = D^{-1}(L+U)$。
+  \item \textbf{Gauss-Seidel（GS）}：算 $x_i^{(k+1)}$ 时把已算出的新分量立刻代进去，即把 $-Lx^{(k+1)}$ 留在左边 $\implies (D-L)x^{(k+1)} = Ux^{(k)} + b \implies B_G = (D-L)^{-1}U$。
+  \item \textbf{SOR 只背 1 条加权平均公式}：先用 GS 算出临时试探值 $\tilde{x}_i^{(k+1)}$，再与旧值按 $\omega$ 加权：
+  \[
+  x_i^{(k+1)} = (1-\omega)x_i^{(k)} + \omega\,\tilde{x}_i^{(k+1)} \qquad (\omega=1\text{ 即退化为 GS}).
+  \]
+  \textbf{考场 2 步现推 SOR 矩阵式}：把 $\tilde{x}^{(k+1)} = D^{-1}(Lx^{(k+1)} + Ux^{(k)} + b)$ 代入上式，\textbf{两边左乘 $D$} 得 $Dx^{(k+1)} = (1-\omega)Dx^{(k)} + \omega Lx^{(k+1)} + \omega Ux^{(k)} + \omega b$，再把 $\omega Lx^{(k+1)}$ 移到左边：
+  \[
+  (D - \omega L)x^{(k+1)} = \big[(1-\omega)D + \omega U\big]x^{(k)} + \omega b.
+  \]
+\end{enumerate}
+\end{procbox}
+
+\textbf{零跳步手算}（先反解各分量：$x_1 = \frac{1}{4}(8+x_2),\; x_2 = \frac{1}{4}(10+x_1)$）：
+\begin{enumerate}
+  \item \textbf{Jacobi 第 1 步}（全代旧值 $x^{(0)}=(0,0)^\T$）：$x_1^{(1)} = \frac{8+0}{4} = 2$；$x_2^{(1)} = \frac{10+0}{4} = 2.5$。
+  \item \textbf{GS 第 1 步}（算 $x_2^{(1)}$ 时立刻代刚算出的 $x_1^{(1)}=2$）：$x_1^{(1)} = 2$；$x_2^{(1)} = \frac{10+2}{4} = 3$。
+  \item \textbf{SOR 第 1 步（$\omega=1.2$）}：
+  \begin{itemize}
+    \item 先算第 1 分量：试探值 $\tilde{x}_1^{(1)} = \frac{8+0}{4} = 2 \implies x_1^{(1)} = (1-1.2)\cdot 0 + 1.2\cdot 2 = 2.4$；
+    \item 再算第 2 分量（用刚更新的 $x_1^{(1)}=2.4$）：试探值 $\tilde{x}_2^{(1)} = \frac{10+2.4}{4} = 3.1 \implies x_2^{(1)} = (1-1.2)\cdot 0 + 1.2\cdot 3.1 = 3.72$。
+  \end{itemize}
+  \item \textbf{SOR 矩阵形式}：这里 $D=\begin{bmatrix}4&0\\0&4\end{bmatrix},\; L=\begin{bmatrix}0&0\\1&0\end{bmatrix},\; U=\begin{bmatrix}0&1\\0&0\end{bmatrix}$，代入刚推出的式子即得 $B_\omega = (D-\omega L)^{-1}[(1-\omega)D+\omega U]$。
+\end{enumerate}
+
+\subsection{题型 3.2：迭代法收敛性判定与收敛速度}
+
+\begin{procbox}[收敛性 3 条速判（考场直接套）]
+\begin{enumerate}
+  \item \textbf{充要条件}：$\rho(B) = \max_i |\lambda_i(B)| < 1$（特征值全部在单位圆内）；渐近收敛率 $R_\infty(B) = -\ln\rho(B)$（越大越快）。
+  \item \textbf{不求特征值的充分条件}：(a) 任意一种矩阵范数 $\|B\| < 1$；(b) $A$ \textbf{按行严格对角占优}（$|a_{ii}| > \sum_{j\neq i}|a_{ij}|$）$\implies$ J 与 GS 均收敛；(c) $A$ \textbf{对称正定} $\implies$ GS 收敛，且 SOR 在 $0 < \omega < 2$ 时必收敛。
+  \item \textbf{SOR 必要条件}：任何矩阵下 SOR 收敛必有 $0 < \omega < 2$（因为 $\det(B_\omega) = (1-\omega)^n$，若 $|\omega-1|\ge 1$ 必有 $|\lambda|\ge 1$）。
+\end{enumerate}
+\end{procbox}
+
+\subsection{题型 3.3：共轭梯度法（CG，对称正定阵）}
+
+\begin{examprob}[例 3.2：CG 法 2 步精确求解 $2\times 2$ 对称正定方程组]
+用共轭梯度法解 $\begin{bmatrix}4&1\\1&3\end{bmatrix}\begin{bmatrix}x_1\\x_2\end{bmatrix} = \begin{bmatrix}1\\2\end{bmatrix}$，取 $x^{(0)} = (0,0)^\T$。
+\end{examprob}
+
+\begin{procbox}[只记「起手 3 初值 + 4 行循环」（$n$ 阶精确算术至多 $n$ 步必出精确解）]
+\textbf{起手 3 初值}：给定 $x^{(0)}$，算初始残差 $r^{(0)} = b - Ax^{(0)}$，令初始搜索方向 $p^{(0)} = r^{(0)}$。\\
+\textbf{第 $k$ 步 4 行循环}（若 $r^{(k)}=0$ 则停止）：
+\[
+\alpha_k = \frac{(r^{(k)})^\T r^{(k)}}{(p^{(k)})^\T A p^{(k)}},\qquad
+x^{(k+1)} = x^{(k)} + \alpha_k p^{(k)},\qquad
+r^{(k+1)} = r^{(k)} - \alpha_k A p^{(k)},
+\]
+\[
+\beta_k = \frac{(r^{(k+1)})^\T r^{(k+1)}}{(r^{(k)})^\T r^{(k)}},\qquad
+p^{(k+1)} = r^{(k+1)} + \beta_k p^{(k)}.
+\]
+\end{procbox}
+
+\textbf{零跳步手算}：
+\begin{enumerate}
+  \item \textbf{初始化}：$x^{(0)}=(0,0)^\T,\; r^{(0)}=b-Ax^{(0)}=(1,2)^\T,\; p^{(0)}=(1,2)^\T$。
+  \item \textbf{$k=0$}：$Ap^{(0)} = (6,7)^\T$；$(r^{(0)})^\T r^{(0)} = 5$；$(p^{(0)})^\T Ap^{(0)} = 6+14 = 20 \implies \alpha_0 = \frac{5}{20} = \frac{1}{4}$。\\
+  $x^{(1)} = (0,0)^\T + \frac{1}{4}(1,2)^\T = (\frac{1}{4},\; \frac{1}{2})^\T$；$r^{(1)} = (1,2)^\T - \frac{1}{4}(6,7)^\T = (-\frac{1}{2},\; \frac{1}{4})^\T$（\textbf{1 秒自检}：$(r^{(1)})^\T r^{(0)} = -\frac{1}{2}+\frac{1}{2}=0$ $\checkmark$）。\\
+  $(r^{(1)})^\T r^{(1)} = \frac{5}{16} \implies \beta_0 = \frac{5/16}{5} = \frac{1}{16}$；$p^{(1)} = (-\frac{1}{2},\frac{1}{4})^\T + \frac{1}{16}(1,2)^\T = (-\frac{7}{16},\; \frac{6}{16})^\T$。
+  \item \textbf{$k=1$}：$Ap^{(1)} = (-\frac{22}{16},\; \frac{11}{16})^\T$；$(p^{(1)})^\T Ap^{(1)} = \frac{154+66}{256} = \frac{220}{256} = \frac{55}{64} \implies \alpha_1 = \frac{5/16}{55/64} = \frac{4}{11}$。\\
+  $x^{(2)} = (\frac{1}{4},\frac{1}{2})^\T + \frac{4}{11}(-\frac{7}{16},\frac{6}{16})^\T = (\frac{1}{11},\; \frac{7}{11})^\T$，$r^{(2)} = (0,0)^\T$，精确收敛 $\checkmark$！
+\end{enumerate}
+
+% ==================== 模块 4 ====================
+\section{非线性方程求根（二分法、不动点、Newton、割线法）}
+
+\subsection{题型 4.1：二分法步数估计与不动点收敛性}
+
+\begin{examprob}[例 4.1：二分法步数 + 不动点迭代改写]
+(1) 用二分法在 $[1,2]$ 上求 $f(x)=x^3-x-1=0$ 的根，要求误差不超过 $10^{-3}$，至少迭代几次？\\
+(2) 解 $x^3-x-1=0$，比较 $\varphi_1(x)=x^3-1$ 与 $\varphi_2(x)=(x+1)^{1/3}$ 在 $[1,2]$ 上的收敛性。
+\end{examprob}
+
+\begin{procbox}[只记 2 条判据]
+\begin{itemize}
+  \item \textbf{二分法步数}：每步区间长度减半，第 $k$ 步中点误差 $\le \dfrac{b-a}{2^{k+1}}$（若以区间长度或端点数计，按 $\dfrac{b-a}{2^k} \le \varepsilon$ 解出最小整数 $k$）。
+  \item \textbf{不动点 $x_{k+1}=\varphi(x_k)$ 收敛 2 条件}：在 $[a,b]$ 上满足 (1) \textbf{自映射}：$a\le\varphi(x)\le b$；(2) \textbf{压缩}：$\max_{[a,b]}|\varphi'(x)| \le L < 1$（不收敛时把方程反解成导数绝对值 $<1$ 的形式）。
+\end{itemize}
+\end{procbox}
+
+\textbf{零跳步手算}：
+(1) 区间长 $b-a=1$，由 $\frac{1}{2^k} \le 10^{-3} \iff 2^k \ge 1000$，因 $2^9=512 < 1000 < 1024=2^{10}$，故至少需要 $10$ 次二分（若按中点误差 $\frac{b-a}{2^{k+1}}\le 10^{-3}$ 则 $k=9$，考试写明误差定义即可）。\\
+(2) $\varphi_1'(x)=3x^2 \ge 3 > 1$（发散）；$\varphi_2(x)=(x+1)^{1/3}$ 在 $[1,2]$ 上单增，值域 $[2^{1/3}, 3^{1/3}]\subset [1,2]$（满足自映射），且 $|\varphi_2'(x)| = \frac{1}{3}(x+1)^{-2/3} \le \frac{1}{3\cdot 2^{2/3}} < \frac{1}{3} < 1$（满足压缩），故 $\varphi_2$ 必收敛！
+
+\subsection{题型 4.2：Newton 法、割线法与重根加速}
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth, scale=0.85]
+  \draw[->, SlateGray, thick] (-0.4,0) -- (5.4,0) node[right, font=\scriptsize] {$x$};
+  \draw[->, SlateGray, thick] (0,-0.4) -- (0,3.2) node[above, font=\scriptsize] {$y$};
+  \draw[NavyBlue, very thick, domain=0.5:4.6, smooth] plot (\x, {0.16*\x*\x - 0.16});
+  \fill[WarnRed] (4.0, 2.4) circle (2pt) node[above left, font=\scriptsize] {$(x_k, f(x_k))$};
+  \draw[WarnRed, thick] (1.6, -0.67) -- (4.5, 3.04);
+  \fill[DeepGreen] (2.125, 0) circle (2pt) node[below, font=\scriptsize] {$x_{k+1}$};
+  \fill[NavyBlue] (1.0, 0) circle (2pt) node[below, font=\scriptsize] {$x^*$};
+  \draw[dashed, SlateGray] (4.0, 2.4) -- (4.0, 0) node[below, font=\scriptsize] {$x_k$};
+  \node[font=\scriptsize\sffamily, color=WarnRed, align=left] at (3.85, 1.05) {切线斜率 $f'(x_k)$\\令 $y=0$ 得 $x_{k+1}$};
+\end{tikzpicture}
+\end{center}
+
+\begin{procbox}[数形结合 1 秒推 Newton、割线法与重根公式]
+\begin{enumerate}
+  \item \textbf{Newton 法（单根 2 阶收敛）}：过 $(x_k,f(x_k))$ 的切线 $y - f(x_k) = f'(x_k)(x - x_k)$，令 $y=0$ 解出 $x$：
+  \[
+  x_{k+1} = x_k - \frac{f(x_k)}{f'(x_k)}.
+  \]
+  \item \textbf{割线法（免求导，1.618 阶收敛）}：把上式中的导数 $f'(x_k)$ 换成两点差商 $\dfrac{f(x_k)-f(x_{k-1})}{x_k - x_{k-1}}$：
+  \[
+  x_{k+1} = x_k - \frac{f(x_k)(x_k - x_{k-1})}{f(x_k) - f(x_{k-1})}.
+  \]
+  \item \textbf{重根加速（恢复 2 阶收敛）}：(a) 若已知重数 $m$，直接乘 $m$：$x_{k+1} = x_k - m\dfrac{f(x_k)}{f'(x_k)}$；(b) 若未知重数，\textbf{不用背长公式}，只记「令 $\mu(x)=\frac{f(x)}{f'(x)}$（单根），对 $\mu(x)$ 用标准 Newton」：$\mu' = 1 - \frac{f f''}{(f')^2}$，现推得 $x_{k+1} = x_k - \dfrac{f f'}{(f')^2 - f f''}$。
+\end{enumerate}
+\end{procbox}
+
+\begin{examprob}[例 4.2：Newton 法求 $\sqrt{2}$ 手算 2 步]
+用 Newton 法解 $f(x)=x^2-2=0$，取 $x_0 = 1.5$，算 $x_1, x_2$。
+\end{examprob}
+\textbf{零跳步手算}：$f'(x)=2x \implies x_{k+1} = x_k - \frac{x_k^2-2}{2x_k} = \frac{1}{2}\left(x_k + \frac{2}{x_k}\right)$。\\
+$x_1 = \frac{1}{2}(1.5 + \frac{2}{1.5}) = \frac{17}{12} \approx 1.4167$；$x_2 = \frac{1}{2}(\frac{17}{12} + \frac{24}{17}) = \frac{577}{408} \approx 1.414216$（仅 2 步已精确到 5 位小数！）。
+
+
+% ==================== 模块 5 ====================
+\section{特征值计算与正交变换}
+
+\subsection{题型 5.1：Gershgorin 圆盘（直接算 vs 转置算，取交集）}
+
+\begin{examprob}[例 5.1：联合行圆盘与列圆盘判定实特征值]
+定位 $A = \begin{bmatrix}4&1&0\\1&0&-1\\1&1&-4\end{bmatrix}$ 的 3 个特征值，说明它们是否全为实数。
+\end{examprob}
+
+\begin{procbox}[只记 3 句：行画圆、列画圆、并集取交集]
+\begin{enumerate}
+  \item \textbf{直接按行算（行圆盘 $D_i$）}：圆心 $a_{ii}$，半径 $R_i = \sum_{j\neq i}|a_{ij}|$；并集 $S_{\text{行}}=\bigcup D_i$。
+  \item \textbf{转置 $A^\T$ 后按行算 $=$ 按列算（列圆盘 $\tilde{D}_j$）}：圆心 $a_{jj}$，半径 $C_j = \sum_{i\neq j}|a_{ij}|$；并集 $S_{\text{列}}=\bigcup \tilde{D}_j$。因 $A$ 与 $A^\T$ 特征值相同，全部特征值必在\textbf{交集 $S_{\text{行}}\cap S_{\text{列}}$} 内（注意：是并集取交集，不能逐个硬取 $D_i\cap\tilde{D}_i$）。
+  \item \textbf{实特征值判定}：$k$ 个连通圆盘与其余隔开时恰含 $k$ 个特征值；实矩阵的\textbf{孤立圆盘}内必含 $1$ 个实特征值（复特征值只能共轭成对出现）。
+\end{enumerate}
+\end{procbox}
+
+\textbf{零跳步手算}：
+\begin{enumerate}
+  \item \textbf{行圆盘}：$D_1:[3,5]$（孤立 $\implies$ 含 1 实根 $\lambda_1\in[3,5]$）；$D_2:[-2,2]$ 与 $D_3:[-6,-2]$ 在 $-2$ 相切，单看行圆盘分不开。
+  \item \textbf{列圆盘（即 $A^\T$ 的行圆盘）}：$\tilde{D}_1:[2,6]$；$\tilde{D}_2:[-2,2]$；$\tilde{D}_3:[-5,-3]$（与 $\tilde{D}_2$ 隔开，孤立 $\implies$ 含 1 实根 $\lambda_3\in[-5,-3]$）。
+  \item \textbf{取交集}：$S_{\text{行}}\cap S_{\text{列}} = \tilde{D}_3 \cup D_2 \cup D_1$（实轴 $[-5,-3]\cup[-2,2]\cup[3,5]$）。已有 2 个实根，3 阶实矩阵不可能只剩 1 个复根，故第 3 个特征值 $\lambda_2\in[-2,2]$ 也必为实数！
+\end{enumerate}
+
+\subsection{题型 5.2：Householder 反射与 Givens 旋转（向量与矩阵用法）}
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth, scale=0.82]
+  % Left: Householder
+  \begin{scope}[xshift=0cm]
+    \draw[->, SlateGray, thick] (-0.3,0) -- (4.5,0) node[right, font=\scriptsize] {$e_1$ 轴};
+    \draw[->, SlateGray, thick] (0,-0.3) -- (0,3.0);
+    \draw[WarnRed, dashed, very thick] (-0.3,-0.12) -- (3.8,1.58) node[right, font=\scriptsize, color=WarnRed] {反射面};
+    \draw[->, NavyBlue, very thick] (0,0) -- (2.4,2.4) node[above left, font=\scriptsize\bfseries] {$b$};
+    \draw[->, DeepGreen, very thick] (0,0) -- (3.39,0) node[below, font=\scriptsize\bfseries] {$y=Pb$};
+    \draw[->, WarnRed, thick] (3.39,0) -- (2.4,2.4) node[midway, right, font=\scriptsize] {$u=b-y$};
+    \node[font=\scriptsize\sffamily\bfseries, color=NavyBlue] at (2.1,-0.75) {(a) Householder：减 2 倍投影};
+  \end{scope}
+  % Right: Givens right triangle
+  \begin{scope}[xshift=6.8cm]
+    \draw[->, SlateGray, thick] (-0.3,0) -- (4.8,0) node[right, font=\scriptsize] {第 $i$ 维};
+    \draw[->, SlateGray, thick] (0,-0.3) -- (0,3.0) node[above, font=\scriptsize] {第 $j$ 维};
+    \draw[NavyBlue!60, dashed, thick] (2.5,1.9) -- (2.5,0);
+    \draw[NavyBlue!70, thin] (2.25,0) -- (2.25,0.25) -- (2.5,0.25);
+    \node[below, font=\scriptsize, color=NavyBlue] at (1.25,-0.02) {邻边 $a$};
+    \node[right, font=\scriptsize, color=NavyBlue] at (2.52,0.95) {对边 $b$};
+    \draw[->, NavyBlue, very thick] (0,0) -- (2.5,1.9) node[midway, above left, font=\scriptsize] {$r=\sqrt{a^2+b^2}$};
+    \draw[->, DeepGreen, very thick] (0,0) -- (3.14,0) node[below right, font=\scriptsize\bfseries] {$(r,0)^\T$};
+    \draw[->, WarnRed, very thick] (2.5,1.9) arc (37.2:2:3.14);
+    \node[font=\scriptsize, color=SlateGray, align=left] at (4.1,2.35) {$c=\cos\theta=\frac{a}{r}$\\$s=\sin\theta=\frac{b}{r}$};
+    \node[font=\scriptsize\sffamily\bfseries, color=DeepGreen] at (2.1,-0.75) {(b) Givens：顺转 $\theta$，只消第 $j$ 项};
+  \end{scope}
+\end{tikzpicture}
+\end{center}
+
+\begin{procbox}[数形结合只记 2 个核心过程式 + 2 种矩阵用法]
+\begin{itemize}
+  \item \textbf{Householder（一次把第 2 项起全变成 0）}：选与 $b_1$ \textbf{异号}的目标 $y=\pm\|b\|_2 e_1$（防相近数相减），令法向量 $u=b-y$。由「减 2 倍投影」$Pb = b - 2\frac{u^\T b}{u^\T u}u = \left(I - \frac{2}{u^\T u}uu^\T\right)b$ 直接写出：
+  \[
+  P = I - \frac{2}{u^\T u}uu^\T \qquad (\text{对称正交：}P^\T = P,\; P^2=I).
+  \]
+  \item \textbf{Givens（只把第 $j$ 个数 $b$ 变成 0）}：从直角三角形读出 $r=\sqrt{a^2+b^2},\; c=a/r,\; s=b/r$（无需选异号），把 $2\times 2$ 旋转块 $\begin{bmatrix}c&s\\-s&c\end{bmatrix}$ 嵌进 $I_n$ 第 $(i,i),(i,j),(j,i),(j,j)$ 四个位置得 $G_{ij}$。\\
+  \textbf{左乘 $G_{ij}$ 只改第 $i,j$ 行}：新行 $i = c\cdot\text{行}i + s\cdot\text{行}j$，新行 $j = -s\cdot\text{行}i + c\cdot\text{行}j$；\\
+  \textbf{右乘 $G_{ij}^\T$ 只改第 $i,j$ 列}：新列 $i = c\cdot\text{列}i + s\cdot\text{列}j$，新列 $j = -s\cdot\text{列}i + c\cdot\text{列}j$。
+  \item \textbf{作用在矩阵上的 2 种用法}：(1) \textbf{做 QR 分解（化上三角阵，不保特征值）}：只\textbf{左乘} $QA=R$，逐列消主对角线以下；(2) \textbf{化上 Hessenberg 阵（保特征值）}：必须\textbf{左右同乘} $H = QAQ^\T$，跳过第 1 行/列只消次对角线以下（若动第 1 行，右乘会混合第 1、2 列把刚消出的 $0$ 填满）。
+\end{itemize}
+\end{procbox}
+
+\begin{examprob}[例 5.2：2 维热身 + 矩阵 Givens 相似变换化上 Hessenberg 阵]
+(1) 对 $b=(3,4)^\T$ 分别写出 Householder 阵 $P$ 与 Givens 阵 $G$；\\
+(2) 用 Givens 正交相似变换把 $A=\begin{bmatrix}2&-1&3\\2&0&1\\-2&1&4\end{bmatrix}$ 化成上 Hessenberg 阵（左下角 $h_{31}=0$，特征值不变）。
+\end{examprob}
+
+\textbf{零跳步手算}：
+\begin{enumerate}
+  \item \textbf{向量热身}：$\|b\|_2 = 5$。
+  \begin{itemize}
+    \item Householder：取异号 $y=(-5,0)^\T$，$u=b-y=(8,4)^\T$，$u^\T u=80 \implies P = I - \frac{1}{40}\begin{bmatrix}64&32\\32&16\end{bmatrix} = \begin{bmatrix}-0.6&-0.8\\-0.8&0.6\end{bmatrix}$（验 $Pb=(-5,0)^\T$ $\checkmark$）。
+    \item Givens：$c=\frac{3}{5}=0.6,\; s=\frac{4}{5}=0.8 \implies G = \begin{bmatrix}0.6&0.8\\-0.8&0.6\end{bmatrix}$（验第二行 $-0.8\times 3 + 0.6\times 4 = 0$ $\checkmark$）。
+  \end{itemize}
+  \item \textbf{化上 Hessenberg 阵}：跳过第 1 行，取第 1 列第 2、3 行的 $(a,b)=(2,-2)$，算 $r=2\sqrt{2},\; c=\frac{1}{\sqrt{2}},\; s=-\frac{1}{\sqrt{2}}$，构造 $G_{23}=\begin{bmatrix}1&0&0\\0&\frac{1}{\sqrt{2}}&-\frac{1}{\sqrt{2}}\\0&\frac{1}{\sqrt{2}}&\frac{1}{\sqrt{2}}\end{bmatrix}$。
+  \begin{itemize}
+    \item 先左乘 $G_{23}A$（行 1 不动；新行 2 $=(\text{行}2-\text{行}3)/\sqrt{2}$；新行 3 $=(\text{行}2+\text{行}3)/\sqrt{2}$）：
+    \[
+    G_{23}A = \begin{bmatrix}2&-1&3\\2\sqrt{2}&-\frac{1}{\sqrt{2}}&-\frac{3}{\sqrt{2}}\\0&\frac{1}{\sqrt{2}}&\frac{5}{\sqrt{2}}\end{bmatrix}.
+    \]
+    \item 再右乘 $G_{23}^\T$（列 1 不动，保住左下角的 $0$；新列 2 $=(\text{列}2-\text{列}3)/\sqrt{2}$；新列 3 $=(\text{列}2+\text{列}3)/\sqrt{2}$）：
+    \[
+    H = G_{23}AG_{23}^\T = \begin{bmatrix}2&-2\sqrt{2}&\sqrt{2}\\2\sqrt{2}&1&-2\\0&-2&3\end{bmatrix}
+    \qquad (\text{自检：迹 } 2+0+4=6=2+1+3\;\checkmark).
+    \]
+  \end{itemize}
+\end{enumerate}
+
+\subsection{题型 5.3：Gram-Schmidt QR 分解与 QR 迭代}
+
+\begin{examprob}[例 5.3：3×3 矩阵 Gram-Schmidt QR 分解 + 2×2 QR 迭代 1 轮]
+(1) 对 $A=\begin{bmatrix}1&1&1\\2&-1&-1\\2&-4&5\end{bmatrix}$ 做 $A=QR$；(2) 对 $A_0=\begin{bmatrix}3&1\\1&0\end{bmatrix}$ 做 1 轮 QR 迭代。
+\end{examprob}
+
+\begin{procbox}[只记 2 个动作：减投影再单位化；QR 迭代只记「分解再倒乘」]
+\begin{itemize}
+  \item \textbf{Gram-Schmidt QR}：第 1 列 $r_{11}=\|a_1\|_2,\; q_1=a_1/r_{11}$；对第 $k$ 列（$k\ge 2$）：
+  \[
+  r_{jk} = q_j^\T a_k\;(j<k),\qquad
+  u_k = a_k - \sum_{j=1}^{k-1}r_{jk}q_j,\qquad
+  r_{kk}=\|u_k\|_2,\quad q_k=\frac{u_k}{r_{kk}}.
+  \]
+  \item \textbf{QR 迭代}：$A_k = Q_k R_k \implies A_{k+1} = R_k Q_k$（等价于 $Q_k^\T A_k Q_k$，保特征值，每轮查迹不变）。
+\end{itemize}
+\end{procbox}
+
+\textbf{零跳步手算}：
+(1) \textbf{QR 分解}：第 1 列 $r_{11}=\sqrt{1+4+4}=3,\; q_1=\frac{1}{3}(1,2,2)^\T$。\\
+第 2 列：$r_{12}=q_1^\T a_2=\frac{1-2-8}{3}=-3$；$u_2=a_2-(-3)q_1=(2,1,-2)^\T$；$r_{22}=3,\; q_2=\frac{1}{3}(2,1,-2)^\T$。\\
+第 3 列：$r_{13}=q_1^\T a_3=3,\; r_{23}=q_2^\T a_3=-3$；$u_3=a_3-3q_1+3q_2=(2,-2,1)^\T$；$r_{33}=3,\; q_3=\frac{1}{3}(2,-2,1)^\T$。\\
+拼出 $Q=\frac{1}{3}\begin{bmatrix}1&2&2\\2&1&-2\\2&-2&1\end{bmatrix},\; R=\begin{bmatrix}3&-3&3\\0&3&-3\\0&0&3\end{bmatrix}$。\\[3pt]
+(2) \textbf{QR 迭代}：$q_1=\frac{1}{\sqrt{10}}(3,1)^\T,\; q_2=\frac{1}{\sqrt{10}}(-1,3)^\T \implies Q_0=\frac{1}{\sqrt{10}}\begin{bmatrix}3&-1\\1&3\end{bmatrix},\; R_0=Q_0^\T A_0=\frac{1}{\sqrt{10}}\begin{bmatrix}10&3\\0&-1\end{bmatrix}$；倒乘 $A_1 = R_0 Q_0 = \frac{1}{10}\begin{bmatrix}33&-1\\-1&-3\end{bmatrix} = \begin{bmatrix}3.3&-0.1\\-0.1&-0.3\end{bmatrix}$（迹 $3+0=3.3-0.3$ $\checkmark$）。
+
+\subsection{题型 5.4：幂法、反幂法与带位移的反幂法}
+
+\begin{examprob}[例 5.4：标准幂法算 2 步 + 反幂法求最小特征值]
+(1) 用幂法求 $A=\begin{bmatrix}6&2&1\\2&3&1\\1&1&1\end{bmatrix}$ 的主特征值，取 $x^{(0)}=(1,1,1)^\T$ 算 2 步；\\
+(2) 用反幂法求 $B=\begin{bmatrix}4&1\\2&3\end{bmatrix}$ 的最小模特征值，取 $x^{(0)}=(0,1)^\T$ 算 1 步。
+\end{examprob}
+
+\begin{procbox}[4 种幂法题型 1 张表秒选]
+\begin{itemize}
+  \item \textbf{最大模 $\lambda_1$（标准幂法）}：算 $y^{(k)}=Ax^{(k-1)}$，提\textbf{保留正负号的最大模分量} $m_k$，令 $x^{(k)}=y^{(k)}/m_k$；收敛后 $m_k\to\lambda_1$。
+  \item \textbf{最小模 $\lambda_n$（反幂法）}：不求逆，每步解 $Ay^{(k)}=x^{(k-1)}$ 并按上归一化，收敛后 $1/m_k\to\lambda_n$。
+  \item \textbf{离 $p$ 最近（带位移的反幂法）}：每步解 $(A-pI)y^{(k)}=x^{(k-1)}$ 并归一化，收敛后 $p + 1/m_k \to \lambda$。
+  \item \textbf{对称阵加速（Rayleigh 商）}：$\mu_k = \dfrac{(x^{(k)})^\T A x^{(k)}}{(x^{(k)})^\T x^{(k)}}$，精度由 $O(\varepsilon)$ 升为 $O(\varepsilon^2)$。
+\end{itemize}
+\end{procbox}
+
+\textbf{零跳步手算}：
+(1) $k=1$：$y^{(1)}=Ax^{(0)}=(9,6,3)^\T \Rightarrow m_1=9,\; x^{(1)}=(1,\frac{2}{3},\frac{1}{3})^\T$；\\
+$k=2$：$y^{(2)}=Ax^{(1)}=(\frac{23}{3},\frac{13}{3},2)^\T \Rightarrow m_2=\frac{23}{3}\approx 7.667,\; x^{(2)}=(1,\frac{13}{23},\frac{6}{23})^\T$。\\
+(2) 解 $By^{(1)}=(0,1)^\T$ 得 $y^{(1)}=(-0.1, 0.4)^\T \Rightarrow m_1=0.4 \Rightarrow 1/m_1 = 2.5$（逼近真实最小特征值 $2$）。
+
+% ==================== 模块 6 ====================
+\section{插值与最小二乘拟合}
+
+\subsection{题型 6.1：Lagrange 插值、Newton 均差插值与插值余项}
+
+\begin{examprob}[例 6.1：用 Lagrange 和 Newton 均差法求过 3 点的二次插值多项式]
+已知 $(0,1),\; (1,3),\; (2,7)$，分别用 Lagrange 法与 Newton 均差法写出二次插值多项式 $P_2(x)$。
+\end{examprob}
+
+\begin{procbox}[不用死背长和式：Lagrange 凑 0/1 开关；Newton 画均差表抄斜对角]
+\begin{itemize}
+  \item \textbf{Lagrange 基函数 $l_k(x)$}：要求在 $x_k$ 处等于 $1$、在其余节点 $x_j$（$j\neq k$）处等于 $0$，直接写出
+  \[
+  l_k(x) = \frac{\text{把所有 }(x-x_j)\text{ 乘起来（跳过 }x_k\text{）}}{\text{把分子里的 }x\text{ 换成 }x_k},\qquad P_n(x)=\sum_{k=0}^n y_k l_k(x).
+  \]
+  \item \textbf{Newton 均差表}：一阶均差 $f[x_i,x_{i+1}]=\frac{f(x_{i+1})-f(x_i)}{x_{i+1}-x_i}$；高阶均差 $=$「下格减上格 $\div$ 首尾节点差」。从表顶部\textbf{斜对角线}抄出系数即得：
+  \[
+  N_n(x) = f[x_0] + f[x_0,x_1](x-x_0) + f[x_0,x_1,x_2](x-x_0)(x-x_1) + \dots
+  \]
+  \item \textbf{插值余项（误差估计必考）}：$R_n(x) = f(x)-P_n(x) = \dfrac{f^{(n+1)}(\xi)}{(n+1)!}\prod_{k=0}^n(x-x_k)$（类比 Taylor 余项记忆）。
+\end{itemize}
+\end{procbox}
+
+\textbf{零跳步手算}：
+\begin{enumerate}
+  \item \textbf{Lagrange 法}：$l_0(x)=\frac{(x-1)(x-2)}{(0-1)(0-2)}=\frac{(x-1)(x-2)}{2}$，$l_1(x)=\frac{x(x-2)}{(1-0)(1-2)}=-x(x-2)$，$l_2(x)=\frac{x(x-1)}{(2-0)(2-1)}=\frac{x(x-1)}{2}$。\\
+  $P_2(x)=1\cdot l_0(x) + 3\cdot l_1(x) + 7\cdot l_2(x) = x^2+x+1$。
+  \item \textbf{Newton 均差法}：画表：
+  \begin{center}
+  \small
+  \begin{tabular}{cccc}
+  \toprule
+  $x_i$ & $f[x_i]$ & 1 阶均差 & 2 阶均差 \\
+  \midrule
+  $0$ & \textbf{1} & & \\
+  $1$ & $3$ & $\frac{3-1}{1-0}=\mathbf{2}$ & \\
+  $2$ & $7$ & $\frac{7-3}{2-1}=4$ & $\frac{4-2}{2-0}=\mathbf{1}$ \\
+  \bottomrule
+  \end{tabular}
+  \end{center}
+  抄斜对角线 $(1,2,1)$：$N_2(x) = 1 + 2(x-0) + 1\cdot(x-0)(x-1) = x^2+x+1$（与 Lagrange 完全一致，因为 $n$ 次插值多项式唯一）。
+\end{enumerate}
+
+\subsection{题型 6.2：三次样条插值（三弯矩方程与 I/II 型边界条件）}
+
+\begin{examprob}[例 6.2：自然边界（II 型）三次样条求节点二阶导数 $M_i$]
+已知节点 $x_0=0, x_1=1, x_2=2$ 对应函数值 $y_0=0, y_1=1, y_2=0$，用自然边界条件（$M_0=M_2=0$）求三次样条的节点二阶导数 $M_1$ 及 $[0,1]$ 上的表达式 $S_0(x)$。
+\end{examprob}
+
+\begin{procbox}[只记三弯矩核心式（设 $h_i = x_{i+1}-x_i$，$M_i = S''(x_i)$）]
+\begin{itemize}
+  \item \textbf{等步长 $h$ 考场最常考的三弯矩方程}（内节点 $i=1,\dots,n-1$）：
+  \[
+  M_{i-1} + 4M_i + M_{i+1} = \frac{6}{h^2}(y_{i+1} - 2y_i + y_{i-1}).
+  \]
+  （一般不等步长：$\mu_i M_{i-1} + 2M_i + \lambda_i M_{i+1} = 6f[x_{i-1},x_i,x_{i+1}]$，其中 $\mu_i=\frac{h_{i-1}}{h_{i-1}+h_i},\; \lambda_i=1-\mu_i$。）
+  \item \textbf{两类边界条件}：\textbf{I 型（夹持）}给两端一阶导 $S'(x_0)=y'_0,\; S'(x_n)=y'_n$；\textbf{II 型（自然）}给 $M_0=M_n=0$。
+  \item \textbf{区间 $[x_i,x_{i+1}]$ 表达式}（由 $S''(x)$ 线性插值两次积分得到）：
+  \[
+  S_i(x) = M_i\frac{(x_{i+1}-x)^3}{6h_i} + M_{i+1}\frac{(x-x_i)^3}{6h_i}
+         + \left(y_i - \frac{M_i h_i^2}{6}\right)\frac{x_{i+1}-x}{h_i}
+         + \left(y_{i+1} - \frac{M_{i+1} h_i^2}{6}\right)\frac{x-x_i}{h_i}.
+  \]
+\end{itemize}
+\end{procbox}
+
+\textbf{零跳步手算}：等步长 $h=1$，自然边界 $M_0=M_2=0$。代入 $i=1$ 的三弯矩方程：
+\[
+0 + 4M_1 + 0 = \frac{6}{1^2}(0 - 2\times 1 + 0) = -12 \implies M_1 = -3.
+\]
+代回 $[0,1]$ 表达式（$x_0=0, x_1=1, h_0=1, y_0=0, y_1=1, M_0=0, M_1=-3$）：
+\[
+S_0(x) = 0 + (-3)\frac{x^3}{6} + 0 + \left(1 - \frac{-3}{6}\right)x = -\frac{1}{2}x^3 + \frac{3}{2}x
+\quad (\text{验算：}S_0(0)=0,\; S_0(1)=1,\; S_0''(1)=-3\;\checkmark).
+\]
+
+\subsection{题型 6.3：最小二乘拟合（只记法方程 \texorpdfstring{$A^\T A c = A^\T y$}{AT A c = AT y}）}
+
+\begin{examprob}[例 6.3：直线最小二乘拟合 $y = c_0 + c_1 x$]
+对数据点 $(0,1),\; (1,2),\; (2,5)$ 求最小二乘拟合直线 $y = c_0 + c_1 x$。
+\end{examprob}
+
+\begin{procbox}[不用背 $\sum x_i^2, \sum x_i y_i$ 展开式，直接写法方程 $A^\T A c = A^\T y$]
+把每个数据点代入拟合模型 $c_0 \phi_0(x) + \dots + c_m \phi_m(x) = y$，写出超定矩阵方程 $Ac \approx y$，两边左乘 $A^\T$ 即得法方程 $A^\T A c = A^\T y$，解出系数向量 $c$！
+\end{procbox}
+
+\textbf{零跳步手算}：列出设计矩阵 $A = \begin{bmatrix}1&0\\1&1\\1&2\end{bmatrix},\; y = \begin{bmatrix}1\\2\\5\end{bmatrix}$。\\
+算 $A^\T A = \begin{bmatrix}3&3\\3&5\end{bmatrix},\; A^\T y = \begin{bmatrix}8\\12\end{bmatrix}$，解 $\begin{cases}3c_0+3c_1=8\\3c_0+5c_1=12\end{cases} \implies 2c_1=4 \Rightarrow c_1=2,\; c_0=\frac{2}{3}$。故拟合直线为 $y = \frac{2}{3} + 2x$。
+
+% ==================== 模块 7 ====================
+\section{数值积分与数值微分}
+
+\subsection{题型 7.1：复化梯形、复化 Simpson 公式与步长确定}
+
+\begin{examprob}[例 7.1：用复化梯形与复化 Simpson 算 $\int_0^1 \frac{dx}{1+x^2}$ 并确定步长]
+取 $n=4$ 等分（$h=0.25$），用复化梯形公式 $T_4$ 与复化 Simpson 公式 $S_4$ 近似计算 $\int_0^1 \frac{dx}{1+x^2}$；若要求复化梯形误差不超过 $10^{-4}$，至少分几段？
+\end{examprob}
+
+\begin{procbox}[只记系数规律与误差公式]
+把 $[a,b]$ 分成 $n$ 段，步长 $h=\frac{b-a}{n}$，节点 $x_k = a + kh$，$f_k = f(x_k)$：
+\begin{itemize}
+  \item \textbf{复化梯形（系数 $1,2,2,\dots,2,1$）}：$T_n = \dfrac{h}{2}\big[f_0 + 2(f_1+\dots+f_{n-1}) + f_n\big]$，误差 $|E_T| \le \dfrac{b-a}{12}h^2 \max|f''|$。
+  \item \textbf{复化 Simpson（$n$ 必为偶数，系数 $1,4,2,4,\dots,4,1$）}：$S_n = \dfrac{h}{3}\big[f_0 + 4(f_1+f_3+\dots) + 2(f_2+f_4+\dots) + f_n\big]$，误差 $|E_S| \le \dfrac{b-a}{180}h^4 \max|f^{(4)}|$。
+  \item \textbf{Romberg 外推（逐级消误差）}：每把步长减半算 $T_{2n}$，用过程式 $T_m^{(k)} = \dfrac{4^m T_{m-1}^{(k+1)} - T_{m-1}^{(k)}}{4^m - 1}$ 递推（$m=1$ 为 Simpson 系数 $\frac{4}{3}, -\frac{1}{3}$；$m=2$ 为 Cotes 系数 $\frac{16}{15}, -\frac{1}{15}$）。
+\end{itemize}
+\end{procbox}
+
+\textbf{零跳步手算}：先算 5 个节点值：$f(0)=1,\; f(0.25)=\frac{16}{17}\approx 0.9412,\; f(0.5)=0.8,\; f(0.75)=\frac{16}{25}=0.64,\; f(1)=0.5$。\\
+(1) $T_4 = \frac{0.25}{2}[1 + 2(0.9412+0.8+0.64) + 0.5] = 0.125 \times 6.2624 = 0.7828$；\\
+(2) $S_4 = \frac{0.25}{3}[1 + 4(0.9412+0.64) + 2(0.8) + 0.5] = \frac{0.25}{3}\times 9.4248 = 0.7854$（真值 $\frac{\pi}{4}\approx 0.785398$！）；\\
+(3) 确定步长：对 $f(x)=\frac{1}{1+x^2}$，求导得 $|f''(x)| = \left|\frac{6x^2-2}{(1+x^2)^3}\right| \le 2$（在 $x=0$ 取到）。令 $\frac{1}{12}h^2 \cdot 2 \le 10^{-4} \implies \frac{1}{6n^2}\le 10^{-4} \implies n \ge \sqrt{1666.7} \approx 40.8$，故至少取 $n=41$ 段。
+
+\subsection{题型 7.2：代数精度与 Gauss 求积（现场待定系数推出节点权重）}
+
+\begin{examprob}[例 7.2：现场推导 2 点 Gauss-Legendre 公式并计算 $\int_0^2 e^x\,dx$]
+(1) 构造 $[-1,1]$ 上具有最高代数精度的 2 点求积公式 $\int_{-1}^1 f(t)\,dt \approx A_0 f(t_0) + A_1 f(t_1)$；\\
+(2) 利用该公式近似计算 $\int_0^2 e^x\,dx$。
+\end{examprob}
+
+\begin{procbox}[不背现成节点，记「对 $1,t,t^2,t^3$ 精确成立」+ 区间换元公式]
+\begin{itemize}
+  \item \textbf{最高代数精度}：$n$ 个节点有 $2n$ 个自由参数（$n$ 个节点 $+ n$ 个权重），令公式对 $f(t)=1,t,t^2,\dots,t^{2n-1}$ 全部精确成立，解方程组即得最高 $2n-1$ 次代数精度的 Gauss 求积公式！
+  \item \textbf{任意区间 $[a,b] \to [-1,1]$ 换元}：令 $x = \dfrac{a+b}{2} + \dfrac{b-a}{2}t$，则 $dx = \dfrac{b-a}{2}\,dt$：
+  \[
+  \int_a^b f(x)\,dx = \frac{b-a}{2}\int_{-1}^1 f\!\left(\frac{a+b}{2}+\frac{b-a}{2}t\right)dt.
+  \]
+\end{itemize}
+\end{procbox}
+
+\textbf{零跳步手算}：
+(1) 依次代入 $f(t)=1,t,t^2,t^3$，得 4 个方程：
+\[
+A_0+A_1 = 2,\qquad A_0 t_0 + A_1 t_1 = 0,\qquad A_0 t_0^2 + A_1 t_1^2 = \frac{2}{3},\qquad A_0 t_0^3 + A_1 t_1^3 = 0.
+\]
+由对称性（第 2、4 式）取 $A_0=A_1=1,\; t_0=-t_1$，代入第 3 式得 $2t_1^2 = \frac{2}{3} \implies t_1 = \frac{1}{\sqrt{3}},\; t_0 = -\frac{1}{\sqrt{3}}$。故 2 点 Gauss-Legendre 公式为 $\int_{-1}^1 f(t)\,dt \approx f\!\left(-\frac{1}{\sqrt{3}}\right) + f\!\left(\frac{1}{\sqrt{3}}\right)$（3 次代数精度）。\\
+(2) 对 $\int_0^2 e^x\,dx$ 作换元 $x = 1 + t$（$dx = dt$），代入公式：
+\[
+\int_0^2 e^x\,dx = \int_{-1}^1 e^{1+t}\,dt \approx e^{1-\frac{1}{\sqrt{3}}} + e^{1+\frac{1}{\sqrt{3}}} \approx 1.5260 + 4.8422 = 6.3682 \quad (\text{真值 } e^2-1\approx 6.3891).
+\]
+
+\subsection{题型 7.3：数值微分（用 Taylor 展开现推差商公式）}
+
+\begin{procbox}[不用背各种差商，写 2 行 Taylor 展开相减/相加立刻推出来]
+\[
+f(x+h) = f(x) + hf'(x) + \frac{h^2}{2}f''(x) + \frac{h^3}{6}f'''(x) + \dots
+\]
+\[
+f(x-h) = f(x) - hf'(x) + \frac{h^2}{2}f''(x) - \frac{h^3}{6}f'''(x) + \dots
+\]
+\begin{itemize}
+  \item \textbf{两式相减}（消掉 $f(x)$ 与 $h^2$ 项）：$f'(x) = \dfrac{f(x+h)-f(x-h)}{2h} + O(h^2)$（二阶中心差商）；
+  \item \textbf{两式相加}（消掉 $f'(x)$ 与 $h^3$ 项）：$f''(x) = \dfrac{f(x+h)-2f(x)+f(x-h)}{h^2} + O(h^2)$（二阶导中心差商）。
+\end{itemize}
+\end{procbox}
+
+% ==================== 模块 8 ====================
+\section{常微分方程（ODE）初值问题}
+
+\subsection{题型 8.1：高阶 ODE 化一阶方程组 + 单步法手算（Euler / 改进 Euler / RK4）}
+
+\begin{examprob}[例 8.1：高阶降阶 + 改进 Euler 与 RK4 手算 1 步]
+(1) 把二阶初值问题 $y'' + 2y' + 5y = \cos t,\; y(0)=1,\; y'(0)=0$ 改写成一阶微分方程组；\\
+(2) 对 $y' = y - t^2 + 1,\; y(0)=0.5$，取步长 $h=0.2$，分别用显式 Euler、改进 Euler、经典 RK4 算 $y_1$。
+\end{examprob}
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth, scale=0.85]
+  \draw[->, SlateGray, thick] (-0.3,0) -- (5.0,0) node[right, font=\scriptsize] {$t$};
+  \draw[->, SlateGray, thick] (0,-0.3) -- (0,3.0) node[above, font=\scriptsize] {$y$};
+  \draw[NavyBlue, very thick, domain=0.4:4.2, smooth] plot (\x, {0.45 + 0.14*\x*\x});
+  \fill[NavyBlue] (1.0, 0.59) circle (2pt) node[below right, font=\scriptsize] {$(t_n,y_n)$};
+  \draw[WarnRed, dashed, thick] (1.0, 0.59) -- (3.6, 1.32) node[right, font=\scriptsize, color=WarnRed] {显式 Euler（仅用左端点斜率 $k_1$）};
+  \draw[DeepGreen, very thick] (1.0, 0.59) -- (3.6, 2.34) node[right, font=\scriptsize, color=DeepGreen] {改进 Euler（左右斜率平均 $\frac{k_1+k_2}{2}$）};
+  \draw[dashed, SlateGray] (1.0,0.59) -- (1.0,0) node[below, font=\scriptsize] {$t_n$};
+  \draw[dashed, SlateGray] (3.6,2.34) -- (3.6,0) node[below, font=\scriptsize] {$t_{n+1}=t_n+h$};
+\end{tikzpicture}
+\end{center}
+
+\begin{procbox}[看斜率图秒记 4 种单步法]
+\begin{itemize}
+  \item \textbf{高阶降阶}：令 $y_1=y,\; y_2=y',\;\dots,\; y_m=y^{(m-1)}$，则 $y_1'=y_2,\; y_2'=y_3,\;\dots,\; y_m'=\text{最高阶导}$。
+  \item \textbf{显式 Euler（1 阶）}：$y_{n+1} = y_n + h f(t_n, y_n)$；\textbf{隐式 Euler（1 阶）}：$y_{n+1} = y_n + h f(t_{n+1}, y_{n+1})$。
+  \item \textbf{梯形方法（2 阶隐式）}：$y_{n+1} = y_n + \dfrac{h}{2}\big[f(t_n,y_n) + f(t_{n+1},y_{n+1})\big]$；\\
+  \textbf{改进 Euler（2 阶显式，预估-校正）}：用显式 Euler 预估 $\bar{y}_{n+1} = y_n + hf(t_n,y_n)$ 代入梯形右边：
+  \[
+  k_1 = f(t_n,y_n),\qquad k_2 = f(t_n+h,\; y_n+hk_1),\qquad y_{n+1} = y_n + \frac{h}{2}(k_1+k_2).
+  \]
+  \item \textbf{经典 RK4（4 阶，权重 $1:2:2:1$）}：
+  \[
+  k_1=f(t_n,y_n),\quad k_2=f\!\left(t_n+\tfrac{h}{2}, y_n+\tfrac{h}{2}k_1\right),\quad
+  k_3=f\!\left(t_n+\tfrac{h}{2}, y_n+\tfrac{h}{2}k_2\right),\quad k_4=f(t_n+h, y_n+hk_3),
+  \]
+  \[
+  y_{n+1} = y_n + \frac{h}{6}(k_1 + 2k_2 + 2k_3 + k_4).
+  \]
+\end{itemize}
+\end{procbox}
+
+\textbf{零跳步手算}：
+(1) 令 $y_1=y,\; y_2=y'$，得 $\begin{cases}y_1' = y_2,\\ y_2' = -5y_1 - 2y_2 + \cos t,\end{cases}$ 初值 $(y_1(0),y_2(0))^\T = (1,0)^\T$。\\
+(2) 已知 $f(t,y)=y-t^2+1,\; t_0=0,\; y_0=0.5,\; h=0.2$：
+\begin{itemize}
+  \item \textbf{显式 Euler}：$k_1 = f(0, 0.5) = 1.5 \implies y_1 = 0.5 + 0.2\times 1.5 = 0.8$。
+  \item \textbf{改进 Euler}：$k_1 = 1.5$；预估 $\bar{y}_1 = 0.8$，$k_2 = f(0.2, 0.8) = 0.8 - 0.04 + 1 = 1.76$；\\
+  $y_1 = 0.5 + \frac{0.2}{2}(1.5 + 1.76) = 0.826$。
+  \item \textbf{经典 RK4}：$k_1 = 1.5$；$k_2 = f(0.1,\; 0.5+0.1\times 1.5) = f(0.1, 0.65) = 1.64$；\\
+  $k_3 = f(0.1,\; 0.5+0.1\times 1.64) = f(0.1, 0.664) = 1.654$；\\
+  $k_4 = f(0.2,\; 0.5+0.2\times 1.654) = f(0.2, 0.8308) = 1.7908$；\\
+  $y_1 = 0.5 + \frac{0.2}{6}(1.5 + 2\times 1.64 + 2\times 1.654 + 1.7908) = 0.829293$（真值 $y(0.2)\approx 0.829299$！）。
+\end{itemize}
+
+\subsection{题型 8.2：绝对稳定域与步长限制（考场直接代 \texorpdfstring{$y'=\lambda y$}{y'=lambda y} 现推！）}
+
+\begin{examprob}[例 8.2：求显式 Euler 与梯形方法解 $y'=-10y$ 时的稳定步长范围]
+对初值问题 $y' = -10y,\; y(0)=1$，分别求显式 Euler 法与梯形方法保持绝对稳定所允许的步长 $h > 0$ 的范围。
+\end{examprob}
+
+\begin{procbox}[绝不死背各种方法的稳定域，考场 2 步现推！]
+\begin{enumerate}
+  \item 把标准测试方程 $y' = \lambda y$（$\operatorname{Re}(\lambda) < 0$）代入题目给出的数值格式，整理成
+  \[
+  y_{n+1} = R(z)\, y_n \qquad (\text{令 } z = h\lambda).
+  \]
+  \item 令放大因子满足 $|R(z)| < 1$（实数 $\lambda < 0$ 时就是 $-1 < R(h\lambda) < 1$），直接解不等式即得稳定步长 $h$ 的范围！若对整个左半平面 $\operatorname{Re}(z)<0$ 恒有 $|R(z)|<1$，则称该方法 \textbf{A-稳定}（无步长稳定性限制，如隐式 Euler 与梯形方法）。
+\end{enumerate}
+\end{procbox}
+
+\textbf{零跳步手算}（本题 $\lambda = -10$，令 $z = h\lambda = -10h < 0$）：
+\begin{enumerate}
+  \item \textbf{显式 Euler}：代入 $y'=\lambda y$ 得 $y_{n+1} = y_n + h\lambda y_n = (1 + z)y_n$，即 $R(z) = 1 + z$。\\
+  令 $|1 + z| < 1 \iff -2 < z < 0 \iff -2 < -10h < 0 \implies \mathbf{0 < h < 0.2}$。
+  \item \textbf{梯形方法}：代入 $y'=\lambda y$ 得 $y_{n+1} = y_n + \frac{h}{2}(\lambda y_n + \lambda y_{n+1}) \implies \left(1-\frac{z}{2}\right)y_{n+1} = \left(1+\frac{z}{2}\right)y_n$，故
+  \[
+  R(z) = \frac{1 + z/2}{1 - z/2}.
+  \]
+  当 $z = -10h < 0$ 时，分子绝对值 $|1-5h|$ 严格小于分母 $|1+5h|$，恒有 $|R(z)| < 1$（A-稳定），因此\textbf{任意步长 $h > 0$ 均绝对稳定}！
+\end{enumerate}
+
+\begin{checktrap}[考场总核对清单（交卷前 1 分钟）]
+\begin{itemize}
+  \item \textbf{矩阵分解/相似变换}：LU 查 $LU=A$；Cholesky 查 $GG^\T$ 对角线；Hessenberg/QR 迭代必查\textbf{迹 $\operatorname{tr}$ 不变}；
+  \item \textbf{正交阵}：Householder 对称（$P^\T=P$）且异号选 $y$；Givens 不对称（$G^\T\neq G$），验第二行 $-sa+cb=0$；
+  \item \textbf{迭代法}：CG 每步查 $(r^{(1)})^\T r^{(0)}=0$；幂法提最大模分量务必\textbf{保留正负号}；
+  \item \textbf{插值/积分/ODE}：插值多项式代回端点验值；Gauss 求积别忘 $[a,b]\to[-1,1]$ 的系数 $\frac{b-a}{2}$；稳定域直接代 $y'=\lambda y$ 解 $|R(h\lambda)|<1$。
+\end{itemize}
+\end{checktrap}
+
+\end{document}
