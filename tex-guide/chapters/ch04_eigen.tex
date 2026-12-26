@@ -74,8 +74,9 @@
 
 \subsection{Householder（豪斯霍尔德镜像反射）vs Givens（吉文斯平面旋转）}
 
-\textbf{1. 先看几何图：两种「保长度消零」工具的本质区别}\\
-消元法（乘初等矩阵）会拉长或压扁向量、放大误差；正交矩阵（$Q^\T Q = I$）在几何上只有两种动作——\textbf{照镜子（Householder）}和\textbf{转圆盘（Givens）}，都不会改变向量长度（$\|Qx\|_2 = \|x\|_2$），且左右同乘 $QAQ^\T$ 保持特征值完全不变。
+\textbf{1. 先搞懂目标：什么叫「把数消成 0」？为什么要用正交变换？}\\
+做矩阵分解和求特征值时，核心动作就是\textbf{「把指定位置的数变成 0」（简称消成 0 / 清零）}：对一个向量来说，就是把多余的非零分量变成 $0$，把整根向量的长度全部集中到第 1 个位置上（比如把 $(3,4)^\T$ 变成 $(5,0)^\T$，把 $(1,1,1,1)^\T$ 变成 $(2,0,0,0)^\T$）；推广到矩阵里，把主对角线下方的数变成 $0$，就能把一般矩阵化成上三角阵（QR 分解）或上 Hessenberg 阵。\\
+普通高斯消元会拉长或压扁向量、放大舍入误差；而\textbf{正交矩阵（$Q^\T Q = I$）}在几何上只有两种刚体动作——\textbf{照镜子（Householder）}和\textbf{转圆盘（Givens）}，既能把指定分量变成 $0$，又绝对不改变向量长度（$\|Qx\|_2 = \|x\|_2$），且左右同乘 $QAQ^\T$ 保持特征值完全不变。
 
 \begin{center}
 \begin{tikzpicture}[>=Stealth]
@@ -158,7 +159,7 @@
       = \begin{bmatrix}r\\0\end{bmatrix}\;\checkmark.
     \]
     \item \textbf{推广到 $n$ 维：Givens 矩阵 $G_{ij}$ 怎么写、左乘时怎么算、为什么消 $n$ 维向量要转 $n-1$ 次？}
-    想用第 $i$ 个分量 $a$ 做「支点」、把第 $j$ 个分量 $b$ 消成 $0$，就把 $n\times n$ 单位阵 $I_n$ 的第 $(i,i),(i,j),(j,i),(j,j)$ 四个交点换成 $c, s, -s, c$，其余位置照抄单位阵，记为 $G_{ij}$。例如 4 维里用第 1 个数依次消第 2、3、4 个数的三个旋转阵分别是：
+    上面 2 维公式 $G\begin{bmatrix}a\\b\end{bmatrix}=\begin{bmatrix}r\\0\end{bmatrix}$ 干的事很直白：\textbf{把第 2 个数 $b$ 变成 $0$，同时把它的长度合并进第 1 个数 $a$（使第 1 个数变成 $r=\sqrt{a^2+b^2}$）}。推广到 $n$ 维向量时，只要挑出任意两个位置——\textbf{用来接收长度的第 $i$ 个数 $a$} 和 \textbf{准备变成 $0$ 的第 $j$ 个数 $b$}——再把 $n\times n$ 单位阵 $I_n$ 的第 $(i,i),(i,j),(j,i),(j,j)$ 四个交点换成 $c, s, -s, c$，其余位置照抄单位阵，就得到 Givens 矩阵 $G_{ij}$。例如 4 维里把第 2、3、4 个数依次变成 $0$（并把长度全部合并进第 1 个数）的三个旋转阵分别是：
     \[
     G_{12}=\begin{bmatrix}c&s&0&0\\-s&c&0&0\\0&0&1&0\\0&0&0&1\end{bmatrix},\quad
     G_{13}=\begin{bmatrix}c&0&s&0\\0&1&0&0\\-s&0&c&0\\0&0&0&1\end{bmatrix},\quad
@@ -206,25 +207,64 @@
   验算：$Pb = \frac{1}{2}(4, 0, 0, 0)^\T = (2,0,0,0)^\T$ $\checkmark$。
 \end{enumerate}
 
-\textbf{方法 2：Givens（4 维有 3 个数要消，按上面规则依次做 $G_{12}\to G_{13}\to G_{14}$ 共转 3 次）}：
+\textbf{方法 2：Givens（4 维有 3 个数要变成 0，依次做 $G_{12}\to G_{13}\to G_{14}$ 共转 3 次，零跳步展开）}：
 \begin{enumerate}
-  \item \textbf{第 1 转 $G_{12}$ 消第 2 个分量}：取出第 1、2 个分量 $(a,b)=(1,1)$，算 $r=\sqrt{1^2+1^2}=\sqrt{2},\; c=s=\frac{1}{\sqrt{2}}$。嵌进 4 阶单位阵第 1、2 行列得
+  \item \textbf{第 1 转 $G_{12}$（把第 2 个数变成 0）}：从 $b=(1,1,1,1)^\T$ 取出第 1、2 个分量 $a=1,\; b=1$，算
+  \[
+  r = \sqrt{1^2+1^2}=\sqrt{2},\qquad c = \frac{1}{\sqrt{2}},\qquad s = \frac{1}{\sqrt{2}}.
+  \]
+  把 $c,s,-s,c$ 填进 4 阶单位阵第 1、2 行列交点，写出 $G_{12}$ 并逐项左乘 $b$（只改第 1、2 行，第 3、4 行不变）：
   \[
   G_{12}=\begin{bmatrix}\frac{1}{\sqrt{2}}&\frac{1}{\sqrt{2}}&0&0\\-\frac{1}{\sqrt{2}}&\frac{1}{\sqrt{2}}&0&0\\0&0&1&0\\0&0&0&1\end{bmatrix},
   \qquad
-  G_{12}b = (\sqrt{2},\; 0,\; 1,\; 1)^\T\;\text{（第 3、4 分量不变）}.
+  G_{12}b = \begin{bmatrix}\frac{1}{\sqrt{2}}\cdot 1 + \frac{1}{\sqrt{2}}\cdot 1 \\ -\frac{1}{\sqrt{2}}\cdot 1 + \frac{1}{\sqrt{2}}\cdot 1 \\ 1 \\ 1\end{bmatrix}
+  = \begin{bmatrix}\sqrt{2}\\0\\1\\1\end{bmatrix}.
   \]
-  \item \textbf{第 2 转 $G_{13}$ 消第 3 个分量}：从当前向量 $(\sqrt{2},0,1,1)^\T$ 取出第 1、3 个分量 $(a,b)=(\sqrt{2},1)$，算 $r=\sqrt{2+1}=\sqrt{3},\; c=\frac{\sqrt{2}}{\sqrt{3}},\; s=\frac{1}{\sqrt{3}}$。只改第 1、3 行，得 $G_{13}G_{12}b = (\sqrt{3},\; 0,\; 0,\; 1)^\T$（第 2 行的 $0$ 不受影响）。
-  \item \textbf{第 3 转 $G_{14}$ 消第 4 个分量}：从当前向量 $(\sqrt{3},0,0,1)^\T$ 取出第 1、4 个分量 $(a,b)=(\sqrt{3},1)$，算 $r=\sqrt{3+1}=2,\; c=\frac{\sqrt{3}}{2},\; s=\frac{1}{2}$。只改第 1、4 行，得 $G_{14}G_{13}G_{12}b = (2,\; 0,\; 0,\; 0)^\T$。
+  \item \textbf{第 2 转 $G_{13}$（把第 3 个数变成 0）}：从当前向量 $(\sqrt{2},0,1,1)^\T$ 取出第 1、3 个分量 $a=\sqrt{2},\; b=1$，算
+  \[
+  r = \sqrt{(\sqrt{2})^2+1^2}=\sqrt{3},\qquad c = \frac{\sqrt{2}}{\sqrt{3}},\qquad s = \frac{1}{\sqrt{3}}.
+  \]
+  把 $c,s,-s,c$ 填进 4 阶单位阵第 1、3 行列交点，写出 $G_{13}$ 并逐项左乘（只改第 1、3 行，第 2 行的 $0$ 和第 4 行的 $1$ 不变）：
+  \[
+  G_{13}=\begin{bmatrix}\frac{\sqrt{2}}{\sqrt{3}}&0&\frac{1}{\sqrt{3}}&0\\0&1&0&0\\-\frac{1}{\sqrt{3}}&0&\frac{\sqrt{2}}{\sqrt{3}}&0\\0&0&0&1\end{bmatrix},
+  \qquad
+  G_{13}(G_{12}b) = \begin{bmatrix}\frac{\sqrt{2}}{\sqrt{3}}\cdot\sqrt{2} + \frac{1}{\sqrt{3}}\cdot 1 \\ 0 \\ -\frac{1}{\sqrt{3}}\cdot\sqrt{2} + \frac{\sqrt{2}}{\sqrt{3}}\cdot 1 \\ 1\end{bmatrix}
+  = \begin{bmatrix}\frac{2+1}{\sqrt{3}}\\0\\0\\1\end{bmatrix}
+  = \begin{bmatrix}\sqrt{3}\\0\\0\\1\end{bmatrix}.
+  \]
+  \item \textbf{第 3 转 $G_{14}$（把第 4 个数变成 0）}：从当前向量 $(\sqrt{3},0,0,1)^\T$ 取出第 1、4 个分量 $a=\sqrt{3},\; b=1$，算
+  \[
+  r = \sqrt{(\sqrt{3})^2+1^2}=2,\qquad c = \frac{\sqrt{3}}{2},\qquad s = \frac{1}{2}.
+  \]
+  把 $c,s,-s,c$ 填进 4 阶单位阵第 1、4 行列交点，写出 $G_{14}$ 并逐项左乘（只改第 1、4 行，第 2、3 行的 $0$ 不变）：
+  \[
+  G_{14}=\begin{bmatrix}\frac{\sqrt{3}}{2}&0&0&\frac{1}{2}\\0&1&0&0\\0&0&1&0\\-\frac{1}{2}&0&0&\frac{\sqrt{3}}{2}\end{bmatrix},
+  \qquad
+  G_{14}(G_{13}G_{12}b) = \begin{bmatrix}\frac{\sqrt{3}}{2}\cdot\sqrt{3} + \frac{1}{2}\cdot 1 \\ 0 \\ 0 \\ -\frac{1}{2}\cdot\sqrt{3} + \frac{\sqrt{3}}{2}\cdot 1\end{bmatrix}
+  = \begin{bmatrix}\frac{3+1}{2}\\0\\0\\0\end{bmatrix}
+  = \begin{bmatrix}2\\0\\0\\0\end{bmatrix}.
+  \]
 \end{enumerate}
-\textbf{用「只改两行」口诀乘出总矩阵 $J = G_{14}G_{13}G_{12}$}（从最右边的 $G_{12}$ 出发）：
+\textbf{一步步乘出总正交阵 $J = G_{14}G_{13}G_{12}$}（从右往左，先算 $M = G_{13}G_{12}$，再算 $J = G_{14}M$）：
 \begin{itemize}
-  \item 先算 $M = G_{13}G_{12}$（把 $G_{13}$ 的 $c=\frac{\sqrt{2}}{\sqrt{3}}, s=\frac{1}{\sqrt{3}}$ 套用到 $G_{12}$ 的第 1 行 $[\frac{1}{\sqrt{2}},\frac{1}{\sqrt{2}},0,0]$ 和第 3 行 $[0,0,1,0]$，第 2、4 行照抄 $G_{12}$）：\\
-  $M$ 第 1 行 $= \frac{\sqrt{2}}{\sqrt{3}}[\frac{1}{\sqrt{2}},\frac{1}{\sqrt{2}},0,0] + \frac{1}{\sqrt{3}}[0,0,1,0] = [\frac{1}{\sqrt{3}},\frac{1}{\sqrt{3}},\frac{1}{\sqrt{3}},0]$；\\
-  $M$ 第 3 行 $= -\frac{1}{\sqrt{3}}[\frac{1}{\sqrt{2}},\frac{1}{\sqrt{2}},0,0] + \frac{\sqrt{2}}{\sqrt{3}}[0,0,1,0] = [-\frac{1}{\sqrt{6}},-\frac{1}{\sqrt{6}},\frac{2}{\sqrt{6}},0]$。
-  \item 再算 $J = G_{14}M$（把 $G_{14}$ 的 $c=\frac{\sqrt{3}}{2}, s=\frac{1}{2}$ 套用到 $M$ 的第 1 行和第 4 行 $[0,0,0,1]$，第 2、3 行照抄 $M$）：\\
-  $J$ 第 1 行 $= \frac{\sqrt{3}}{2}M_1 + \frac{1}{2}M_4 = [\frac{1}{2},\frac{1}{2},\frac{1}{2},\frac{1}{2}]$；\\
-  $J$ 第 4 行 $= -\frac{1}{2}M_1 + \frac{\sqrt{3}}{2}M_4 = [-\frac{1}{2\sqrt{3}},-\frac{1}{2\sqrt{3}},-\frac{1}{2\sqrt{3}},\frac{\sqrt{3}}{2}]$。
+  \item \textbf{第一步：算 $M = G_{13}G_{12}$}。套用「只改两行」公式，对 $G_{12}$ 的第 1 行 $[\frac{1}{\sqrt{2}},\frac{1}{\sqrt{2}},0,0]$ 和第 3 行 $[0,0,1,0]$ 用 $c=\frac{\sqrt{2}}{\sqrt{3}},\; s=\frac{1}{\sqrt{3}}$ 做线性组合，第 2、4 行直接照抄 $G_{12}$：
+  \begin{align*}
+    M\text{ 第 1 行} &= \frac{\sqrt{2}}{\sqrt{3}}\Big[\frac{1}{\sqrt{2}},\frac{1}{\sqrt{2}},0,0\Big] + \frac{1}{\sqrt{3}}[0,0,1,0]
+      = \Big[\frac{1}{\sqrt{3}},\;\frac{1}{\sqrt{3}},\;\frac{1}{\sqrt{3}},\;0\Big],\\
+    M\text{ 第 3 行} &= -\frac{1}{\sqrt{3}}\Big[\frac{1}{\sqrt{2}},\frac{1}{\sqrt{2}},0,0\Big] + \frac{\sqrt{2}}{\sqrt{3}}[0,0,1,0]
+      = \Big[-\frac{1}{\sqrt{6}},\;-\frac{1}{\sqrt{6}},\;\frac{2}{\sqrt{6}},\;0\Big].
+  \end{align*}
+  把 4 行拼起来（注：$\frac{\sqrt{2}}{\sqrt{3}}=\frac{2}{\sqrt{6}}$），完整写出中间矩阵 $M$：
+  \[
+  M = G_{13}G_{12} = \begin{bmatrix}\frac{1}{\sqrt{3}}&\frac{1}{\sqrt{3}}&\frac{1}{\sqrt{3}}&0\\-\frac{1}{\sqrt{2}}&\frac{1}{\sqrt{2}}&0&0\\-\frac{1}{\sqrt{6}}&-\frac{1}{\sqrt{6}}&\frac{2}{\sqrt{6}}&0\\0&0&0&1\end{bmatrix}.
+  \]
+  \item \textbf{第二步：算 $J = G_{14}M$}。再对 $M$ 的第 1 行 $[\frac{1}{\sqrt{3}},\frac{1}{\sqrt{3}},\frac{1}{\sqrt{3}},0]$ 和第 4 行 $[0,0,0,1]$ 用 $c=\frac{\sqrt{3}}{2},\; s=\frac{1}{2}$ 做线性组合，第 2、3 行直接照抄 $M$：
+  \begin{align*}
+    J\text{ 第 1 行} &= \frac{\sqrt{3}}{2}\Big[\frac{1}{\sqrt{3}},\frac{1}{\sqrt{3}},\frac{1}{\sqrt{3}},0\Big] + \frac{1}{2}[0,0,0,1]
+      = \Big[\frac{1}{2},\;\frac{1}{2},\;\frac{1}{2},\;\frac{1}{2}\Big],\\
+    J\text{ 第 4 行} &= -\frac{1}{2}\Big[\frac{1}{\sqrt{3}},\frac{1}{\sqrt{3}},\frac{1}{\sqrt{3}},0\Big] + \frac{\sqrt{3}}{2}[0,0,0,1]
+      = \Big[-\frac{1}{2\sqrt{3}},\;-\frac{1}{2\sqrt{3}},\;-\frac{1}{2\sqrt{3}},\;\frac{\sqrt{3}}{2}\Big].
+  \end{align*}
 \end{itemize}
 故 $J = \begin{bmatrix}\frac{1}{2}&\frac{1}{2}&\frac{1}{2}&\frac{1}{2}\\-\frac{1}{\sqrt{2}}&\frac{1}{\sqrt{2}}&0&0\\-\frac{1}{\sqrt{6}}&-\frac{1}{\sqrt{6}}&\frac{2}{\sqrt{6}}&0\\-\frac{1}{2\sqrt{3}}&-\frac{1}{2\sqrt{3}}&-\frac{1}{2\sqrt{3}}&\frac{\sqrt{3}}{2}\end{bmatrix}$（$Jb=(2,0,0,0)^\T$，且 $J\neq P$，正交阵不唯一）。
 \end{example}
