@@ -326,34 +326,69 @@
 \end{enumerate}
 \end{example}
 
-\begin{example}[矩阵实战 2（只左乘）：Givens 逐个消零化上三角阵（3 次旋转全整数示范）]
-把 $B = \begin{bmatrix}3&3&0\\4&-1&0\\12&-8&13\end{bmatrix}$ 化成上三角阵 $R$（主对角线下方有 $(2,1),(3,1),(3,2)$ 三个数要变成 $0$，所以按列依次转 3 次）。
+\begin{example}[矩阵实战 2（只左乘）：Givens 逐个消零化上三角阵并完整算出 $Q$（零跳步示范）]
+把 $B = \begin{bmatrix}3&3&0\\4&-1&0\\12&-8&13\end{bmatrix}$ 化成上三角阵 $R$ 并完整求出正交阵 $Q$（主对角线下方有 $(2,1),(3,1),(3,2)$ 三个数要变成 $0$，所以按列依次转 3 次）。
 \begin{enumerate}
-  \item \textbf{第 1 转 $G_{12}$（把 $(2,1)$ 处的 $4$ 变成 $0$）}：看第 1 列第 1、2 行 $(a,b)=(3,4)$，算 $r=\sqrt{3^2+4^2}=5,\; c=\frac{3}{5},\; s=\frac{4}{5}$。左乘 $G_{12}$ 只改第 1、2 行，第 3 行照抄：
+  \item \textbf{第 1 转 $G_{12}$（把 $(2,1)$ 处的 $4$ 变成 $0$）}：看第 1 列第 1、2 行 $(a,b)=(3,4)$，算 $r=\sqrt{3^2+4^2}=5,\; c=\frac{3}{5},\; s=\frac{4}{5}$，写出 $G_{12}$ 并左乘 $B$（只改第 1、2 行，第 3 行照抄）：
   \begin{itemize}
     \item 新行 1 $= \frac{3}{5}[3,3,0] + \frac{4}{5}[4,-1,0] = [5,\; 1,\; 0]$；
     \item 新行 2 $= -\frac{4}{5}[3,3,0] + \frac{3}{5}[4,-1,0] = [0,\; -3,\; 0]$。
   \end{itemize}
   \[
+  G_{12} = \begin{bmatrix}\frac{3}{5}&\frac{4}{5}&0\\-\frac{4}{5}&\frac{3}{5}&0\\0&0&1\end{bmatrix},
+  \qquad
   B_1 = G_{12}B = \begin{bmatrix}5&1&0\\0&-3&0\\12&-8&13\end{bmatrix}.
   \]
-  \item \textbf{第 2 转 $G_{13}$（把 $(3,1)$ 处的 $12$ 变成 $0$）}：看 $B_1$ 第 1 列第 1、3 行 $(a,b)=(5,12)$，算 $r=\sqrt{5^2+12^2}=13,\; c=\frac{5}{13},\; s=\frac{12}{13}$。左乘 $G_{13}$ 只改第 1、3 行，第 2 行照抄（刚消出的 $0$ 纹丝不动！）：
+  \item \textbf{第 2 转 $G_{13}$（把 $(3,1)$ 处的 $12$ 变成 $0$）}：看 $B_1$ 第 1 列第 1、3 行 $(a,b)=(5,12)$，算 $r=\sqrt{5^2+12^2}=13,\; c=\frac{5}{13},\; s=\frac{12}{13}$，写出 $G_{13}$ 并左乘 $B_1$（只改第 1、3 行，第 2 行刚消出的 $0$ 纹丝不动！）：
   \begin{itemize}
     \item 新行 1 $= \frac{5}{13}[5,1,0] + \frac{12}{13}[12,-8,13] = [13,\; -7,\; 12]$；
     \item 新行 3 $= -\frac{12}{13}[5,1,0] + \frac{5}{13}[12,-8,13] = [0,\; -4,\; 5]$。
   \end{itemize}
   \[
+  G_{13} = \begin{bmatrix}\frac{5}{13}&0&\frac{12}{13}\\0&1&0\\-\frac{12}{13}&0&\frac{5}{13}\end{bmatrix},
+  \qquad
   B_2 = G_{13}B_1 = \begin{bmatrix}13&-7&12\\0&-3&0\\0&-4&5\end{bmatrix}.
   \]
-  \item \textbf{第 3 转 $G_{23}$（把 $(3,2)$ 处的 $-4$ 变成 $0$）}：看 $B_2$ 第 2 列第 2、3 行 $(a,b)=(-3,-4)$，算 $r=\sqrt{(-3)^2+(-4)^2}=5,\; c=-\frac{3}{5},\; s=-\frac{4}{5}$。左乘 $G_{23}$ 只改第 2、3 行，第 1 行照抄（注意第 2、3 行的第 1 列此时\textbf{都是 $0$}，线性组合后依然是 $0$！）：
+  \item \textbf{第 3 转 $G_{23}$（把 $(3,2)$ 处的 $-4$ 变成 $0$）}：看 $B_2$ 第 2 列第 2、3 行 $(a,b)=(-3,-4)$，算 $r=\sqrt{(-3)^2+(-4)^2}=5,\; c=-\frac{3}{5},\; s=-\frac{4}{5}$，写出 $G_{23}$ 并左乘 $B_2$（只改第 2、3 行；第 2、3 行的第 1 列此时\textbf{都是 $0$}，线性组合后依然是 $0$！）：
   \begin{itemize}
     \item 新行 2 $= -\frac{3}{5}[0,-3,0] - \frac{4}{5}[0,-4,5] = [0,\; 5,\; -4]$；
     \item 新行 3 $= \frac{4}{5}[0,-3,0] - \frac{3}{5}[0,-4,5] = [0,\; 0,\; -3]$。
   \end{itemize}
   \[
-  R = G_{23}B_2 = \begin{bmatrix}13&-7&12\\0&5&-4\\0&0&-3\end{bmatrix},
-  \qquad\text{且 } B = QR,\;\; Q = G_{12}^\T G_{13}^\T G_{23}^\T.
+  G_{23} = \begin{bmatrix}1&0&0\\0&-\frac{3}{5}&-\frac{4}{5}\\0&\frac{4}{5}&-\frac{3}{5}\end{bmatrix},
+  \qquad
+  R = G_{23}B_2 = \begin{bmatrix}13&-7&12\\0&5&-4\\0&0&-3\end{bmatrix}.
   \]
+  \item \textbf{完整算出正交阵 $Q = G_{12}^\T G_{13}^\T G_{23}^\T$}（由 $G_{23}G_{13}G_{12}B = R$ 及正交阵 $G^{-1}=G^\T$ 移到右边即得）：\\
+  先写出三个转置矩阵（把每个 $G_{ij}$ 里的 $s$ 和 $-s$ 互换位置）：
+  \[
+  G_{12}^\T = \begin{bmatrix}\frac{3}{5}&-\frac{4}{5}&0\\\frac{4}{5}&\frac{3}{5}&0\\0&0&1\end{bmatrix},\quad
+  G_{13}^\T = \begin{bmatrix}\frac{5}{13}&0&-\frac{12}{13}\\0&1&0\\\frac{12}{13}&0&\frac{5}{13}\end{bmatrix},\quad
+  G_{23}^\T = \begin{bmatrix}1&0&0\\0&-\frac{3}{5}&\frac{4}{5}\\0&-\frac{4}{5}&-\frac{3}{5}\end{bmatrix}.
+  \]
+  \begin{itemize}
+    \item \textbf{第一步：算 $M = G_{12}^\T G_{13}^\T$}（右乘 $G_{13}^\T$ 只改第 1、3 列，第 2 列直接照抄 $G_{12}^\T$；代入 $c=\frac{5}{13},\; s=\frac{12}{13}$）：
+    \begin{align*}
+      M\text{ 第 1 列} &= \frac{5}{13}\Big[\frac{3}{5},\frac{4}{5},0\Big]^\T + \frac{12}{13}[0,0,1]^\T
+        = \Big[\frac{3}{13},\;\frac{4}{13},\;\frac{12}{13}\Big]^\T,\\
+      M\text{ 第 3 列} &= -\frac{12}{13}\Big[\frac{3}{5},\frac{4}{5},0\Big]^\T + \frac{5}{13}[0,0,1]^\T
+        = \Big[-\frac{36}{65},\;-\frac{48}{65},\;\frac{5}{13}\Big]^\T.
+    \end{align*}
+    拼出中间矩阵 $M = \begin{bmatrix}\frac{3}{13}&-\frac{4}{5}&-\frac{36}{65}\\\frac{4}{13}&\frac{3}{5}&-\frac{48}{65}\\\frac{12}{13}&0&\frac{5}{13}\end{bmatrix}$。
+    \item \textbf{第二步：算 $Q = M G_{23}^\T$}（右乘 $G_{23}^\T$ 只改第 2、3 列，第 1 列直接照抄 $M$；代入 $c=-\frac{3}{5},\; s=-\frac{4}{5}$）：
+    \begin{align*}
+      Q\text{ 第 2 列} &= -\frac{3}{5}\Big[-\frac{4}{5},\frac{3}{5},0\Big]^\T - \frac{4}{5}\Big[-\frac{36}{65},-\frac{48}{65},\frac{5}{13}\Big]^\T
+        = \Big[\frac{12}{13},\;\frac{3}{13},\;-\frac{4}{13}\Big]^\T,\\
+      Q\text{ 第 3 列} &= \frac{4}{5}\Big[-\frac{4}{5},\frac{3}{5},0\Big]^\T - \frac{3}{5}\Big[-\frac{36}{65},-\frac{48}{65},\frac{5}{13}\Big]^\T
+        = \Big[-\frac{4}{13},\;\frac{12}{13},\;-\frac{3}{13}\Big]^\T.
+    \end{align*}
+  \end{itemize}
+  最终拼出正交阵并验算 $QR = B$：
+  \begin{gather*}
+  Q = \frac{1}{13}\begin{bmatrix}3&12&-4\\4&3&12\\12&-4&-3\end{bmatrix},\\[4pt]
+  QR = \frac{1}{13}\begin{bmatrix}3&12&-4\\4&3&12\\12&-4&-3\end{bmatrix}\begin{bmatrix}13&-7&12\\0&5&-4\\0&0&-3\end{bmatrix}
+     = \begin{bmatrix}3&3&0\\4&-1&0\\12&-8&13\end{bmatrix} = B\;\checkmark.
+  \end{gather*}
 \end{enumerate}
 \end{example}
 
