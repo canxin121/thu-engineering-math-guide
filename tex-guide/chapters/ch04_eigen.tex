@@ -269,16 +269,54 @@
 故 $J = \begin{bmatrix}\frac{1}{2}&\frac{1}{2}&\frac{1}{2}&\frac{1}{2}\\-\frac{1}{\sqrt{2}}&\frac{1}{\sqrt{2}}&0&0\\-\frac{1}{\sqrt{6}}&-\frac{1}{\sqrt{6}}&\frac{2}{\sqrt{6}}&0\\-\frac{1}{2\sqrt{3}}&-\frac{1}{2\sqrt{3}}&-\frac{1}{2\sqrt{3}}&\frac{\sqrt{3}}{2}\end{bmatrix}$（$Jb=(2,0,0,0)^\T$，且 $J\neq P$，正交阵不唯一）。
 \end{example}
 
-\begin{example}[矩阵实战：Givens 相似变换化上 Hessenberg 阵（切记左右都要乘！）]
-把 $A=\begin{bmatrix}2&-1&3\\2&0&1\\-2&1&4\end{bmatrix}$ 化成\textbf{上 Hessenberg 阵}（主对角线下方只留第 1 条次对角线，把更左下的 $a_{31}$ 消成 $0$，且\textbf{特征值不变}）。
+\textbf{4. 先认识上 Hessenberg（海森伯格）阵：长什么样？为什么必须左右同乘 $GAG^\T$？}
+\begin{itemize}
+  \item \textbf{长什么样？（对比上三角阵一眼看懂）} 上三角阵是主对角线\textbf{下方全为 $0$}；\textbf{上 Hessenberg 阵}比上三角阵多留一条紧贴主对角线的\textbf{第一条次对角线}，再往左下才全为 $0$（数学写法：$i > j+1$ 时 $h_{ij}=0$）：
+  \[
+  \text{上三角阵：}\begin{bmatrix}\times&\times&\times&\times\\0&\times&\times&\times\\0&0&\times&\times\\0&0&0&\times\end{bmatrix}
+  \qquad\text{vs}\qquad
+  \text{上 Hessenberg 阵：}\begin{bmatrix}\times&\times&\times&\times\\\times&\times&\times&\times\\0&\times&\times&\times\\0&0&\times&\times\end{bmatrix}.
+  \]
+  特别地，对 $3\times 3$ 矩阵，只要把最左下角那 $1$ 个元素 $a_{31}$ 变成 $0$，它就是上 Hessenberg 阵！（若原矩阵 $A$ 还是实对称阵，对称位置同步变 $0$，就直接得到\textbf{对称三对角阵}。）
+  \item \textbf{为什么求特征值时不直接化成上三角阵，而要留一条次对角线？}
+  \begin{enumerate}
+    \item 要保证变换后\textbf{特征值完全不变}，不能只左乘 $G$，必须做\textbf{正交相似变换} $H = GAG^\T$（因为 $G^\T = G^{-1}$）。
+    \item 如果贪心用第 1、2 行去把 $a_{21}$ 变成 $0$（左乘 $G_{12}$），紧接着右乘 $G_{12}^\T$ 会混合第 1、2 列，立刻把刚清掉的 $a_{21}=0$ 又填满！
+    \item 所以必须\textbf{保住第 1 行、第 1 列不动}，改用第 2、3 行把 $a_{31}$ 变成 $0$（左乘 $G_{23}$）；随后右乘 $G_{23}^\T$ \textbf{只混合第 2、3 列，第 1 列纹丝不动}，刚清出的 $a_{31}=0$ 完美保住！这就是有限步正交相似变换最多只能化到上 Hessenberg 阵的原因（之后再做 QR 迭代，计算量从 $O(n^3)$ 骤降到 $O(n^2)$）。
+  \end{enumerate}
+  \item \textbf{右乘 $G_{ij}^\T$ 的「只改两列」口诀}：左乘 $G_{ij}$ 只改第 $i,j$ 行；对称地，右乘 $G_{ij}^\T$ \textbf{其余列原封不动，只更新第 $i$ 列和第 $j$ 列}：
+  \[
+  \text{新第 } i \text{ 列} = c\cdot(\text{原第 } i \text{ 列}) + s\cdot(\text{原第 } j \text{ 列}),\qquad
+  \text{新第 } j \text{ 列} = -s\cdot(\text{原第 } i \text{ 列}) + c\cdot(\text{原第 } j \text{ 列}).
+  \]
+\end{itemize}
+
+\begin{example}[矩阵实战：Givens 正交相似变换化上 Hessenberg 阵（零跳步示范）]
+把 $A=\begin{bmatrix}2&-1&3\\2&0&1\\-2&1&4\end{bmatrix}$ 通过正交相似变换化成上 Hessenberg 阵（$3\times 3$ 只需把左下角 $a_{31}=-2$ 变成 $0$，且特征值不变）。
 \begin{enumerate}
-  \item 动用第 2、3 行消 $a_{31}=-2$：对 $(2, -2)$ 算 $r=2\sqrt{2},\; c=\frac{1}{\sqrt{2}},\; s=-\frac{1}{\sqrt{2}}$，把 $\begin{bmatrix}c&s\\-s&c\end{bmatrix}$ 嵌进第 2、3 行列得
-  $G=\begin{bmatrix}1&0&0\\0&\frac{1}{\sqrt{2}}&-\frac{1}{\sqrt{2}}\\0&\frac{1}{\sqrt{2}}&\frac{1}{\sqrt{2}}\end{bmatrix}$。
-  \item \textbf{先左乘 $GA$}（行 1 不动；新行 2 $=(\text{行}2-\text{行}3)/\sqrt{2}$；新行 3 $=(\text{行}2+\text{行}3)/\sqrt{2}$）：
+  \item \textbf{构造 $G_{23}$ 消 $a_{31}=-2$}：不动第 1 行，取第 1 列中第 2、3 行的两个数 $a=2,\; b=-2$，算
+  \[
+  r = \sqrt{2^2+(-2)^2}=2\sqrt{2},\qquad c = \frac{2}{2\sqrt{2}}=\frac{1}{\sqrt{2}},\qquad s = \frac{-2}{2\sqrt{2}}=-\frac{1}{\sqrt{2}}.
+  \]
+  把 $\begin{bmatrix}c&s\\-s&c\end{bmatrix}$ 填进 3 阶单位阵第 2、3 行列交点，得
+  \[
+  G = G_{23} = \begin{bmatrix}1&0&0\\0&\frac{1}{\sqrt{2}}&-\frac{1}{\sqrt{2}}\\0&\frac{1}{\sqrt{2}}&\frac{1}{\sqrt{2}}\end{bmatrix}.
+  \]
+  \item \textbf{先左乘 $GA$（行 1 不动，只改行 2、行 3）}：代入 $c=\frac{1}{\sqrt{2}},\; s=-\frac{1}{\sqrt{2}}$：
+  \begin{itemize}
+    \item 新行 2 $= c\cdot\text{行}2 + s\cdot\text{行}3 = \frac{1}{\sqrt{2}}[2,0,1] - \frac{1}{\sqrt{2}}[-2,1,4] = \big[\frac{4}{\sqrt{2}},\; -\frac{1}{\sqrt{2}},\; -\frac{3}{\sqrt{2}}\big] = \big[2\sqrt{2},\; -\frac{1}{\sqrt{2}},\; -\frac{3}{\sqrt{2}}\big]$；
+    \item 新行 3 $= -s\cdot\text{行}2 + c\cdot\text{行}3 = \frac{1}{\sqrt{2}}[2,0,1] + \frac{1}{\sqrt{2}}[-2,1,4] = \big[0,\; \frac{1}{\sqrt{2}},\; \frac{5}{\sqrt{2}}\big]$。
+  \end{itemize}
+  拼出中间矩阵：
   \[
   GA = \begin{bmatrix}2&-1&3\\2\sqrt{2}&-\frac{1}{\sqrt{2}}&-\frac{3}{\sqrt{2}}\\0&\frac{1}{\sqrt{2}}&\frac{5}{\sqrt{2}}\end{bmatrix}.
   \]
-  \item \textbf{必须再右乘 $G^\T$}（保证相似变换 $GAG^\T$ 不改特征值；右乘只动第 2、3 列，绝不破坏第 1 列刚消好的 $0$！新列 2 $=(\text{列}2-\text{列}3)/\sqrt{2}$；新列 3 $=(\text{列}2+\text{列}3)/\sqrt{2}$）：
+  \item \textbf{必须再右乘 $G^\T$（保特征值；列 1 不动，只改列 2、列 3）}：对 $GA$ 的列 2 $[-1, -\frac{1}{\sqrt{2}}, \frac{1}{\sqrt{2}}]^\T$ 和列 3 $[3, -\frac{3}{\sqrt{2}}, \frac{5}{\sqrt{2}}]^\T$ 套用「只改两列」口诀（$c=\frac{1}{\sqrt{2}},\; s=-\frac{1}{\sqrt{2}}$）：
+  \begin{itemize}
+    \item 新列 2 $= \frac{1}{\sqrt{2}}(\text{列}2 - \text{列}3) = \frac{1}{\sqrt{2}}\big[-4,\; \frac{2}{\sqrt{2}},\; -\frac{4}{\sqrt{2}}\big]^\T = \big[-2\sqrt{2},\; 1,\; -2\big]^\T$；
+    \item 新列 3 $= \frac{1}{\sqrt{2}}(\text{列}2 + \text{列}3) = \frac{1}{\sqrt{2}}\big[2,\; -\frac{4}{\sqrt{2}},\; \frac{6}{\sqrt{2}}\big]^\T = \big[\sqrt{2},\; -2,\; 3\big]^\T$。
+  \end{itemize}
+  列 1 纹丝不动（左下角的 $0$ 完好保留！），拼出最终的上 Hessenberg 阵：
   \[
   H = GAG^\T = \begin{bmatrix}2&-2\sqrt{2}&\sqrt{2}\\2\sqrt{2}&1&-2\\0&-2&3\end{bmatrix}.
   \]
@@ -286,7 +324,7 @@
 \end{enumerate}
 \end{example}
 
-\textbf{4. 补充证明（为什么 $P$ 对称正交且一步给出 $Pb=y$？）}\\
+\textbf{5. 补充证明（为什么 $P$ 对称正交且一步给出 $Pb=y$？）}\\
 由 $(uu^\T)^\T=uu^\T$ 知 $P^\T=P$；又 $(uu^\T)^2 = (u^\T u)uu^\T$，展开得 $P^\T P = P^2 = I - \frac{4}{u^\T u}uu^\T + \frac{4}{u^\T u}uu^\T = I$。当 $u=b-y$ 且 $\|y\|_2=\|b\|_2$ 时，有 $u^\T u = b^\T b - 2b^\T y + y^\T y = 2(b-y)^\T b = 2u^\T b$，故 $\frac{2u^\T b}{u^\T u}=1$，从而 $Pb = b - \frac{2u^\T b}{u^\T u}u = b - u = y$。
 
 \begin{membox}
