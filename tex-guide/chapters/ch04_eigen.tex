@@ -111,14 +111,24 @@
 
 \textbf{2. 从几何图直接写出两个公式（先定义，再做题）}
 \begin{itemize}
-  \item \textbf{Householder 反射矩阵 $P$ 的定义与几何来源}：对照图 5.2(a)，把向量 $b$ 关于法向量为 $u$ 的镜面对称翻过去，几何上就是沿法向量 $u$ 方向\textbf{扣掉 2 倍投影}（扣 1 倍正好落到镜面上，再扣 1 倍翻到镜像点）：
-  \[
-  Pb = b - 2\cdot\underbrace{\frac{u^\T b}{u^\T u}\,u}_{b\text{ 在 }u\text{ 上的投影}}
-  = \left(I - \frac{2}{u^\T u}uu^\T\right)b
-  \;\implies\;
-  \text{定义 Householder 矩阵 } P = I - \frac{2}{u^\T u}uu^\T.
-  \]
-  其中 $u^\T u$ 是实数，$uu^\T$ 是第 $(i,j)$ 格等于 $u_i u_j$ 的 $n\times n$ 矩阵。要让 $Pb$ 恰好翻到目标 $y = \pm\|b\|_2 e_1$（选 $y_1$ 与 $b_1$ \textbf{异号}防相消），镜面法向量就是两箭头之差 $u = b - y$。
+  \item \textbf{Householder 反射矩阵 $P$ 的定义与几何来源}：
+  \begin{enumerate}
+    \item \textbf{先搞懂「$b$ 在 $u$ 上的投影向量」为什么是 $\dfrac{u^\T b}{u^\T u}\,u$}：设 $b$ 与 $u$ 夹角为 $\theta$，由高中点积公式 $u^\T b = \|u\|_2\|b\|_2\cos\theta$，立刻得到 $b$ 落在 $u$ 方向上的\textbf{影子长度}为 $\|b\|_2\cos\theta = \dfrac{u^\T b}{\|u\|_2}$；再乘上 $u$ 方向的\textbf{单位向量} $\dfrac{u}{\|u\|_2}$（并用 $\|u\|_2^2 = u^\T u$），就把影子长度变成投影向量：
+    \[
+    b_\perp = \underbrace{\frac{u^\T b}{\|u\|_2}}_{\text{影子长度}} \cdot \underbrace{\frac{u}{\|u\|_2}}_{\text{单位方向}}
+    = \frac{u^\T b}{\|u\|_2^2}\,u = \frac{u^\T b}{u^\T u}\,u.
+    \]
+    （对比下一节 Gram-Schmidt：那里 $q_1$ 已单位化，$q_1^\T q_1=1$ 所以分母消失；这里法向量 $u$ 没单位化，分母 $u^\T u$ 必须留着。）
+    \item \textbf{为什么照镜子要「减 2 倍投影」}：对照图 5.2(a)，把 $b$ 拆成平行镜面的分量 $b_\parallel$ 与垂直镜面（沿 $u$ 方向）的分量 $b_\perp$。减 $1$ 倍 $b_\perp$ 正好落到镜面上（$b-b_\perp=b_\parallel$），再减 $1$ 倍就翻到镜子另一侧同等距离处（$b-2b_\perp$），这就是镜像 $Pb$！再把实数 $u^\T b$ 换到右边（$u(u^\T b)=(uu^\T)b$）并提出 $b$：
+    \[
+    Pb = b - 2\,\frac{u^\T b}{u^\T u}\,u
+       = b - \frac{2}{u^\T u}(uu^\T)b
+       = \left(I - \frac{2}{u^\T u}uu^\T\right)b
+    \;\implies\;
+    \text{定义 } P = I - \frac{2}{u^\T u}uu^\T.
+    \]
+    其中 $u^\T u$ 是实数，$uu^\T$ 是第 $(i,j)$ 格等于 $u_i u_j$ 的 $n\times n$ 矩阵。要让 $Pb$ 恰好翻到目标 $y = \pm\|b\|_2 e_1$（选 $y_1$ 与 $b_1$ \textbf{异号}防相消），镜面法向量取两箭头之差 $u = b - y$ 即可。
+  \end{enumerate}
   \item \textbf{Givens 旋转矩阵 $G$ 的定义与几何来源}：对照图 5.2(b)，在平面里把 $(a,b)^\T$ 顺时针转角 $\theta$ 落到横轴 $(r,0)^\T$ 上，斜边 $r=\sqrt{a^2+b^2}$，$\cos\theta = c = \dfrac{a}{r}$，$\sin\theta = s = \dfrac{b}{r}$，对应的二维顺时针旋转矩阵定义为
   \[
   G = \begin{bmatrix}\cos\theta & \sin\theta \\ -\sin\theta & \cos\theta\end{bmatrix}
