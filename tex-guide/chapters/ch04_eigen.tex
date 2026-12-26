@@ -2,61 +2,114 @@
 
 解高阶特征方程 $\det(\lambda I - A) = 0$ 在 $n \ge 5$ 时没有求根公式，必须用数值方法。本章按\textbf{「先画圆圈范围（Gershgorin） $\to$ 两种正交消零工具（Householder / Givens） $\to$ QR 分解与 QR 迭代算全部特征值 $\to$ 幂法/反幂法算最大与最小特征值」}的顺序推进；每节都\textbf{先用数形结合的几何图 + 具体数字例题讲清怎么动手解题}，再补上背后的数学原理，彻底告别死背纯字母公式。
 
-\subsection{Gershgorin（盖氏 / 盖尔）圆盘：复平面画圆，一眼圈出特征值}
+\subsection{Gershgorin（盖氏 / 盖尔）圆盘：复平面画圆，定位特征值范围}
 
-\textbf{1. 数形结合怎么解题？（3 步画圆读答案）}\\
-拿到任意方阵 $A$，不用算行列式，按下面 3 步在复平面（或实轴）上画圆，特征值的位置直接看图读出来：
+\textbf{1. 基本用法：怎么直接按行画圆？}\\
+拿到任意 $n\times n$ 方阵 $A$，不用展开特征多项式，按下面 3 步在复平面上画圆，就能直接界定全部特征值的分布区域：
 \begin{enumerate}
-  \item \textbf{每行画一个圆}：第 $i$ 行以\textbf{主对角元 $a_{ii}$ 为圆心}，以\textbf{同行其余元素绝对值之和 $R_i = \sum_{j\neq i}|a_{ij}|$ 为半径}，画出闭圆盘 $D_i = \{z\in\mathbb{C} : |z-a_{ii}|\le R_i\}$（若 $a_{ii}$ 是实数，它在实轴上的范围就是 $[a_{ii}-R_i,\; a_{ii}+R_i]$）。
-  \item \textbf{看圆盘是「孤立」还是「连成一片」}：如果有 $k$ 个圆盘相交或相切连成一块、且和别的圆盘完全隔开，那么这块连通区域里\textbf{恰好藏着 $k$ 个特征值}。
-  \item \textbf{孤立圆盘直接定实根（实矩阵必考）}：实矩阵的复特征值只能共轭成对（$a\pm bi$）出现；$1$ 个孤立圆盘里只装得下 $1$ 个特征值、装不下 $2$ 个，所以\textbf{实矩阵的孤立圆盘里必有 $1$ 个实特征值}！（同理也可按\textbf{列}画列圆盘 $C_j=\sum_{i\neq j}|a_{ij}|$，行并集与列并集取交集能圈得更紧。）
+  \item \textbf{逐行画出 $n$ 个行圆盘}：对第 $i$ 行，以\textbf{主对角元 $a_{ii}$ 为圆心}，以\textbf{该行其余元素绝对值之和 $R_i = \sum_{j\neq i}|a_{ij}|$ 为半径}，画出闭圆盘
+  \[
+  D_i = \bigl\{z\in\mathbb{C} : |z-a_{ii}|\le R_i\bigr\}.
+  \]
+  所有特征值必定全部落在 $n$ 个行圆盘的并集 $S_{\text{行}} = \bigcup_{i=1}^n D_i$ 内（当 $a_{ii}$ 为实数时，$D_i$ 与实轴的交集是区间 $[a_{ii}-R_i,\; a_{ii}+R_i]$）。
+  \item \textbf{按连通块数特征值个数}：如果某 $k$ 个圆盘相交或相切组成一个连通区域，且与其余 $n-k$ 个圆盘完全不相交，那么这块连通区域内\textbf{恰好包含 $k$ 个特征值}（按代数重数计）。
+  \item \textbf{孤立圆盘判定实特征值（实矩阵必考）}：实矩阵的非实复特征值必然共轭成对（$a\pm bi$）出现；$1$ 个孤立圆盘内恰好只有 $1$ 个特征值，不可能容纳一对共轭复根，因此\textbf{实矩阵的孤立圆盘内必含 $1$ 个实特征值}。
 \end{enumerate}
 
+\textbf{2. 进阶核心：直接对 $A$ 算 vs 转置成 $A^\T$ 后再算，两者什么关系？}\\
+做题时只按行画一次圆往往还不够紧，常需要把 $A$ \textbf{转置成 $A^\T$} 再算一次：
+\begin{itemize}
+  \item \textbf{转置后再按行算 $=$ 直接对原矩阵 $A$ 按列算（列圆盘）}：$A^\T$ 的第 $j$ 行就是 $A$ 的第 $j$ 列，主对角元 $a_{jj}$ 不变，半径变为\textbf{第 $j$ 列其余元素绝对值之和} $C_j = \sum_{i\neq j}|a_{ij}|$，得到 $n$ 个\textbf{列圆盘}
+  \[
+  \tilde{D}_j = \bigl\{z\in\mathbb{C} : |z-a_{jj}|\le C_j\bigr\},\qquad S_{\text{列}} = \bigcup_{j=1}^n \tilde{D}_j.
+  \]
+  \item \textbf{为什么 $A$ 和 $A^\T$ 两组圆盘同时有效？} 因为转置不改变行列式，$\det(\lambda I - A^\T) = \det\bigl((\lambda I - A)^\T\bigr) = \det(\lambda I - A)$，所以 $A$ 与 $A^\T$ 拥有\textbf{完全相同的特征值}。因此，$A$ 的每一个特征值既必须落在行圆盘并集 $S_{\text{行}}$ 内，又必须落在列圆盘并集 $S_{\text{列}}$ 内——也就是必定落在\textbf{两者的交集}之中：
+  \[
+  \lambda \in S_{\text{行}} \cap S_{\text{列}}
+  = \left(\bigcup_{i=1}^n D_i\right) \cap \left(\bigcup_{j=1}^n \tilde{D}_j\right).
+  \]
+  \item \textbf{什么时候取交集威力最大？} (1) 某一行非对角元很大导致行圆盘半径很宽，但对应那一列的非对角元很小，列圆盘半径窄得多，取交集就能大幅缩小范围；(2) 行圆盘里连在一起、分不开的圆盘，在列圆盘里可能彼此孤立，从而补判出更多\textbf{实特征值}（见下例）。
+  \item \textbf{高频易错警告（切忌逐个圆盘硬取交集）}：交集关系只对\textbf{整个行并集与整个列并集}成立，\textbf{不能}想当然地写成「第 $i$ 个特征值一定在 $D_i \cap \tilde{D}_i$ 内」！因为行圆盘 $D_i$ 与列圆盘 $\tilde{D}_i$ 之间没有逐一绑定的对应关系，只有当某个行圆盘 $D_i$ 自身孤立（或某个列圆盘 $\tilde{D}_j$ 自身孤立）时，才能单独断定它内部恰含 $1$ 个特征值。
+\end{itemize}
+
 \begin{center}
-\begin{tikzpicture}[>=Stealth, scale=0.78]
-  % Axes for A = [[4,1,0],[1,0,-1],[1,1,-4]]
-  \draw[->, SlateGray, thick] (-6.8, 0) -- (6.0, 0) node[right, font=\small] {$\operatorname{Re}(\lambda)$};
-  \draw[->, SlateGray, thick] (0, -2.5) -- (0, 2.7) node[above, font=\small] {$\operatorname{Im}(\lambda)$};
-  % D3: center -4, r=2 ([-6,-2]); D2: center 0, r=2 ([-2,2]) -> tangent at -2!
-  \draw[NavyBlue, very thick, fill=SoftBlue, fill opacity=0.6] (-4, 0) circle (2);
-  \draw[NavyBlue, very thick, fill=SoftBlue, fill opacity=0.6] (0, 0) circle (2);
-  % D1: center 4, r=1 ([3,5]) -> isolated!
-  \draw[DeepGreen, very thick, fill=SoftGreen, fill opacity=0.7] (4, 0) circle (1);
+\begin{tikzpicture}[>=Stealth, scale=0.72]
+  % Top panel: Row disks of A
+  \begin{scope}[yshift=0cm]
+    \draw[->, SlateGray, thick] (-6.8, 0) -- (6.6, 0) node[right, font=\scriptsize] {$\operatorname{Re}(\lambda)$};
+    \draw[->, SlateGray, thick] (0, -2.35) -- (0, 2.55) node[above, font=\scriptsize] {$\operatorname{Im}(\lambda)$};
+    \draw[NavyBlue, very thick, fill=SoftBlue, fill opacity=0.55] (-4, 0) circle (2);
+    \draw[NavyBlue, very thick, fill=SoftBlue, fill opacity=0.55] (0, 0) circle (2);
+    \draw[DeepGreen, very thick, fill=SoftGreen, fill opacity=0.68] (4, 0) circle (1);
+    \fill[NavyBlue] (-4, 0) circle (2pt) node[below, font=\scriptsize] {$-4$};
+    \fill[SlateGray] (-2, 0) circle (1.6pt) node[below, font=\tiny] {$-2$};
+    \fill[NavyBlue] (0, 0) circle (2pt) node[below right, font=\scriptsize] {$0$};
+    \node[below, font=\tiny, color=SlateGray] at (-6, -0.05) {$-6$};
+    \node[below, font=\tiny, color=SlateGray] at (2, -0.05) {$2$};
+    \fill[DeepGreen] (4, 0) circle (2pt) node[below, font=\scriptsize] {$4$};
+    \node[below, font=\tiny, color=SlateGray] at (3, -0.05) {$3$};
+    \node[below, font=\tiny, color=SlateGray] at (5, -0.05) {$5$};
+    \node[above, font=\scriptsize\bfseries\sffamily, color=NavyBlue] at (-2.0, 2.08) {$D_3 \cup D_2$（在 $-2$ 相切，共含 2 根）};
+    \node[above, font=\scriptsize\bfseries\sffamily, color=DeepGreen] at (4.0, 1.12) {$D_1$ 孤立（含 1 实根）};
+    \node[font=\scriptsize\sffamily\bfseries, color=NavyBlue, anchor=west] at (-6.8, 2.25) {(a) 直接对 $A$ 按行算（行圆盘 $S_{\text{行}}$）};
+  \end{scope}
 
-  \fill[NavyBlue] (-4, 0) circle (2pt) node[below, font=\scriptsize] {$-4$};
-  \fill[SlateGray] (-2, 0) circle (1.8pt) node[below, font=\tiny] {$-2$};
-  \fill[NavyBlue] (0, 0) circle (2pt) node[below right, font=\scriptsize] {$0$};
-  \node[below, font=\tiny, color=SlateGray] at (-6, -0.05) {$-6$};
-  \node[below, font=\tiny, color=SlateGray] at (2, -0.05) {$2$};
-  \fill[DeepGreen] (4, 0) circle (2pt) node[below, font=\scriptsize] {$4$};
-  \node[below, font=\tiny, color=SlateGray] at (3, -0.05) {$3$};
-  \node[below, font=\tiny, color=SlateGray] at (5, -0.05) {$5$};
-
-  \node[above, font=\scriptsize\bfseries\sffamily, color=NavyBlue] at (-2.0, 2.15) {$D_3 \cup D_2$（在 $-2$ 相切连通，共含 2 个特征值）};
-  \node[above, font=\scriptsize\bfseries\sffamily, color=DeepGreen] at (4.0, 1.2) {$D_1$（孤立，必含 1 个实特征值）};
-  \draw[<->, DeepGreen, thin] (4, 0) -- (4.71, 0.71) node[midway, below right, font=\tiny, xshift=-2pt] {$R_1=1$};
-  \draw[<->, NavyBlue, thin] (-4, 0) -- (-5.41, 1.41) node[midway, above right, font=\tiny, xshift=-3pt] {$R_3=2$};
+  % Bottom panel: Column disks of A (= Row disks of A^T)
+  \begin{scope}[yshift=-5.4cm]
+    \draw[->, SlateGray, thick] (-6.8, 0) -- (6.6, 0) node[right, font=\scriptsize] {$\operatorname{Re}(\lambda)$};
+    \draw[->, SlateGray, thick] (0, -2.35) -- (0, 2.55) node[above, font=\scriptsize] {$\operatorname{Im}(\lambda)$};
+    \draw[DeepGreen, very thick, fill=SoftGreen, fill opacity=0.68] (-4, 0) circle (1);
+    \draw[NavyBlue, very thick, fill=SoftBlue, fill opacity=0.55] (0, 0) circle (2);
+    \draw[NavyBlue, very thick, fill=SoftBlue, fill opacity=0.55] (4, 0) circle (2);
+    \fill[DeepGreen] (-4, 0) circle (2pt) node[below, font=\scriptsize] {$-4$};
+    \node[below, font=\tiny, color=SlateGray] at (-5, -0.05) {$-5$};
+    \node[below, font=\tiny, color=SlateGray] at (-3, -0.05) {$-3$};
+    \fill[NavyBlue] (0, 0) circle (2pt) node[below right, font=\scriptsize] {$0$};
+    \node[below, font=\tiny, color=SlateGray] at (-2, -0.05) {$-2$};
+    \fill[SlateGray] (2, 0) circle (1.6pt) node[below, font=\tiny] {$2$};
+    \fill[NavyBlue] (4, 0) circle (2pt) node[below, font=\scriptsize] {$4$};
+    \node[below, font=\tiny, color=SlateGray] at (6, -0.05) {$6$};
+    \node[above, font=\scriptsize\bfseries\sffamily, color=DeepGreen] at (-4.0, 1.12) {$\tilde{D}_3$ 孤立（含 1 实根）};
+    \node[above, font=\scriptsize\bfseries\sffamily, color=NavyBlue] at (2.0, 2.08) {$\tilde{D}_2 \cup \tilde{D}_1$（在 $2$ 相切，共含 2 根）};
+    \node[font=\scriptsize\sffamily\bfseries, color=NavyBlue, anchor=west] at (-6.8, 2.25) {(b) 转置成 $A^\T$ 后按行算 $=$ 按列算（列圆盘 $S_{\text{列}}$）};
+  \end{scope}
 \end{tikzpicture}\\[-2pt]
-{\footnotesize\color{SlateGray}\sffamily 图 5.1：例 1 矩阵的 Gershgorin 圆盘复平面分布（先画圆、再看谁孤立谁相连，答案直接读出）}
+{\footnotesize\color{SlateGray}\sffamily 图 5.1：例 1 矩阵的 (a) 行圆盘与 (b) 列圆盘对照 —— 上下两图取交集，瞬间锁定全部 3 个实特征值的紧范围}
 \end{center}
 \begin{figguide}
-\textbf{怎么看这张图}：横轴是实部、纵轴是虚部，矩阵每一行画一个圆。(1) 左侧两个蓝圆 $D_3$（圆心 $-4$、半径 $2$）和 $D_2$（圆心 $0$、半径 $2$）在 $-2$ 处相切连成一团，合起来共包住 $2$ 个特征值；(2) 右侧绿圆 $D_1$（圆心 $4$、半径 $1$，实轴区间 $[3,5]$）完全孤立，不碰任何别的圆，因此里面必有 $1$ 个特征值，又因 $A$ 是实矩阵，落单的这 $1$ 个必为\textbf{实特征值} $\lambda_1\in[3,5]$！
+\textbf{怎么对比这两张图}：上方图 (a) 直接对 $A$ 按行画圆，只有右侧 $D_1$（$[3,5]$）孤立，$D_3$ 与 $D_2$ 在 $-2$ 相切分不开；下方图 (b) 把 $A$ 转置成 $A^\T$ 再按行画圆（即列圆盘），左侧 $\tilde{D}_3$（$[-5,-3]$）反而孤立了，而右侧 $\tilde{D}_2$ 与 $\tilde{D}_1$ 在 $2$ 相切。把上下两图的着色区域\textbf{取交集} $S_{\text{行}}\cap S_{\text{列}}$，立刻同时拿到两个孤立实根（分别在 $[3,5]$ 和 $[-5,-3]$），且整个分布区域收缩成 3 个互不相交的小圆盘！
 \end{figguide}
 
-\begin{example}[对照图 5.1：孤立圆盘 + 相切连通圆盘同时出现]
-定位 $A=\begin{bmatrix}4&1&0\\1&0&-1\\1&1&-4\end{bmatrix}$ 的 3 个特征值。
+\begin{example}[对照图 5.1：直接算（行圆盘）与转置后算（列圆盘）联合定出全部 3 个实特征值]
+定位 $A=\begin{bmatrix}4&1&0\\1&0&-1\\1&1&-4\end{bmatrix}$ 的 3 个特征值，并说明它们是否全为实数。
 \begin{enumerate}
-  \item \textbf{逐行读圆心和半径}：
+  \item \textbf{直接对 $A$ 按行算（行圆盘 $D_i$）}：
   \begin{itemize}
     \item 第 1 行 $[4, 1, 0]$：圆心 $4$，半径 $R_1 = |1|+|0| = 1 \implies D_1: |z-4|\le 1$（实轴 $[3,5]$）；
     \item 第 2 行 $[1, 0, -1]$：圆心 $0$，半径 $R_2 = |1|+|-1| = 2 \implies D_2: |z|\le 2$（实轴 $[-2,2]$）；
     \item 第 3 行 $[1, 1, -4]$：圆心 $-4$，半径 $R_3 = |1|+|1| = 2 \implies D_3: |z+4|\le 2$（实轴 $[-6,-2]$）。
   \end{itemize}
-  \item \textbf{看图读结论}：$D_1$（$[3,5]$）与 $D_2, D_3$ 完全隔离 $\implies D_1$ 内恰有 $1$ 个\textbf{实特征值} $\lambda_1 \in [3, 5]$；$D_2$ 与 $D_3$ 在 $z=-2$ 相切连成一片 $\implies D_2\cup D_3$ 内恰有另外 $2$ 个特征值。
+  \textbf{单看行圆盘的结论}：$D_1$ 与 $D_2, D_3$ 不相交，故 $D_1$ 内恰有 $1$ 个\textbf{实特征值} $\lambda_1 \in [3, 5]$；但 $D_2$ 与 $D_3$ 在 $z=-2$ 处相切连成一块，单靠行圆盘还不能判断另外 2 个特征值是实数还是共轭复数。
+  \item \textbf{转置成 $A^\T = \begin{bmatrix}4&1&1\\1&0&1\\0&-1&-4\end{bmatrix}$ 后按行算（即对 $A$ 按列算，列圆盘 $\tilde{D}_j$）}：
+  \begin{itemize}
+    \item 第 1 列 $[4, 1, 1]^\T$：圆心 $4$，半径 $C_1 = |1|+|1| = 2 \implies \tilde{D}_1: |z-4|\le 2$（实轴 $[2,6]$）；
+    \item 第 2 列 $[1, 0, 1]^\T$：圆心 $0$，半径 $C_2 = |1|+|1| = 2 \implies \tilde{D}_2: |z|\le 2$（实轴 $[-2,2]$）；
+    \item 第 3 列 $[0, -1, -4]^\T$：圆心 $-4$，半径 $C_3 = |0|+|-1| = 1 \implies \tilde{D}_3: |z+4|\le 1$（实轴 $[-5,-3]$）。
+  \end{itemize}
+  \textbf{单看列圆盘的结论}：$\tilde{D}_3$（$[-5,-3]$）与 $\tilde{D}_2$（$[-2,2]$）完全隔开，故 $\tilde{D}_3$ 内恰有 $1$ 个\textbf{实特征值} $\lambda_3 \in [-5, -3]$。
+  \item \textbf{把行并集与列并集联合起来（取交集 $S_{\text{行}} \cap S_{\text{列}}$）}：
+  \begin{itemize}
+    \item 三个特征值必须同时在 $S_{\text{行}}$ 和 $S_{\text{列}}$ 中，取交集后分布区域直接收紧为三个互不相交的闭圆盘：
+    \[
+    S_{\text{行}} \cap S_{\text{列}} = \tilde{D}_3 \;\cup\; D_2 \;\cup\; D_1
+    \quad\text{（实轴上为 } [-5,-3] \cup [-2,2] \cup [3,5]\text{）}.
+    \]
+    \item 既然 $\lambda_1 \in [3,5]$ 与 $\lambda_3 \in [-5,-3]$ 已经确定是 2 个实特征值，而 3 阶实矩阵的非实特征值只能成对出现，所以剩下的第 3 个特征值 $\lambda_2$ 也\textbf{必为实特征值}，且必落在中间区间 $[-2, 2]$ 内！
+  \end{itemize}
 \end{enumerate}
 \end{example}
 
-\textbf{2. 原理解释（3 行证明为什么一定落在圆盘里）}\\
+\textbf{3. 原理解释（3 行证明为什么行圆盘与列圆盘都成立）}\\
 设 $Ax = \lambda x$（$x\neq 0$），在 $x$ 中挑绝对值最大的分量 $x_i$（于是对所有 $j$ 都有 $|x_j/x_i|\le 1$）。写出第 $i$ 行并把 $a_{ii}x_i$ 移到左边得 $(\lambda - a_{ii})x_i = \sum_{j\neq i}a_{ij}x_j$，两边取绝对值并除以 $|x_i|$：
 \[
 |\lambda - a_{ii}|
@@ -64,11 +117,11 @@
 \le \sum_{j\neq i} |a_{ij}|\cdot\underbrace{\frac{|x_j|}{|x_i|}}_{\le\, 1}
 \le \sum_{j\neq i} |a_{ij}| = R_i.
 \]
-又因 $\det(\lambda I - A^\T)=\det(\lambda I - A)$，$A^\T$ 与 $A$ 特征值相同，故对列半径 $C_j=\sum_{i\neq j}|a_{ij}|$ 画出的列圆盘同样成立。
+又因 $\det(\lambda I - A^\T)=\det(\lambda I - A)$，$A^\T$ 与 $A$ 特征值完全相同，把上述证明直接套用到 $A^\T$ 上，即得列圆盘定理；两者同时成立，故全部特征值必落在 $S_{\text{行}} \cap S_{\text{列}}$ 内。
 
 \begin{membox}
 \begin{itemize}
-  \item \textbf{解题只背 2 句话}：(1) 第 $i$ 行以 $a_{ii}$ 为圆心、同行其余绝对值之和 $R_i = \sum_{j\neq i}|a_{ij}|$ 为半径画圆（列圆盘同理，取交集更紧）；(2) $k$ 个连通圆盘与其余圆盘不相交时，内部恰含 $k$ 个特征值（\textbf{实矩阵}孤立圆盘必含 $1$ 个实特征值）。
+  \item \textbf{解题只背 3 句话}：(1) 行圆盘 $D_i$ 以 $a_{ii}$ 为圆心、同行其余绝对值之和 $R_i$ 为半径；(2) 转置成 $A^\T$ 再按行算等价于对 $A$ 按列算列圆盘 $\tilde{D}_j$，因 $A$ 与 $A^\T$ 特征值相同，所有特征值必在\textbf{行并集与列并集的交集} $S_{\text{行}}\cap S_{\text{列}}$ 内（注意是并集取交集，不是逐个 $D_i\cap\tilde{D}_i$）；(3) $k$ 个连通圆盘与其余隔开时恰含 $k$ 个特征值，实矩阵孤立圆盘必含 $1$ 个实特征值。
 \end{itemize}
 \end{membox}
 
