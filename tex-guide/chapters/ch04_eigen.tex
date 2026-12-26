@@ -157,7 +157,23 @@
       = \begin{bmatrix}\frac{a^2+b^2}{r}\\\frac{-ba+ab}{r}\end{bmatrix}
       = \begin{bmatrix}r\\0\end{bmatrix}\;\checkmark.
     \]
-    在 $n$ 维里，把这 4 个数嵌进单位阵第 $i,j$ 行列交叉处，就能只改第 $i,j$ 行，精准把第 $j$ 个分量 $b$ 旋成 $0$。
+    \item \textbf{推广到 $n$ 维：Givens 矩阵 $G_{ij}$ 怎么写、左乘时怎么算、为什么消 $n$ 维向量要转 $n-1$ 次？}
+    想用第 $i$ 个分量 $a$ 做「支点」、把第 $j$ 个分量 $b$ 消成 $0$，就把 $n\times n$ 单位阵 $I_n$ 的第 $(i,i),(i,j),(j,i),(j,j)$ 四个交点换成 $c, s, -s, c$，其余位置照抄单位阵，记为 $G_{ij}$。例如 4 维里用第 1 个数依次消第 2、3、4 个数的三个旋转阵分别是：
+    \[
+    G_{12}=\begin{bmatrix}c&s&0&0\\-s&c&0&0\\0&0&1&0\\0&0&0&1\end{bmatrix},\quad
+    G_{13}=\begin{bmatrix}c&0&s&0\\0&1&0&0\\-s&0&c&0\\0&0&0&1\end{bmatrix},\quad
+    G_{14}=\begin{bmatrix}c&0&0&s\\0&1&0&0\\0&0&1&0\\-s&0&0&c\end{bmatrix}.
+    \]
+    \textbf{实战「只改两行」口诀}：左乘 $G_{ij}$ 作用到任意向量或矩阵上时，不用硬算整张矩阵乘法——\textbf{其余行原封不动，只按下面两行公式更新第 $i$ 行和第 $j$ 行}：
+    \[
+    \text{新第 } i \text{ 行} = c\cdot(\text{原第 } i \text{ 行}) + s\cdot(\text{原第 } j \text{ 行}),\qquad
+    \text{新第 } j \text{ 行} = -s\cdot(\text{原第 } i \text{ 行}) + c\cdot(\text{原第 } j \text{ 行}).
+    \]
+    \textbf{为什么 $n$ 维向量要转 $n-1$ 次，总矩阵怎么拼？} $n$ 维向量要把第 $2,3,\dots,n$ 个分量全消成 $0$，共有 $n-1$ 个数要消，所以按顺序依次左乘 $G_{12}, G_{13}, \dots, G_{1n}$（\textbf{先作用的写在最右边，紧挨着 $b$}）：
+    \[
+    G_{1n}\cdots G_{13}G_{12}\,b = (\|b\|_2, 0, \dots, 0)^\T \;\implies\; \text{总正交阵 } J = G_{1n}\cdots G_{13}G_{12}.
+    \]
+    而且后面的旋转绝不会破坏前面刚消出的 $0$：例如 $G_{13}$ 只动第 1、3 行，第 2 行刚消出的 $0$ 原封不动；$G_{14}$ 只动第 1、4 行，第 2、3 行的 $0$ 也原封不动。
   \end{enumerate}
 \end{itemize}
 
@@ -190,20 +206,25 @@
   验算：$Pb = \frac{1}{2}(4, 0, 0, 0)^\T = (2,0,0,0)^\T$ $\checkmark$。
 \end{enumerate}
 
-\textbf{方法 2：Givens（每次消 1 个数，共转 3 次）}：
+\textbf{方法 2：Givens（4 维有 3 个数要消，按上面规则依次做 $G_{12}\to G_{13}\to G_{14}$ 共转 3 次）}：
 \begin{enumerate}
-  \item \textbf{$G_{12}$ 消第 2 个 1}（对 $(1,1)$：$r=\sqrt{2},\; c=s=\frac{1}{\sqrt{2}}$）：$(1,1,1,1)^\T \to (\sqrt{2}, 0, 1, 1)^\T$。
-  \item \textbf{$G_{13}$ 消第 3 个 1}（对 $(\sqrt{2},1)$：$r=\sqrt{3},\; c=\frac{\sqrt{2}}{\sqrt{3}}, s=\frac{1}{\sqrt{3}}$）：$(\sqrt{2}, 0, 1, 1)^\T \to (\sqrt{3}, 0, 0, 1)^\T$。
-  \item \textbf{$G_{14}$ 消第 4 个 1}（对 $(\sqrt{3},1)$：$r=2,\; c=\frac{\sqrt{3}}{2}, s=\frac{1}{2}$）：$(\sqrt{3}, 0, 0, 1)^\T \to (2, 0, 0, 0)^\T$。
+  \item \textbf{第 1 转 $G_{12}$ 消第 2 个分量}：取出第 1、2 个分量 $(a,b)=(1,1)$，算 $r=\sqrt{1^2+1^2}=\sqrt{2},\; c=s=\frac{1}{\sqrt{2}}$。嵌进 4 阶单位阵第 1、2 行列得
+  \[
+  G_{12}=\begin{bmatrix}\frac{1}{\sqrt{2}}&\frac{1}{\sqrt{2}}&0&0\\-\frac{1}{\sqrt{2}}&\frac{1}{\sqrt{2}}&0&0\\0&0&1&0\\0&0&0&1\end{bmatrix},
+  \qquad
+  G_{12}b = (\sqrt{2},\; 0,\; 1,\; 1)^\T\;\text{（第 3、4 分量不变）}.
+  \]
+  \item \textbf{第 2 转 $G_{13}$ 消第 3 个分量}：从当前向量 $(\sqrt{2},0,1,1)^\T$ 取出第 1、3 个分量 $(a,b)=(\sqrt{2},1)$，算 $r=\sqrt{2+1}=\sqrt{3},\; c=\frac{\sqrt{2}}{\sqrt{3}},\; s=\frac{1}{\sqrt{3}}$。只改第 1、3 行，得 $G_{13}G_{12}b = (\sqrt{3},\; 0,\; 0,\; 1)^\T$（第 2 行的 $0$ 不受影响）。
+  \item \textbf{第 3 转 $G_{14}$ 消第 4 个分量}：从当前向量 $(\sqrt{3},0,0,1)^\T$ 取出第 1、4 个分量 $(a,b)=(\sqrt{3},1)$，算 $r=\sqrt{3+1}=2,\; c=\frac{\sqrt{3}}{2},\; s=\frac{1}{2}$。只改第 1、4 行，得 $G_{14}G_{13}G_{12}b = (2,\; 0,\; 0,\; 0)^\T$。
 \end{enumerate}
-\textbf{逐行乘出总矩阵 $J = G_{14}G_{13}G_{12}$}：
+\textbf{用「只改两行」口诀乘出总矩阵 $J = G_{14}G_{13}G_{12}$}（从最右边的 $G_{12}$ 出发）：
 \begin{itemize}
-  \item 先算 $M = G_{13}G_{12}$（只改第 1、3 行）：\\
-  第 1 行 $= \frac{\sqrt{2}}{\sqrt{3}}[\frac{1}{\sqrt{2}},\frac{1}{\sqrt{2}},0,0] + \frac{1}{\sqrt{3}}[0,0,1,0] = [\frac{1}{\sqrt{3}},\frac{1}{\sqrt{3}},\frac{1}{\sqrt{3}},0]$；\\
-  第 3 行 $= -\frac{1}{\sqrt{3}}[\frac{1}{\sqrt{2}},\frac{1}{\sqrt{2}},0,0] + \frac{\sqrt{2}}{\sqrt{3}}[0,0,1,0] = [-\frac{1}{\sqrt{6}},-\frac{1}{\sqrt{6}},\frac{2}{\sqrt{6}},0]$；第 2、4 行不变。
-  \item 再算 $J = G_{14}M$（只改第 1、4 行）：\\
-  第 1 行 $= \frac{\sqrt{3}}{2}M_1 + \frac{1}{2}M_4 = [\frac{1}{2},\frac{1}{2},\frac{1}{2},\frac{1}{2}]$；
-  第 4 行 $= -\frac{1}{2}M_1 + \frac{\sqrt{3}}{2}M_4 = [-\frac{1}{2\sqrt{3}},-\frac{1}{2\sqrt{3}},-\frac{1}{2\sqrt{3}},\frac{\sqrt{3}}{2}]$。
+  \item 先算 $M = G_{13}G_{12}$（把 $G_{13}$ 的 $c=\frac{\sqrt{2}}{\sqrt{3}}, s=\frac{1}{\sqrt{3}}$ 套用到 $G_{12}$ 的第 1 行 $[\frac{1}{\sqrt{2}},\frac{1}{\sqrt{2}},0,0]$ 和第 3 行 $[0,0,1,0]$，第 2、4 行照抄 $G_{12}$）：\\
+  $M$ 第 1 行 $= \frac{\sqrt{2}}{\sqrt{3}}[\frac{1}{\sqrt{2}},\frac{1}{\sqrt{2}},0,0] + \frac{1}{\sqrt{3}}[0,0,1,0] = [\frac{1}{\sqrt{3}},\frac{1}{\sqrt{3}},\frac{1}{\sqrt{3}},0]$；\\
+  $M$ 第 3 行 $= -\frac{1}{\sqrt{3}}[\frac{1}{\sqrt{2}},\frac{1}{\sqrt{2}},0,0] + \frac{\sqrt{2}}{\sqrt{3}}[0,0,1,0] = [-\frac{1}{\sqrt{6}},-\frac{1}{\sqrt{6}},\frac{2}{\sqrt{6}},0]$。
+  \item 再算 $J = G_{14}M$（把 $G_{14}$ 的 $c=\frac{\sqrt{3}}{2}, s=\frac{1}{2}$ 套用到 $M$ 的第 1 行和第 4 行 $[0,0,0,1]$，第 2、3 行照抄 $M$）：\\
+  $J$ 第 1 行 $= \frac{\sqrt{3}}{2}M_1 + \frac{1}{2}M_4 = [\frac{1}{2},\frac{1}{2},\frac{1}{2},\frac{1}{2}]$；\\
+  $J$ 第 4 行 $= -\frac{1}{2}M_1 + \frac{\sqrt{3}}{2}M_4 = [-\frac{1}{2\sqrt{3}},-\frac{1}{2\sqrt{3}},-\frac{1}{2\sqrt{3}},\frac{\sqrt{3}}{2}]$。
 \end{itemize}
 故 $J = \begin{bmatrix}\frac{1}{2}&\frac{1}{2}&\frac{1}{2}&\frac{1}{2}\\-\frac{1}{\sqrt{2}}&\frac{1}{\sqrt{2}}&0&0\\-\frac{1}{\sqrt{6}}&-\frac{1}{\sqrt{6}}&\frac{2}{\sqrt{6}}&0\\-\frac{1}{2\sqrt{3}}&-\frac{1}{2\sqrt{3}}&-\frac{1}{2\sqrt{3}}&\frac{\sqrt{3}}{2}\end{bmatrix}$（$Jb=(2,0,0,0)^\T$，且 $J\neq P$，正交阵不唯一）。
 \end{example}
