@@ -90,17 +90,27 @@
     \node[font=\scriptsize\sffamily\bfseries, color=NavyBlue] at (2.3, -0.78) {(a) Householder：架镜子一刀翻到 $e_1$ 轴};
   \end{scope}
 
-  % Right: Givens rotation
-  \begin{scope}[xshift=7.2cm, scale=0.92]
-    \draw[->, SlateGray, thick] (-0.4, 0) -- (4.8, 0) node[right, font=\scriptsize] {第 $i$ 维};
+  % Right: Givens rotation with explicit right triangle (a, b, r)
+  \begin{scope}[xshift=7.1cm, scale=0.92]
+    \draw[->, SlateGray, thick] (-0.4, 0) -- (5.0, 0) node[right, font=\scriptsize] {第 $i$ 维};
     \draw[->, SlateGray, thick] (0, -0.4) -- (0, 3.6) node[above, font=\scriptsize] {第 $j$ 维};
-    \draw[->, NavyBlue, very thick] (0, 0) -- (2.4, 2.4) node[above right, font=\scriptsize] {$(a,\, b)^\T$};
-    \draw[->, DeepGreen, very thick] (0, 0) -- (3.394, 0) node[below, font=\scriptsize\bfseries, color=DeepGreen] {$(r,\, 0)^\T$};
-    \draw[->, WarnRed, very thick] (2.4, 2.4) arc (45:2:3.394);
-    \node[font=\scriptsize, color=WarnRed] at (3.62, 1.55) {顺转 $\theta$};
-    \draw[SlateGray, thin] (1.1, 0) arc (0:45:1.1);
-    \node[font=\scriptsize, color=SlateGray] at (1.35, 0.45) {$\theta$};
-    \node[font=\scriptsize\sffamily\bfseries, color=DeepGreen] at (2.2, -0.78) {(b) Givens：在 $(i,j)$ 平面顺转 $\theta$ 消 $b$};
+    % Right triangle drop line and right-angle mark
+    \draw[NavyBlue!60, dashed, thick] (2.6, 2.0) -- (2.6, 0);
+    \draw[NavyBlue!60, thin] (2.6, 0.25) -- (2.35, 0.25) -- (2.35, 0);
+    \node[below, font=\tiny, color=NavyBlue] at (1.3, -0.02) {邻边 $a$};
+    \node[left, font=\tiny, color=NavyBlue] at (2.6, 1.0) {对边 $b$};
+    % Vector (a, b) = (2.6, 2.0) -> r = 3.280
+    \draw[->, NavyBlue, very thick] (0, 0) -- (2.6, 2.0) node[above, font=\scriptsize] {$(a,\, b)^\T$};
+    \node[above left, font=\tiny, color=NavyBlue] at (1.45, 1.18) {斜边 $r=\sqrt{a^2+b^2}$};
+    % Rotated vector (r, 0) = (3.280, 0)
+    \draw[->, DeepGreen, very thick] (0, 0) -- (3.28, 0) node[below right, font=\scriptsize\bfseries, color=DeepGreen, xshift=-6pt] {$(r,\, 0)^\T$};
+    % Rotation arc (atan2(2.0, 2.6) = 37.57 deg)
+    \draw[->, WarnRed, very thick] (2.6, 2.0) arc (37.57:2:3.28);
+    \node[font=\scriptsize, color=WarnRed] at (3.78, 1.25) {顺转 $\theta$};
+    \draw[SlateGray, thin] (0.95, 0) arc (0:37.57:0.95);
+    \node[font=\scriptsize, color=SlateGray] at (1.18, 0.36) {$\theta$};
+    \node[font=\tiny\sffamily, color=SlateGray, align=left] at (4.15, 2.75) {$c=\cos\theta=\frac{a}{r}$\\$s=\sin\theta=\frac{b}{r}$};
+    \node[font=\scriptsize\sffamily\bfseries, color=DeepGreen] at (2.3, -0.78) {(b) Givens：直角三角形读出 $c,s$，顺转 $\theta$ 消 $b$};
   \end{scope}
 \end{tikzpicture}\\[-2pt]
 {\footnotesize\color{SlateGray}\sffamily 图 5.2：两种保长正交变换的数形结合本质（把蓝箭头贴到横轴变成绿箭头，长度绝对不变）}
@@ -129,13 +139,26 @@
     \]
     其中 $u^\T u$ 是实数，$uu^\T$ 是第 $(i,j)$ 格等于 $u_i u_j$ 的 $n\times n$ 矩阵。要让 $Pb$ 恰好翻到目标 $y = \pm\|b\|_2 e_1$（选 $y_1$ 与 $b_1$ \textbf{异号}防相消），镜面法向量取两箭头之差 $u = b - y$ 即可。
   \end{enumerate}
-  \item \textbf{Givens 旋转矩阵 $G$ 的定义与几何来源}：对照图 5.2(b)，在平面里把 $(a,b)^\T$ 顺时针转角 $\theta$ 落到横轴 $(r,0)^\T$ 上，斜边 $r=\sqrt{a^2+b^2}$，$\cos\theta = c = \dfrac{a}{r}$，$\sin\theta = s = \dfrac{b}{r}$，对应的二维顺时针旋转矩阵定义为
-  \[
-  G = \begin{bmatrix}\cos\theta & \sin\theta \\ -\sin\theta & \cos\theta\end{bmatrix}
-    = \begin{bmatrix}c & s \\ -s & c\end{bmatrix}
-  \qquad (\text{1 秒验错：第二行 }-sa+cb = -\frac{ba}{r}+\frac{ab}{r} = 0).
-  \]
-  在 $n$ 维里，把这 4 个数嵌进单位阵第 $i,j$ 行列交叉处，就能只改第 $i,j$ 行，精准把第 $j$ 个分量 $b$ 旋成 $0$。
+  \item \textbf{Givens 旋转矩阵 $G$ 的定义与几何来源}：对照图 5.2(b) 里画出的直角三角形——
+  \begin{enumerate}
+    \item \textbf{为什么 $\cos\theta=c=\dfrac{a}{r},\; \sin\theta=s=\dfrac{b}{r}$？} 把 $(a,b)^\T$ 垂直向横轴作垂线，立刻得到一个直角三角形：\textbf{邻边（底）$=a$}、\textbf{对边（高）$=b$}、\textbf{斜边（长度）$=r=\sqrt{a^2+b^2}$}。设向量与横轴夹角为 $\theta$，按初中直角三角形定义直接读出：
+    \[
+    c = \cos\theta = \frac{\text{邻边}}{\text{斜边}} = \frac{a}{r},\qquad
+    s = \sin\theta = \frac{\text{对边}}{\text{斜边}} = \frac{b}{r}.
+    \]
+    全程根本不需要反算 $\theta$ 是多少度，有 $a,b,r$ 就直接拿到 $\cos\theta$ 和 $\sin\theta$！
+    \item \textbf{为什么顺转 $\theta$ 的矩阵是 $\begin{bmatrix}c&s\\-s&c\end{bmatrix}$？} 逆时针转角 $\alpha$ 的平面旋转阵是 $\begin{bmatrix}\cos\alpha&-\sin\alpha\\\sin\alpha&\cos\alpha\end{bmatrix}$；现在要把 $(a,b)^\T$ \textbf{顺时针}转过 $\theta$ 落到横轴上（即代 $\alpha=-\theta$，用 $\cos(-\theta)=c,\;\sin(-\theta)=-s$），定义 Givens 旋转块为：
+    \[
+    G = \begin{bmatrix}\cos\theta & \sin\theta \\ -\sin\theta & \cos\theta\end{bmatrix}
+      = \begin{bmatrix}c & s \\ -s & c\end{bmatrix},
+    \qquad
+    G\begin{bmatrix}a\\b\end{bmatrix}
+      = \begin{bmatrix}ca+sb\\-sa+cb\end{bmatrix}
+      = \begin{bmatrix}\frac{a^2+b^2}{r}\\\frac{-ba+ab}{r}\end{bmatrix}
+      = \begin{bmatrix}r\\0\end{bmatrix}\;\checkmark.
+    \]
+    在 $n$ 维里，把这 4 个数嵌进单位阵第 $i,j$ 行列交叉处，就能只改第 $i,j$ 行，精准把第 $j$ 个分量 $b$ 旋成 $0$。
+  \end{enumerate}
 \end{itemize}
 
 \textbf{3. 2 维热身：用上面刚定义的公式 10 秒上手（以 $b = (3, 4)^\T$ 为例）}
