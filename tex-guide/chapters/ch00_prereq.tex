@@ -49,17 +49,18 @@
 \end{figguide}
 
 \textbf{3. 向量投影公式（第 4 章 Householder 反射与 Gram-Schmidt QR 共用，2 步推出）}：\\
-对照上图 (a)，把向量 $b$ 落在非零向量 $u$ 上的红色影子写成\textbf{投影向量}（而不只是长度）：
+对照本节内积示意图 (a)（绿箭头 $u$ 往非零蓝箭头 $v$ 上打红影子），把这段红色影子写成\textbf{投影向量}（而不只是长度）：
 \begin{enumerate}
-  \item \textbf{先算影子长度（实数）}：由点积公式 $u^\T b = \|u\|_2\|b\|_2\cos\theta$ 两边同除以 $\|u\|_2$，得影子长度为 $\|b\|_2\cos\theta = \dfrac{u^\T b}{\|u\|_2}$；
-  \item \textbf{再乘上 $u$ 方向的单位向量 $\dfrac{u}{\|u\|_2}$}（并用 $\|u\|_2^2 = u^\T u$），把长度变成沿 $u$ 方向的向量：
+  \item \textbf{先算影子长度（实数）}：由图 (a) 点积公式 $u^\T v = \|u\|_2\|v\|_2\cos\theta$ 两边同除以 $\|v\|_2$，得影子长度为 $\|u\|_2\cos\theta = \dfrac{u^\T v}{\|v\|_2}$；
+  \item \textbf{再乘上底座 $v$ 方向的单位向量 $\dfrac{v}{\|v\|_2}$}（并用 $\|v\|_2^2 = v^\T v$），把长度变成沿 $v$ 方向的向量：
   \[
-  b_\perp = \underbrace{\frac{u^\T b}{\|u\|_2}}_{\text{影子长度}} \cdot \underbrace{\frac{u}{\|u\|_2}}_{\text{单位方向}}
-  = \frac{u^\T b}{\|u\|_2^2}\,u
-  = \frac{u^\T b}{u^\T u}\,u.
+  \text{$u$ 在 $v$ 上的投影向量}
+  = \underbrace{\frac{u^\T v}{\|v\|_2}}_{\text{影子长度}} \cdot \underbrace{\frac{v}{\|v\|_2}}_{\text{底座单位方向}}
+  = \frac{u^\T v}{\|v\|_2^2}\,v
+  = \frac{u^\T v}{v^\T v}\,v.
   \]
 \end{enumerate}
-\textbf{记住这 2 种情形}：(1) 若 $u$ \textbf{未单位化}（如 Householder 镜面法向量），分母 $u^\T u$ 必须留着；(2) 若 $u=q$ \textbf{已单位化}（如 Gram-Schmidt 的 $q_j$，满足 $q^\T q=1$），分母为 $1$ 自动消失，投影直接简写成 $(q^\T b)\,q$。
+\textbf{一句话口诀：点积 $\div$ 底座长度平方 $\times$ 底座向量}——(1) 第 4 章 Householder 里把底座换成未单位化的法向量 $u$、被投影向量换成 $b$，即得 $\dfrac{u^\T b}{u^\T u}\,u$；(2) 第 4 章 Gram-Schmidt 里底座是已单位化的 $q_j$（$q_j^\T q_j=1$），分母自动消失，直接简写成 $(q_j^\T a_k)\,q_j$。
 
 \begin{example}[拿同两个向量 $u=(1,2,2)^\T,\; v=(2,-1,0)^\T$，一次对比内积、长度与矩阵外积]
 \begin{itemize}
