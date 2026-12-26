@@ -1,120 +1,81 @@
 \section{特征值计算与正交变换}
 
-解高阶特征方程 $\det(\lambda I - A) = 0$ 在 $n \ge 5$ 时没有求根公式，必须用数值方法。本章按\textbf{「先圈范围（Gershgorin） $\to$ 两种正交消零工具（Householder / Givens） $\to$ QR 分解与 QR 迭代算全部特征值 $\to$ 幂法/反幂法算最大与最小特征值」}的顺序，每节先备齐前置性质并给出完整推导。
+解高阶特征方程 $\det(\lambda I - A) = 0$ 在 $n \ge 5$ 时没有求根公式，必须用数值方法。本章按\textbf{「先画圆圈范围（Gershgorin） $\to$ 两种正交消零工具（Householder / Givens） $\to$ QR 分解与 QR 迭代算全部特征值 $\to$ 幂法/反幂法算最大与最小特征值」}的顺序推进；每节都\textbf{先用数形结合的几何图 + 具体数字例题讲清怎么动手解题}，再补上背后的数学原理，彻底告别死背纯字母公式。
 
-\subsection{Gershgorin（盖氏 / 盖尔）圆盘：不用解方程，一眼圈出特征值范围}
-\textbf{第 1 步：3 行严格证明 Gershgorin 圆盘定理}\\
-设 $\lambda$ 是 $n\times n$ 方阵 $A=(a_{ij})$ 的任意特征值，$x=(x_1,\dots,x_n)^\T \neq 0$ 是对应特征向量，满足 $Ax = \lambda x$。
+\subsection{Gershgorin（盖氏 / 盖尔）圆盘：复平面画圆，一眼圈出特征值}
+
+\textbf{1. 数形结合怎么解题？（3 步画圆读答案）}\\
+拿到任意方阵 $A$，不用算行列式，按下面 3 步在复平面（或实轴）上画圆，特征值的位置直接看图读出来：
 \begin{enumerate}
-  \item 在 $x$ 的 $n$ 个分量中，挑出\textbf{绝对值最大}的那个分量，记它的下标为 $i$（即 $|x_i| = \max_{1\le j\le n}|x_j| > 0$，于是对所有 $j$ 都有 $\dfrac{|x_j|}{|x_i|} \le 1$）。
-  \item 把 $Ax = \lambda x$ 的第 $i$ 行写出来，并把主对角项 $a_{ii}x_i$ 移到左边：
-  \[
-  (\lambda - a_{ii})x_i = \sum_{j\neq i} a_{ij}x_j.
-  \]
-  \item 两边取绝对值、用三角不等式，再同除以 $|x_i| > 0$：
-  \[
-  |\lambda - a_{ii}|
-  = \left|\sum_{j\neq i} a_{ij}\frac{x_j}{x_i}\right|
-  \le \sum_{j\neq i} |a_{ij}|\cdot\underbrace{\frac{|x_j|}{|x_i|}}_{\le\, 1}
-  \le \sum_{j\neq i} |a_{ij}| = R_i.
-  \]
+  \item \textbf{每行画一个圆}：第 $i$ 行以\textbf{主对角元 $a_{ii}$ 为圆心}，以\textbf{同行其余元素绝对值之和 $R_i = \sum_{j\neq i}|a_{ij}|$ 为半径}，画出闭圆盘 $D_i = \{z\in\mathbb{C} : |z-a_{ii}|\le R_i\}$（若 $a_{ii}$ 是实数，它在实轴上的范围就是 $[a_{ii}-R_i,\; a_{ii}+R_i]$）。
+  \item \textbf{看圆盘是「孤立」还是「连成一片」}：如果有 $k$ 个圆盘相交或相切连成一块、且和别的圆盘完全隔开，那么这块连通区域里\textbf{恰好藏着 $k$ 个特征值}。
+  \item \textbf{孤立圆盘直接定实根（实矩阵必考）}：实矩阵的复特征值只能共轭成对（$a\pm bi$）出现；$1$ 个孤立圆盘里只装得下 $1$ 个特征值、装不下 $2$ 个，所以\textbf{实矩阵的孤立圆盘里必有 $1$ 个实特征值}！（同理也可按\textbf{列}画列圆盘 $C_j=\sum_{i\neq j}|a_{ij}|$，行并集与列并集取交集能圈得更紧。）
 \end{enumerate}
-这就证明了：$\lambda$ 必然落在以\textbf{主对角元 $a_{ii}$ 为圆心}、以\textbf{同行其余元素绝对值之和 $R_i = \sum_{j\neq i}|a_{ij}|$ 为半径}的闭圆盘 $D_i = \{z\in\mathbb{C} : |z - a_{ii}| \le R_i\}$ 内！
-
-\textbf{第 2 步：3 条考试必用推论}
-\begin{itemize}
-  \item \textbf{连通分块计数}：如果某 $k$ 个圆盘连成一片且与其余 $n-k$ 个圆盘完全不相交，这片区域内\textbf{恰好有 $k$ 个特征值}。
-  \item \textbf{孤立圆盘必含实根（实矩阵专用）}：实矩阵的复特征值必定共轭成对（$a\pm bi$）出现，1 个孤立圆盘只装得下 1 个特征值，装不下 2 个，因此\textbf{单独孤立的 1 个圆盘内必有 1 个实特征值}。
-  \item \textbf{列圆盘同样成立（取交集更紧）}：因 $\det(\lambda I - A^\T) = \det((\lambda I - A)^\T) = \det(\lambda I - A)$，$A^\T$ 与 $A$ 特征值完全相同；对 $A^\T$ 用行圆盘就是对 $A$ 按\textbf{列半径} $C_j = \sum_{i\neq j}|a_{ij}|$ 画列圆盘，\textbf{行圆盘并集与列圆盘并集的交集}给出的范围更紧。
-\end{itemize}
 
 \begin{center}
-\begin{tikzpicture}[>=Stealth, scale=0.88]
-  % Axes
-  \draw[->, SlateGray, thick] (-0.8, 0) -- (11.8, 0) node[right, font=\small] {$\operatorname{Re}(\lambda)$};
-  \draw[->, SlateGray, thick] (0, -1.7) -- (0, 2.0) node[above, font=\small] {$\operatorname{Im}(\lambda)$};
-  % D2: center 1, r=1; D3: center 3, r=1 (tangent at 2)
-  \draw[NavyBlue, very thick, fill=SoftBlue, fill opacity=0.65] (1, 0) circle (1);
-  \draw[NavyBlue, very thick, fill=SoftBlue, fill opacity=0.65] (3, 0) circle (1);
-  % D1: center 10, r=1 (isolated!)
-  \draw[DeepGreen, very thick, fill=SoftGreen, fill opacity=0.7] (10, 0) circle (1);
+\begin{tikzpicture}[>=Stealth, scale=0.78]
+  % Axes for A = [[4,1,0],[1,0,-1],[1,1,-4]]
+  \draw[->, SlateGray, thick] (-6.8, 0) -- (6.0, 0) node[right, font=\small] {$\operatorname{Re}(\lambda)$};
+  \draw[->, SlateGray, thick] (0, -2.5) -- (0, 2.7) node[above, font=\small] {$\operatorname{Im}(\lambda)$};
+  % D3: center -4, r=2 ([-6,-2]); D2: center 0, r=2 ([-2,2]) -> tangent at -2!
+  \draw[NavyBlue, very thick, fill=SoftBlue, fill opacity=0.6] (-4, 0) circle (2);
+  \draw[NavyBlue, very thick, fill=SoftBlue, fill opacity=0.6] (0, 0) circle (2);
+  % D1: center 4, r=1 ([3,5]) -> isolated!
+  \draw[DeepGreen, very thick, fill=SoftGreen, fill opacity=0.7] (4, 0) circle (1);
 
-  \fill[NavyBlue] (1, 0) circle (2pt) node[below, font=\scriptsize] {$1$};
-  \fill[NavyBlue] (3, 0) circle (2pt) node[below, font=\scriptsize] {$3$};
-  \fill[SlateGray] (2, 0) circle (1.8pt) node[below, font=\tiny] {$2$};
-  \fill[DeepGreen] (10, 0) circle (2pt) node[below, font=\scriptsize] {$10$};
-  \node[below, font=\tiny, color=SlateGray] at (9, -0.05) {$9$};
-  \node[below, font=\tiny, color=SlateGray] at (11, -0.05) {$11$};
+  \fill[NavyBlue] (-4, 0) circle (2pt) node[below, font=\scriptsize] {$-4$};
+  \fill[SlateGray] (-2, 0) circle (1.8pt) node[below, font=\tiny] {$-2$};
+  \fill[NavyBlue] (0, 0) circle (2pt) node[below right, font=\scriptsize] {$0$};
+  \node[below, font=\tiny, color=SlateGray] at (-6, -0.05) {$-6$};
+  \node[below, font=\tiny, color=SlateGray] at (2, -0.05) {$2$};
+  \fill[DeepGreen] (4, 0) circle (2pt) node[below, font=\scriptsize] {$4$};
+  \node[below, font=\tiny, color=SlateGray] at (3, -0.05) {$3$};
+  \node[below, font=\tiny, color=SlateGray] at (5, -0.05) {$5$};
 
-  \node[above, font=\scriptsize\bfseries\sffamily, color=NavyBlue] at (2.0, 1.15) {$D_2 \cup D_3$（连通，共含 2 个特征值）};
-  \node[above, font=\scriptsize\bfseries\sffamily, color=DeepGreen] at (10.0, 1.15) {$D_1$（孤立，必含 1 个实特征值）};
-  \draw[<->, DeepGreen, thin] (10, 0) -- (10.71, 0.71) node[midway, below right, font=\tiny, xshift=-2pt] {$r_1=1$};
+  \node[above, font=\scriptsize\bfseries\sffamily, color=NavyBlue] at (-2.0, 2.15) {$D_3 \cup D_2$（在 $-2$ 相切连通，共含 2 个特征值）};
+  \node[above, font=\scriptsize\bfseries\sffamily, color=DeepGreen] at (4.0, 1.2) {$D_1$（孤立，必含 1 个实特征值）};
+  \draw[<->, DeepGreen, thin] (4, 0) -- (4.71, 0.71) node[midway, below right, font=\tiny, xshift=-2pt] {$R_1=1$};
+  \draw[<->, NavyBlue, thin] (-4, 0) -- (-5.41, 1.41) node[midway, above right, font=\tiny, xshift=-3pt] {$R_3=2$};
 \end{tikzpicture}\\[-2pt]
-{\footnotesize\color{SlateGray}\sffamily 图 5.1：例 1 的 Gershgorin 圆盘复平面分布（圆心取主对角元 $a_{ii}$，半径取同行非对角元绝对值之和）}
+{\footnotesize\color{SlateGray}\sffamily 图 5.1：例 1 矩阵的 Gershgorin 圆盘复平面分布（先画圆、再看谁孤立谁相连，答案直接读出）}
 \end{center}
 \begin{figguide}
-\textbf{怎么看这张图}：横轴是实部、纵轴是虚部，矩阵的每一个主对角元画一个圆。(1) 左侧两个蓝圆 $D_2$（圆心 $1$，半径 $1$）和 $D_3$（圆心 $3$，半径 $1$）在点 $2$ 处相切连成一块连通区域，说明它们合在一起总共包住 $2$ 个特征值（可能实也可能共轭复）。(2) 右侧绿圆 $D_1$（圆心 $10$，半径 $1$，范围 $[9,11]$）孤零零不碰任何别的圆，由连通定理它内部必恰好含 $1$ 个特征值；又因实矩阵复根必成对出现，落单的这 $1$ 个只能是实特征值！
+\textbf{怎么看这张图}：横轴是实部、纵轴是虚部，矩阵每一行画一个圆。(1) 左侧两个蓝圆 $D_3$（圆心 $-4$、半径 $2$）和 $D_2$（圆心 $0$、半径 $2$）在 $-2$ 处相切连成一团，合起来共包住 $2$ 个特征值；(2) 右侧绿圆 $D_1$（圆心 $4$、半径 $1$，实轴区间 $[3,5]$）完全孤立，不碰任何别的圆，因此里面必有 $1$ 个特征值，又因 $A$ 是实矩阵，落单的这 $1$ 个必为\textbf{实特征值} $\lambda_1\in[3,5]$！
 \end{figguide}
 
-\begin{example}[孤立圆盘 + 相切连通圆盘同时出现]
+\begin{example}[对照图 5.1：孤立圆盘 + 相切连通圆盘同时出现]
 定位 $A=\begin{bmatrix}4&1&0\\1&0&-1\\1&1&-4\end{bmatrix}$ 的 3 个特征值。
 \begin{enumerate}
-  \item 逐行画 3 个圆盘：
+  \item \textbf{逐行读圆心和半径}：
   \begin{itemize}
-    \item 第 1 行 $[4, 1, 0]$：圆心 $4$，半径 $R_1 = |1|+|0| = 1 \implies D_1: |z-4|\le 1$（实轴区间 $[3,5]$）；
-    \item 第 2 行 $[1, 0, -1]$：圆心 $0$，半径 $R_2 = |1|+|-1| = 2 \implies D_2: |z|\le 2$（实轴区间 $[-2,2]$）；
-    \item 第 3 行 $[1, 1, -4]$：圆心 $-4$，半径 $R_3 = |1|+|1| = 2 \implies D_3: |z+4|\le 2$（实轴区间 $[-6,-2]$）。
+    \item 第 1 行 $[4, 1, 0]$：圆心 $4$，半径 $R_1 = |1|+|0| = 1 \implies D_1: |z-4|\le 1$（实轴 $[3,5]$）；
+    \item 第 2 行 $[1, 0, -1]$：圆心 $0$，半径 $R_2 = |1|+|-1| = 2 \implies D_2: |z|\le 2$（实轴 $[-2,2]$）；
+    \item 第 3 行 $[1, 1, -4]$：圆心 $-4$，半径 $R_3 = |1|+|1| = 2 \implies D_3: |z+4|\le 2$（实轴 $[-6,-2]$）。
   \end{itemize}
-  \item 看是否相交：$D_1$（$[3,5]$）与 $D_2, D_3$ 完全隔离；$D_2$（$[-2,2]$）与 $D_3$（$[-6,-2]$）在 $z=-2$ 处相切连成一团。
-  \item 结论：$D_1$ 内恰有 1 个特征值且必为\textbf{实数} $\lambda_1 \in [3, 5]$；$D_2\cup D_3$ 内恰有另外 2 个特征值。
+  \item \textbf{看图读结论}：$D_1$（$[3,5]$）与 $D_2, D_3$ 完全隔离 $\implies D_1$ 内恰有 $1$ 个\textbf{实特征值} $\lambda_1 \in [3, 5]$；$D_2$ 与 $D_3$ 在 $z=-2$ 相切连成一片 $\implies D_2\cup D_3$ 内恰有另外 $2$ 个特征值。
 \end{enumerate}
 \end{example}
 
+\textbf{2. 原理解释（3 行证明为什么一定落在圆盘里）}\\
+设 $Ax = \lambda x$（$x\neq 0$），在 $x$ 中挑绝对值最大的分量 $x_i$（于是对所有 $j$ 都有 $|x_j/x_i|\le 1$）。写出第 $i$ 行并把 $a_{ii}x_i$ 移到左边得 $(\lambda - a_{ii})x_i = \sum_{j\neq i}a_{ij}x_j$，两边取绝对值并除以 $|x_i|$：
+\[
+|\lambda - a_{ii}|
+= \left|\sum_{j\neq i} a_{ij}\frac{x_j}{x_i}\right|
+\le \sum_{j\neq i} |a_{ij}|\cdot\underbrace{\frac{|x_j|}{|x_i|}}_{\le\, 1}
+\le \sum_{j\neq i} |a_{ij}| = R_i.
+\]
+又因 $\det(\lambda I - A^\T)=\det(\lambda I - A)$，$A^\T$ 与 $A$ 特征值相同，故对列半径 $C_j=\sum_{i\neq j}|a_{ij}|$ 画出的列圆盘同样成立。
+
 \begin{membox}
 \begin{itemize}
-  \item \textbf{只背 2 句话}：(1) 第 $i$ 个圆盘以主对角元 $a_{ii}$ 为圆心、以该行其余元素绝对值之和 $r_i = \sum_{j\neq i}|a_{ij}|$ 为半径；(2) $k$ 个连通的圆盘如果与其余圆盘完全不相交，里面恰好有 $k$ 个特征值（\textbf{实矩阵}的孤立圆盘必含 1 个实特征值）。
+  \item \textbf{解题只背 2 句话}：(1) 第 $i$ 行以 $a_{ii}$ 为圆心、同行其余绝对值之和 $R_i = \sum_{j\neq i}|a_{ij}|$ 为半径画圆（列圆盘同理，取交集更紧）；(2) $k$ 个连通圆盘与其余圆盘不相交时，内部恰含 $k$ 个特征值（\textbf{实矩阵}孤立圆盘必含 $1$ 个实特征值）。
 \end{itemize}
 \end{membox}
 
 \subsection{Householder（豪斯霍尔德镜像反射）vs Givens（吉文斯平面旋转）}
-\textbf{第 0 步：前置工具（为什么一定要用正交矩阵？）}\\
-实方阵 $Q$ 满足 $Q^\T Q = I$（即 $Q^{-1} = Q^\T$）称为\textbf{正交矩阵}。它有两条核心性质：
-\begin{enumerate}
-  \item \textbf{保持向量长度不变}：对任意列向量 $x$，$\|Qx\|_2^2 = (Qx)^\T(Qx) = x^\T Q^\T Q x = x^\T x = \|x\|_2^2$（同时 $\operatorname{cond}_2(Q)=1$，数值计算完全不放大舍入误差）；
-  \item \textbf{正交相似变换 $Q A Q^\T$ 保持特征值不变}：因为 $Q^\T = Q^{-1}$，有 $\det(\lambda I - Q A Q^\T) = \det(Q(\lambda I - A)Q^{-1}) = \det(\lambda I - A)$。
-\end{enumerate}
-目标：给定非零列向量 $b$，找正交矩阵把 $b$ 后面的分量消成 $0$。因长度不变，第 1 个分量必然变成 $\pm\|b\|_2$，即目标向量 $y = (\pm\|b\|_2, 0, \dots, 0)^\T$。
 
-\textbf{第 1 步：Householder 矩阵 $P = I - \dfrac{2}{u^\T u}uu^\T$ 的 3 条性质推导}\\
-对任意非零列向量 $u$，定义 $P = I - \dfrac{2}{u^\T u}uu^\T$（其中 $u^\T u$ 是实数，$uu^\T$ 是第 $(i,j)$ 格等于 $u_i u_j$ 的 $n\times n$ 矩阵）：
-\begin{enumerate}
-  \item \textbf{对称性}：$(uu^\T)^\T = (u^\T)^\T u^\T = uu^\T \implies P^\T = P$。
-  \item \textbf{正交性}：利用 $(uu^\T)(uu^\T) = u(u^\T u)u^\T = (u^\T u)uu^\T$，直接展开：
-  \[
-  P^\T P = P^2 = \left(I - \frac{2}{u^\T u}uu^\T\right)^2
-  = I - \frac{4}{u^\T u}uu^\T + \frac{4}{(u^\T u)^2}(u^\T u)uu^\T = I.
-  \]
-  \item \textbf{为什么取 $u = b - y$（且 $\|y\|_2 = \|b\|_2$）就能一步算出 $Pb = y$？} 先算分母 $u^\T u$（用到 $b^\T b = y^\T y$ 和实数转置 $y^\T b = b^\T y$）：
-  \[
-  u^\T u = (b - y)^\T(b - y) = b^\T b - 2b^\T y + y^\T y = 2(b^\T b - b^\T y) = 2(b - y)^\T b = 2u^\T b.
-  \]
-  于是 $\dfrac{2u^\T b}{u^\T u} = 1$！代入 $Pb$ 立刻得到：
-  \[
-  Pb = b - \frac{2}{u^\T u}u(u^\T b) = b - \frac{2u^\T b}{u^\T u}u = b - u = b - (b - y) = y.
-  \]
-  \textbf{防坑选号}：通用计算中选 $y_1$ 与 $b_1$ \textbf{异号}（$b_1\ge 0$ 取 $-\|b\|_2$，$b_1<0$ 取 $+\|b\|_2$），让 $u_1 = b_1 - y_1$ 变成同号相加，避免像 $b=(1,10^{-5})^\T$ 时出现 $1-1\approx 0$ 丢精度。
-\end{enumerate}
-
-\textbf{第 2 步：Givens 平面旋转矩阵（每次精确消掉 1 个元素）}\\
-要把二维向量 $(a, b)^\T$ 的第 2 个分量消成 $0$，取 $r = \sqrt{a^2 + b^2}$，令 $c = \dfrac{a}{r},\; s = \dfrac{b}{r}$（满足 $c^2 + s^2 = 1$），构造 $2\times 2$ 正交块 $G = \begin{bmatrix}c & s\\ -s & c\end{bmatrix}$。直接乘开验证：
-\[
-\begin{bmatrix}c & s\\ -s & c\end{bmatrix}\begin{bmatrix}a\\ b\end{bmatrix}
-= \begin{bmatrix}\frac{a^2+b^2}{r}\\ \frac{-ba+ab}{r}\end{bmatrix}
-= \begin{bmatrix}r\\ 0\end{bmatrix},
-\qquad
-G^\T G = \begin{bmatrix}c^2+s^2 & 0\\ 0 & c^2+s^2\end{bmatrix} = I.
-\]
-在 $n$ 维里，把这 4 个数嵌进单位阵第 $i, j$ 行列交叉处，就能只改第 $i, j$ 行、不动其余行，精确把第 $j$ 个分量旋成 $0$。
+\textbf{1. 先看几何图：两种「保长度消零」工具的本质区别}\\
+消元法（乘初等矩阵）会拉长或压扁向量、放大误差；正交矩阵（$Q^\T Q = I$）在几何上只有两种动作——\textbf{照镜子（Householder）}和\textbf{转圆盘（Givens）}，都不会改变向量长度（$\|Qx\|_2 = \|x\|_2$），且左右同乘 $QAQ^\T$ 保持特征值完全不变。
 
 \begin{center}
 \begin{tikzpicture}[>=Stealth]
@@ -122,45 +83,52 @@ G^\T G = \begin{bmatrix}c^2+s^2 & 0\\ 0 & c^2+s^2\end{bmatrix} = I.
   \begin{scope}[xshift=0cm, scale=0.92]
     \draw[->, SlateGray, thick] (-0.4, 0) -- (5.0, 0) node[right, font=\scriptsize] {$e_1$ 轴};
     \draw[->, SlateGray, thick] (0, -0.4) -- (0, 3.6);
-    % Mirror hyperplane passing through origin at angle 22.5 deg (bisector of x at 45 deg and e1 at 0 deg)
     \draw[WarnRed, dashed, very thick] (-0.3, -0.12) -- (4.5, 1.86) node[right, font=\scriptsize\sffamily, color=WarnRed] {镜面 $u^\perp$};
-    % Vector x = (2.6, 2.6) -> length 3.677
     \draw[->, NavyBlue, very thick] (0, 0) -- (2.6, 2.6) node[above, font=\scriptsize] {$b$};
-    % Reflected vector Hx = (3.677, 0)
     \draw[->, DeepGreen, very thick] (0, 0) -- (3.677, 0) node[below, font=\scriptsize\bfseries, color=DeepGreen] {$y = Pb = \|b\|_2 e_1$};
-    % Difference vector v = x - Hx = (-1.077, 2.6)
     \draw[->, WarnRed, thick] (3.677, 0) -- (2.6, 2.6) node[midway, right, font=\scriptsize, color=WarnRed] {$u = b - y$};
-    \node[font=\scriptsize\sffamily\bfseries, color=NavyBlue] at (2.3, -0.78) {(a) Householder：沿镜面一次反射消零};
+    \node[font=\scriptsize\sffamily\bfseries, color=NavyBlue] at (2.3, -0.78) {(a) Householder：架镜子一刀翻到 $e_1$ 轴};
   \end{scope}
 
   % Right: Givens rotation
   \begin{scope}[xshift=7.2cm, scale=0.92]
     \draw[->, SlateGray, thick] (-0.4, 0) -- (4.8, 0) node[right, font=\scriptsize] {第 $i$ 维};
     \draw[->, SlateGray, thick] (0, -0.4) -- (0, 3.6) node[above, font=\scriptsize] {第 $j$ 维};
-    % Vector (a, b) = (2.4, 2.4) -> length 3.394
     \draw[->, NavyBlue, very thick] (0, 0) -- (2.4, 2.4) node[above right, font=\scriptsize] {$(a,\, b)^\T$};
-    % Rotated vector (r, 0) = (3.394, 0)
     \draw[->, DeepGreen, very thick] (0, 0) -- (3.394, 0) node[below, font=\scriptsize\bfseries, color=DeepGreen] {$(r,\, 0)^\T$};
-    % Rotation arc
     \draw[->, WarnRed, very thick] (2.4, 2.4) arc (45:2:3.394);
     \node[font=\scriptsize, color=WarnRed] at (3.62, 1.55) {顺转 $\theta$};
     \draw[SlateGray, thin] (1.1, 0) arc (0:45:1.1);
     \node[font=\scriptsize, color=SlateGray] at (1.35, 0.45) {$\theta$};
-    \node[font=\scriptsize\sffamily\bfseries, color=DeepGreen] at (2.2, -0.78) {(b) Givens：在 $(i,j)$ 平面转角消去 $b$};
+    \node[font=\scriptsize\sffamily\bfseries, color=DeepGreen] at (2.2, -0.78) {(b) Givens：在 $(i,j)$ 平面顺转 $\theta$ 消 $b$};
   \end{scope}
 \end{tikzpicture}\\[-2pt]
-{\footnotesize\color{SlateGray}\sffamily 图 5.2：两种保长正交变换的几何本质（两者都保持 $\|x\|_2$ 不变，故不会放大舍入误差）}
+{\footnotesize\color{SlateGray}\sffamily 图 5.2：两种保长正交变换的数形结合本质（把蓝箭头贴到横轴变成绿箭头，长度绝对不变）}
 \end{center}
 \begin{figguide}
-\textbf{怎么看这张图}：两张图的目标都是「把斜着的蓝箭头变成贴在横轴上的绿箭头（使目标分量变 $0$），同时长度绝不能变」。(1) 左图 (a) Householder：在蓝箭头 $b$ 和目标绿箭头 $y = Pb = \|b\|_2 e_1$ 的角平分线上架一面红色虚线镜子（法向量正是 $u = b - y$），照一次镜子直接把 $b$ 翻到横轴上，一次把下面所有分量全清零。(2) 右图 (b) Givens：只在某两个坐标轴 $(i,j)$ 组成的二维平面里，把蓝箭头顺时针转过角度 $\theta$ 落到横轴上，精准把第 $j$ 个分量 $b$ 消成 $0$。
+\textbf{怎么看这张图}：两张图干的都是同一件事——把斜着的蓝箭头掰到横轴上变成绿箭头（让下面的分量全变成 $0$），且箭头长度不变。(1) 左图 (a) Householder：在蓝箭头 $b$ 和目标绿箭头 $y$ 的角平分线上架一面红虚线镜子，镜子法向量正好是两箭头之差 $u = b - y$；照一次镜子直接把 $b$ 翻到 $e_1$ 轴，\textbf{一刀把第 2 项起全清零}。(2) 右图 (b) Givens：只在某两维 $(i,j)$ 平面里把蓝箭头顺时针转角 $\theta$ 落到横轴上，\textbf{精准只消掉第 $j$ 个数 $b$}。
 \end{figguide}
 
-\begin{example}[同个向量 $b=(1,1,1,1)^\T$：Householder 一刀切 vs Givens 逐个转]
-先算长度 $\|b\|_2 = \sqrt{1^2+1^2+1^2+1^2} = 2$，取目标向量 $y = (2, 0, 0, 0)^\T$。
+\textbf{2. 2 维热身：10 秒上手两种消零套路（以 $b = (3, 4)^\T$ 为例）}
+\begin{itemize}
+  \item \textbf{Householder 3 步套路}：(1) 算长度 $\|b\|_2 = \sqrt{3^2+4^2}=5$，取目标 $y=(-5,0)^\T$（选 $y_1$ 与 $b_1$ \textbf{异号}防相消）；(2) 算镜面法向量 $u = b - y = (8, 4)^\T$ 及 $u^\T u = 80$；(3) 代入公式 $P = I - \dfrac{2}{u^\T u}uu^\T$：
+  \[
+  P = \begin{bmatrix}1&0\\0&1\end{bmatrix} - \frac{2}{80}\begin{bmatrix}64&32\\32&16\end{bmatrix} = \begin{bmatrix}-0.6 & -0.8\\ -0.8 & 0.6\end{bmatrix},
+  \qquad \text{验算：}Pb = \begin{bmatrix}-1.8-3.2\\-2.4+2.4\end{bmatrix} = \begin{bmatrix}-5\\0\end{bmatrix}\;\checkmark.
+  \]
+  \item \textbf{Givens 2 步套路}：(1) 算斜边 $r=\sqrt{3^2+4^2}=5$，$\cos\theta=c=\frac{3}{5}=0.6$，$\sin\theta=s=\frac{4}{5}=0.8$；(2) 填入旋转块 $\begin{bmatrix}c&s\\-s&c\end{bmatrix}$：
+  \[
+  G\begin{bmatrix}3\\4\end{bmatrix} = \begin{bmatrix}0.6 & 0.8\\ -0.8 & 0.6\end{bmatrix}\begin{bmatrix}3\\4\end{bmatrix} = \begin{bmatrix}5\\0\end{bmatrix}\;\checkmark
+  \qquad (\text{1 秒防反：看第二行 }-sa+cb=0).
+  \]
+\end{itemize}
+
+\begin{example}[4 维实战：同个向量 $b=(1,1,1,1)^\T$，Householder 一刀切 vs Givens 逐个转]
+先算长度 $\|b\|_2 = \sqrt{1^2+1^2+1^2+1^2} = 2$，本题取目标向量 $y = (2, 0, 0, 0)^\T$（注：一般数算选与 $b_1$ 异号的 $(-2,0,0,0)^\T$ 防丢精度，本题为对比两种方法取同一目标 $(2,0,0,0)^\T$）。
 
 \textbf{方法 1：Householder（一次全消零）}：
 \begin{enumerate}
-  \item 算向量 $u = b - y = (1-2, 1, 1, 1)^\T = (-1, 1, 1, 1)^\T$，平方和 $u^\T u = 1+1+1+1 = 4$。
+  \item 算 $u = b - y = (1-2, 1, 1, 1)^\T = (-1, 1, 1, 1)^\T$，平方和 $u^\T u = 1+1+1+1 = 4$。
   \item 代入 $P = I - \dfrac{2}{u^\T u} uu^\T = I - \dfrac{1}{2}uu^\T$：
   \[
   P = \begin{bmatrix}1&0&0&0\\0&1&0&0\\0&0&1&0\\0&0&0&1\end{bmatrix}
@@ -188,10 +156,10 @@ G^\T G = \begin{bmatrix}c^2+s^2 & 0\\ 0 & c^2+s^2\end{bmatrix} = I.
 故 $J = \begin{bmatrix}\frac{1}{2}&\frac{1}{2}&\frac{1}{2}&\frac{1}{2}\\-\frac{1}{\sqrt{2}}&\frac{1}{\sqrt{2}}&0&0\\-\frac{1}{\sqrt{6}}&-\frac{1}{\sqrt{6}}&\frac{2}{\sqrt{6}}&0\\-\frac{1}{2\sqrt{3}}&-\frac{1}{2\sqrt{3}}&-\frac{1}{2\sqrt{3}}&\frac{\sqrt{3}}{2}\end{bmatrix}$（$Jb=(2,0,0,0)^\T$，且 $J\neq P$，正交阵不唯一）。
 \end{example}
 
-\begin{example}[Givens 相似变换把矩阵化为上 Hessenberg 阵（切记左右都要乘！）]
-把 $A=\begin{bmatrix}2&-1&3\\2&0&1\\-2&1&4\end{bmatrix}$ 化成\textbf{上 Hessenberg 阵}（主对角线下方只留 1 条次对角线，把更左下的 $a_{31}$ 消成 0，且\textbf{特征值不变}）。
+\begin{example}[矩阵实战：Givens 相似变换化上 Hessenberg 阵（切记左右都要乘！）]
+把 $A=\begin{bmatrix}2&-1&3\\2&0&1\\-2&1&4\end{bmatrix}$ 化成\textbf{上 Hessenberg 阵}（主对角线下方只留第 1 条次对角线，把更左下的 $a_{31}$ 消成 $0$，且\textbf{特征值不变}）。
 \begin{enumerate}
-  \item 动用第 2、3 行消 $a_{31}=-2$：对 $(2, -2)$ 算 $r=2\sqrt{2},\; c=\frac{1}{\sqrt{2}},\; s=-\frac{1}{\sqrt{2}}$，得
+  \item 动用第 2、3 行消 $a_{31}=-2$：对 $(2, -2)$ 算 $r=2\sqrt{2},\; c=\frac{1}{\sqrt{2}},\; s=-\frac{1}{\sqrt{2}}$，把 $\begin{bmatrix}c&s\\-s&c\end{bmatrix}$ 嵌进第 2、3 行列得
   $G=\begin{bmatrix}1&0&0\\0&\frac{1}{\sqrt{2}}&-\frac{1}{\sqrt{2}}\\0&\frac{1}{\sqrt{2}}&\frac{1}{\sqrt{2}}\end{bmatrix}$。
   \item \textbf{先左乘 $GA$}（行 1 不动；新行 2 $=(\text{行}2-\text{行}3)/\sqrt{2}$；新行 3 $=(\text{行}2+\text{行}3)/\sqrt{2}$）：
   \[
@@ -205,160 +173,134 @@ G^\T G = \begin{bmatrix}c^2+s^2 & 0\\ 0 & c^2+s^2\end{bmatrix} = I.
 \end{enumerate}
 \end{example}
 
+\textbf{3. 原理解释（为什么 $P$ 对称正交且一步给出 $Pb=y$？）}\\
+由 $(uu^\T)^\T=uu^\T$ 知 $P^\T=P$；又 $(uu^\T)^2 = (u^\T u)uu^\T$，展开得 $P^\T P = P^2 = I - \frac{4}{u^\T u}uu^\T + \frac{4}{u^\T u}uu^\T = I$。当 $u=b-y$ 且 $\|y\|_2=\|b\|_2$ 时，有 $u^\T u = b^\T b - 2b^\T y + y^\T y = 2(b-y)^\T b = 2u^\T b$，故 $\frac{2u^\T b}{u^\T u}=1$，从而 $Pb = b - \frac{2u^\T b}{u^\T u}u = b - u = y$。
+
 \begin{membox}
 \begin{itemize}
   \item \textbf{Householder 只背 2 行}：$u = b - y$（选 $y_1$ 与 $b_1$ 异号防大数相减丢精度），$P = I - \dfrac{2}{u^\T u} u u^\T$。
-  \item \textbf{Givens 只背 1 个 $2\times 2$ 块}：$\begin{bmatrix}c & s\\ -s & c\end{bmatrix}$，其中 $c = a/r,\; s = b/r,\; r = \sqrt{a^2+b^2}$（验证只需看第二行 $-s a + c b = 0$，1 秒防正负号写反）。
-  \item \textbf{化上 Hessenberg（拟上三角）阵防错}：必须做\textbf{左右同乘正交相似变换} $H = G A G^\T$（或 $P A P^\T$），只左乘会改变特征值，右乘 $G^\T$ 既保特征值又不破坏刚消出的零元。
+  \item \textbf{Givens 只背 1 个 $2\times 2$ 块}：$\begin{bmatrix}c & s\\ -s & c\end{bmatrix}$，其中 $c = a/r,\; s = b/r,\; r = \sqrt{a^2+b^2}$（验第二行 $-s a + c b = 0$，1 秒防反）。
+  \item \textbf{化上 Hessenberg 阵防错}：必须做\textbf{左右同乘正交相似变换} $H = G A G^\T$（或 $P A P^\T$），只左乘会改变特征值，右乘 $G^\T$ 既保特征值又不破坏刚消出的零元。
 \end{itemize}
 \end{membox}
 
-\subsection{Gram-Schmidt（格拉姆-施密特）QR 分解：为什么「减投影、除长度」就等于 \texorpdfstring{$A = QR$}{A=QR}？}
-\textbf{第 1 步：把 $A = QR$ 按列展开，3 行推出全部公式}\\
-设 $n\times n$ 可逆矩阵 $A = [a_1, a_2, \dots, a_n]$（各列线性无关），目标是分解成 $A = QR$，其中 $Q = [q_1, q_2, \dots, q_n]$ 是正交方阵（满足 $q_i^\T q_j = 0\;(i\neq j)$ 且 $\|q_i\|_2 = 1$），$R = (r_{ij})$ 是主对角元全为正的上三角矩阵。把矩阵乘法 $A = QR$ 逐列写开：
-\[
-a_1 = r_{11}q_1, \qquad
-a_2 = r_{12}q_1 + r_{22}q_2, \qquad
-a_k = r_{1k}q_1 + \dots + r_{k-1,k}q_{k-1} + r_{kk}q_k.
-\]
-利用 $q_1,\dots,q_{k-1}$ 单位正交的性质，依次解出 $R$ 和 $Q$：
-\begin{enumerate}
-  \item \textbf{第 1 列}：两边取长度得 $r_{11} = \|a_1\|_2$，单位化得 $q_1 = \dfrac{a_1}{r_{11}}$。
-  \item \textbf{第 $k$ 列（$k \ge 2$）}：把 $a_k = \sum_{i=1}^{k-1} r_{ik}q_i + r_{kk}q_k$ 两边左乘 $q_j^\T$（$1\le j < k$），因为 $q_j^\T q_i = 0\;(i\neq j)$ 且 $q_j^\T q_j = 1$，立刻解出上三角非对角元（即 $a_k$ 在 $q_j$ 方向上的投影系数）：
-  \[
-  r_{jk} = q_j^\T a_k \qquad (j = 1, 2, \dots, k-1).
-  \]
-  \item 把这些投影全减去，剩下的向量正好就是 $u_k = r_{kk}q_k = a_k - \sum_{j=1}^{k-1} r_{jk}q_j$（与前面所有 $q_1,\dots,q_{k-1}$ 均正交）；再取长度并单位化：
-  \[
-  r_{kk} = \|u_k\|_2, \qquad q_k = \frac{u_k}{r_{kk}}.
-  \]
-\end{enumerate}
-这就是手算口诀「\textbf{算投影填 $R$ $\to$ 减投影得正交向量 $u_k$ $\to$ 算长度填对角 $r_{kk}$ 并单位化得 $q_k$}」的完整来源。
+\subsection{Gram-Schmidt（格拉姆-施密特）QR 分解：扣掉影子变垂直，边算边填 \texorpdfstring{$R$}{R}}
 
-\begin{example}[完整 3×3 QR 分解]
+\textbf{1. 先看几何图：到底在干什么？}\\
+把矩阵 $A=[a_1,a_2,\dots,a_n]$ 的每一列看成一根斜着的木棍，QR 分解就是把这组斜木棍逐根「掰成互相垂直的单位木棍 $q_1,q_2,\dots,q_n$（拼成正交阵 $Q$）」，同时把每一步算出来的「影子长度」和「木棍长度」顺手记进上三角阵 $R$。
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth, scale=0.95]
+  \draw[->, NavyBlue, very thick] (0, 0) -- (3.8, 0) node[below, font=\scriptsize] {$q_1$（已单位化的第 1 根）};
+  \draw[->, SlateGray, very thick] (0, 0) -- (2.5, 2.5) node[above, font=\scriptsize] {$a_2$（原第 2 列）};
+  \draw[->, WarnRed, very thick] (0, 0) -- (2.5, 0) node[midway, below, font=\scriptsize, color=WarnRed] {影子 $r_{12}q_1$（$r_{12}=q_1^\T a_2$）};
+  \draw[dashed, SlateGray] (2.5, 2.5) -- (2.5, 0);
+  \draw[->, DeepGreen, very thick] (0, 0) -- (0, 2.5) node[left, font=\scriptsize\bfseries, color=DeepGreen] {$u_2 = a_2 - r_{12}q_1$};
+  \draw[->, DeepGreen!60!black, dashed] (2.5, 0) -- (2.5, 2.5);
+  \draw[DeepGreen, thin] (0, 0.3) -- (0.3, 0.3) -- (0.3, 0);
+  \node[font=\scriptsize\sffamily, color=DeepGreen] at (5.6, 1.45) {再除以长度 $r_{22}=\|u_2\|_2$};
+  \node[font=\scriptsize\sffamily, color=DeepGreen] at (5.6, 0.95) {即得单位正交向量 $q_2 = u_2/r_{22}$};
+\end{tikzpicture}\\[-2pt]
+{\footnotesize\color{SlateGray}\sffamily 图 5.3：Gram-Schmidt 数形结合本质 —— 从 $a_2$ 里扣掉它在 $q_1$ 上的红色影子，剩下的绿箭头自然垂直}
+\end{center}
+\begin{figguide}
+\textbf{怎么看这张图}：已知水平单位蓝向量 $q_1$，要把斜着的灰向量 $a_2$ 掰成垂直于 $q_1$。(1) 先做点积 $r_{12}=q_1^\T a_2$，算出 $a_2$ 落在 $q_1$ 上的红色影子长度（顺手填进 $R$ 第 1 行第 2 列）；(2) 从 $a_2$ 里扣掉红色影子 $r_{12}q_1$，剩下的绿箭头 $u_2 = a_2 - r_{12}q_1$ 就严格垂直于 $q_1$；(3) 算绿箭头长度 $r_{22}=\|u_2\|_2$（填进 $R$ 对角线），再除以长度就得到 $q_2$！
+\end{figguide}
+
+\textbf{2. 2 维热身（对照图 5.3 一眼看懂）}\\
+对 $A=\begin{bmatrix}3&5\\4&0\end{bmatrix}$ 做 $A=QR$（$a_1=(3,4)^\T,\; a_2=(5,0)^\T$）：
+\begin{itemize}
+  \item 第 1 列：长度 $r_{11}=\|a_1\|_2=5$，单位化 $q_1=(0.6,\; 0.8)^\T$；
+  \item 第 2 列：算影子长度 $r_{12}=q_1^\T a_2 = 0.6\times 5 + 0.8\times 0 = 3$；扣掉影子 $u_2 = (5,0)^\T - 3(0.6,0.8)^\T = (3.2,\; -2.4)^\T$；长度 $r_{22}=\sqrt{3.2^2+2.4^2}=4$，单位化 $q_2=(0.8,\; -0.6)^\T$。
+\end{itemize}
+拼出 $Q=\begin{bmatrix}0.6&0.8\\0.8&-0.6\end{bmatrix}$、$R=\begin{bmatrix}5&3\\0&4\end{bmatrix}$，验算 $QR = \begin{bmatrix}3&5\\4&0\end{bmatrix} = A$ $\checkmark$！
+
+\begin{example}[完整 3×3 QR 分解手算示范]
 对 $A=\begin{bmatrix}1&1&1\\2&-1&-1\\2&-4&5\end{bmatrix}$ 做 $A=QR$（记 3 列为 $a_1, a_2, a_3$）。
 \begin{enumerate}
   \item \textbf{第 1 列}：长度 $r_{11} = \sqrt{1^2+2^2+2^2}=3$，单位化 $q_1 = \frac{1}{3}(1,2,2)^\T$。
-  \item \textbf{第 2 列}：在 $q_1$ 上的投影 $r_{12} = q_1^\T a_2 = \frac{1-2-8}{3} = -3$；\\
-  减投影 $u_2 = a_2 - (-3)q_1 = (1,-1,-4)^\T + (1,2,2)^\T = (2,1,-2)^\T$；\\
-  长度 $r_{22} = \sqrt{4+1+4}=3$，单位化 $q_2 = \frac{1}{3}(2,1,-2)^\T$。
-  \item \textbf{第 3 列}：算两个投影 $r_{13} = q_1^\T a_3 = \frac{1-2+10}{3} = 3$，$r_{23} = q_2^\T a_3 = \frac{2-1-10}{3} = -3$；\\
-  减投影 $u_3 = a_3 - 3q_1 - (-3)q_2 = (1,-1,5)^\T - (1,2,2)^\T + (2,1,-2)^\T = (2,-2,1)^\T$；\\
-  长度 $r_{33} = \sqrt{4+4+1}=3$，单位化 $q_3 = \frac{1}{3}(2,-2,1)^\T$。
+  \item \textbf{第 2 列}：算影子 $r_{12} = q_1^\T a_2 = \frac{1-2-8}{3} = -3$；\\
+  扣影子 $u_2 = a_2 - (-3)q_1 = (1,-1,-4)^\T + (1,2,2)^\T = (2,1,-2)^\T$；\\
+  算长度 $r_{22} = \sqrt{4+1+4}=3$，单位化 $q_2 = \frac{1}{3}(2,1,-2)^\T$。
+  \item \textbf{第 3 列}：算两个影子 $r_{13} = q_1^\T a_3 = \frac{1-2+10}{3} = 3$，$r_{23} = q_2^\T a_3 = \frac{2-1-10}{3} = -3$；\\
+  扣影子 $u_3 = a_3 - 3q_1 - (-3)q_2 = (1,-1,5)^\T - (1,2,2)^\T + (2,1,-2)^\T = (2,-2,1)^\T$；\\
+  算长度 $r_{33} = \sqrt{4+4+1}=3$，单位化 $q_3 = \frac{1}{3}(2,-2,1)^\T$。
 \end{enumerate}
 拼出 $Q=\dfrac{1}{3}\begin{bmatrix}1&2&2\\2&1&-2\\2&-2&1\end{bmatrix}$，$R=\begin{bmatrix}3&-3&3\\0&3&-3\\0&0&3\end{bmatrix}$。验算第 3 列：$3q_1-3q_2+3q_3=(1,-1,5)^\T=a_3$ $\checkmark$。
 \end{example}
 
+\textbf{3. 原理解释（为什么正好满足 $A = QR$？）}\\
+把上述每一步移项写成 $a_1 = r_{11}q_1,\; a_2 = r_{12}q_1 + r_{22}q_2,\; \dots,\; a_k = \sum_{j=1}^{k-1}r_{jk}q_j + r_{kk}q_k$，拼成矩阵乘法正好就是 $[a_1,\dots,a_n] = [q_1,\dots,q_n]R$，即 $A=QR$（$Q$ 各列单位正交，$R$ 主对角元 $r_{kk}>0$ 上三角）。
+
 \begin{membox}
 \begin{itemize}
-  \item \textbf{不要背复杂下标求和公式}！只背 2 个动作：对每一列 $a_k$，先\textbf{减去}它在前面每个已单位化向量 $q_j$ 上的投影 $(q_j^\T a_k) q_j$，再\textbf{除以自身长度}得到 $q_k$。
-  \item \textbf{顺手填 $R$}：刚才算出的投影系数 $r_{jk} = q_j^\T a_k$ 和长度 $r_{kk} = \|u_k\|_2$ 直接填进上三角阵 $R$，一分多余计算都没有。
+  \item \textbf{不要背复杂下标求和公式}！只背 2 个几何动作：对每一列 $a_k$，先\textbf{扣掉}它在前面每个已单位化向量 $q_j$ 上的影子 $(q_j^\T a_k) q_j$，再\textbf{除以自身长度}得到 $q_k$。
+  \item \textbf{顺手填 $R$}：算出来的影子长度 $r_{jk} = q_j^\T a_k$ 和自身长度 $r_{kk} = \|u_k\|_2$ 直接填进上三角阵 $R$，一分多余计算都没有。
 \end{itemize}
 \end{membox}
 
-\subsection{QR 迭代法：一口气算出矩阵的全部特征值}
-\textbf{第 1 步：2 行证明「分解后倒过来相乘」为什么不改变特征值}\\
-令 $A_0 = A$，每一步做两件事：(1) 做 QR 分解 $A_k = Q_k R_k$；(2) \textbf{把 $Q_k, R_k$ 颠倒顺序相乘}，令 $A_{k+1} = R_k Q_k$。\\
-为什么 $A_{k+1}$ 和 $A_k$ 特征值完全相同？因为 $Q_k$ 是正交矩阵（$Q_k^\T Q_k = I$），把 $A_k = Q_k R_k$ 两边左乘 $Q_k^\T$ 得 $R_k = Q_k^\T A_k$，代回 $A_{k+1}$：
-\[
-A_{k+1} = R_k Q_k = Q_k^\T A_k Q_k = Q_k^{-1} A_k Q_k.
-\]
-这是一个正交相似变换，因此 $A_0, A_1, A_2, \dots$ 的特征值完全不变！在一般条件下，随着 $k$ 增大，下三角元素逐渐趋于 $0$，实特征值直接出现在\textbf{主对角线}上（若有一对共轭复特征值，对角线对应位置会留下一个 $2\times 2$ 小块，如 $\begin{bmatrix}0&-1\\1&0\end{bmatrix}$，算该小块特征值即得 $\pm i$）。
+\subsection{QR 迭代法：分解再倒乘，一口气算出全部特征值}
 
-\begin{example}[2×2 矩阵演示 1 轮 QR 迭代]
+\textbf{1. 解题套路（就 2 步循环）}\\
+令 $A_0 = A$，反复做两件事：(1) 做 QR 分解 $A_k = Q_k R_k$；(2) \textbf{把 $Q_k, R_k$ 颠倒顺序乘回来}，令 $A_{k+1} = R_k Q_k$。每做一轮，矩阵左下角就迅速变小趋于 $0$，全部实特征值直接浮现在\textbf{主对角线}上（若有共轭复特征值，对角线上会留下一个 $2\times 2$ 小块，算该小块特征值即可）。
+
+\begin{example}[2×2 矩阵手算 1 轮 QR 迭代，亲眼看左下角变小]
 对 $A_0 = \begin{bmatrix}3&1\\1&0\end{bmatrix}$（真实特征值 $\frac{3\pm\sqrt{13}}{2} \approx 3.303,\; -0.303$）做 1 轮 QR 迭代：
 \begin{enumerate}
-  \item 第 1 列 $(3,1)^\T$ 长度 $\sqrt{10}$，单位化 $q_1 = \frac{1}{\sqrt{10}}(3,1)^\T$；第 2 列正交单位化得 $q_2 = \frac{1}{\sqrt{10}}(-1,3)^\T$。
-  得 $Q_0 = \frac{1}{\sqrt{10}}\begin{bmatrix}3&-1\\1&3\end{bmatrix}$；利用 $R_0 = Q_0^\T A_0 = \frac{1}{\sqrt{10}}\begin{bmatrix}10&3\\0&-1\end{bmatrix}$。
-  \item \textbf{颠倒相乘}：
+  \item \textbf{分解 $A_0=Q_0R_0$}：第 1 列 $(3,1)^\T$ 长度 $\sqrt{10}$，单位化 $q_1 = \frac{1}{\sqrt{10}}(3,1)^\T$；与它垂直的单位向量 $q_2 = \frac{1}{\sqrt{10}}(-1,3)^\T$。得 $Q_0 = \frac{1}{\sqrt{10}}\begin{bmatrix}3&-1\\1&3\end{bmatrix}$；利用 $R_0 = Q_0^\T A_0 = \frac{1}{\sqrt{10}}\begin{bmatrix}10&3\\0&-1\end{bmatrix}$。
+  \item \textbf{颠倒相乘 $A_1 = R_0 Q_0$}：
   \[
   A_1 = R_0 Q_0 = \frac{1}{10}\begin{bmatrix}10&3\\0&-1\end{bmatrix}\begin{bmatrix}3&-1\\1&3\end{bmatrix}
   = \frac{1}{10}\begin{bmatrix}33&-1\\-1&-3\end{bmatrix} = \begin{bmatrix}3.3&-0.1\\-0.1&-0.3\end{bmatrix}.
   \]
 \end{enumerate}
-仅 1 轮，左下角从 $1$ 降到 $-0.1$，对角线 $(3.3,\; -0.3)$ 已逼近真实特征值 $(3.303,\; -0.303)$。
+仅 1 轮，左下角就从 $1$ 降到 $-0.1$，对角线 $(3.3,\; -0.3)$ 已逼近真实特征值 $(3.303,\; -0.303)$！\textbf{1 秒自检}：迹不变 $3+0 = 3.3+(-0.3) = 3$ $\checkmark$。
 \end{example}
+
+\textbf{2. 原理解释（为什么倒过来乘不改特征值？）}\\
+因 $Q_k^\T Q_k = I$，把 $A_k = Q_k R_k$ 两边左乘 $Q_k^\T$ 得 $R_k = Q_k^\T A_k$，代回即得 $A_{k+1} = R_k Q_k = Q_k^\T A_k Q_k = Q_k^{-1}A_k Q_k$，这是正交相似变换，特征值严格不变。
 
 \begin{membox}
 \begin{itemize}
-  \item \textbf{只背 2 行循环}：(1) 分解 $A_k = Q_k R_k$；(2) 反过来乘 $A_{k+1} = R_k Q_k$（相似变换不改特征值，最终收敛到上三角阵，主对角线就是全部特征值）。
+  \item \textbf{只背 2 行循环}：(1) 分解 $A_k = Q_k R_k$；(2) 反过来乘 $A_{k+1} = R_k Q_k$（每轮自检 $\operatorname{tr}(A_k)$ 不变，最终趋于上三角阵，主对角线即全部特征值）。
 \end{itemize}
 \end{membox}
 
-\subsection{幂法（求最大特征值）、反幂法（求最小特征值）与加速公式}
-\textbf{第 1 步：3 行推导幂法为什么能算出按模最大的特征值 $\lambda_1$}\\
-设 $n\times n$ 方阵 $A$ 有 $n$ 个线性无关特征向量 $v_1, v_2, \dots, v_n$（构成 $\R^n$ 的一组基），对应特征值满足\textbf{唯一按模最大}：
-\[
-|\lambda_1| > |\lambda_2| \ge \dots \ge |\lambda_n|.
-\]
-任取非零初值 $x^{(0)}$，用这组基表示为 $x^{(0)} = c_1 v_1 + c_2 v_2 + \dots + c_n v_n$（假设 $c_1 \neq 0$）。连续左乘 $k$ 次矩阵 $A$（因 $A^k v_i = \lambda_i^k v_i$），并把公因子 $\lambda_1^k$ 提出来：
-\[
-A^k x^{(0)}
-= c_1\lambda_1^k v_1 + c_2\lambda_2^k v_2 + \dots + c_n\lambda_n^k v_n
-= \lambda_1^k \left[c_1 v_1 + c_2\left(\frac{\lambda_2}{\lambda_1}\right)^k v_2 + \dots + c_n\left(\frac{\lambda_n}{\lambda_1}\right)^k v_n\right].
-\]
-因为对所有 $i\ge 2$ 都有 $\left|\dfrac{\lambda_i}{\lambda_1}\right| < 1$，当 $k$ 增大时后面各项全部趋于 $0$！于是：
-\begin{itemize}
-  \item $A^k x^{(0)}$ 的方向越来越贴近主特征向量 $v_1$（收敛快慢由比值 $|\lambda_2/\lambda_1|$ 决定）；
-  \item 为防止 $\lambda_1^k$ 太大溢出或太小下溢，每步算完 $y^{(k)} = A x^{(k-1)}$ 后，取出 $y^{(k)}$ 中\textbf{绝对值最大且保留正负号的分量} $m_k$（例如 $y=(2,-5,1)^\T$ 必须取 $m_k=-5$），归一化令 $x^{(k)} = y^{(k)}/m_k$；收敛后 $m_k \to \lambda_1$，$x^{(k)} \to v_1$（归一化形式）。
-\end{itemize}
+\subsection{幂法（最大特征值）、反幂法（最小特征值）与加速公式}
 
-\textbf{第 2 步：反幂法、带位移的反幂法与 Rayleigh 商的推导}
-\begin{enumerate}
-  \item \textbf{反幂法（求按模最小特征值 $\lambda_n$）}：若 $A$ 可逆，由 $Av_i = \lambda_i v_i$ 两边左乘 $A^{-1}$ 得 $A^{-1}v_i = \dfrac{1}{\lambda_i}v_i$，所以 $A^{-1}$ 按模最大的特征值正是 $\dfrac{1}{\lambda_n}$。对 $A^{-1}$ 用幂法即算 $y^{(k)} = A^{-1}x^{(k-1)}$——实战\textbf{不求逆}，直接改为\textbf{解线性方程组 $A y^{(k)} = x^{(k-1)}$}，归一化后取倒数 $\dfrac{1}{m_k} \to \lambda_n$。
-  \item \textbf{带位移的反幂法（求离给定数 $p$ 最近的特征值）}：$(A - pI)v_i = (\lambda_i - p)v_i$，故 $(A - pI)^{-1}$ 的特征值为 $\dfrac{1}{\lambda_i - p}$，其中按模最大的正好对应 $|\lambda_i - p|$ 最小的那个特征值。每步解 $(A - pI)y^{(k)} = x^{(k-1)}$ 并归一化，收敛后 $m_k \to \dfrac{1}{\lambda - p}$，反解即得：
-  \[
-  \lambda \approx p + \frac{1}{m_k}.
-  \]
-  \item \textbf{Rayleigh 商加速（实对称阵专用）}：若 $Ax = \lambda x$，两边左乘 $x^\T$ 得 $x^\T A x = \lambda x^\T x$，从而 $\lambda = \dfrac{x^\T A x}{x^\T x}$。用迭代向量 $x^{(k)}$ 算出
-  \[
-  \mu_k = \frac{(x^{(k)})^\T A x^{(k)}}{(x^{(k)})^\T x^{(k)}},
-  \]
-  当 $A^\T = A$ 且 $x^{(k)}$ 误差为 $O(\varepsilon)$ 时，$\mu_k$ 的特征值误差直接达到 $O(\varepsilon^2)$，比 $m_k$ 快一倍。
-\end{enumerate}
+\textbf{1. 先看几何图：为什么一直左乘 $A$ 就能找出最大特征值？}\\
+把任意初值向量 $x^{(0)}$ 想象成由各个特征方向拼成的箭头：每左乘一次 $A$，它在每个特征方向上的分量就被乘以对应的特征值 $\lambda_i$。如果 $|\lambda_1|$ 严格最大，乘的次数越多，主特征方向 $v_1$ 被拉得越长、其余方向相对缩得越短，箭头就会迅速倒向 $v_1$！
 
 \begin{center}
-\begin{tikzpicture}[>=Stealth]
-  % Left: Gram-Schmidt orthogonalization
-  \begin{scope}[xshift=0cm, scale=0.95]
-    \draw[->, NavyBlue, very thick] (0, 0) -- (3.8, 0) node[below, font=\scriptsize] {$q_1$（已单位化）};
-    \draw[->, SlateGray, very thick] (0, 0) -- (2.5, 2.5) node[above, font=\scriptsize] {$a_2$（原列向量）};
-    % Projection (q1^T a2) q1
-    \draw[->, WarnRed, very thick] (0, 0) -- (2.5, 0) node[midway, below, font=\tiny, color=WarnRed] {投影 $r_{12}q_1$};
-    \draw[dashed, SlateGray] (2.5, 2.5) -- (2.5, 0);
-    % Orthogonal component u2 = a2 - r12 q1
-    \draw[->, DeepGreen, very thick] (0, 0) -- (0, 2.5) node[left, font=\scriptsize\bfseries, color=DeepGreen] {$u_2 = a_2 - r_{12}q_1$};
-    \draw[->, DeepGreen!60!black, dashed] (2.5, 0) -- (2.5, 2.5);
-    \draw[DeepGreen, thin] (0, 0.3) -- (0.3, 0.3) -- (0.3, 0);
-    \node[font=\scriptsize\sffamily\bfseries, color=NavyBlue] at (1.9, -0.75) {(a) Gram-Schmidt：减投影得垂直分量};
-  \end{scope}
-
-  % Right: Power method converging to dominant eigenvector u1
-  \begin{scope}[xshift=7.0cm, scale=0.95]
-    \draw[->, SlateGray!60] (-0.2, 0) -- (4.8, 0);
-    \draw[->, SlateGray!60] (0, -0.2) -- (0, 2.8);
-    % Dominant eigenvector direction u1 (at 18 deg)
-    \draw[DeepGreen, dashed, thick] (0, 0) -- (4.5, 1.46) node[right, font=\scriptsize\bfseries, color=DeepGreen] {主特征方向 $v_1$};
-    % Sequence of normalized iterates approaching u1
-    \draw[->, SlateGray, thick] (0, 0) -- (1.1, 2.4) node[above, font=\tiny] {$x^{(0)}$};
-    \draw[->, NavyBlue!70, thick] (0, 0) -- (2.0, 1.85) node[above, font=\tiny] {$x^{(1)}$};
-    \draw[->, NavyBlue, thick] (0, 0) -- (2.75, 1.42) node[above, font=\tiny] {$x^{(2)}$};
-    \draw[->, DeepGreen, very thick] (0, 0) -- (3.35, 1.15) node[below right, font=\tiny\bfseries] {$x^{(k)}\to v_1$};
-    \draw[->, WarnRed, thick, bend left=20] (1.25, 2.15) to (3.1, 1.32);
-    \node[font=\tiny\sffamily, color=WarnRed] at (2.8, 2.15) {每乘一次 $A$，向主方向拉近};
-    \node[font=\scriptsize\sffamily\bfseries, color=DeepGreen] at (2.3, -0.75) {(b) 幂法：反复左乘 $A$ 拉向主特征向量};
-  \end{scope}
+\begin{tikzpicture}[>=Stealth, scale=0.95]
+  \draw[->, SlateGray!60] (-0.2, 0) -- (5.2, 0);
+  \draw[->, SlateGray!60] (0, -0.2) -- (0, 2.8);
+  \draw[DeepGreen, dashed, thick] (0, 0) -- (4.8, 1.56) node[right, font=\scriptsize\bfseries, color=DeepGreen] {主特征方向 $v_1$（对应最大 $|\lambda_1|$）};
+  \draw[->, SlateGray, thick] (0, 0) -- (1.1, 2.4) node[above, font=\scriptsize] {$x^{(0)}$};
+  \draw[->, NavyBlue!70, thick] (0, 0) -- (2.0, 1.85) node[above, font=\scriptsize] {$x^{(1)}$};
+  \draw[->, NavyBlue, thick] (0, 0) -- (2.75, 1.42) node[above, font=\scriptsize] {$x^{(2)}$};
+  \draw[->, DeepGreen, very thick] (0, 0) -- (3.55, 1.2) node[below right, font=\scriptsize\bfseries] {$x^{(k)}\to v_1$};
+  \draw[->, WarnRed, thick, bend left=20] (1.3, 2.15) to (3.25, 1.35);
+  \node[font=\scriptsize\sffamily, color=WarnRed] at (3.35, 2.15) {每乘一次 $A$，方向迅速倒向 $v_1$};
 \end{tikzpicture}\\[-2pt]
-{\footnotesize\color{SlateGray}\sffamily 图 5.3：(a) Gram-Schmidt 去投影保正交的几何构造；(b) 幂法因 $|\lambda_1|>|\lambda_2|$ 迅速倒向主特征方向}
+{\footnotesize\color{SlateGray}\sffamily 图 5.4：幂法数形结合直觉 —— 反复左乘 $A$ 并归一化，任意初值都会迅速贴向主特征方向 $v_1$}
 \end{center}
 \begin{figguide}
-\textbf{怎么看这张图}：(1) 左图 (a) Gram-Schmidt：已知水平单位蓝向量 $q_1$，现在要把斜着的灰向量 $a_2$ 掰成垂直于 $q_1$。先算出 $a_2$ 落在 $q_1$ 上的红色水平影子 $r_{12}q_1$，再从 $a_2$ 里减掉这段水平影子，剩下的绿箭头 $u_2 = a_2 - r_{12}q_1$ 就严格垂直于 $q_1$（最后除以长度就得 $q_2$）。(2) 右图 (b) 幂法：任意挑一个斜着的初值灰箭头 $x^{(0)}$，每左乘一次矩阵 $A$，它在主特征方向 $v_1$（绿虚线）上的分量被放大 $|\lambda_1|$ 倍，远大于其他方向，所以每迭代一步箭头就顺着红弧线迅速倒向 $v_1$。
+\textbf{怎么看这张图}：任意挑一个斜着的初值灰箭头 $x^{(0)}$，每左乘一次 $A$ 并把最大分量除回 $1$（防止数字爆掉），箭头就顺着红弧线一步步倒向绿虚线 $v_1$；贴近 $v_1$ 后，再乘一次 $A$ 几乎只把向量整体拉长 $\lambda_1$ 倍，所以提出来的最大模分量 $m_k$ 直接收敛到 $\lambda_1$！
 \end{figguide}
+
+\textbf{2. 4 种考试题型一句话选对方法}
+\begin{itemize}
+  \item \textbf{求最大模特征值 $\lambda_1$（标准幂法）}：每步算 $y^{(k)} = Ax^{(k-1)}$，提\textbf{绝对值最大且保留正负号的分量} $m_k$（如 $(2,-5,1)^\T$ 必取 $m_k=-5$），归一化 $x^{(k)}=y^{(k)}/m_k$；收敛后 $m_k\to\lambda_1$。
+  \item \textbf{求最小模特征值 $\lambda_n$（反幂法）}：$A^{-1}$ 的最大模特征值就是 $1/\lambda_n$。实战\textbf{不求逆}，每步改解方程组 $Ay^{(k)}=x^{(k-1)}$ 并归一化，最后取倒数 $1/m_k \to \lambda_n$。
+  \item \textbf{求离给定数 $p$ 最近的特征值（带位移的反幂法）}：$(A-pI)^{-1}$ 的最大模特征值是 $\frac{1}{\lambda-p}$。每步解 $(A-pI)y^{(k)}=x^{(k-1)}$ 并归一化，收敛后反解 $\lambda \approx p + \dfrac{1}{m_k}$。
+  \item \textbf{对称阵加速（Rayleigh 商，$A^\T=A$）}：用当前 $x^{(k)}$ 算 $\mu_k = \dfrac{(x^{(k)})^\T A x^{(k)}}{(x^{(k)})^\T x^{(k)}}$，特征值误差直接从 $O(\varepsilon)$ 平方级降到 $O(\varepsilon^2)$。
+\end{itemize}
 
 \begin{example}[情形 1：标准幂法算最大特征值；情形 2：反幂法算最小特征值]
 \textbf{情形 1（标准幂法）}：$A=\begin{bmatrix}6&2&1\\2&3&1\\1&1&1\end{bmatrix}$，取初值 $x^{(0)}=(1,1,1)^\T$：
 \begin{itemize}
-  \item $k=1$：$y^{(1)}=Ax^{(0)}=(9,6,3)^\T$，最大分量 $m_1=9$，除以 9 得 $x^{(1)}=(1,\; \frac{2}{3},\; \frac{1}{3})^\T$。
+  \item $k=1$：$y^{(1)}=Ax^{(0)}=(9,6,3)^\T$，最大分量 $m_1=9$，除以 $9$ 得 $x^{(1)}=(1,\; \frac{2}{3},\; \frac{1}{3})^\T$。
   \item $k=2$：$y^{(2)}=Ax^{(1)}=\big(6+2(\frac{2}{3})+\frac{1}{3},\; 2+3(\frac{2}{3})+\frac{1}{3},\; 1+\frac{2}{3}+\frac{1}{3}\big)^\T = (\frac{23}{3}, \frac{13}{3}, 2)^\T$，$m_2=\frac{23}{3}\approx 7.6667$，$x^{(2)}=(1,\; \frac{13}{23},\; \frac{6}{23})^\T$。
   \item $k=3$：$y^{(3)}=Ax^{(2)}=(\frac{170}{23}, \frac{91}{23}, \frac{42}{23})^\T$，$m_3=\frac{170}{23}\approx 7.3913$，$x^{(3)}=(1,\; \frac{91}{170},\; \frac{42}{170})^\T$。
 \end{itemize}
@@ -373,6 +315,13 @@ A^k x^{(0)}
 
 \textbf{情形 3（幂法什么时候会失效？）}：当按模最大特征值\textbf{不唯一}（例如 $A=\begin{bmatrix}1&0\\0&-1\end{bmatrix}$ 有 $|\lambda_1|=|\lambda_2|=1$）时，从 $(1,1)^\T$ 出发会变成 $(1,-1)^\T \to (1,1)^\T$ 来回震荡，永远不收敛。
 \end{example}
+
+\textbf{3. 原理解释（2 行代数展开）}\\
+设 $|\lambda_1| > |\lambda_2| \ge \dots \ge |\lambda_n|$ 且 $x^{(0)} = c_1 v_1 + \dots + c_n v_n$（$c_1\neq 0$），则
+\[
+A^k x^{(0)} = \lambda_1^k \left[c_1 v_1 + c_2\left(\frac{\lambda_2}{\lambda_1}\right)^k v_2 + \dots + c_n\left(\frac{\lambda_n}{\lambda_1}\right)^k v_n\right].
+\]
+因 $|\lambda_i/\lambda_1|<1$（$i\ge 2$），$k$ 增大时括号内后面各项全部趋于 $0$，方向收敛于 $v_1$（收敛快慢由 $|\lambda_2/\lambda_1|$ 决定）。
 
 \begin{membox}
 \begin{itemize}
