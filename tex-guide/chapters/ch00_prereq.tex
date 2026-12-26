@@ -429,6 +429,22 @@ a^m\cdot a^n &= a^{m+n},\qquad & \frac{a^m}{a^n} &= a^{m-n},\qquad & (a^m)^n &= 
 \end{enumerate}
 \end{example}
 
+\subsection{全书上下标与括号记号防混指南}
+在数值计算里，同一个字母 $x$ 的迭代步数有时写在右下角（$x_k$）、有时写在右上角并加括号（$x^{(k)}$），这是课程与教材的统一约定，用来区分\textbf{标量、向量分量、乘方与求导}：
+\begin{center}
+\small
+\begin{tabular}{@{}l p{3.4cm} p{2.7cm} p{5.0cm}@{}}
+\toprule
+记号 & 含义 & 常见章节 & 为什么这样写 \\
+\midrule
+$x_k$ & \textbf{单个数（标量）}的第 $k$ 步或第 $k$ 个节点 & 第 3 章求根；第 5、7、8 章 & $x$ 本身是单个实数，没有分量概念，下标直接写步数/编号最简洁 \\
+$x^{(k)},\; x_i^{(k)}$ & \textbf{向量}第 $k$ 轮迭代值及其第 $i$ 个分量 & 第 2 章线性迭代；第 4 章幂法 & 下标已被分量序号 $i$ 占用，只能把轮数放上标；\textbf{加括号}以防与乘方混淆 \\
+$x_i^k$（无括号） & 第 $i$ 个分量的 \textbf{$k$ 次方}（如 $x_1^2$） & 全书通用 & 不加括号的上标一律表示普通乘方 \\
+$f^{(k)}(x)$ & 函数 $f(x)$ 的 \textbf{$k$ 阶导数} & 第 3 章重根；第 5 章均差 & 函数右上角加括号表示求导阶数，与 $[f(x)]^k$ 区分 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
 \begin{membox}
 \begin{itemize}
   \item \textbf{不用死背}：行列式展开式、逆矩阵伴随公式都不用背，考场按行变换消成三角阵即可。
