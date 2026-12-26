@@ -247,18 +247,18 @@
 \end{itemize}
 
 \begin{example}[4 维实战：同一向量 $b=(1,1,1,1)^\T$，Householder 一次清零 vs Givens 逐个清零]
-先算长度 $\|b\|_2 = \sqrt{1^2+1^2+1^2+1^2} = 2$，本题取目标向量 $y = (2, 0, 0, 0)^\T$（注：一般数算选与 $b_1$ 异号的 $(-2,0,0,0)^\T$ 防丢精度，本题为对比两种方法取同一目标 $(2,0,0,0)^\T$）。
+先算长度 $\|b\|_2 = \sqrt{1^2+1^2+1^2+1^2} = 2$。按规范做法：Householder 选与 $b_1=1$ 异号的目标 $y = (-2, 0, 0, 0)^\T$ 防相消；Givens 无需选异号，直接取 $r>0$ 旋至 $(2, 0, 0, 0)^\T$。
 
-\textbf{方法 1：Householder（一次全消零）}：
+\textbf{方法 1：Householder（严格按异号规则，一次全清零）}：
 \begin{enumerate}
-  \item 算 $u = b - y = (1-2, 1, 1, 1)^\T = (-1, 1, 1, 1)^\T$，平方和 $u^\T u = 1+1+1+1 = 4$。
-  \item 代入 $P = I - \dfrac{2}{u^\T u} uu^\T = I - \dfrac{1}{2}uu^\T$：
+  \item 取异号目标 $y=(-2,0,0,0)^\T$，算 $u = b - y = (1-(-2), 1, 1, 1)^\T = (3, 1, 1, 1)^\T$，平方和 $u^\T u = 9+1+1+1 = 12$。
+  \item 代入 $P = I - \dfrac{2}{u^\T u} uu^\T = I - \dfrac{1}{6}uu^\T$：
   \[
   P = \begin{bmatrix}1&0&0&0\\0&1&0&0\\0&0&1&0\\0&0&0&1\end{bmatrix}
-    - \frac{1}{2}\begin{bmatrix}1&-1&-1&-1\\-1&1&1&1\\-1&1&1&1\\-1&1&1&1\end{bmatrix}
-    = \frac{1}{2}\begin{bmatrix}1&1&1&1\\1&1&-1&-1\\1&-1&1&-1\\1&-1&-1&1\end{bmatrix}.
+    - \frac{1}{6}\begin{bmatrix}9&3&3&3\\3&1&1&1\\3&1&1&1\\3&1&1&1\end{bmatrix}
+    = \frac{1}{6}\begin{bmatrix}-3&-3&-3&-3\\-3&5&-1&-1\\-3&-1&5&-1\\-3&-1&-1&5\end{bmatrix}.
   \]
-  验算：$Pb = \frac{1}{2}(4, 0, 0, 0)^\T = (2,0,0,0)^\T$ $\checkmark$。
+  验算：$Pb = \frac{1}{6}(-12, 0, 0, 0)^\T = (-2,0,0,0)^\T$ $\checkmark$。
 \end{enumerate}
 
 \textbf{方法 2：Givens（4 维有 3 个数要变成 0，依次做 $G_{12}\to G_{13}\to G_{14}$ 共转 3 次，零跳步展开）}：
