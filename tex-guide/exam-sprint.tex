@@ -706,81 +706,457 @@ $P=I-\frac{2}{80}\begin{bmatrix}64&32\\32&16\end{bmatrix}=\begin{bmatrix}-0.6&-0
 % ==================== 模块 6 ====================
 \section{插值与最小二乘拟合}
 
-\subsection{题型 6.1：Lagrange、Newton 均差插值与余项误差界}
-
-\begin{procbox}[3 个核心工具]
+\textbf{先分清两件事（避免做题用错方法）}：这一章只解决一个问题——已知一组离散数据点 $(x_0,y_0),(x_1,y_1),\dots$，如何找一条解析曲线去刻画它们？按题目要求分为两类：
 \begin{itemize}
-  \item \textbf{Lagrange 基函数}：$l_k(x)=\dfrac{\prod_{j\neq k}(x-x_j)}{\prod_{j\neq k}(x_k-x_j)}$（在 $x_k$ 取 1、其余节点取 0），$P_n(x)=\sum_{k=0}^n y_k l_k(x)$；
-  \item \textbf{Newton 均差表}：高阶均差 $=$「下格减上格 $\div$ 首尾节点差」，抄表顶部斜对角线系数写 $N_n(x)=f[x_0]+f[x_0,x_1](x-x_0)+\dots$；
-  \item \textbf{插值余项}：$R_n(x)=f(x)-P_n(x)=\dfrac{f^{(n+1)}(\xi)}{(n+1)!}\prod_{k=0}^n(x-x_k)$。
+  \item \textbf{插值（Interpolation）}：要求曲线\textbf{严格经过每一个已知点}（在所有节点上误差必须为 0）。给 $n+1$ 个点时，用次数 $\le n$ 的多项式（Lagrange 法、Newton 均差法）或分段三次多项式（三次样条）。
+  \item \textbf{最小二乘拟合（Least Squares）}：数据点个数 $m$ 大于模型待定参数个数 $p$（例如 4 个点配一条只有 2 个参数的直线），一般不存在经过所有点的曲线，改为使所有点处\textbf{竖直偏差的平方和} $\sum (y_i-\hat{y}_i)^2$ 最小。
 \end{itemize}
-\end{procbox}
 
-\begin{examprob}[例 6.1：3 点插值（Lagrange 与 Newton 均差）+ 线性插值误差界估计]
-(1) 已知 $(0,1),(1,3),(2,7)$，分别用 Lagrange 法与 Newton 均差法求二次插值多项式 $P_2(x)$；\\
-(2) 用 $[0, 0.2]$ 两端点对 $f(x)=\sin x$ 做线性插值，估计区间上的最大截断误差。
-\end{examprob}
-\textbf{严格按流程手算}：
+\begin{center}
+\begin{tikzpicture}[scale=0.85, >=Latex]
+  % 左图：插值
+  \begin{scope}[xshift=0cm]
+    \draw[->, SlateGray] (-0.3,0) -- (4.3,0) node[right, font=\footnotesize] {$x$};
+    \draw[->, SlateGray] (0,-0.3) -- (0,3.1) node[above, font=\footnotesize] {$y$};
+    \draw[NavyBlue, very thick, smooth] plot coordinates {(0.4,0.7) (1.4,2.1) (2.5,1.2) (3.6,2.5)};
+    \foreach \pt in {(0.4,0.7),(1.4,2.1),(2.5,1.2),(3.6,2.5)}{
+      \fill[WarnRed] \pt circle (2.2pt);
+    }
+    \node[font=\footnotesize\bfseries, NavyBlue] at (2.0, -0.75) {插值：曲线严格穿过每一个数据点};
+  \end{scope}
+  % 右图：最小二乘拟合
+  \begin{scope}[xshift=6.8cm]
+    \draw[->, SlateGray] (-0.3,0) -- (4.3,0) node[right, font=\footnotesize] {$x$};
+    \draw[->, SlateGray] (0,-0.3) -- (0,3.1) node[above, font=\footnotesize] {$y$};
+    % 拟合直线 y = 0.55 + 0.50*x
+    \draw[DeepGreen, very thick] (0.2,0.65) -- (3.9,2.50);
+    % 点与竖直残差
+    \draw[WarnRed, dashed, thick] (0.5,0.70) -- (0.5,0.80);
+    \draw[WarnRed, dashed, thick] (1.4,2.05) -- (1.4,1.25);
+    \draw[WarnRed, dashed, thick] (2.5,1.25) -- (2.5,1.80);
+    \draw[WarnRed, dashed, thick] (3.6,2.60) -- (3.6,2.35);
+    \foreach \pt in {(0.5,0.70),(1.4,2.05),(2.5,1.25),(3.6,2.60)}{
+      \fill[WarnRed] \pt circle (2.2pt);
+    }
+    \node[font=\scriptsize, WarnRed] at (1.72,1.65) {$r_i$};
+    \node[font=\footnotesize\bfseries, DeepGreen] at (2.0, -0.75) {最小二乘：使竖直残差 $r_i$ 的平方和最小};
+  \end{scope}
+\end{tikzpicture}
+\end{center}
+
+\subsection{题型 6.1：Lagrange 插值、Newton 均差插值与新增节点}
+
+\textbf{基础事实（考场最省心的性质）}：给定 $n+1$ 个横坐标互不相同的点 $(x_0,y_0),(x_1,y_1),\dots,(x_n,y_n)$，次数不超过 $n$ 且经过这 $n+1$ 个点的插值多项式 $P_n(x)$ \textbf{存在且唯一}。因此，对同一组点，用 Lagrange 法和 Newton 均差法算出的结果化简后\textbf{必然完全相同}，只是写法和计算过程不同。
+
+\begin{procbox}[方法 A：Lagrange 插值怎么凑（不用死背连乘号 $\prod$）]
+\textbf{先看 2 点线性插值怎么来的}：要过 $(x_0,y_0)$ 和 $(x_1,y_1)$，构造两个一次式
+\[
+l_0(x) = \frac{x-x_1}{x_0-x_1},\qquad l_1(x) = \frac{x-x_0}{x_1-x_0}.
+\]
+把节点代进去检查：$l_0(x_0)=1,\; l_0(x_1)=0$；$l_1(x_0)=0,\; l_1(x_1)=1$。于是
+\[
+P_1(x) = y_0 l_0(x) + y_1 l_1(x)
+\]
+在 $x=x_0$ 处等于 $y_0\cdot 1 + y_1\cdot 0 = y_0$，在 $x=x_1$ 处等于 $y_0\cdot 0 + y_1\cdot 1 = y_1$，自动过两点。
+
+\textbf{推广到 $n+1$ 个点（只记 2 步）}：
 \begin{enumerate}
-  \item \textbf{Lagrange 法}：$l_0(x)=\frac{(x-1)(x-2)}{2}=\frac{x^2-3x+2}{2}$，$l_1(x)=\frac{x(x-2)}{-1}=-x^2+2x$，$l_2(x)=\frac{x(x-1)}{2}=\frac{x^2-x}{2}$。\\
-  逐项合并：$P_2(x) = 1\cdot\frac{x^2-3x+2}{2} + 3(-x^2+2x) + 7\cdot\frac{x^2-x}{2} = (\frac{1}{2}-3+\frac{7}{2})x^2 + (-\frac{3}{2}+6-\frac{7}{2})x + 1 = x^2+x+1$。
-  \item \textbf{Newton 均差法}：1 阶均差 $f[0,1]=\frac{3-1}{1-0}=2$，$f[1,2]=\frac{7-3}{2-1}=4$；2 阶均差 $f[0,1,2]=\frac{4-2}{2-0}=1$。抄斜对角 $(1,2,1)$：$N_2(x)=1+2(x-0)+1\cdot x(x-1)=x^2+x+1$。
-  \item \textbf{插值余项估计}：线性插值 $n=1$，$f''(x)=-\sin x$，在 $[0,0.2]$ 上 $|f''(\xi)|\le \sin 0.2 < 0.2$；又对 $x\in[0,0.2]$，二次函数 $|x(x-0.2)|$ 在中点 $x=0.1$ 取最大值 $0.1\times 0.1 = 0.01$。代入余项公式：
+  \item \textbf{写第 $k$ 个基函数 $l_k(x)$}（$k=0,1,\dots,n$）：\textbf{分子}把除 $x_k$ 之外的所有 $(x-x_j)$ 乘起来；\textbf{分母}把分子里的字母 $x$ 全部替换成 $x_k$：
   \[
-  |R_1(x)| = \frac{|f''(\xi)|}{2!}|x(x-0.2)| \le \frac{0.2}{2}\times 0.01 = 10^{-3}.
+  l_k(x) = \frac{(x-x_0)\cdots(x-x_{k-1})(x-x_{k+1})\cdots(x-x_n)}{(x_k-x_0)\cdots(x_k-x_{k-1})(x_k-x_{k+1})\cdots(x_k-x_n)}.
+  \]
+  这样 $l_k(x)$ 在 $x_k$ 处恒为 $1$，在其余所有节点 $x_j\;(j\neq k)$ 处恒为 $0$。
+  \item \textbf{线性组合}：把每个点的纵坐标 $y_k$ 乘上对应的 $l_k(x)$ 再相加，即
+  \[
+  P_n(x) = y_0 l_0(x) + y_1 l_1(x) + \dots + y_n l_n(x).
   \]
 \end{enumerate}
+\end{procbox}
 
-\subsection{题型 6.2：三次样条插值（II 型自然边界 vs I 型夹持边界）}
-
-\begin{procbox}[等步长 $h$ 三弯矩方程（只记 3 行，覆盖 I/II 两类边界）]
+\begin{procbox}[方法 B：Newton 均差法（什么是均差、表怎么填、新增节点怎么续算）]
+\textbf{1. 先看懂「均差」记号 $f[\cdots]$ 的含义}：
 \begin{itemize}
-  \item \textbf{内节点（$i=1,\dots,n-1$）}：$M_{i-1} + 4M_i + M_{i+1} = \dfrac{6}{h^2}(y_{i+1}-2y_i+y_{i-1})$；
-  \item \textbf{II 型（自然边界）}：$M_0=0,\; M_n=0$；
-  \item \textbf{I 型（夹持边界，给定 $y_0', y_n'$）}：两端补两个方程
-  \[
-  2M_0 + M_1 = \frac{6}{h}\left(\frac{y_1-y_0}{h}-y_0'\right),\qquad
-  M_{n-1} + 2M_n = \frac{6}{h}\left(y_n'-\frac{y_n-y_{n-1}}{h}\right).
-  \]
-  \item \textbf{写分段表达式}：$S_i(x)=M_i\frac{(x_{i+1}-x)^3}{6h}+M_{i+1}\frac{(x-x_i)^3}{6h}+\left(y_i-\frac{M_ih^2}{6}\right)\frac{x_{i+1}-x}{h}+\left(y_{i+1}-\frac{M_{i+1}h^2}{6}\right)\frac{x-x_i}{h}$。
+  \item \textbf{0 阶均差}：$f[x_i] = y_i$，就是节点处的函数值本身；
+  \item \textbf{1 阶均差}：$f[x_i, x_{i+1}] = \dfrac{f[x_{i+1}] - f[x_i]}{x_{i+1} - x_i}$，就是相邻两点的斜率；
+  \item \textbf{2 阶均差}：$f[x_i, x_{i+1}, x_{i+2}] = \dfrac{f[x_{i+1}, x_{i+2}] - f[x_i, x_{i+1}]}{x_{i+2} - x_i}$，即「相邻两个 1 阶均差下减上，除以\textbf{首尾两个节点之差} $x_{i+2}-x_i$」；
+  \item \textbf{一般 $k$ 阶均差}：$f[x_i,\dots,x_{i+k}] = \dfrac{f[x_{i+1},\dots,x_{i+k}] - f[x_i,\dots,x_{i+k-1}]}{x_{i+k} - x_i}$（分母永远是当前这格所跨的\textbf{最后一个节点减第一个节点}）。
 \end{itemize}
-\end{procbox}
-
-\begin{examprob}[例 6.2：同一组节点，分别用 II 型自然边界与 I 型夹持边界求 $M_i$]
-已知 $x_0=0,x_1=1,x_2=2$ 对应 $y_0=0,y_1=1,y_2=0$（等步长 $h=1$）。(1) 在自然边界 $M_0=M_2=0$ 下求 $M_1$ 及 $[0,1]$ 上的 $S_0(x)$；(2) 在夹持边界 $S'(0)=1,\; S'(2)=-1$ 下求 $M_0, M_1, M_2$。
-\end{examprob}
-\textbf{严格按流程手算}：
+\textbf{2. 考场 3 步写 Newton 插值多项式}：
 \begin{enumerate}
-  \item \textbf{II 型自然边界}：$M_0=M_2=0$，代入 $i=1$ 内节点方程：$0+4M_1+0=\frac{6}{1^2}(0-2+0)=-12 \implies M_1=-3$。\\
-  代入 $S_0(x)$ 公式：$S_0(x) = 0 + (-3)\frac{x^3}{6} + 0 + (1-\frac{-3}{6})x = -\frac{1}{2}x^3 + \frac{3}{2}x$（验 $S_0(0)=0,\; S_0(1)=1,\; S_0''(1)=-3$ $\checkmark$）。
-  \item \textbf{I 型夹持边界}：把 $h=1, y_0'=1, y_2'=-1$ 依次代入 3 个方程：
+  \item \textbf{列均差表}：第 1 列写 $x_i$，第 2 列写 $y_i=f[x_i]$，往右逐列算 1 阶、2 阶、$\dots$、$n$ 阶均差；
+  \item \textbf{抄每列最上面那一个数}（即主对角线上的 $f[x_0],\; f[x_0,x_1],\; f[x_0,x_1,x_2],\; \dots$）；
+  \item \textbf{依次乘 $(x-x_0)$ 因子相加}：
   \[
-  \begin{cases}
-    2M_0 + M_1 = 6\left(\frac{1-0}{1}-1\right) = 0,\\
-    M_0 + 4M_1 + M_2 = 6(0-2+0) = -12,\\
-    M_1 + 2M_2 = 6\left(-1-\frac{0-1}{1}\right) = 0.
-  \end{cases}
+  N_n(x) = f[x_0] + f[x_0,x_1](x-x_0) + f[x_0,x_1,x_2](x-x_0)(x-x_1) + \dots + f[x_0,\dots,x_n]\prod_{k=0}^{n-1}(x-x_k).
   \]
-  由第 1、3 式得 $M_0=M_2=-\frac{1}{2}M_1$，代入第 2 式得 $(-\frac{1}{2}+4-\frac{1}{2})M_1 = 3M_1 = -12 \implies M_1=-4,\; M_0=M_2=2$。
 \end{enumerate}
-
-\subsection{题型 6.3：最小二乘拟合（直线 + 二次多项式统一写法方程）}
-
-\begin{procbox}[不用背展开求和式：列 $Ac\approx y \implies$ 算 $A^\T A c = A^\T y$ 即可]
-把每个点 $(x_i,y_i)$ 代入模型（直线列 $[1,x_i]$，二次多项式列 $[1,x_i,x_i^2]$），拼出设计矩阵 $A$，解线性方程组 $A^\T A c = A^\T y$。
+\textbf{3. 新增节点怎么续算（Newton 法最大优势）}：若后来又多给 1 个点 $(x_{n+1},y_{n+1})$，\textbf{前面算好的 $N_n(x)$ 一字不动}，只需在均差表底部补 1 行算出 $f[x_0,\dots,x_{n+1}]$，直接在 $N_n(x)$ 末尾加一项 $+f[x_0,\dots,x_{n+1}]\prod_{k=0}^n(x-x_k)$ 即可。
 \end{procbox}
 
-\begin{examprob}[例 6.3：直线拟合 + 二次多项式拟合]
-(1) 对 $(0,1),(1,2),(2,5)$ 求最小二乘直线 $y=c_0+c_1 x$；\\
-(2) 对 $(-1,2),(0,1),(1,2),(2,5)$ 求最小二乘二次多项式 $y=c_0+c_1 x+c_2 x^2$。
+\begin{examprob}[例 6.1：3 点插值（Lagrange 与 Newton 均差）+ 新增第 4 个点续算]
+已知 3 个数据点 $(x_0,y_0)=(0,1)$，$(x_1,y_1)=(1,3)$，$(x_2,y_2)=(2,7)$。\\
+(1) 用 Lagrange 法求二次插值多项式 $P_2(x)$；\\
+(2) 用 Newton 均差法列完整均差表求 $N_2(x)$，并验证与 $P_2(x)$ 一致；\\
+(3) 若再新增第 4 个点 $(x_3,y_3)=(3,19)$，在 $N_2(x)$ 基础上直接求三次插值多项式 $N_3(x)$。
 \end{examprob}
 \textbf{严格按流程手算}：
 \begin{enumerate}
-  \item \textbf{直线拟合}：$A=\begin{bmatrix}1&0\\1&1\\1&2\end{bmatrix},\; y=\begin{bmatrix}1\\2\\5\end{bmatrix} \implies A^\T A=\begin{bmatrix}3&3\\3&5\end{bmatrix},\; A^\T y=\begin{bmatrix}8\\12\end{bmatrix}$。\\
-  解 $\begin{cases}3c_0+3c_1=8\\3c_0+5c_1=12\end{cases} \implies 2c_1=4 \Rightarrow c_1=2,\; c_0=\frac{2}{3}$，故 $y=\frac{2}{3}+2x$。
-  \item \textbf{二次拟合}：$A=\begin{bmatrix}1&-1&1\\1&0&0\\1&1&1\\1&2&4\end{bmatrix},\; y=\begin{bmatrix}2\\1\\2\\5\end{bmatrix} \implies A^\T A=\begin{bmatrix}4&2&6\\2&6&8\\6&8&18\end{bmatrix},\; A^\T y=\begin{bmatrix}10\\10\\24\end{bmatrix}$。\\
-  消元解法方程：行 2 $-\frac{1}{2}$行 1 得 $5c_1+5c_2=5 \Rightarrow c_1+c_2=1$；行 3 $-\frac{3}{2}$行 1 得 $5c_1+9c_2=9$；两式相减得 $4c_2=4 \Rightarrow c_2=1,\; c_1=0,\; c_0=1$，故 $y=1+x^2$（验算 4 个点全部精确通过 $\checkmark$）。
+  \item \textbf{Lagrange 法}（3 个点对应 $n=2$，先逐个凑 $l_0, l_1, l_2$）：
+  \begin{itemize}
+    \item $l_0(x)$：分子去掉 $x_0=0$ 乘 $(x-1)(x-2)$，分母把 $x$ 换成 $x_0=0$：
+    \[
+    l_0(x) = \frac{(x-1)(x-2)}{(0-1)(0-2)} = \frac{x^2-3x+2}{2}.
+    \]
+    \item $l_1(x)$：分子去掉 $x_1=1$ 乘 $(x-0)(x-2)$，分母把 $x$ 换成 $x_1=1$：
+    \[
+    l_1(x) = \frac{(x-0)(x-2)}{(1-0)(1-2)} = \frac{x^2-2x}{-1} = -x^2+2x.
+    \]
+    \item $l_2(x)$：分子去掉 $x_2=2$ 乘 $(x-0)(x-1)$，分母把 $x$ 换成 $x_2=2$：
+    \[
+    l_2(x) = \frac{(x-0)(x-1)}{(2-0)(2-1)} = \frac{x^2-x}{2}.
+    \]
+  \end{itemize}
+  代入 $P_2(x) = y_0 l_0(x) + y_1 l_1(x) + y_2 l_2(x)$ 并按幂次合并同类项：
+  \begin{align*}
+  P_2(x) &= 1\cdot\frac{x^2-3x+2}{2} + 3(-x^2+2x) + 7\cdot\frac{x^2-x}{2} \\
+         &= \left(\frac{1}{2}-3+\frac{7}{2}\right)x^2 + \left(-\frac{3}{2}+6-\frac{7}{2}\right)x + 1 = x^2 + x + 1.
+  \end{align*}
+  验算：$P_2(0)=1,\; P_2(1)=3,\; P_2(2)=7$，3 个点全部精确通过 $\checkmark$。
+
+  \item \textbf{Newton 均差法}：逐列填均差表（先算前 3 行，粗体为每列最上面要抄进公式的数）：
+  \begin{center}
+  \small
+  \begin{tabular}{c|c|c|c|c}
+  \toprule
+  $x_i$ & 0 阶 $f[x_i]=y_i$ & 1 阶均差 & 2 阶均差 & 3 阶均差（第 (3) 问补） \\
+  \midrule
+  $0$ & $\mathbf{1}$ & & & \\
+  $1$ & $3$ & $\mathbf{\dfrac{3-1}{1-0}=2}$ & & \\
+  $2$ & $7$ & $\dfrac{7-3}{2-1}=4$ & $\mathbf{\dfrac{4-2}{2-0}=1}$ & \\
+  \midrule
+  $3$（新增） & $19$ & $\dfrac{19-7}{3-2}=12$ & $\dfrac{12-4}{3-1}=4$ & $\mathbf{\dfrac{4-1}{3-0}=1}$ \\
+  \bottomrule
+  \end{tabular}
+  \end{center}
+  \textbf{注意看 2 阶均差的分母}：$f[0,1,2]$ 跨过 $x_0=0$ 到 $x_2=2$，分母是 $2-0=2$；第 (3) 问新增的 $f[1,2,3]$ 跨过 $x_1=1$ 到 $x_3=3$，分母是 $3-1=2$；3 阶均差 $f[0,1,2,3]$ 跨过 $x_0=0$ 到 $x_3=3$，分母是 $3-0=3$。\\
+  抄前 3 行的粗体数 $(1,\; 2,\; 1)$ 代入公式：
+  \[
+  N_2(x) = 1 + 2(x-0) + 1\cdot(x-0)(x-1) = 1 + 2x + x^2 - x = x^2 + x + 1,
+  \]
+  与 Lagrange 法得到的 $P_2(x)$ 完全一致 $\checkmark$。
+
+  \item \textbf{新增第 4 个点 $(3,19)$ 续算 $N_3(x)$}：在表底补上 $x_3=3, y_3=19$ 这一行，依次向右算出 $f[2,3]=12$、$f[1,2,3]=4$、$f[0,1,2,3]=1$。直接保留 $N_2(x)=x^2+x+1$，在后面补 1 项：
+  \begin{align*}
+  N_3(x) &= N_2(x) + f[0,1,2,3](x-0)(x-1)(x-2) \\
+         &= (x^2+x+1) + 1\cdot x(x^2-3x+2) = x^3 - 2x^2 + 3x + 1.
+  \end{align*}
+  验算：$N_3(0)=1,\; N_3(1)=3,\; N_3(2)=7,\; N_3(3)=27-18+9+1=19$ $\checkmark$。
 \end{enumerate}
+
+\subsection{题型 6.2：插值余项与截断误差估计}
+
+用多项式 $P_n(x)$ 近似原函数 $f(x)$ 时，在非节点处会有误差，记作\textbf{插值余项} $R_n(x) = f(x) - P_n(x)$。
+
+\begin{procbox}[插值余项公式（逐个认清符号 + 3 步求误差界）]
+\[
+R_n(x) = f(x) - P_n(x) = \frac{f^{(n+1)}(\xi)}{(n+1)!}\prod_{k=0}^{n}(x-x_k)
+= \frac{f^{(n+1)}(\xi)}{(n+1)!}(x-x_0)(x-x_1)\cdots(x-x_n).
+\]
+\textbf{先认清每个符号}：
+\begin{itemize}
+  \item $n$：插值多项式的次数，等于\textbf{节点个数减 1}（2 个点做线性插值 $\Rightarrow n=1$；3 个点做二次插值 $\Rightarrow n=2$）；
+  \item $f^{(n+1)}(\xi)$：原函数 $f(x)$ 的 $(n+1)$ 阶导数在某个未知点 $\xi$ 处的值，$\xi$ 位于包含 $x$ 和所有节点的最小闭区间内；
+  \item $\prod_{k=0}^n(x-x_k)$：求值点 $x$ 到所有节点的差相乘（所以在任一节点 $x=x_k$ 处，该乘积为 0，误差为 0）。
+\end{itemize}
+\textbf{考场 3 步估误差界}：
+\begin{enumerate}
+  \item \textbf{定 $n$ 写公式}：数清有几个节点，确定 $n$，写出 $|R_n(x)| = \dfrac{|f^{(n+1)}(\xi)|}{(n+1)!}\left|\prod_{k=0}^n(x-x_k)\right|$；
+  \item \textbf{放缩高阶导数}：算出 $f^{(n+1)}(x)$，找它在整个闭区间上的最大值（或上界）$M_{n+1} \ge \max |f^{(n+1)}(\xi)|$；
+  \item \textbf{处理连乘项}：
+  \begin{itemize}
+    \item 若问\textbf{某指定点 $x^*$} 的误差：直接把 $x^*$ 代入 $\left|\prod_{k=0}^n(x^*-x_k)\right|$ 算具体数；
+    \item 若问\textbf{整个区间 $[a,b]$ 上的最大误差}：求 $\left|\prod_{k=0}^n(x-x_k)\right|$ 的最大值（对 2 点线性插值，$| (x-a)(x-b) |$ 必在区间中点 $x=\frac{a+b}{2}$ 取最大值 $\frac{(b-a)^2}{4}$）。
+  \end{itemize}
+\end{enumerate}
+\end{procbox}
+
+\begin{examprob}[例 6.2：区间最大误差界（线性插值）+ 指定点误差界（二次插值）]
+(1) 用 $[0, 0.2]$ 两端点对 $f(x)=\sin x$ 做线性插值，估计整个区间 $[0,0.2]$ 上的最大截断误差；\\
+(2) 用 $x_0=0,\; x_1=0.5,\; x_2=1$ 对 $f(x)=e^x$ 做二次插值，估计在 $x=0.25$ 处的截断误差上界。
+\end{examprob}
+\textbf{严格按流程手算}：
+\begin{enumerate}
+  \item \textbf{区间最大误差（2 点线性插值）}：
+  \begin{itemize}
+    \item 第 1 步（定 $n$）：2 个节点 $x_0=0, x_1=0.2$，故 $n=1$，余项为 $|R_1(x)| = \dfrac{|f''(\xi)|}{2!}|(x-0)(x-0.2)|$，其中 $\xi\in(0,0.2)$。
+    \item 第 2 步（放缩 $f''$）：$f'(x)=\cos x \implies f''(x)=-\sin x$。在 $[0,0.2]$ 上 $\sin x$ 单调递增，故 $|f''(\xi)| = \sin\xi \le \sin 0.2 < 0.2$（用不等式 $\sin t < t\;(t>0)$，手算免查表）。
+    \item 第 3 步（求连乘项最大值）：对 $x\in[0,0.2]$，二次函数 $g(x)=x(0.2-x)=-(x-0.1)^2+0.01$ 在中点 $x=0.1$ 处取最大值 $0.1\times 0.1 = 0.01$。
+  \end{itemize}
+  合并第 2、3 步得：
+  \[
+  \max_{x\in[0,0.2]} |R_1(x)| \le \frac{0.2}{2}\times 0.01 = 10^{-3}.
+  \]
+
+  \item \textbf{指定点误差（3 点二次插值）}：
+  \begin{itemize}
+    \item 第 1 步（定 $n$）：3 个节点 $x_0=0, x_1=0.5, x_2=1$，故 $n=2$，$n+1=3$，余项为
+    \[
+    |R_2(x)| = \frac{|f'''(\xi)|}{3!}|(x-0)(x-0.5)(x-1)|,\qquad \xi\in(0,1).
+    \]
+    \item 第 2 步（放缩 $f'''$）：$f'''(x)=e^x$ 在 $[0,1]$ 上单调递增，故 $|f'''(\xi)| \le e^1 = e < 2.72$（若考场粗估也可用 $e<3$）。
+    \item 第 3 步（代入具体点 $x=0.25$）：
+    \[
+    |0.25\times(0.25-0.5)\times(0.25-1)| = \left|\frac{1}{4}\times\left(-\frac{1}{4}\right)\times\left(-\frac{3}{4}\right)\right| = \frac{3}{64}.
+    \]
+  \end{itemize}
+  合并得：
+  \[
+  |R_2(0.25)| \le \frac{e}{6}\times\frac{3}{64} = \frac{e}{128} < \frac{2.72}{128} = 0.02125.
+  \]
+\end{enumerate}
+
+\subsection{题型 6.3：三次样条插值（分段多项式、\texorpdfstring{$M_i$}{Mi} 含义与 I/II 型边界）}
+
+\textbf{先把「三次样条」到底在干什么、$M_i$ 是什么、为什么缺 2 个方程讲清楚}：
+\begin{itemize}
+  \item \textbf{什么是三次样条 $S(x)$}：如果节点很多，用一整条高次多项式去穿所有点容易剧烈震荡（Runge 现象）。三次样条的做法是：把区间 $[x_0,x_n]$ 按节点拆成 $n$ 个小区间 $[x_0,x_1], [x_1,x_2], \dots, [x_{n-1},x_n]$，在\textbf{每个小区间 $[x_i,x_{i+1}]$ 上各写一个三次多项式 $S_i(x)$}，并且要求：
+  \begin{enumerate}
+    \item 经过所有节点：$S(x_i)=y_i\;(i=0,1,\dots,n)$；
+    \item 在每个\textbf{内节点} $x_1,\dots,x_{n-1}$ 处，左右两段多项式的\textbf{函数值、一阶导数、二阶导数全部相等}（即 $S_{i-1}(x_i)=S_i(x_i),\; S_{i-1}'(x_i)=S_i'(x_i),\; S_{i-1}''(x_i)=S_i''(x_i)$），保证拼接处光滑无折角。
+  \end{enumerate}
+  \item \textbf{$M_i$ 是什么}：记 $M_i \triangleq S''(x_i)$，即样条函数在节点 $x_i$ 处的\textbf{二阶导数值}。只要算出这 $n+1$ 个数 $M_0, M_1, \dots, M_n$，每段三次多项式 $S_i(x)$ 就能直接代公式写出。
+  \item \textbf{为什么必须给 2 个边界条件}：一共有 $n+1$ 个未知数 $M_0,M_1,\dots,M_n$，但内节点只有 $n-1$ 个（$x_1,\dots,x_{n-1}$），每个内节点由「左右一阶导数相等」只能列出 1 个方程，所以内节点一共只给 $n-1$ 个方程，\textbf{还差 2 个方程}。因此题目必须在左右端点 $x_0, x_n$ 补 2 个边界条件：
+  \begin{itemize}
+    \item \textbf{II 型（自然边界）}：直接规定两端二阶导数为 0，即 $M_0=0,\; M_n=0$（最省事）；
+    \item \textbf{I 型（夹持边界）}：给定两端一阶导数值 $S'(x_0)=y_0',\; S'(x_n)=y_n'$，由此多出 2 个含 $M_0,M_1$ 和 $M_{n-1},M_n$ 的线性方程。
+  \end{itemize}
+\end{itemize}
+
+\begin{procbox}[三次样条标准 4 步流程（三弯矩法，先记等步长 $h$，附不等距通用式）]
+\textbf{记号}：段长 $h_i = x_{i+1}-x_i$（若所有节点等距，则 $h_0=h_1=\dots=h_{n-1}=h$）。
+\begin{enumerate}
+  \item \textbf{定未知数}：有 $n+1$ 个节点（$n$ 段），未知数为 $M_0, M_1, \dots, M_n$，先算步长 $h$（或各 $h_i$）。
+  \item \textbf{列内节点方程（$i=1,\dots,n-1$，共 $n-1$ 个）}：
+  \begin{itemize}
+    \item \textbf{等步长 $h$（最常考）}：$M_{i-1} + 4M_i + M_{i+1} = \dfrac{6}{h^2}(y_{i+1} - 2y_i + y_{i-1})$；
+    \item \textbf{不等距 $h_i$（通用式）}：$\mu_i M_{i-1} + 2M_i + \lambda_i M_{i+1} = 6f[x_{i-1},x_i,x_{i+1}]$，其中 $\mu_i=\dfrac{h_{i-1}}{h_{i-1}+h_i},\; \lambda_i=\dfrac{h_i}{h_{i-1}+h_i}$（当 $h_{i-1}=h_i=h$ 时 $\mu_i=\lambda_i=\frac{1}{2}$，两边乘 2 即退化为等步长公式）。
+  \end{itemize}
+  \item \textbf{按边界类型补 2 个方程，解线性方程组求 $M_0,\dots,M_n$}：
+  \begin{itemize}
+    \item \textbf{II 型自然边界}：直接令 $M_0=0,\; M_n=0$；
+    \item \textbf{I 型夹持边界（已知 $y_0', y_n'$）}：补两端方程
+    \[
+    2M_0 + M_1 = \frac{6}{h_0}\left(\frac{y_1-y_0}{h_0} - y_0'\right),\qquad
+    M_{n-1} + 2M_n = \frac{6}{h_{n-1}}\left(y_n' - \frac{y_n-y_{n-1}}{h_{n-1}}\right).
+    \]
+  \end{itemize}
+  \item \textbf{代入分段公式写每一段 $S_i(x)$（$x\in[x_i, x_{i+1}]$）}：
+  \[
+  S_i(x) = M_i\frac{(x_{i+1}-x)^3}{6h_i} + M_{i+1}\frac{(x-x_i)^3}{6h_i}
+  + \left(y_i - \frac{M_i h_i^2}{6}\right)\frac{x_{i+1}-x}{h_i}
+  + \left(y_{i+1} - \frac{M_{i+1} h_i^2}{6}\right)\frac{x-x_i}{h_i}.
+  \]
+  \textbf{结构记忆法}：前两项用 $M_i, M_{i+1}$ 分别乘 $(x_{i+1}-x)^3/(6h_i)$ 和 $(x-x_i)^3/(6h_i)$（求两次导立刻看出 $S_i''(x_i)=M_i,\; S_i''(x_{i+1})=M_{i+1}$）；后两项把 $y_i, y_{i+1}$ 分别减去 $\frac{M_i h_i^2}{6}, \frac{M_{i+1} h_i^2}{6}$ 后再乘线性权重 $\frac{x_{i+1}-x}{h_i}, \frac{x-x_i}{h_i}$（代入 $x=x_i$ 时第一项和第三项抵消掉 $\frac{M_i h_i^2}{6}$，刚好等于 $y_i$）。
+\end{enumerate}
+\end{procbox}
+
+\begin{examprob}[例 6.3：同一组 3 个节点，分别按 II 型自然边界与 I 型夹持边界完整求解]
+已知 3 个节点 $(x_0,y_0)=(0,0)$，$(x_1,y_1)=(1,1)$，$(x_2,y_2)=(2,0)$（共 $n=2$ 段，等步长 $h=1$）。\\
+(1) 在 \textbf{II 型自然边界} $M_0=M_2=0$ 下，求 $M_0,M_1,M_2$，写出两段完整表达式 $S_0(x), S_1(x)$，并验算内节点 $x_1=1$ 处的 $C^2$ 连续性；\\
+(2) 在 \textbf{I 型夹持边界} $S'(0)=1,\; S'(2)=-1$ 下，求 $M_0,M_1,M_2$ 并写出 $[0,1]$ 上的 $S_0(x)$ 与 $[1,2]$ 上的 $S_1(x)$。
+\end{examprob}
+\textbf{严格按流程手算}：
+\begin{enumerate}
+  \item \textbf{第 (1) 问：II 型自然边界}
+  \begin{itemize}
+    \item \textbf{第 1 步}：共 $3$ 个节点（$n=2$），未知数为 $M_0, M_1, M_2$，等步长 $h=1$，只有 1 个内节点 $i=1$（$x_1=1$）。
+    \item \textbf{第 2 步（列内节点方程）}：把 $i=1,\; h=1,\; y_0=0,\; y_1=1,\; y_2=0$ 代入等步长内节点方程：
+    \[
+    M_0 + 4M_1 + M_2 = \frac{6}{1^2}(y_2 - 2y_1 + y_0) = 6(0 - 2\times 1 + 0) = -12.
+    \]
+    \item \textbf{第 3 步（代 II 型边界求解）}：自然边界直接给 $M_0=0,\; M_2=0$，代入上式得 $0+4M_1+0=-12 \implies M_1=-3$。于是 $(M_0, M_1, M_2) = (0, -3, 0)$。
+    \item \textbf{第 4 步（代分段公式写 $S_0(x)$ 和 $S_1(x)$）}：
+    \begin{itemize}
+      \item 对第 0 段 $x\in[0,1]$（$x_0=0, x_1=1, y_0=0, y_1=1, M_0=0, M_1=-3, h=1$）：
+      \begin{align*}
+      S_0(x) &= 0\cdot\frac{(1-x)^3}{6} + (-3)\cdot\frac{(x-0)^3}{6} + \left(0 - 0\right)\frac{1-x}{1} + \left(1 - \frac{-3\cdot 1^2}{6}\right)\frac{x-0}{1} \\
+             &= -\frac{1}{2}x^3 + \frac{3}{2}x.
+      \end{align*}
+      \item 对第 1 段 $x\in[1,2]$（$x_1=1, x_2=2, y_1=1, y_2=0, M_1=-3, M_2=0, h=1$）：
+      \begin{align*}
+      S_1(x) &= (-3)\cdot\frac{(2-x)^3}{6} + 0\cdot\frac{(x-1)^3}{6} + \left(1 - \frac{-3\cdot 1^2}{6}\right)\frac{2-x}{1} + (0-0)\frac{x-1}{1} \\
+             &= -\frac{1}{2}(2-x)^3 + \frac{3}{2}(2-x) = \frac{1}{2}x^3 - 3x^2 + \frac{9}{2}x - 1.
+      \end{align*}
+    \end{itemize}
+    \item \textbf{考场 3 项必验（检验拼接点 $x_1=1$ 与端点）}：
+    \begin{itemize}
+      \item 函数值：$S_0(0)=0,\; S_0(1)=-\frac{1}{2}+\frac{3}{2}=1,\; S_1(1)=-\frac{1}{2}(1)^3+\frac{3}{2}(1)=1,\; S_1(2)=0$ $\checkmark$；
+      \item 一阶导：$S_0'(x)=-\frac{3}{2}x^2+\frac{3}{2} \Rightarrow S_0'(1)=0$；$S_1'(x)=\frac{3}{2}(2-x)^2-\frac{3}{2} \Rightarrow S_1'(1)=0$，左右相等 $\checkmark$；
+      \item 二阶导：$S_0''(x)=-3x \Rightarrow S_0''(0)=0,\; S_0''(1)=-3$；$S_1''(x)=-3(2-x) \Rightarrow S_1''(1)=-3,\; S_1''(2)=0$，左右相等且满足自然边界 $\checkmark$。
+    \end{itemize}
+  \end{itemize}
+
+  \item \textbf{第 (2) 问：I 型夹持边界（$y_0'=1,\; y_2'=-1$）}
+  \begin{itemize}
+    \item \textbf{第 2、3 步（联立内节点方程 + 2 个夹持边界方程）}：把 $h=1,\; y_0=0,\; y_1=1,\; y_2=0,\; y_0'=1,\; y_2'=-1$ 依次代入 3 个方程：
+    \[
+    \begin{cases}
+      2M_0 + M_1 = \dfrac{6}{1}\left(\dfrac{1-0}{1} - 1\right) = 0, & \text{（左端点 I 型边界）}\\[6pt]
+      M_0 + 4M_1 + M_2 = \dfrac{6}{1^2}(0 - 2\times 1 + 0) = -12, & \text{（内节点 $i=1$）}\\[6pt]
+      M_1 + 2M_2 = \dfrac{6}{1}\left(-1 - \dfrac{0-1}{1}\right) = 0. & \text{（右端点 I 型边界）}
+    \end{cases}
+    \]
+    由第 1、3 式直接解出 $M_0 = -\frac{1}{2}M_1,\; M_2 = -\frac{1}{2}M_1$，代入第 2 式：
+    \[
+    -\frac{1}{2}M_1 + 4M_1 - \frac{1}{2}M_1 = 3M_1 = -12 \implies M_1 = -4,\quad M_0 = 2,\quad M_2 = 2.
+    \]
+    \item \textbf{第 4 步（代分段公式写 $S_0(x)$ 和 $S_1(x)$）}：
+    \begin{itemize}
+      \item $x\in[0,1]$（$M_0=2, M_1=-4, y_0=0, y_1=1, h=1$）：
+      \begin{align*}
+      S_0(x) &= 2\cdot\frac{(1-x)^3}{6} + (-4)\cdot\frac{x^3}{6} + \left(0-\frac{2}{6}\right)(1-x) + \left(1-\frac{-4}{6}\right)x \\
+             &= \frac{1}{3}(1-3x+3x^2-x^3) - \frac{2}{3}x^3 - \frac{1}{3}(1-x) + \frac{5}{3}x = -x^3 + x^2 + x.
+      \end{align*}
+      \item $x\in[1,2]$（$M_1=-4, M_2=2, y_1=1, y_2=0, h=1$）：
+      \begin{align*}
+      S_1(x) &= (-4)\cdot\frac{(2-x)^3}{6} + 2\cdot\frac{(x-1)^3}{6} + \left(1-\frac{-4}{6}\right)(2-x) + \left(0-\frac{2}{6}\right)(x-1) \\
+             &= x^3 - 5x^2 + 7x - 2.
+      \end{align*}
+    \end{itemize}
+    \item \textbf{验算边界导数}：$S_0'(x)=-3x^2+2x+1 \Rightarrow S_0'(0)=1=y_0'$；$S_1'(x)=3x^2-10x+7 \Rightarrow S_1'(2)=12-20+7=-1=y_2'$；且 $S_0'(1)=S_1'(1)=0$ $\checkmark$。
+  \end{itemize}
+\end{enumerate}
+
+\subsection{题型 6.4：最小二乘拟合（直线、二次多项式与指数线性化）}
+
+\textbf{为什么最小二乘只解 $A^\T A c = A^\T y$（不用死背 $\sum x_i^2, \sum x_i y_i$ 展开式）}：\\
+给定 $m$ 个数据点 $(x_1,y_1),\dots,(x_m,y_m)$，拟合模型是基函数的线性组合，例如：
+\begin{itemize}
+  \item 直线模型：$y \approx c_0\cdot 1 + c_1\cdot x$（待求系数向量 $c=[c_0,c_1]^\T$）；
+  \item 二次模型：$y \approx c_0\cdot 1 + c_1\cdot x + c_2\cdot x^2$（待求系数向量 $c=[c_0,c_1,c_2]^\T$）。
+\end{itemize}
+把每个点 $(x_i,y_i)$ 代入模型，就得到 $m$ 个方程、$p$ 个未知数（$m>p$）的\textbf{超定方程组} $Ac \approx y$，其中矩阵 $A$ 称为\textbf{设计矩阵}（第 $i$ 行把第 $i$ 个点 $x_i$ 代入各个基函数，例如直线模型第 $i$ 行为 $[1,\; x_i]$，二次模型第 $i$ 行为 $[1,\; x_i,\; x_i^2]$）。我们要找 $c$ 使残差平方和 $\sum_{i=1}^m (y_i - \hat{y}_i)^2 = \|y - Ac\|_2^2$ 最小。几何上，当残差向量 $r = y - Ac$ 与矩阵 $A$ 的每一列都正交（即 $A^\T(y-Ac)=0$）时距离最短，移项即得\textbf{法方程组}：
+\[
+A^\T A c = A^\T y.
+\]
+
+\begin{procbox}[最小二乘统一 4 步流程 + 非线性模型线性化技巧]
+\begin{enumerate}
+  \item \textbf{写设计矩阵 $A$ 与观测向量 $y$}：每个数据点 $(x_i,y_i)$ 填 $A$ 的一行和 $y$ 的一个分量；
+  \item \textbf{算对称矩阵 $A^\T A$ 与右端向量 $A^\T y$}：$(A^\T A)_{jk}$ 就是 $A$ 的第 $j$ 列与第 $k$ 列做内积；$(A^\T y)_j$ 就是 $A$ 的第 $j$ 列与 $y$ 做内积；
+  \item \textbf{解法方程组 $A^\T A c = A^\T y$}：这是一个规模很小的对称正定线性方程组（直线是 $2\times 2$，二次是 $3\times 3$），直接消元即可得 $c$；
+  \item \textbf{算残差并验算}：算每个点的拟合值 $\hat{y}_i$、残差 $r_i = y_i - \hat{y}_i$ 及残差平方和 $\sum r_i^2$。\textbf{必检性质}：只要模型含常数项 $c_0$（即 $A$ 有全 $1$ 列），必有 $\sum r_i = 0$。
+\end{enumerate}
+\textbf{常考变形——可线性化的非线性模型}：若题目要求拟合指数函数 $y = a e^{bx}$，因参数 $b$ 在指数里不能直接列 $Ac\approx y$。先对两边取自然对数：
+\[
+\ln y = \ln a + b x \quad\Longrightarrow\quad \text{令 } Y = \ln y,\; c_0 = \ln a,\; c_1 = b,
+\]
+把数据 $(x_i, y_i)$ 变成 $(x_i, \ln y_i)$ 后按\textbf{直线模型} $Y \approx c_0 + c_1 x$ 解出 $c_0, c_1$，最后还原 $a = e^{c_0},\; b = c_1$。
+\end{procbox}
+
+\begin{examprob}[例 6.4：直线拟合 + 二次多项式拟合（含非零残差）+ 指数模型线性化拟合]
+(1) 对 3 个点 $(0,1),(1,2),(2,5)$ 求最小二乘直线 $y=c_0+c_1 x$，并求残差平方和；\\
+(2) 对 4 个点 $(-2,5),(-1,1),(1,3),(2,5)$ 求最小二乘二次多项式 $y=c_0+c_1 x+c_2 x^2$，并求残差平方和；\\
+(3) 对 3 个点 $(0,1),\; (1,e^2),\; (2,e^3)$ 求形如 $y = a e^{bx}$ 的最小二乘拟合曲线。
+\end{examprob}
+\textbf{严格按流程手算}：
+\begin{enumerate}
+  \item \textbf{第 (1) 问：直线拟合 $y = c_0 + c_1 x$}
+  \begin{itemize}
+    \item \textbf{第 1 步（写 $A, y$）}：每行填 $[1,\; x_i]$，共 3 行：
+    \[
+    A = \begin{bmatrix} 1 & 0 \\ 1 & 1 \\ 1 & 2 \end{bmatrix},\qquad
+    y = \begin{bmatrix} 1 \\ 2 \\ 5 \end{bmatrix},\qquad
+    c = \begin{bmatrix} c_0 \\ c_1 \end{bmatrix}.
+    \]
+    \item \textbf{第 2 步（逐元素算 $A^\T A$ 与 $A^\T y$）}：
+    \begin{align*}
+    A^\T A &= \begin{bmatrix} 1 & 1 & 1 \\ 0 & 1 & 2 \end{bmatrix}
+              \begin{bmatrix} 1 & 0 \\ 1 & 1 \\ 1 & 2 \end{bmatrix}
+            = \begin{bmatrix} 1+1+1 & 0+1+2 \\ 0+1+2 & 0+1+4 \end{bmatrix}
+            = \begin{bmatrix} 3 & 3 \\ 3 & 5 \end{bmatrix}, \\
+    A^\T y &= \begin{bmatrix} 1 & 1 & 1 \\ 0 & 1 & 2 \end{bmatrix}
+              \begin{bmatrix} 1 \\ 2 \\ 5 \end{bmatrix}
+            = \begin{bmatrix} 1+2+5 \\ 0\cdot 1 + 1\cdot 2 + 2\cdot 5 \end{bmatrix}
+            = \begin{bmatrix} 8 \\ 12 \end{bmatrix}.
+    \end{align*}
+    \item \textbf{第 3 步（解法方程）}：
+    \[
+    \begin{cases} 3c_0 + 3c_1 = 8, \\ 3c_0 + 5c_1 = 12 \end{cases}
+    \xrightarrow{\text{下式减上式}} 2c_1 = 4 \implies c_1 = 2,
+    \]
+    代回第 1 式：$3c_0 + 6 = 8 \implies c_0 = \frac{2}{3}$。故拟合直线为 $\hat{y} = \frac{2}{3} + 2x$。
+    \item \textbf{第 4 步（算残差并验算）}：在 $x=0,1,2$ 处拟合值为 $\hat{y} = (\frac{2}{3},\; \frac{8}{3},\; \frac{14}{3})^\T$，残差为
+    \[
+    r = y - \hat{y} = \left(1-\frac{2}{3},\; 2-\frac{8}{3},\; 5-\frac{14}{3}\right)^\T = \left(\frac{1}{3},\; -\frac{2}{3},\; \frac{1}{3}\right)^\T.
+    \]
+    验算 $\sum r_i = \frac{1}{3}-\frac{2}{3}+\frac{1}{3} = 0$ $\checkmark$；残差平方和 $\sum r_i^2 = \frac{1}{9}+\frac{4}{9}+\frac{1}{9} = \frac{2}{3}$。
+  \end{itemize}
+
+  \item \textbf{第 (2) 问：二次多项式拟合 $y = c_0 + c_1 x + c_2 x^2$}
+  \begin{itemize}
+    \item \textbf{第 1 步（写 $A, y$）}：每行填 $[1,\; x_i,\; x_i^2]$，共 4 行：
+    \[
+    A = \begin{bmatrix} 1 & -2 & 4 \\ 1 & -1 & 1 \\ 1 & 1 & 1 \\ 1 & 2 & 4 \end{bmatrix},\qquad
+    y = \begin{bmatrix} 5 \\ 1 \\ 3 \\ 5 \end{bmatrix},\qquad
+    c = \begin{bmatrix} c_0 \\ c_1 \\ c_2 \end{bmatrix}.
+    \]
+    \item \textbf{第 2 步（逐元素算 $A^\T A$ 与 $A^\T y$）}：因为 $x_i=-2,-1,1,2$ 关于 0 对称，奇次幂之和 $\sum x_i = 0,\; \sum x_i^3 = 0$，矩阵自动分块，计算极快：
+    \begin{align*}
+    A^\T A &= \begin{bmatrix}
+      4 & -2-1+1+2 & 4+1+1+4 \\
+      0 & 4+1+1+4 & -8-1+1+8 \\
+      10 & 0 & 16+1+1+16
+    \end{bmatrix}
+    = \begin{bmatrix} 4 & 0 & 10 \\ 0 & 10 & 0 \\ 10 & 0 & 34 \end{bmatrix}, \\
+    A^\T y &= \begin{bmatrix}
+      5+1+3+5 \\
+      (-2)\cdot 5 + (-1)\cdot 1 + 1\cdot 3 + 2\cdot 5 \\
+      4\cdot 5 + 1\cdot 1 + 1\cdot 3 + 4\cdot 5
+    \end{bmatrix}
+    = \begin{bmatrix} 14 \\ 2 \\ 44 \end{bmatrix}.
+    \end{align*}
+    \item \textbf{第 3 步（解法方程）}：第 2 行直接给出 $10c_1 = 2 \implies c_1 = 0.2$；第 1、3 行联立：
+    \[
+    \begin{cases} 4c_0 + 10c_2 = 14 \implies 2c_0 + 5c_2 = 7, \\ 10c_0 + 34c_2 = 44 \implies 5c_0 + 17c_2 = 22. \end{cases}
+    \]
+    消去 $c_0$（下式 $\times 2 -$ 上式 $\times 5$）：$(34-25)c_2 = 44-35 \implies 9c_2 = 9 \implies c_2 = 1$，代回得 $2c_0 + 5 = 7 \implies c_0 = 1$。故拟合二次多项式为 $\hat{y} = 1 + 0.2x + x^2$。
+    \item \textbf{第 4 步（算残差并验算）}：在 $x=-2,-1,1,2$ 处，$\hat{y} = (4.6,\; 1.8,\; 2.2,\; 5.4)^\T$，残差为
+    \[
+    r = y - \hat{y} = (0.4,\; -0.8,\; 0.8,\; -0.4)^\T.
+    \]
+    验算 $\sum r_i = 0.4-0.8+0.8-0.4 = 0$ $\checkmark$；残差平方和 $\sum r_i^2 = 0.16+0.64+0.64+0.16 = 1.6$。
+  \end{itemize}
+
+  \item \textbf{第 (3) 问：指数模型 $y = a e^{bx}$ 线性化拟合}
+  \begin{itemize}
+    \item \textbf{先线性化}：对 $y = a e^{bx}$ 两边取自然对数得 $\ln y = \ln a + b x$。令 $Y = \ln y,\; c_0 = \ln a,\; c_1 = b$，把 3 个点 $(0,1),(1,e^2),(2,e^3)$ 的纵坐标取对数，得到新数据点 $(0,0),\; (1,2),\; (2,3)$。
+    \item \textbf{列法方程}：$x$ 坐标与第 (1) 问相同，故设计矩阵 $A$ 和 $A^\T A$ 直接复用：
+    \[
+    A^\T A = \begin{bmatrix} 3 & 3 \\ 3 & 5 \end{bmatrix},\qquad
+    A^\T Y = \begin{bmatrix} 1 & 1 & 1 \\ 0 & 1 & 2 \end{bmatrix}
+             \begin{bmatrix} 0 \\ 2 \\ 3 \end{bmatrix}
+           = \begin{bmatrix} 0+2+3 \\ 0\cdot 0 + 1\cdot 2 + 2\cdot 3 \end{bmatrix}
+           = \begin{bmatrix} 5 \\ 8 \end{bmatrix}.
+    \]
+    \item \textbf{解方程并还原参数}：
+    \[
+    \begin{cases} 3c_0 + 3c_1 = 5, \\ 3c_0 + 5c_1 = 8 \end{cases}
+    \xrightarrow{\text{下式减上式}} 2c_1 = 3 \implies c_1 = \frac{3}{2},\qquad
+    3c_0 = 5 - \frac{9}{2} = \frac{1}{2} \implies c_0 = \frac{1}{6}.
+    \]
+    还原回原模型：$a = e^{c_0} = e^{1/6},\; b = c_1 = \frac{3}{2}$，故拟合曲线为 $y = e^{1/6} e^{\frac{3}{2}x}$。
+  \end{itemize}
+\end{enumerate}
+
+\begin{checktrap}[第 6 节考场避坑清单]
+\begin{itemize}
+  \item \textbf{Newton 2 阶及以上均差的分母}：永远是「这一格所跨的最后一个节点减第一个节点」，例如 $f[x_0,x_1,x_2]$ 分母是 $x_2-x_0$，\textbf{不是} $x_2-x_1$。
+  \item \textbf{插值余项里的 $n$}：是多项式次数（\textbf{点数减 1}），分母是 $(n+1)!$，导数是 $(n+1)$ 阶（2 点线性插值用 2 阶导和 $2!$，3 点二次插值用 3 阶导和 $3!$）。
+  \item \textbf{三次样条别忘分段写区间}：每段 $S_i(x)$ 只在 $[x_i,x_{i+1}]$ 上有效，写答案时必须标明各段定义域；验算时检查内节点处 $S, S', S''$ 左右相等即可确认无误。
+  \item \textbf{指数拟合别忘还原 $a = e^{c_0}$}：解直线法方程得到的是 $c_0 = \ln a$，最后一步必须取指数写回 $a = e^{c_0}$。
+\end{itemize}
+\end{checktrap}
 
 % ==================== 模块 7 ====================
 \section{数值积分与数值微分}
