@@ -558,8 +558,24 @@ f''(0.5) = 3.
 \begin{itemize}
   \item \textbf{Householder 3 步}：(1) 算 $\|b\|_2$，选与 $b_1$ \textbf{异号}目标 $y=\pm\|b\|_2 e_1$（防相消）；(2) 算 $u=b-y$ 及 $u^\T u$；(3) $P = I - \dfrac{2}{u^\T u}uu^\T$（\textbf{对称正交}：$P^\T=P,\; P^2=I$）。
   \item \textbf{Givens 2 步}：(1) 对 $(a,b)$ 算 $r=\sqrt{a^2+b^2},\; c=a/r,\; s=b/r$（无需选异号）；(2) 把 $\begin{bmatrix}c&s\\-s&c\end{bmatrix}$ 嵌进 $I_n$ 第 $(i,i),(i,j),(j,i),(j,j)$ 格得 $G_{ij}$。\textbf{左乘 $G_{ij}$ 只改第 $i,j$ 行}（新行 $i=c\cdot\text{行}i+s\cdot\text{行}j$，新行 $j=-s\cdot\text{行}i+c\cdot\text{行}j$）；\textbf{右乘 $G_{ij}^\T$ 只改第 $i,j$ 列}（公式对称）。
-  \item \textbf{矩阵 2 种用法}：(1) \textbf{只左乘 $QA=R$}：做 QR 分解（化上三角阵，不保特征值）；(2) \textbf{左右同乘 $QAQ^\T=H$}：做正交相似变换化\textbf{上 Hessenberg 阵}（保特征值，必须跳过第 1 行/列只消次对角线下方，对称阵同步变对称三对角阵）。
+  \item \textbf{看题型选「只左乘」还是「左右同乘」}（核心判断标准：\textbf{题目要不要保特征值}）：
 \end{itemize}
+\begin{center}
+\small
+\begin{tabular}{p{5.5cm}p{3.0cm}p{6.5cm}}
+\toprule
+\textbf{题目关键词 / 目标} & \textbf{做法} & \textbf{原因} \\
+\midrule
+求 $QR$ 分解（$A=QR$）、化成上三角阵 $R$ & \textbf{只左乘}（$QA=R$） & 只需消去主对角线下方全部元素，不要求特征值不变 \\
+用 $QR$ 解方程组 $Ax=b$ 或最小二乘 & \textbf{只左乘}（$Rx=Qb$） & 方程两边同左乘 $Q$ 等价求解，与特征值无关 \\
+\midrule
+化成上 Hessenberg 阵 & \textbf{左右同乘}（$QAQ^\T=H$） & $Q^\T=Q^{-1}$，正交相似变换\textbf{严格保特征值} \\
+把对称矩阵化成对称三对角阵 & \textbf{左右同乘}（$QAQ^\T=T$） & 既保特征值，又保矩阵对称（$H^\T=H$） \\
+出现「正交相似变换」或为求特征值约化 & \textbf{左右同乘}（$QAQ^\T$） & 只要涉及特征值，左乘 $P/G$ 后必须右乘 $P^\T/G^\T$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{为什么左右同乘不能化上三角、只能化上 Hessenberg}：若左乘 $P_1$ 动了第 1 行，紧接着右乘 $P_1^\T$ 会把第 1 列与后面的列重新组合，刚消出的 $0$ 会立刻变回非零。因此必须令 $P_1=\begin{bmatrix}1&0\\0&\tilde{P}_1\end{bmatrix}$ 跳过第 1 行/列、留住次对角元 $(2,1)$ 只消 $(3,1),\dots,(n,1)$；这样右乘 $P_1^\T$ 不动第 1 列，消出的 $0$ 全部保留。
 \end{procbox}
 
 \begin{examprob}[例 5.2（向量热身）：写出 Householder 阵 $P$ 与 Givens 阵 $G$]
