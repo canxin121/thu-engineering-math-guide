@@ -748,24 +748,14 @@ $P=I-\frac{2}{80}\begin{bmatrix}64&32\\32&16\end{bmatrix}=\begin{bmatrix}-0.6&-0
 
 \textbf{基础事实（考场最省心的性质）}：给定 $n+1$ 个横坐标互不相同的点 $(x_0,y_0),(x_1,y_1),\dots,(x_n,y_n)$，次数不超过 $n$ 且经过这 $n+1$ 个点的插值多项式 $P_n(x)$ \textbf{存在且唯一}。因此，对同一组点，用 Lagrange 法和 Newton 均差法算出的结果化简后\textbf{必然完全相同}，只是写法和计算过程不同。
 
-\begin{procbox}[方法 A：Lagrange 插值怎么凑（不用死背连乘号 $\prod$）]
-\textbf{先看 2 点线性插值怎么来的}：要过 $(x_0,y_0)$ 和 $(x_1,y_1)$，构造两个一次式
-\[
-l_0(x) = \frac{x-x_1}{x_0-x_1},\qquad l_1(x) = \frac{x-x_0}{x_1-x_0}.
-\]
-把节点代进去检查：$l_0(x_0)=1,\; l_0(x_1)=0$；$l_1(x_0)=0,\; l_1(x_1)=1$。于是
-\[
-P_1(x) = y_0 l_0(x) + y_1 l_1(x)
-\]
-在 $x=x_0$ 处等于 $y_0\cdot 1 + y_1\cdot 0 = y_0$，在 $x=x_1$ 处等于 $y_0\cdot 0 + y_1\cdot 1 = y_1$，自动过两点。
-
-\textbf{推广到 $n+1$ 个点（只记 2 步）}：
+\begin{procbox}[方法 A：Lagrange 插值（只记 2 步，不用死背连乘号 $\prod$）]
+给定 $n+1$ 个点 $(x_0,y_0),(x_1,y_1),\dots,(x_n,y_n)$，直接按以下 2 步写出次数不超过 $n$ 的插值多项式 $P_n(x)$：
 \begin{enumerate}
   \item \textbf{写第 $k$ 个基函数 $l_k(x)$}（$k=0,1,\dots,n$）：\textbf{分子}把除 $x_k$ 之外的所有 $(x-x_j)$ 乘起来；\textbf{分母}把分子里的字母 $x$ 全部替换成 $x_k$：
   \[
   l_k(x) = \frac{(x-x_0)\cdots(x-x_{k-1})(x-x_{k+1})\cdots(x-x_n)}{(x_k-x_0)\cdots(x_k-x_{k-1})(x_k-x_{k+1})\cdots(x_k-x_n)}.
   \]
-  这样 $l_k(x)$ 在 $x_k$ 处恒为 $1$，在其余所有节点 $x_j\;(j\neq k)$ 处恒为 $0$。
+  这样构造出的 $l_k(x)$ 在 $x_k$ 处恒为 $1$，在其余所有节点 $x_j\;(j\neq k)$ 处恒为 $0$。
   \item \textbf{线性组合}：把每个点的纵坐标 $y_k$ 乘上对应的 $l_k(x)$ 再相加，即
   \[
   P_n(x) = y_0 l_0(x) + y_1 l_1(x) + \dots + y_n l_n(x).
