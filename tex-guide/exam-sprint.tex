@@ -591,27 +591,94 @@ $P=I-\frac{2}{80}\begin{bmatrix}64&32\\32&16\end{bmatrix}=\begin{bmatrix}-0.6&-0
 \begin{examprob}[例 5.4（只左乘 · Givens QR）：3 次旋转化上三角阵并求 $Q$]
 用 Givens 旋转对 $B=\begin{bmatrix}3&3&0\\4&-1&0\\12&-8&13\end{bmatrix}$ 做 3 次旋转化为上三角阵 $R$，并求出正交阵 $Q$。
 \end{examprob}
-\textbf{严格按流程手算}：主对角线下方有 $(2,1),(3,1),(3,2)$ 共 3 个位置要变成 $0$：
+\textbf{严格按流程手算}：记 $B^{(0)}=B$，依次左乘 $G_{12}, G_{13}, G_{23}$ 消去 $(2,1),(3,1),(3,2)$ 三个严格下三角元素：
 \begin{enumerate}
-  \item \textbf{$G_{12}$ 消 $(2,1)$ 处的 $4$}：对 $(3,4)$ 得 $r=5,c=\frac{3}{5},s=\frac{4}{5}$。只改行 1、2（新行 1 $=\frac{3}{5}[3,3,0]+\frac{4}{5}[4,-1,0]=[5,1,0]$；新行 2 $=-\frac{4}{5}[3,3,0]+\frac{3}{5}[4,-1,0]=[0,-3,0]$）：
+  \item \textbf{构造 $G_{12}$ 消去 $b^{(0)}_{21}=4$}：取 $a=b^{(0)}_{11}=3,\; b=b^{(0)}_{21}=4$，计算
   \[
-  G_{12}=\begin{bmatrix}\frac{3}{5}&\frac{4}{5}&0\\-\frac{4}{5}&\frac{3}{5}&0\\0&0&1\end{bmatrix},\qquad
-  B_1 = G_{12}B = \begin{bmatrix}5&1&0\\0&-3&0\\12&-8&13\end{bmatrix}.
+  r = \sqrt{a^2+b^2} = \sqrt{3^2+4^2} = 5,\qquad
+  c = \frac{a}{r} = \frac{3}{5},\qquad
+  s = \frac{b}{r} = \frac{4}{5}.
   \]
-  \item \textbf{$G_{13}$ 消 $(3,1)$ 处的 $12$}：对 $(5,12)$ 得 $r=13,c=\frac{5}{13},s=\frac{12}{13}$。只改行 1、3（行 2 照抄，刚消出的 $0$ 不动）：
+  将 $\begin{bmatrix}c&s\\-s&c\end{bmatrix}$ 嵌入 $I_3$ 的第 $1,2$ 行列得 $G_{12}$，并计算 $B^{(1)}=G_{12}B^{(0)}$：
   \[
-  G_{13}=\begin{bmatrix}\frac{5}{13}&0&\frac{12}{13}\\0&1&0\\-\frac{12}{13}&0&\frac{5}{13}\end{bmatrix},\qquad
-  B_2 = G_{13}B_1 = \begin{bmatrix}13&-7&12\\0&-3&0\\0&-4&5\end{bmatrix}.
+  G_{12} = \begin{bmatrix}\frac{3}{5}&\frac{4}{5}&0\\-\frac{4}{5}&\frac{3}{5}&0\\0&0&1\end{bmatrix},\qquad
+  B^{(1)} = G_{12}B^{(0)}
+          = \begin{bmatrix}\frac{3}{5}&\frac{4}{5}&0\\-\frac{4}{5}&\frac{3}{5}&0\\0&0&1\end{bmatrix}
+            \begin{bmatrix}3&3&0\\4&-1&0\\12&-8&13\end{bmatrix}
+          = \begin{bmatrix}5&1&0\\0&-3&0\\12&-8&13\end{bmatrix}.
   \]
-  \item \textbf{$G_{23}$ 消 $(3,2)$ 处的 $-4$}：对 $(-3,-4)$ 得 $r=5,c=-\frac{3}{5},s=-\frac{4}{5}$。只改行 2、3（第 1 列两个 $0$ 组合后仍为 $0$）：
+  其中第 $1,2$ 行的逐元素计算为：
+  \begin{align*}
+  b^{(1)}_{1,:} &= \tfrac{3}{5}[3,\,3,\,0] + \tfrac{4}{5}[4,\,-1,\,0] = [5,\,1,\,0], \\
+  b^{(1)}_{2,:} &= -\tfrac{4}{5}[3,\,3,\,0] + \tfrac{3}{5}[4,\,-1,\,0] = [0,\,-3,\,0],\qquad b^{(1)}_{3,:} = b^{(0)}_{3,:}.
+  \end{align*}
+
+  \item \textbf{构造 $G_{13}$ 消去 $b^{(1)}_{31}=12$}：取 $a=b^{(1)}_{11}=5,\; b=b^{(1)}_{31}=12$，计算
   \[
-  G_{23}=\begin{bmatrix}1&0&0\\0&-\frac{3}{5}&-\frac{4}{5}\\0&\frac{4}{5}&-\frac{3}{5}\end{bmatrix},\qquad
-  R = G_{23}B_2 = \begin{bmatrix}13&-7&12\\0&5&-4\\0&0&-3\end{bmatrix}.
+  r = \sqrt{5^2+12^2} = 13,\qquad
+  c = \frac{5}{13},\qquad
+  s = \frac{12}{13}.
   \]
-  \item \textbf{乘出 $Q = G_{12}^\T G_{13}^\T G_{23}^\T$}（先算 $M=G_{12}^\T G_{13}^\T$ 改第 1、3 列，再算 $Q=MG_{23}^\T$ 改第 2、3 列）：
+  将 $\begin{bmatrix}c&s\\-s&c\end{bmatrix}$ 嵌入 $I_3$ 的第 $1,3$ 行列得 $G_{13}$，并计算 $B^{(2)}=G_{13}B^{(1)}$：
   \[
-  M = G_{12}^\T G_{13}^\T = \begin{bmatrix}\frac{3}{13}&-\frac{4}{5}&-\frac{36}{65}\\\frac{4}{13}&\frac{3}{5}&-\frac{48}{65}\\\frac{12}{13}&0&\frac{5}{13}\end{bmatrix},\qquad
-  Q = M G_{23}^\T = \frac{1}{13}\begin{bmatrix}3&12&-4\\4&3&12\\12&-4&-3\end{bmatrix}\;(\text{验 }QR=B\;\checkmark).
+  G_{13} = \begin{bmatrix}\frac{5}{13}&0&\frac{12}{13}\\0&1&0\\-\frac{12}{13}&0&\frac{5}{13}\end{bmatrix},\qquad
+  B^{(2)} = G_{13}B^{(1)}
+          = \begin{bmatrix}\frac{5}{13}&0&\frac{12}{13}\\0&1&0\\-\frac{12}{13}&0&\frac{5}{13}\end{bmatrix}
+            \begin{bmatrix}5&1&0\\0&-3&0\\12&-8&13\end{bmatrix}
+          = \begin{bmatrix}13&-7&12\\0&-3&0\\0&-4&5\end{bmatrix}.
+  \]
+  其中第 $1,3$ 行的逐元素计算为：
+  \begin{align*}
+  b^{(2)}_{1,:} &= \tfrac{5}{13}[5,\,1,\,0] + \tfrac{12}{13}[12,\,-8,\,13] = [13,\,-7,\,12], \\
+  b^{(2)}_{3,:} &= -\tfrac{12}{13}[5,\,1,\,0] + \tfrac{5}{13}[12,\,-8,\,13] = [0,\,-4,\,5],\qquad b^{(2)}_{2,:} = b^{(1)}_{2,:}.
+  \end{align*}
+
+  \item \textbf{构造 $G_{23}$ 消去 $b^{(2)}_{32}=-4$}：取 $a=b^{(2)}_{22}=-3,\; b=b^{(2)}_{32}=-4$，计算
+  \[
+  r = \sqrt{(-3)^2+(-4)^2} = 5,\qquad
+  c = \frac{-3}{5} = -\frac{3}{5},\qquad
+  s = \frac{-4}{5} = -\frac{4}{5}.
+  \]
+  将 $\begin{bmatrix}c&s\\-s&c\end{bmatrix}$ 嵌入 $I_3$ 的第 $2,3$ 行列得 $G_{23}$，并计算 $R=B^{(3)}=G_{23}B^{(2)}$：
+  \[
+  G_{23} = \begin{bmatrix}1&0&0\\0&-\frac{3}{5}&-\frac{4}{5}\\0&\frac{4}{5}&-\frac{3}{5}\end{bmatrix},\qquad
+  R = G_{23}B^{(2)}
+    = \begin{bmatrix}1&0&0\\0&-\frac{3}{5}&-\frac{4}{5}\\0&\frac{4}{5}&-\frac{3}{5}\end{bmatrix}
+      \begin{bmatrix}13&-7&12\\0&-3&0\\0&-4&5\end{bmatrix}
+    = \begin{bmatrix}13&-7&12\\0&5&-4\\0&0&-3\end{bmatrix}.
+  \]
+  其中第 $2,3$ 行的逐元素计算为：
+  \begin{align*}
+  b^{(3)}_{2,:} &= -\tfrac{3}{5}[0,\,-3,\,0] - \tfrac{4}{5}[0,\,-4,\,5] = [0,\,5,\,-4], \\
+  b^{(3)}_{3,:} &= \tfrac{4}{5}[0,\,-3,\,0] - \tfrac{3}{5}[0,\,-4,\,5] = [0,\,0,\,-3],\qquad b^{(3)}_{1,:} = b^{(2)}_{1,:}.
+  \end{align*}
+
+  \item \textbf{求正交矩阵 $Q$}：由 $G_{23}G_{13}G_{12}B = R$ 及各 $G_{ij}$ 正交（$G_{ij}^{-1}=G_{ij}^\T$），两边左乘 $(G_{23}G_{13}G_{12})^\T$ 得
+  \[
+  B = (G_{23}G_{13}G_{12})^\T R = G_{12}^\T G_{13}^\T G_{23}^\T R \implies Q = G_{12}^\T G_{13}^\T G_{23}^\T.
+  \]
+  先写出 3 个转置矩阵：
+  \[
+  G_{12}^\T = \begin{bmatrix}\frac{3}{5}&-\frac{4}{5}&0\\\frac{4}{5}&\frac{3}{5}&0\\0&0&1\end{bmatrix},\qquad
+  G_{13}^\T = \begin{bmatrix}\frac{5}{13}&0&-\frac{12}{13}\\0&1&0\\\frac{12}{13}&0&\frac{5}{13}\end{bmatrix},\qquad
+  G_{23}^\T = \begin{bmatrix}1&0&0\\0&-\frac{3}{5}&\frac{4}{5}\\0&-\frac{4}{5}&-\frac{3}{5}\end{bmatrix}.
+  \]
+  逐步相乘：先算 $M = G_{12}^\T G_{13}^\T$，再算 $Q = M G_{23}^\T$：
+  \begin{align*}
+  M = G_{12}^\T G_{13}^\T
+    &= \begin{bmatrix}\frac{3}{5}&-\frac{4}{5}&0\\\frac{4}{5}&\frac{3}{5}&0\\0&0&1\end{bmatrix}
+       \begin{bmatrix}\frac{5}{13}&0&-\frac{12}{13}\\0&1&0\\\frac{12}{13}&0&\frac{5}{13}\end{bmatrix}
+     = \begin{bmatrix}\frac{3}{13}&-\frac{4}{5}&-\frac{36}{65}\\\frac{4}{13}&\frac{3}{5}&-\frac{48}{65}\\\frac{12}{13}&0&\frac{5}{13}\end{bmatrix}, \\[4pt]
+  Q = M G_{23}^\T
+    &= \begin{bmatrix}\frac{3}{13}&-\frac{4}{5}&-\frac{36}{65}\\\frac{4}{13}&\frac{3}{5}&-\frac{48}{65}\\\frac{12}{13}&0&\frac{5}{13}\end{bmatrix}
+       \begin{bmatrix}1&0&0\\0&-\frac{3}{5}&\frac{4}{5}\\0&-\frac{4}{5}&-\frac{3}{5}\end{bmatrix}
+     = \frac{1}{13}\begin{bmatrix}3&12&-4\\4&3&12\\12&-4&-3\end{bmatrix}.
+  \end{align*}
+  验算：
+  \[
+  QR = \frac{1}{13}\begin{bmatrix}3&12&-4\\4&3&12\\12&-4&-3\end{bmatrix}
+       \begin{bmatrix}13&-7&12\\0&5&-4\\0&0&-3\end{bmatrix}
+     = \begin{bmatrix}3&3&0\\4&-1&0\\12&-8&13\end{bmatrix} = B\;\checkmark.
   \]
 \end{enumerate}
 
