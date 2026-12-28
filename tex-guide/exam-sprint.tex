@@ -557,11 +557,19 @@ f''(0.5) = 3.
 
 \subsection{题型 5.2：求单个特征值（幂法、反幂法、带位移反幂法与 Rayleigh 商）}
 
+\textbf{先认清 4 个基本名词（把 $n$ 阶矩阵的特征值按绝对值/模从大到小排成 $|\lambda_1| > |\lambda_2| \ge \dots \ge |\lambda_n|$）}：
+\begin{itemize}
+  \item \textbf{主特征值（最大模特征值 $\lambda_1$）}：绝对值（模）最大的那个特征值。注意是\textbf{比绝对值}而非带正负号比大小（例如特征值为 $-5, 2, 1$ 时，主特征值是 $-5$ 而非 $2$）；
+  \item \textbf{最小模特征值（$\lambda_n$）}：绝对值（模）最小的那个特征值（要求矩阵可逆即 $\lambda_n \neq 0$）；
+  \item \textbf{离 $p$ 最近的特征值（$\lambda_j$）}：使距离 $|\lambda_j - p|$ 最小的那个特征值（$p$ 为题目给定的实数位移）；
+  \item \textbf{归一化}：每步把向量 $y^{(k)}$ 除以它绝对值最大的分量 $m_k$，得到 $x^{(k)} = y^{(k)}/m_k$（使最大模分量恒为 $1$，防止连乘后数值爆炸或下溢）。
+\end{itemize}
+
 \textbf{一句话记住 4 种方法的关系（不用背原理）}：
 \begin{itemize}
-  \item \textbf{标准幂法}反复乘 $A$ $\to$ 算\textbf{最大模}特征值 $\lambda_1$；
-  \item \textbf{反幂法}把 $A$ 换成 $A^{-1}$（特征值倒成 $1/\lambda$）$\to$ 算\textbf{最小模}特征值 $\lambda_n$，结果取倒数 $1/m_k$；
-  \item \textbf{带位移反幂法}把 $A$ 换成 $(A-pI)^{-1}$（特征值变成 $1/(\lambda-p)$）$\to$ 算\textbf{离 $p$ 最近}的特征值，结果还原 $p+1/m_k$；
+  \item \textbf{标准幂法}反复乘 $A$ $\to$ 算\textbf{主特征值（最大模 $\lambda_1$）}；
+  \item \textbf{反幂法}把 $A$ 换成 $A^{-1}$（特征值倒成 $1/\lambda$）$\to$ 算\textbf{最小模特征值 $\lambda_n$}，结果取倒数 $1/m_k$；
+  \item \textbf{带位移反幂法}把 $A$ 换成 $(A-pI)^{-1}$（特征值变成 $1/(\lambda-p)$）$\to$ 算\textbf{离 $p$ 最近的特征值 $\lambda_j$}，结果还原 $p+1/m_k$；
   \item \textbf{Rayleigh 商}：由 $Sx=\lambda x$ 两边左乘 $x^\T$ 直接得 $\mu=\dfrac{x^\T S x}{x^\T x}$。
 \end{itemize}
 \textbf{符号速查}：$A$ 为待求特征值的方阵（Rayleigh 商中 $S$ 特指实对称矩阵）；$\lambda$ 为待求特征值；$x^{(k)}$ 为第 $k$ 步归一化后的近似特征向量，$y^{(k)}$ 为本步算完、尚未归一化的列向量；$m_k$ 为 $y^{(k)}$ 中\textbf{绝对值最大（保留正负号）的分量}；$p$ 为给定位移常数；$x$ 为非零近似特征向量，$\mu$ 为 Rayleigh 商算出的特征值估计值。
@@ -569,14 +577,14 @@ f''(0.5) = 3.
 \begin{procbox}[4 种幂法题型对照与标准步骤]
 \begin{center}
 \small
-\begin{tabular}{p{3.0cm}p{2.6cm}p{4.8cm}p{4.2cm}}
+\begin{tabular}{p{2.9cm}p{2.6cm}p{4.7cm}p{4.4cm}}
 \toprule
 \textbf{方法} & \textbf{求什么特征值} & \textbf{第 $k$ 步核心矩阵运算} & \textbf{归一化与特征值估计} \\
 \midrule
-\textbf{标准幂法} & 最大模 $\lambda_1$ & $y^{(k)} = A x^{(k-1)}$ & $x^{(k)} = y^{(k)}/m_k,\; \lambda_1 \approx m_k$ \\
+\textbf{标准幂法} & 主特征值（最大模 $\lambda_1$） & $y^{(k)} = A x^{(k-1)}$ & $x^{(k)} = y^{(k)}/m_k,\; \lambda_1 \approx m_k$ \\
 \textbf{反幂法} & 最小模 $\lambda_n$ & 解 $A y^{(k)} = x^{(k-1)}$（即 $y^{(k)}=A^{-1}x^{(k-1)}$） & $x^{(k)} = y^{(k)}/m_k,\; \lambda_n \approx \dfrac{1}{m_k}$ \\
 \textbf{带位移反幂法} & 离 $p$ 最近 $\lambda_j$ & 解 $(A-pI)y^{(k)} = x^{(k-1)}$ & $x^{(k)} = y^{(k)}/m_k,\; \lambda_j \approx p + \dfrac{1}{m_k}$ \\
-\textbf{Rayleigh 商} & 对称阵特征值加速 & 算标量 $x^\T S x$ 与 $x^\T x$ & $\mu = \dfrac{x^\T S x}{x^\T x}$（误差 $O(\varepsilon^2)$） \\
+\textbf{Rayleigh 商} & 对称阵特征值估计 & 算标量 $x^\T S x$ 与 $x^\T x$ & $\mu = \dfrac{x^\T S x}{x^\T x}$（向量误差 $\varepsilon \to$ 估值误差 $O(\varepsilon^2)$） \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -700,7 +708,7 @@ x^\T x = \begin{bmatrix}2&1\end{bmatrix}\begin{bmatrix}2\\1\end{bmatrix} = 2^2+1
 \end{center}
 
 \begin{procbox}[2 个基本正交工具 + 3 种 QR 分解统一对照]
-\textbf{符号速查}：$b$ 为待消元向量（首分量 $b_1$），$e_1=(1,0,\dots,0)^\T$，$y$ 为目标向量，$u=b-y$，$P$ 为 Householder 反射阵；$a,b$ 为待旋转两分量，$r=\sqrt{a^2+b^2}$，$c=\cos\theta,\; s=\sin\theta$，$G_{ij}$ 为作用于第 $i,j$ 维的 Givens 旋转阵；$I_n$ 为 $n$ 阶单位阵；$Q,R$ 分别为正交阵、上三角阵。
+\textbf{符号速查}：$b$ 为待消元向量（首分量 $b_1$），$e_1=(1,0,\dots,0)^\T$，$y$ 为目标向量，$u=b-y$，$P$ 为 Householder 反射阵；$a,b$ 为待旋转两分量，$r=\sqrt{a^2+b^2}$，$c=\cos\theta,\; s=\sin\theta$，$G_{ij}$ 为作用于第 $i,j$ 维的 Givens 旋转阵；$I_n$ 为 $n$ 阶单位阵；$Q$ 为正交阵（满足 $Q^\T Q=I$，即 $Q^{-1}=Q^\T$），$R$ 为上三角阵（主对角线下方全为 $0$）。
 \begin{itemize}
   \item \textbf{工具 1（Householder 反射阵 $P$，一次消整列）}：(1) 算 $\|b\|_2$，选与 $b_1$ \textbf{异号}目标 $y=\pm\|b\|_2 e_1$（防相消）；(2) 算 $u=b-y$ 及 $u^\T u$；(3) $P = I - \dfrac{2}{u^\T u}uu^\T$（\textbf{对称正交}：$P^\T=P,\; P^2=I$）。
   \item \textbf{工具 2（Givens 旋转阵 $G_{ij}$，一次消单个元素）}：(1) 对 $(a,b)$ 算 $r=\sqrt{a^2+b^2},\; c=a/r,\; s=b/r$（无需选异号）；(2) 把 $\begin{bmatrix}c&s\\-s&c\end{bmatrix}$ 嵌进 $I_n$ 第 $(i,i),(i,j),(j,i),(j,j)$ 格得 $G_{ij}$。\textbf{左乘 $G_{ij}$ 只改第 $i,j$ 行}（新行 $i=c\cdot\text{行}i+s\cdot\text{行}j$，新行 $j=-s\cdot\text{行}i+c\cdot\text{行}j$）；\textbf{右乘 $G_{ij}^\T$ 只改第 $i,j$ 列}。
@@ -926,7 +934,7 @@ a_3 = r_{13}q_1 + r_{23}q_2 + r_{33}q_3.
 \end{enumerate}
 
 \begin{procbox}[第一步：只左乘 vs 左右同乘辨别 + 多次连乘顺序口诀]
-\textbf{符号速查}：$Q_1,\dots,Q_k$ 为依次构造的正交变换阵（Householder $P_i$ 或 Givens $G_i$）；$H$ 为上 Hessenberg 阵（次对角线以下全为 0）；$T$ 为对称三对角阵。
+\textbf{符号速查}：$Q_1,\dots,Q_k$ 为依次构造的正交变换阵（Householder $P_i$ 或 Givens $G_i$）；$H$ 为上 Hessenberg 阵（次对角线以下全为 $0$）；$T$ 为对称三对角阵（仅主对角线及上下相邻两条次对角线非零且对称）；$\operatorname{tr}(A)=\sum a_{ii}$ 为矩阵的迹（主对角元之和，正交相似变换下保持不变）。
 
 \begin{center}
 \small
