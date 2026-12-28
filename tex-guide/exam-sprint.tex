@@ -735,30 +735,121 @@ $P=I-\frac{2}{80}\begin{bmatrix}64&32\\32&16\end{bmatrix}=\begin{bmatrix}-0.6&-0
 
 \subsection{题型 5.3：Gram-Schmidt QR 分解与 QR 迭代}
 
+\textbf{先认清所有字母与双数字脚标（避免看混）}：把 $n\times n$ 矩阵 $A$ 和正交矩阵 $Q$ 都按\textbf{列向量}拆开写，把上三角矩阵 $R$ 按\textbf{元素位置}写开（以 $3\times 3$ 为例）：
+\[
+A = [a_1,\; a_2,\; a_3],\qquad
+Q = [q_1,\; q_2,\; q_3],\qquad
+R = \begin{bmatrix}
+r_{11} & r_{12} & r_{13} \\
+0 & r_{22} & r_{23} \\
+0 & 0 & r_{33}
+\end{bmatrix}.
+\]
+\begin{center}
+\small
+\begin{tabular}{p{2.6cm}p{12.6cm}}
+\toprule
+\textbf{符号} & \textbf{准确含义与位置} \\
+\midrule
+$a_k$（单脚标） & 原矩阵 $A$ 的\textbf{第 $k$ 列}向量（$k=1,2,\dots,n$）。 \\
+$q_k$（单脚标） & 正交矩阵 $Q$ 的\textbf{第 $k$ 列}向量（单位向量 $\|q_k\|_2=1$，且与前面所有 $q_1,\dots,q_{k-1}$ 垂直）。 \\
+$u_k$（单脚标） & 处理第 $k$ 列时的\textbf{中间正交向量}：把 $a_k$ 减去它在 $q_1,\dots,q_{k-1}$ 上的投影分量后得到，尚未单位化。 \\
+$r_{jk}$（\textbf{双脚标}） & 上三角阵 $R$ 的\textbf{第 $j$ 行、第 $k$ 列}元素：第 1 个数字 $j$ 是\textbf{行号}（投影到 $q_j$），第 2 个数字 $k$ 是\textbf{列号}（正在处理 $a_k$）。\\
+ & $\cdot$ 当 $j<k$（对角线上方，如 $r_{12}, r_{13}, r_{23}$）：$r_{jk} = q_j^\T a_k$（内积，即 $a_k$ 在 $q_j$ 方向的投影系数）；\\
+ & $\cdot$ 当 $j=k$（主对角线上，如 $r_{11}, r_{22}, r_{33}$）：$r_{kk} = \|u_k\|_2$（第 1 列直接 $r_{11}=\|a_1\|_2$）；\\
+ & $\cdot$ 当 $j>k$（主对角线下方）：全部为 $0$。 \\
+$A^{(k)},Q^{(k)},R^{(k)}$ & QR 迭代中的\textbf{上标 $(k)$} 表示第 $k$ 轮迭代的矩阵（$k=0,1,2,\dots$），与列号/行号脚标区分。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{按列看清 $A=QR$ 的结构}：对 $3\times 3$ 矩阵，把 $QR$ 的每一列展开就是
+\[
+a_1 = r_{11}q_1,\qquad
+a_2 = r_{12}q_1 + r_{22}q_2,\qquad
+a_3 = r_{13}q_1 + r_{23}q_2 + r_{33}q_3.
+\]
+所以 Gram-Schmidt 逐列算出的 $r_{11}, r_{12}, r_{22}, r_{13}, r_{23}, r_{33}$ 按脚标 $(j,k)$ 填进第 $j$ 行第 $k$ 列，拼出的矩阵 $R$ 天然满足 $A=QR$。
+
 \begin{procbox}[Gram-Schmidt 3 步循环 + QR 迭代 2 行循环]
 \begin{itemize}
-  \item \textbf{Gram-Schmidt}：第 1 列 $r_{11}=\|a_1\|_2,\; q_1=a_1/r_{11}$；对第 $k$ 列（$k\ge 2$）：(1) 算投影长度 $r_{jk}=q_j^\T a_k\;(j<k)$ 填入 $R$；(2) 减去投影分量 $u_k=a_k-\sum_{j=1}^{k-1}r_{jk}q_j$；(3) 算模长 $r_{kk}=\|u_k\|_2$ 填入 $R$，单位化 $q_k=u_k/r_{kk}$。
-  \item \textbf{QR 迭代}：反复执行 (1) $A_k=Q_k R_k$；(2) 倒过来乘 $A_{k+1}=R_k Q_k$（等价于 $Q_k^\T A_k Q_k$，保特征值，每轮查迹不变）。
+  \item \textbf{Gram-Schmidt（按列 $k=1,2,\dots,n$ 从左到右逐列填 $Q$ 和 $R$）}：
+  \begin{enumerate}
+    \item \textbf{第 1 列（$k=1$）}：算模长 $r_{11}=\|a_1\|_2$（填入 $R$ 第 1 行第 1 列），单位化 $q_1 = a_1/r_{11}$（作为 $Q$ 第 1 列）；
+    \item \textbf{第 $k$ 列（$k\ge 2$）}：
+    \begin{itemize}
+      \item (a) 对每个已算出的 $q_j$（$j=1,\dots,k-1$），算内积 $r_{jk}=q_j^\T a_k$，填入 $R$ 第 $j$ 行第 $k$ 列；
+      \item (b) 从 $a_k$ 中减去所有已算出方向的投影：$u_k = a_k - \sum_{j=1}^{k-1} r_{jk}q_j$；
+      \item (c) 算模长 $r_{kk}=\|u_k\|_2$（填入 $R$ 第 $k$ 行第 $k$ 列），单位化 $q_k = u_k/r_{kk}$（作为 $Q$ 第 $k$ 列）。
+    \end{itemize}
+  \end{enumerate}
+  \item \textbf{QR 迭代（求全部特征值，第 $k$ 轮循环）}：
+  (1) 对 $A^{(k)}$ 做 QR 分解得 $A^{(k)} = Q^{(k)} R^{(k)}$；
+  (2) 倒过来相乘得 $A^{(k+1)} = R^{(k)} Q^{(k)}$。\\
+  （因 $A^{(k+1)} = R^{(k)}Q^{(k)} = (Q^{(k)})^\T A^{(k)} Q^{(k)}$，是正交相似变换，特征值不变，每轮必查迹不变。）
 \end{itemize}
 \end{procbox}
 
 \begin{examprob}[例 5.6：3×3 矩阵 Gram-Schmidt QR 分解 + 2×2 QR 迭代 1 轮]
-(1) 对 $A=\begin{bmatrix}1&1&1\\2&-1&-1\\2&-4&5\end{bmatrix}$ 做 $A=QR$；(2) 对 $A_0=\begin{bmatrix}3&1\\1&0\end{bmatrix}$ 做 1 轮 QR 迭代。
+(1) 用 Gram-Schmidt 正交化对 $A=\begin{bmatrix}1&1&1\\2&-1&-1\\2&-4&5\end{bmatrix}$ 做 $A=QR$ 分解；\\
+(2) 对 $A^{(0)}=\begin{bmatrix}3&1\\1&0\end{bmatrix}$ 做 1 轮 QR 迭代，求出 $Q^{(0)}, R^{(0)}$ 与 $A^{(1)}$。
 \end{examprob}
 \textbf{严格按流程手算}：
 \begin{enumerate}
-  \item \textbf{Gram-Schmidt QR}：
+  \item \textbf{第 (1) 问：Gram-Schmidt QR 分解}（先写出 $A$ 的 3 列：$a_1=(1,2,2)^\T,\; a_2=(1,-1,-4)^\T,\; a_3=(1,-1,5)^\T$）：
   \begin{itemize}
-    \item 第 1 列：$r_{11}=\sqrt{1+4+4}=3,\; q_1=\frac{1}{3}(1,2,2)^\T$；
-    \item 第 2 列：$r_{12}=q_1^\T a_2=\frac{1-2-8}{3}=-3$；$u_2=(1,-1,-4)^\T-(-3)\cdot\frac{1}{3}(1,2,2)^\T=(2,1,-2)^\T$；$r_{22}=\sqrt{4+1+4}=3,\; q_2=\frac{1}{3}(2,1,-2)^\T$；
-    \item 第 3 列：$r_{13}=q_1^\T a_3=\frac{1-2+10}{3}=3,\; r_{23}=q_2^\T a_3=\frac{2-1-10}{3}=-3$；$u_3=(1,-1,5)^\T-3q_1+3q_2=(2,-2,1)^\T$；$r_{33}=3,\; q_3=\frac{1}{3}(2,-2,1)^\T$。
+    \item \textbf{处理第 1 列（$k=1$）}：
+    \[
+    r_{11} = \|a_1\|_2 = \sqrt{1^2+2^2+2^2} = 3,\qquad
+    q_1 = \frac{a_1}{r_{11}} = \frac{1}{3}\begin{bmatrix}1\\2\\2\end{bmatrix}.
+    \]
+    \item \textbf{处理第 2 列（$k=2$）}：
+    \begin{align*}
+    r_{12} &= q_1^\T a_2 = \frac{1}{3}(1\cdot 1 + 2\cdot(-1) + 2\cdot(-4)) = \frac{1-2-8}{3} = -3\quad\text{（填 $R$ 第 1 行第 2 列）}, \\
+    u_2 &= a_2 - r_{12}q_1 = \begin{bmatrix}1\\-1\\-4\end{bmatrix} - (-3)\cdot\frac{1}{3}\begin{bmatrix}1\\2\\2\end{bmatrix}
+         = \begin{bmatrix}1+1\\-1+2\\-4+2\end{bmatrix} = \begin{bmatrix}2\\1\\-2\end{bmatrix}, \\
+    r_{22} &= \|u_2\|_2 = \sqrt{2^2+1^2+(-2)^2} = 3\quad\text{（填 $R$ 第 2 行第 2 列）},\qquad
+    q_2 = \frac{u_2}{r_{22}} = \frac{1}{3}\begin{bmatrix}2\\1\\-2\end{bmatrix}.
+    \end{align*}
+    \item \textbf{处理第 3 列（$k=3$）}：
+    \begin{align*}
+    r_{13} &= q_1^\T a_3 = \frac{1}{3}(1\cdot 1 + 2\cdot(-1) + 2\cdot 5) = \frac{1-2+10}{3} = 3\quad\text{（填 $R$ 第 1 行第 3 列）}, \\
+    r_{23} &= q_2^\T a_3 = \frac{1}{3}(2\cdot 1 + 1\cdot(-1) + (-2)\cdot 5) = \frac{2-1-10}{3} = -3\quad\text{（填 $R$ 第 2 行第 3 列）}, \\
+    u_3 &= a_3 - r_{13}q_1 - r_{23}q_2
+         = \begin{bmatrix}1\\-1\\5\end{bmatrix} - 3\cdot\frac{1}{3}\begin{bmatrix}1\\2\\2\end{bmatrix} - (-3)\cdot\frac{1}{3}\begin{bmatrix}2\\1\\-2\end{bmatrix}
+         = \begin{bmatrix}1-1+2\\-1-2+1\\5-2-2\end{bmatrix} = \begin{bmatrix}2\\-2\\1\end{bmatrix}, \\
+    r_{33} &= \|u_3\|_2 = \sqrt{2^2+(-2)^2+1^2} = 3\quad\text{（填 $R$ 第 3 行第 3 列）},\qquad
+    q_3 = \frac{u_3}{r_{33}} = \frac{1}{3}\begin{bmatrix}2\\-2\\1\end{bmatrix}.
+    \end{align*}
+    \item \textbf{按列拼出 $Q=[q_1,q_2,q_3]$，按脚标 $(j,k)$ 填入 $R$}：
+    \[
+    Q = \frac{1}{3}\begin{bmatrix}1&2&2\\2&1&-2\\2&-2&1\end{bmatrix},\qquad
+    R = \begin{bmatrix}r_{11}&r_{12}&r_{13}\\0&r_{22}&r_{23}\\0&0&r_{33}\end{bmatrix}
+      = \begin{bmatrix}3&-3&3\\0&3&-3\\0&0&3\end{bmatrix}\qquad(\text{验 }QR=A\;\checkmark).
+    \]
   \end{itemize}
-  拼出 $Q=\frac{1}{3}\begin{bmatrix}1&2&2\\2&1&-2\\2&-2&1\end{bmatrix},\; R=\begin{bmatrix}3&-3&3\\0&3&-3\\0&0&3\end{bmatrix}$（验算第 3 列 $3q_1-3q_2+3q_3=a_3$ $\checkmark$）。
-  \item \textbf{QR 迭代 1 轮}：$q_1=\frac{1}{\sqrt{10}}(3,1)^\T$，与之正交单位向量 $q_2=\frac{1}{\sqrt{10}}(-1,3)^\T \implies Q_0=\frac{1}{\sqrt{10}}\begin{bmatrix}3&-1\\1&3\end{bmatrix}$；算 $R_0=Q_0^\T A_0=\frac{1}{\sqrt{10}}\begin{bmatrix}10&3\\0&-1\end{bmatrix}$；倒乘：
-  \[
-  A_1 = R_0 Q_0 = \frac{1}{10}\begin{bmatrix}10&3\\0&-1\end{bmatrix}\begin{bmatrix}3&-1\\1&3\end{bmatrix}
-      = \begin{bmatrix}3.3&-0.1\\-0.1&-0.3\end{bmatrix}\qquad (\text{迹 } 3+0=3.3-0.3\;\checkmark).
-  \]
+
+  \item \textbf{第 (2) 问：QR 迭代 1 轮}（$A^{(0)}=\begin{bmatrix}3&1\\1&0\end{bmatrix}$，列向量 $a_1=(3,1)^\T,\; a_2=(1,0)^\T$）：
+  \begin{itemize}
+    \item \textbf{第 1 步（对 $A^{(0)}$ 做 Gram-Schmidt 分解得 $A^{(0)}=Q^{(0)}R^{(0)}$）}：
+    \begin{align*}
+    r_{11} &= \|a_1\|_2 = \sqrt{3^2+1^2} = \sqrt{10},\qquad
+    q_1 = \frac{a_1}{r_{11}} = \frac{1}{\sqrt{10}}\begin{bmatrix}3\\1\end{bmatrix}, \\
+    r_{12} &= q_1^\T a_2 = \frac{1}{\sqrt{10}}(3\cdot 1 + 1\cdot 0) = \frac{3}{\sqrt{10}}, \\
+    u_2 &= a_2 - r_{12}q_1 = \begin{bmatrix}1\\0\end{bmatrix} - \frac{3}{\sqrt{10}}\cdot\frac{1}{\sqrt{10}}\begin{bmatrix}3\\1\end{bmatrix}
+         = \begin{bmatrix}1-\frac{9}{10}\\0-\frac{3}{10}\end{bmatrix} = \frac{1}{10}\begin{bmatrix}1\\-3\end{bmatrix}, \\
+    r_{22} &= \|u_2\|_2 = \frac{\sqrt{1^2+(-3)^2}}{10} = \frac{1}{\sqrt{10}},\qquad
+    q_2 = \frac{u_2}{r_{22}} = \frac{1}{\sqrt{10}}\begin{bmatrix}1\\-3\end{bmatrix}.
+    \end{align*}
+    拼出 $Q^{(0)} = \frac{1}{\sqrt{10}}\begin{bmatrix}3&1\\1&-3\end{bmatrix}$，$R^{(0)} = \frac{1}{\sqrt{10}}\begin{bmatrix}10&3\\0&1\end{bmatrix}$（验算 $Q^{(0)}R^{(0)}=A^{(0)}$ $\checkmark$）。
+    \item \textbf{第 2 步（倒过来相乘得 $A^{(1)}=R^{(0)}Q^{(0)}$）}：
+    \[
+    A^{(1)} = R^{(0)} Q^{(0)}
+            = \frac{1}{10}\begin{bmatrix}10&3\\0&1\end{bmatrix}\begin{bmatrix}3&1\\1&-3\end{bmatrix}
+            = \frac{1}{10}\begin{bmatrix}33&1\\1&-3\end{bmatrix}
+            = \begin{bmatrix}3.3&0.1\\0.1&-0.3\end{bmatrix}.
+    \]
+    验算迹：$\operatorname{tr}(A^{(1)}) = 3.3 + (-0.3) = 3 = 3+0 = \operatorname{tr}(A^{(0)})$ $\checkmark$（非对角元已由 $1$ 缩小至 $0.1$）。
+  \end{itemize}
 \end{enumerate}
 
 \subsection{题型 5.4：幂法、反幂法、带位移反幂法与 Rayleigh 商（全 4 种题型）}
