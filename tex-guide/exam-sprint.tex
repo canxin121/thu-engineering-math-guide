@@ -576,6 +576,17 @@ f''(0.5) = 3.
 \end{tabular}
 \end{center}
 \textbf{为什么左右同乘不能化上三角、只能化上 Hessenberg}：若左乘 $P_1$ 动了第 1 行，紧接着右乘 $P_1^\T$ 会把第 1 列与后面的列重新组合，刚消出的 $0$ 会立刻变回非零。因此必须令 $P_1=\begin{bmatrix}1&0\\0&\tilde{P}_1\end{bmatrix}$ 跳过第 1 行/列、留住次对角元 $(2,1)$ 只消 $(3,1),\dots,(n,1)$；这样右乘 $P_1^\T$ 不动第 1 列，消出的 $0$ 全部保留。
+
+\textbf{多次变换 $Q_1,Q_2,\dots,Q_k$ 连乘的顺序规律（越早做的越贴近 $A$，越晚做的越靠外侧）}：
+\begin{itemize}
+  \item \textbf{左右同乘（相似变换）}：$H = (Q_k\cdots Q_2 Q_1)\,A\,(Q_1^\T Q_2^\T\cdots Q_k^\T)$（左侧倒序无转置，右侧\textbf{正序全带转置}）：
+  \begin{itemize}
+    \item 全为 Householder（$P_i^\T=P_i$）：$H = (P_k\cdots P_2 P_1)\,A\,(P_1 P_2\cdots P_k)$（右侧可去转置号）；
+    \item 全为 Givens（$G_i^\T\neq G_i$）：$H = (G_k\cdots G_2 G_1)\,A\,(G_1^\T G_2^\T\cdots G_k^\T)$（右侧转置号不可省）；
+    \item 混用（如依次 $P_1\to G_2\to P_3$）：$H = (P_3 G_2 P_1)\,A\,(P_1 G_2^\T P_3)$。
+  \end{itemize}
+  \item \textbf{与只左乘 QR 分解统一记忆}：$Q_k\cdots Q_1 A=R \implies A=(Q_1^\T Q_2^\T\cdots Q_k^\T)R$。无论「左右同乘的右侧」还是「QR 分解里的 $Q$」，从左到右都是\textbf{正序加转置} $Q_1^\T Q_2^\T\cdots Q_k^\T$。
+\end{itemize}
 \end{procbox}
 
 \begin{examprob}[例 5.2（向量热身）：写出 Householder 阵 $P$ 与 Givens 阵 $G$]
