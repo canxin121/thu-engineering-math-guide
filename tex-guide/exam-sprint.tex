@@ -854,23 +854,14 @@ a_3 = r_{13}q_1 + r_{23}q_2 + r_{33}q_3.
 
 \subsection{题型 5.4：幂法、反幂法、带位移反幂法与 Rayleigh 商（全 4 种题型）}
 
-\textbf{先看懂 4 种方法在算什么（全部来自同一个矩阵原理）}：
-\begin{enumerate}
-  \item \textbf{标准幂法为什么能求出最大模特征值 $\lambda_1$}：设 $A$ 有特征值 $|\lambda_1|>|\lambda_2|\ge\dots\ge|\lambda_n|$ 及对应特征向量 $v_1,\dots,v_n$。把初始列向量展开为 $x^{(0)}=c_1 v_1 + c_2 v_2 + \dots + c_n v_n$，反复左乘 $A$ 得
-  \[
-  A^k x^{(0)} = c_1\lambda_1^k v_1 + c_2\lambda_2^k v_2 + \dots + c_n\lambda_n^k v_n
-  = \lambda_1^k\left[c_1 v_1 + c_2\left(\frac{\lambda_2}{\lambda_1}\right)^k v_2 + \dots + c_n\left(\frac{\lambda_n}{\lambda_1}\right)^k v_n\right].
-  \]
-  因 $|\lambda_i/\lambda_1|<1$，后项随 $k$ 增大趋于 $0$，$A^k x^{(0)}$ 的方向收敛到 $v_1$。每次再左乘 $A$，向量近似被放大 $\lambda_1$ 倍；为防数值溢出，每步除以绝对值最大的分量 $m_k$（归一化），故 $m_k \to \lambda_1,\; x^{(k)} \to v_1$。
-  \item \textbf{反幂法与带位移反幂法——把标准幂法套在 $A^{-1}$ 和 $(A-pI)^{-1}$ 上}：
-  \begin{itemize}
-    \item $A$ 的特征值为 $\lambda_i \implies A^{-1}$ 的特征值为 $\dfrac{1}{\lambda_i}$。$A$ 的\textbf{最小模特征值 $\lambda_n$} 对应 $A^{-1}$ 的\textbf{最大模特征值 $\dfrac{1}{\lambda_n}$}。因此对 $A^{-1}$ 做幂法（每步 $y^{(k)}=A^{-1}x^{(k-1)}$，实际写成解方程组 $Ay^{(k)}=x^{(k-1)}$），有 $m_k \to \dfrac{1}{\lambda_n} \implies \lambda_n \approx \dfrac{1}{m_k}$。
-    \item $(A-pI)^{-1}$ 的特征值为 $\dfrac{1}{\lambda_i - p}$。离常数 $p$ 最近的那个特征值 $\lambda_j$ 使分母 $|\lambda_j-p|$ 最小，对应 $(A-pI)^{-1}$ 的\textbf{最大模特征值}。因此对 $(A-pI)^{-1}$ 做幂法（每步解 $(A-pI)y^{(k)}=x^{(k-1)}$），有 $m_k \to \dfrac{1}{\lambda_j-p} \implies \lambda_j \approx p + \dfrac{1}{m_k}$。
-  \end{itemize}
-  \item \textbf{Rayleigh 商为什么直接算出特征值}：由特征方程 $Ax=\lambda x$ 两边左乘 $x^\T$ 得 $x^\T A x = \lambda x^\T x \implies \lambda = \dfrac{x^\T A x}{x^\T x}$。对实对称矩阵，即使 $x$ 只有 $O(\varepsilon)$ 精度，代入 Rayleigh 商也能得到 $O(\varepsilon^2)$ 精度的特征值估计。
-\end{enumerate}
-
-\textbf{先认清符号}：$x^{(k)}$ 为第 $k$ 步归一化后的列向量；$y^{(k)}$ 为第 $k$ 步刚乘完矩阵（或刚解完方程组）、尚未归一化的列向量；$m_k$ 为 $y^{(k)}$ 中\textbf{绝对值最大（且保留正负号）的分量}；$p$ 为题目给定的位移常数。
+\textbf{一句话记住 4 种方法的关系（不用背原理）}：
+\begin{itemize}
+  \item \textbf{标准幂法}反复乘 $A$ $\to$ 算\textbf{最大模}特征值 $\lambda_1$；
+  \item \textbf{反幂法}把 $A$ 换成 $A^{-1}$（特征值倒成 $1/\lambda$）$\to$ 算\textbf{最小模}特征值 $\lambda_n$，结果取倒数 $1/m_k$；
+  \item \textbf{带位移反幂法}把 $A$ 换成 $(A-pI)^{-1}$（特征值变成 $1/(\lambda-p)$）$\to$ 算\textbf{离 $p$ 最近}的特征值，结果还原 $p+1/m_k$；
+  \item \textbf{Rayleigh 商}：由 $Sx=\lambda x$ 两边左乘 $x^\T$ 直接得 $\mu=\dfrac{x^\T S x}{x^\T x}$。
+\end{itemize}
+\textbf{符号速查}：$x^{(k)}$ 为第 $k$ 步归一化后的列向量；$y^{(k)}$ 为本步算完、尚未归一化的列向量；$m_k$ 为 $y^{(k)}$ 中\textbf{绝对值最大（保留正负号）的分量}；$p$ 为给定位移常数。
 
 \begin{procbox}[4 种幂法题型对照与标准步骤]
 \begin{center}
