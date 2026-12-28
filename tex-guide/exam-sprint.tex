@@ -513,6 +513,21 @@ f''(0.5) = 3.
 % ==================== 模块 5 ====================
 \section{特征值计算与正交变换}
 
+\textbf{全章知识脉络（按「要解决什么问题」分 4 步记忆）}：本章所有方法都围绕矩阵特征值展开，按由浅入深分为 4 个模块——先粗定范围、再求单个特征值、再学正交分解工具、最后组合求全部特征值：
+\begin{center}
+\small
+\begin{tabular}{p{2.7cm}p{4.3cm}p{3.6cm}p{4.4cm}}
+\toprule
+\textbf{小节与目标} & \textbf{解决什么问题} & \textbf{核心方法} & \textbf{矩阵用法 / 关键特点} \\
+\midrule
+\textbf{5.1 定范围} & 不算精确值，圈出特征值区间、判实根 & Gershgorin 圆盘定理 & 行圆盘并集 $\cap$ 列圆盘并集 \\
+\textbf{5.2 求单个} & 只求最大、最小、或离 $p$ 最近的特征值 & 幂法、反幂法、带位移反幂法、Rayleigh 商 & 反复做矩阵乘向量（或解方程组） \\
+\textbf{5.3 正交与 QR} & 把 $A$ 拆成正交阵 $\times$ 上三角阵（$A=QR$） & Householder、Givens、Gram-Schmidt & \textbf{只左乘} $QA=R$（不保特征值），3 种方法结果等价 \\
+\textbf{5.4 求全部} & 一次性求矩阵的全部特征值 & 第 1 步约化（Hessenberg/三对角）+ 第 2 步 QR 迭代 & \textbf{左右同乘} $QAQ^\T$ 严格保特征值；QR 迭代兼容 3 种 QR 分解 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
 \subsection{题型 5.1：Gershgorin 圆盘（直接算 vs 转置算，取交集）}
 
 \begin{procbox}[标准 3 步流程（行画圆 $\to$ 转置列画圆 $\to$ 并集取交集）]
@@ -540,7 +555,122 @@ f''(0.5) = 3.
   \item \textbf{步骤 3（并集取交集定全部实根）}：$S_{\text{行}}\cap S_{\text{列}}=\tilde{D}_3\cup D_2\cup D_1$（实轴 $[-5,-3]\cup[-2,2]\cup[3,5]$）。3 个特征值中已定出 2 个实根 $\lambda_1,\lambda_3$，实矩阵复根必成对，故第 3 个特征值 $\lambda_2\in[-2,2]$ 也必为实数。
 \end{enumerate}
 
-\subsection{题型 5.2：Householder 反射与 Givens 旋转（向量、QR、Hessenberg 全覆盖）}
+\subsection{题型 5.2：求单个特征值（幂法、反幂法、带位移反幂法与 Rayleigh 商）}
+
+\textbf{一句话记住 4 种方法的关系（不用背原理）}：
+\begin{itemize}
+  \item \textbf{标准幂法}反复乘 $A$ $\to$ 算\textbf{最大模}特征值 $\lambda_1$；
+  \item \textbf{反幂法}把 $A$ 换成 $A^{-1}$（特征值倒成 $1/\lambda$）$\to$ 算\textbf{最小模}特征值 $\lambda_n$，结果取倒数 $1/m_k$；
+  \item \textbf{带位移反幂法}把 $A$ 换成 $(A-pI)^{-1}$（特征值变成 $1/(\lambda-p)$）$\to$ 算\textbf{离 $p$ 最近}的特征值，结果还原 $p+1/m_k$；
+  \item \textbf{Rayleigh 商}：由 $Sx=\lambda x$ 两边左乘 $x^\T$ 直接得 $\mu=\dfrac{x^\T S x}{x^\T x}$。
+\end{itemize}
+\textbf{符号速查}：$A$ 为待求特征值的方阵（Rayleigh 商中 $S$ 特指实对称矩阵）；$\lambda$ 为待求特征值；$x^{(k)}$ 为第 $k$ 步归一化后的近似特征向量，$y^{(k)}$ 为本步算完、尚未归一化的列向量；$m_k$ 为 $y^{(k)}$ 中\textbf{绝对值最大（保留正负号）的分量}；$p$ 为给定位移常数；$x$ 为非零近似特征向量，$\mu$ 为 Rayleigh 商算出的特征值估计值。
+
+\begin{procbox}[4 种幂法题型对照与标准步骤]
+\begin{center}
+\small
+\begin{tabular}{p{3.0cm}p{2.6cm}p{4.8cm}p{4.2cm}}
+\toprule
+\textbf{方法} & \textbf{求什么特征值} & \textbf{第 $k$ 步核心矩阵运算} & \textbf{归一化与特征值估计} \\
+\midrule
+\textbf{标准幂法} & 最大模 $\lambda_1$ & $y^{(k)} = A x^{(k-1)}$ & $x^{(k)} = y^{(k)}/m_k,\; \lambda_1 \approx m_k$ \\
+\textbf{反幂法} & 最小模 $\lambda_n$ & 解 $A y^{(k)} = x^{(k-1)}$（即 $y^{(k)}=A^{-1}x^{(k-1)}$） & $x^{(k)} = y^{(k)}/m_k,\; \lambda_n \approx \dfrac{1}{m_k}$ \\
+\textbf{带位移反幂法} & 离 $p$ 最近 $\lambda_j$ & 解 $(A-pI)y^{(k)} = x^{(k-1)}$ & $x^{(k)} = y^{(k)}/m_k,\; \lambda_j \approx p + \dfrac{1}{m_k}$ \\
+\textbf{Rayleigh 商} & 对称阵特征值加速 & 算标量 $x^\T S x$ 与 $x^\T x$ & $\mu = \dfrac{x^\T S x}{x^\T x}$（误差 $O(\varepsilon^2)$） \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{procbox}
+
+\begin{examprob}[例 5.2（标准幂法）：求矩阵主特征值（算 2 步）]
+用标准幂法求 $A=\begin{bmatrix}6&2&1\\2&3&1\\1&1&1\end{bmatrix}$ 的主特征值，取初值 $x^{(0)}=(1,1,1)^\T$ 算 2 步。
+\end{examprob}
+\textbf{严格按流程手算}（每步算 $y^{(k)}=Ax^{(k-1)}$，提最大模分量 $m_k$）：
+\begin{itemize}
+  \item \textbf{第 1 步（$k=1$）}：
+  \[
+  y^{(1)} = A x^{(0)} = \begin{bmatrix}6&2&1\\2&3&1\\1&1&1\end{bmatrix}\begin{bmatrix}1\\1\\1\end{bmatrix}
+          = \begin{bmatrix}6+2+1\\2+3+1\\1+1+1\end{bmatrix} = \begin{bmatrix}9\\6\\3\end{bmatrix}.
+  \]
+  绝对值最大分量为 $m_1 = 9$，故 $\lambda_1 \approx 9$，归一化得 $x^{(1)} = \dfrac{y^{(1)}}{9} = \begin{bmatrix}1\\\frac{2}{3}\\\frac{1}{3}\end{bmatrix}$。
+  \item \textbf{第 2 步（$k=2$）}：
+  \[
+  y^{(2)} = A x^{(1)} = \begin{bmatrix}6&2&1\\2&3&1\\1&1&1\end{bmatrix}\begin{bmatrix}1\\\frac{2}{3}\\\frac{1}{3}\end{bmatrix}
+          = \begin{bmatrix}6+\frac{4}{3}+\frac{1}{3}\\2+2+\frac{1}{3}\\1+\frac{2}{3}+\frac{1}{3}\end{bmatrix}
+          = \begin{bmatrix}\frac{23}{3}\\\frac{13}{3}\\2\end{bmatrix}.
+  \]
+  绝对值最大分量为 $m_2 = \dfrac{23}{3} \approx 7.667$，故 $\lambda_1 \approx \mathbf{7.667}$，归一化得 $x^{(2)} = \dfrac{y^{(2)}}{23/3} = \begin{bmatrix}1\\\frac{13}{23}\\\frac{6}{23}\end{bmatrix}$。
+\end{itemize}
+
+\begin{examprob}[例 5.3（反幂法）：求矩阵最小模特征值（算 2 步）]
+用反幂法求 $B=\begin{bmatrix}4&1\\2&3\end{bmatrix}$ 的最小模特征值，取初值 $x^{(0)}=(0,1)^\T$ 算 2 步。
+\end{examprob}
+\textbf{严格按流程手算}（每步解 $B y^{(k)} = x^{(k-1)}$，2 阶矩阵直接写出 $B^{-1}$ 最快）：\\
+先算 $B^{-1}$：$\det(B) = 4\times 3 - 1\times 2 = 10$，故
+\[
+B^{-1} = \frac{1}{10}\begin{bmatrix}3&-1\\-2&4\end{bmatrix}.
+\]
+\begin{itemize}
+  \item \textbf{第 1 步（$k=1$）}：
+  \[
+  y^{(1)} = B^{-1} x^{(0)} = \frac{1}{10}\begin{bmatrix}3&-1\\-2&4\end{bmatrix}\begin{bmatrix}0\\1\end{bmatrix}
+          = \begin{bmatrix}-0.1\\0.4\end{bmatrix}.
+  \]
+  最大模分量 $m_1 = 0.4 \implies \lambda_{\min} \approx \dfrac{1}{m_1} = \dfrac{1}{0.4} = 2.5$；归一化得 $x^{(1)} = \dfrac{y^{(1)}}{0.4} = \begin{bmatrix}-0.25\\1\end{bmatrix}$。
+  \item \textbf{第 2 步（$k=2$）}：
+  \[
+  y^{(2)} = B^{-1} x^{(1)} = \frac{1}{10}\begin{bmatrix}3&-1\\-2&4\end{bmatrix}\begin{bmatrix}-0.25\\1\end{bmatrix}
+          = \frac{1}{10}\begin{bmatrix}-0.75-1\\0.5+4\end{bmatrix}
+          = \begin{bmatrix}-0.175\\0.45\end{bmatrix}.
+  \]
+  最大模分量 $m_2 = 0.45 \implies \lambda_{\min} \approx \dfrac{1}{0.45} = \dfrac{20}{9} \approx \mathbf{2.222}$（逼近真值 $2$）；归一化得 $x^{(2)} = \begin{bmatrix}-\frac{7}{18}\\1\end{bmatrix}$。
+\end{itemize}
+
+\begin{examprob}[例 5.4（带位移反幂法）：求离给定 $p=1.5$ 最近的特征值（算 2 步）]
+对 $B=\begin{bmatrix}4&1\\2&3\end{bmatrix}$ 取位移 $p=1.5$、初值 $x^{(0)}=(0,1)^\T$，用带位移的反幂法算 2 步求离 $1.5$ 最近的特征值。
+\end{examprob}
+\textbf{严格按流程手算}（每步解 $(B-1.5I)y^{(k)}=x^{(k-1)}$）：\\
+先构造位移矩阵 $M = B - 1.5I$ 并求 $M^{-1}$：
+\[
+M = \begin{bmatrix}4&1\\2&3\end{bmatrix} - \begin{bmatrix}1.5&0\\0&1.5\end{bmatrix}
+  = \begin{bmatrix}2.5&1\\2&1.5\end{bmatrix},\qquad
+\det(M) = 2.5\times 1.5 - 2 = \frac{7}{4},\qquad
+M^{-1} = \frac{4}{7}\begin{bmatrix}1.5&-1\\-2&2.5\end{bmatrix}.
+\]
+\begin{itemize}
+  \item \textbf{第 1 步（$k=1$）}：
+  \[
+  y^{(1)} = M^{-1} x^{(0)} = \frac{4}{7}\begin{bmatrix}1.5&-1\\-2&2.5\end{bmatrix}\begin{bmatrix}0\\1\end{bmatrix}
+          = \begin{bmatrix}-\frac{4}{7}\\\frac{10}{7}\end{bmatrix}.
+  \]
+  最大模分量 $m_1 = \dfrac{10}{7}$，反解特征值 $\lambda \approx p + \dfrac{1}{m_1} = 1.5 + \dfrac{7}{10} = \mathbf{2.2}$；归一化得 $x^{(1)} = \dfrac{y^{(1)}}{10/7} = \begin{bmatrix}-\frac{2}{5}\\1\end{bmatrix}$。
+  \item \textbf{第 2 步（$k=2$）}：
+  \[
+  y^{(2)} = M^{-1} x^{(1)} = \frac{4}{7}\begin{bmatrix}1.5&-1\\-2&2.5\end{bmatrix}\begin{bmatrix}-\frac{2}{5}\\1\end{bmatrix}
+          = \frac{4}{7}\begin{bmatrix}-\frac{3}{5}-1\\\frac{4}{5}+\frac{5}{2}\end{bmatrix}
+          = \frac{4}{7}\begin{bmatrix}-\frac{8}{5}\\\frac{33}{10}\end{bmatrix}
+          = \begin{bmatrix}-\frac{32}{35}\\\frac{66}{35}\end{bmatrix}.
+  \]
+  最大模分量 $m_2 = \dfrac{66}{35}$，反解特征值 $\lambda \approx 1.5 + \dfrac{35}{66} = \dfrac{67}{33} \approx \mathbf{2.0303}$（仅 2 步就远比例 5.3 无位移反幂法的 $2.222$ 接近真值 $2$）。
+\end{itemize}
+
+\begin{examprob}[例 5.5（Rayleigh 商）：由近似特征向量估计对称阵特征值]
+对实对称阵 $S=\begin{bmatrix}4&1\\1&3\end{bmatrix}$，已知近似特征向量 $x=(2,1)^\T$，用 Rayleigh 商估计特征值。
+\end{examprob}
+\textbf{严格按流程手算}（按矩阵乘法分别算分子 $x^\T S x$ 和分母 $x^\T x$）：
+\begin{align*}
+S x &= \begin{bmatrix}4&1\\1&3\end{bmatrix}\begin{bmatrix}2\\1\end{bmatrix} = \begin{bmatrix}9\\5\end{bmatrix}, \\
+x^\T S x &= \begin{bmatrix}2&1\end{bmatrix}\begin{bmatrix}9\\5\end{bmatrix} = 2\times 9 + 1\times 5 = 23,\qquad
+x^\T x = \begin{bmatrix}2&1\end{bmatrix}\begin{bmatrix}2\\1\end{bmatrix} = 2^2+1^2 = 5.
+\end{align*}
+代入公式：
+\[
+\mu = \frac{x^\T S x}{x^\T x} = \frac{23}{5} = \mathbf{4.6} \qquad \left(\text{真实最大特征值 }\frac{7+\sqrt{5}}{2}\approx 4.618\right).
+\]
+
+\subsection{题型 5.3：正交变换工具与 3 种 QR 分解（只左乘，不保特征值）}
+
+\textbf{本节分两层}：先掌握 2 个基本正交矩阵工具（Householder 反射阵 $P$、Givens 旋转阵 $G_{ij}$），再把 \textbf{Householder、Givens、Gram-Schmidt} 这 3 种 $A=QR$ 分解方法放在一起统一对比。
 
 \begin{center}
 \begin{tikzpicture}[>=Stealth, scale=0.8]
@@ -569,43 +699,28 @@ f''(0.5) = 3.
 \end{tikzpicture}
 \end{center}
 
-\begin{procbox}[核心过程式 + 矩阵 2 种用法]
-\textbf{符号速查}：$b$ 为待消元向量（首分量 $b_1$），$e_1=(1,0,\dots,0)^\T$，$y$ 为目标向量，$u=b-y$，$P$ 为 Householder 反射阵；$a,b$ 为待旋转两分量，$r=\sqrt{a^2+b^2}$，$c=\cos\theta,\; s=\sin\theta$，$G_{ij}$ 为作用于第 $i,j$ 维的 Givens 旋转阵；$I_n$ 为 $n$ 阶单位阵；$Q,R,H,T$ 分别为正交阵、上三角阵、上 Hessenberg 阵、对称三对角阵。
+\begin{procbox}[2 个基本正交工具 + 3 种 QR 分解统一对照]
+\textbf{符号速查}：$b$ 为待消元向量（首分量 $b_1$），$e_1=(1,0,\dots,0)^\T$，$y$ 为目标向量，$u=b-y$，$P$ 为 Householder 反射阵；$a,b$ 为待旋转两分量，$r=\sqrt{a^2+b^2}$，$c=\cos\theta,\; s=\sin\theta$，$G_{ij}$ 为作用于第 $i,j$ 维的 Givens 旋转阵；$I_n$ 为 $n$ 阶单位阵；$Q,R$ 分别为正交阵、上三角阵。
 \begin{itemize}
-  \item \textbf{Householder 3 步}：(1) 算 $\|b\|_2$，选与 $b_1$ \textbf{异号}目标 $y=\pm\|b\|_2 e_1$（防相消）；(2) 算 $u=b-y$ 及 $u^\T u$；(3) $P = I - \dfrac{2}{u^\T u}uu^\T$（\textbf{对称正交}：$P^\T=P,\; P^2=I$）。
-  \item \textbf{Givens 2 步}：(1) 对 $(a,b)$ 算 $r=\sqrt{a^2+b^2},\; c=a/r,\; s=b/r$（无需选异号）；(2) 把 $\begin{bmatrix}c&s\\-s&c\end{bmatrix}$ 嵌进 $I_n$ 第 $(i,i),(i,j),(j,i),(j,j)$ 格得 $G_{ij}$。\textbf{左乘 $G_{ij}$ 只改第 $i,j$ 行}（新行 $i=c\cdot\text{行}i+s\cdot\text{行}j$，新行 $j=-s\cdot\text{行}i+c\cdot\text{行}j$）；\textbf{右乘 $G_{ij}^\T$ 只改第 $i,j$ 列}（公式对称）。
-  \item \textbf{看题型选「只左乘」还是「左右同乘」}（核心判断标准：\textbf{题目要不要保特征值}）：
+  \item \textbf{工具 1（Householder 反射阵 $P$，一次消整列）}：(1) 算 $\|b\|_2$，选与 $b_1$ \textbf{异号}目标 $y=\pm\|b\|_2 e_1$（防相消）；(2) 算 $u=b-y$ 及 $u^\T u$；(3) $P = I - \dfrac{2}{u^\T u}uu^\T$（\textbf{对称正交}：$P^\T=P,\; P^2=I$）。
+  \item \textbf{工具 2（Givens 旋转阵 $G_{ij}$，一次消单个元素）}：(1) 对 $(a,b)$ 算 $r=\sqrt{a^2+b^2},\; c=a/r,\; s=b/r$（无需选异号）；(2) 把 $\begin{bmatrix}c&s\\-s&c\end{bmatrix}$ 嵌进 $I_n$ 第 $(i,i),(i,j),(j,i),(j,j)$ 格得 $G_{ij}$。\textbf{左乘 $G_{ij}$ 只改第 $i,j$ 行}（新行 $i=c\cdot\text{行}i+s\cdot\text{行}j$，新行 $j=-s\cdot\text{行}i+c\cdot\text{行}j$）；\textbf{右乘 $G_{ij}^\T$ 只改第 $i,j$ 列}。
 \end{itemize}
 \begin{center}
 \small
-\begin{tabular}{p{5.5cm}p{3.0cm}p{6.5cm}}
+\begin{tabular}{p{2.7cm}p{4.8cm}p{4.1cm}p{3.4cm}}
 \toprule
-\textbf{题目关键词 / 目标} & \textbf{做法} & \textbf{原因} \\
+\textbf{QR 分解方法} & \textbf{核心做法（把 $A$ 化为 $QR$）} & \textbf{正交阵 $Q$ 怎么得} & \textbf{考场适用场景} \\
 \midrule
-求 $QR$ 分解（$A=QR$）、化成上三角阵 $R$ & \textbf{只左乘}（$QA=R$） & 只需消去主对角线下方全部元素，不要求特征值不变 \\
-用 $QR$ 解方程组 $Ax=b$ 或最小二乘 & \textbf{只左乘}（$Rx=Qb$） & 方程两边同左乘 $Q$ 等价求解，与特征值无关 \\
-\midrule
-化成上 Hessenberg 阵 & \textbf{左右同乘}（$QAQ^\T=H$） & $Q^\T=Q^{-1}$，正交相似变换\textbf{严格保特征值} \\
-把对称矩阵化成对称三对角阵 & \textbf{左右同乘}（$QAQ^\T=T$） & 既保特征值，又保矩阵对称（$H^\T=H$） \\
-出现「正交相似变换」或为求特征值约化 & \textbf{左右同乘}（$QAQ^\T$） & 只要涉及特征值，左乘 $P/G$ 后必须右乘 $P^\T/G^\T$ \\
+\textbf{Householder QR} & 逐列左乘 $P_1,P_2,\dots,P_k$，一次消去一列下三角 & $Q = P_1^\T P_2^\T\cdots P_k^\T = P_1 P_2\cdots P_k$ & 稠密方阵（$3\times 3$ 只需 2 步） \\
+\textbf{Givens QR} & 逐个元素左乘 $G_{ij}$ 消去下三角非零元 & $Q = G_1^\T G_2^\T\cdots G_k^\T$（转置不可省） & 稀疏阵、上 Hessenberg 阵、或指定消某元素 \\
+\textbf{Gram-Schmidt QR} & 按列正交化：$a_k$ 减去在 $q_1,\dots,q_{k-1}$ 上的投影再单位化 & 直接按列拼成 $Q=[q_1,\dots,q_n]$ & 题干明确要求「正交化」、或 $2\times 2$ 快算 \\
 \bottomrule
 \end{tabular}
 \end{center}
-\textbf{为什么左右同乘不能化上三角、只能化上 Hessenberg}：若左乘 $P_1$ 动了第 1 行，紧接着右乘 $P_1^\T$ 会把第 1 列与后面的列重新组合，刚消出的 $0$ 会立刻变回非零。因此必须令 $P_1=\begin{bmatrix}1&0\\0&\tilde{P}_1\end{bmatrix}$ 跳过第 1 行/列、留住次对角元 $(2,1)$ 只消 $(3,1),\dots,(n,1)$；这样右乘 $P_1^\T$ 不动第 1 列，消出的 $0$ 全部保留。
-
-\textbf{多次变换 $Q_1,Q_2,\dots,Q_k$ 连乘的顺序规律（越早做的越贴近 $A$，越晚做的越靠外侧）}：
-\begin{itemize}
-  \item \textbf{左右同乘（相似变换）}：$H = (Q_k\cdots Q_2 Q_1)\,A\,(Q_1^\T Q_2^\T\cdots Q_k^\T)$（左侧倒序无转置，右侧\textbf{正序全带转置}）：
-  \begin{itemize}
-    \item 全为 Householder（$P_i^\T=P_i$）：$H = (P_k\cdots P_2 P_1)\,A\,(P_1 P_2\cdots P_k)$（右侧可去转置号）；
-    \item 全为 Givens（$G_i^\T\neq G_i$）：$H = (G_k\cdots G_2 G_1)\,A\,(G_1^\T G_2^\T\cdots G_k^\T)$（右侧转置号不可省）；
-    \item 混用（如依次 $P_1\to G_2\to P_3$）：$H = (P_3 G_2 P_1)\,A\,(P_1 G_2^\T P_3)$。
-  \end{itemize}
-  \item \textbf{与只左乘 QR 分解统一记忆}：$Q_k\cdots Q_1 A=R \implies A=(Q_1^\T Q_2^\T\cdots Q_k^\T)R$。无论「左右同乘的右侧」还是「QR 分解里的 $Q$」，从左到右都是\textbf{正序加转置} $Q_1^\T Q_2^\T\cdots Q_k^\T$。
-\end{itemize}
+\textbf{共同特点}：3 种 QR 分解都是\textbf{只左乘}（或按列正交化）得到 $A=QR$，\textbf{不保持特征值}；对可逆阵规定 $R$ 对角元为正时，3 种方法结果唯一等价。
 \end{procbox}
 
-\begin{examprob}[例 5.2（向量热身）：写出 Householder 阵 $P$ 与 Givens 阵 $G$]
+\begin{examprob}[例 5.6（向量热身）：写出 Householder 阵 $P$ 与 Givens 阵 $G$]
 对向量 $b=(3,4)^\T$，分别构造 Householder 矩阵 $P$ 与 Givens 旋转矩阵 $G$，将其第 2 个分量变为 0。
 \end{examprob}
 \textbf{严格按流程手算}：
@@ -613,7 +728,7 @@ f''(0.5) = 3.
 $P=I-\frac{2}{80}\begin{bmatrix}64&32\\32&16\end{bmatrix}=\begin{bmatrix}-0.6&-0.8\\-0.8&0.6\end{bmatrix}$（验 $Pb=(-5,0)^\T$ $\checkmark$）。\\
 (2) \textbf{Givens}：$r=\sqrt{3^2+4^2}=5,\; c=\frac{3}{5}=0.6,\; s=\frac{4}{5}=0.8 \implies G=\begin{bmatrix}0.6&0.8\\-0.8&0.6\end{bmatrix}$（验第二行 $-0.8\times 3+0.6\times 4=0$ $\checkmark$）。
 
-\begin{examprob}[例 5.3（只左乘 · Householder QR）：矩阵 $A=QR$ 分解]
+\begin{examprob}[例 5.7（Householder QR 分解）：矩阵 $A=QR$ 分解]
 用 Householder 变换对 $A=\begin{bmatrix}1&1&1\\2&-1&-1\\2&-4&5\end{bmatrix}$ 做 $A=QR$ 分解。
 \end{examprob}
 \textbf{严格按流程手算}：
@@ -631,7 +746,7 @@ $P=I-\frac{2}{80}\begin{bmatrix}64&32\\32&16\end{bmatrix}=\begin{bmatrix}-0.6&-0
   \]
 \end{enumerate}
 
-\begin{examprob}[例 5.4（只左乘 · Givens QR）：3 次旋转化上三角阵并求 $Q$]
+\begin{examprob}[例 5.8（Givens QR 分解）：3 次旋转化上三角阵并求 $Q$]
 用 Givens 旋转对 $B=\begin{bmatrix}3&3&0\\4&-1&0\\12&-8&13\end{bmatrix}$ 做 3 次旋转化为上三角阵 $R$，并求出正交阵 $Q$。
 \end{examprob}
 \textbf{严格按流程手算}：记 $B^{(0)}=B$，依次左乘 $G_{12}, G_{13}, G_{23}$ 消去 $(2,1),(3,1),(3,2)$ 三个严格下三角元素：
@@ -725,32 +840,6 @@ $P=I-\frac{2}{80}\begin{bmatrix}64&32\\32&16\end{bmatrix}=\begin{bmatrix}-0.6&-0
   \]
 \end{enumerate}
 
-\begin{examprob}[例 5.5（左右同乘 · Householder 化对称三对角阵）]
-用 Householder 正交相似变换把对称阵 $C=\begin{bmatrix}2&3&4\\3&1&0\\4&0&1\end{bmatrix}$ 化成对称三对角阵。
-\end{examprob}
-\textbf{严格按流程手算}：跳过第 1 行，取第 1 列下方 $(3,4)^\T$，复用例 5.2 的 $\tilde{P}_1=\begin{bmatrix}-0.6&-0.8\\-0.8&0.6\end{bmatrix}$ 嵌成 $P_1=\begin{bmatrix}1&0&0\\0&-0.6&-0.8\\0&-0.8&0.6\end{bmatrix}$（$P_1^\T=P_1$）：\\
-先左乘：$P_1 C = \begin{bmatrix}2&3&4\\-5&-0.6&-0.8\\0&-0.8&0.6\end{bmatrix}$；再右乘 $P_1^\T$（列 1 纹丝不动，右上角 $4$ 也同步变 $0$）：
-\[
-H_1 = (P_1 C)P_1^\T = \begin{bmatrix}2&-5&0\\-5&1&0\\0&0&1\end{bmatrix}\qquad (\text{迹 } 2+1+1=4=2+1+1\;\checkmark).
-\]
-
-\begin{examprob}[例 5.6（左右同乘 · Givens 化上 Hessenberg 阵）]
-用 Givens 正交相似变换把非对称阵 $A=\begin{bmatrix}2&-1&3\\2&0&1\\-2&1&4\end{bmatrix}$ 化成上 Hessenberg 阵。
-\end{examprob}
-\textbf{严格按流程手算}：跳过第 1 行，取第 1 列第 2、3 行的 $(2,-2)$，算 $r=2\sqrt{2},\; c=\frac{1}{\sqrt{2}},\; s=-\frac{1}{\sqrt{2}}$，构造 $G_{23}=\begin{bmatrix}1&0&0\\0&\frac{1}{\sqrt{2}}&-\frac{1}{\sqrt{2}}\\0&\frac{1}{\sqrt{2}}&\frac{1}{\sqrt{2}}\end{bmatrix}$。
-\begin{itemize}
-  \item 先左乘 $G_{23}A$（行 1 不动；新行 2 $=(\text{行}2-\text{行}3)/\sqrt{2}$；新行 3 $=(\text{行}2+\text{行}3)/\sqrt{2}$）：
-  \[
-  G_{23}A = \begin{bmatrix}2&-1&3\\2\sqrt{2}&-\frac{1}{\sqrt{2}}&-\frac{3}{\sqrt{2}}\\0&\frac{1}{\sqrt{2}}&\frac{5}{\sqrt{2}}\end{bmatrix}.
-  \]
-  \item 再右乘 $G_{23}^\T$（列 1 不动，保住左下角的 $0$；新列 2 $=(\text{列}2-\text{列}3)/\sqrt{2}$；新列 3 $=(\text{列}2+\text{列}3)/\sqrt{2}$）：
-  \[
-  H_2 = G_{23}AG_{23}^\T = \begin{bmatrix}2&-2\sqrt{2}&\sqrt{2}\\2\sqrt{2}&1&-2\\0&-2&3\end{bmatrix}\qquad (\text{迹 } 2+0+4=6=2+1+3\;\checkmark).
-  \]
-\end{itemize}
-
-\subsection{题型 5.3：Gram-Schmidt QR 分解与 QR 迭代}
-
 \textbf{先认清所有字母与双数字脚标（避免看混）}：把 $n\times n$ 矩阵 $A$ 和正交矩阵 $Q$ 都按\textbf{列向量}拆开写，把上三角矩阵 $R$ 按\textbf{元素位置}写开（以 $3\times 3$ 为例）：
 \[
 A = [a_1,\; a_2,\; a_3],\qquad
@@ -786,26 +875,13 @@ a_3 = r_{13}q_1 + r_{23}q_2 + r_{33}q_3.
 \]
 所以 Gram-Schmidt 逐列算出的 $r_{11}, r_{12}, r_{22}, r_{13}, r_{23}, r_{33}$ 按脚标 $(j,k)$ 填进第 $j$ 行第 $k$ 列，拼出的矩阵 $R$ 天然满足 $A=QR$。
 
-\begin{procbox}[Gram-Schmidt 3 步循环 + QR 迭代 2 行循环]
-\begin{itemize}
-  \item \textbf{Gram-Schmidt（按列 $k=1,2,\dots,n$ 从左到右逐列填 $Q$ 和 $R$）}：
-  \begin{enumerate}
-    \item \textbf{第 1 列（$k=1$）}：算模长 $r_{11}=\|a_1\|_2$（填入 $R$ 第 1 行第 1 列），单位化 $q_1 = a_1/r_{11}$（作为 $Q$ 第 1 列）；
-    \item \textbf{第 $k$ 列（$k\ge 2$）}：
-    \begin{itemize}
-      \item (a) 对每个已算出的 $q_j$（$j=1,\dots,k-1$），算内积 $r_{jk}=q_j^\T a_k$，填入 $R$ 第 $j$ 行第 $k$ 列；
-      \item (b) 从 $a_k$ 中减去所有已算出方向的投影：$u_k = a_k - \sum_{j=1}^{k-1} r_{jk}q_j$；
-      \item (c) 算模长 $r_{kk}=\|u_k\|_2$（填入 $R$ 第 $k$ 行第 $k$ 列），单位化 $q_k = u_k/r_{kk}$（作为 $Q$ 第 $k$ 列）。
-    \end{itemize}
-  \end{enumerate}
-  \item \textbf{QR 迭代（求全部特征值，第 $k$ 轮循环）}：
-  (1) 对 $A^{(k)}$ 做 QR 分解得 $A^{(k)} = Q^{(k)} R^{(k)}$；
-  (2) 倒过来相乘得 $A^{(k+1)} = R^{(k)} Q^{(k)}$。\\
-  （因 $A^{(k+1)} = R^{(k)}Q^{(k)} = (Q^{(k)})^\T A^{(k)} Q^{(k)}$，是正交相似变换，特征值不变，每轮必查迹不变。）
-\end{itemize}
+\begin{procbox}[Gram-Schmidt 3 步循环（逐列 $k=1,2,\dots,n$）]
+\textbf{第 1 步（算投影系数填 $R$ 第 $k$ 列上方）}：对 $j=1,\dots,k-1$，算 $r_{jk} = q_j^\T a_k$；\\
+\textbf{第 2 步（减掉投影得正交向量）}：$u_k = a_k - \sum_{j=1}^{k-1} r_{jk}\,q_j$（第 1 列直接 $u_1=a_1$）；\\
+\textbf{第 3 步（算模长并单位化）}：$r_{kk} = \|u_k\|_2$（填 $R$ 主对角线），$q_k = \dfrac{u_k}{r_{kk}}$（填 $Q$ 第 $k$ 列）。
 \end{procbox}
 
-\begin{examprob}[例 5.7：$3\times 3$ 矩阵 Gram-Schmidt QR 分解]
+\begin{examprob}[例 5.9（Gram-Schmidt QR 分解）：$3\times 3$ 矩阵按列正交化]
 用 Gram-Schmidt 正交化对 $A=\begin{bmatrix}1&1&1\\2&-1&-1\\2&-4&5\end{bmatrix}$ 做 $A=QR$ 分解。
 \end{examprob}
 \textbf{严格按流程手算}（先写出 $A$ 的 3 列：$a_1=(1,2,2)^\T,\; a_2=(1,-1,-4)^\T,\; a_3=(1,-1,5)^\T$）：
@@ -841,7 +917,84 @@ a_3 = r_{13}q_1 + r_{23}q_2 + r_{33}q_3.
   \]
 \end{itemize}
 
-\begin{examprob}[例 5.8：$2\times 2$ 矩阵 QR 迭代 1 轮]
+\subsection{题型 5.4：求全部特征值（先左右同乘约化 + 再 QR 迭代）}
+
+\textbf{为什么求全部特征值要分「两步走」}：直接对一般 $n\times n$ 矩阵做 QR 迭代，每轮要 $O(n^3)$；标准流程先用\textbf{正交相似变换（左右同乘）}把 $A$ 化简，再做 QR 迭代：
+\begin{enumerate}
+  \item \textbf{第一步（约化，保特征值）}：用 $H = Q A Q^\T$ 把一般阵化成\textbf{上 Hessenberg 阵}（对称阵同步化成\textbf{对称三对角阵} $T$）；
+  \item \textbf{第二步（QR 迭代，求全部特征值）}：反复执行 $A^{(k)} = Q^{(k)}R^{(k)} \to A^{(k+1)} = R^{(k)}Q^{(k)}$，对角元逐步收敛到全部特征值。
+\end{enumerate}
+
+\begin{procbox}[第一步：只左乘 vs 左右同乘辨别 + 多次连乘顺序口诀]
+\textbf{符号速查}：$Q_1,\dots,Q_k$ 为依次构造的正交变换阵（Householder $P_i$ 或 Givens $G_i$）；$H$ 为上 Hessenberg 阵（次对角线以下全为 0）；$T$ 为对称三对角阵。
+
+\begin{center}
+\small
+\begin{tabular}{p{5.5cm}p{3.0cm}p{6.5cm}}
+\toprule
+\textbf{题目关键词 / 目标} & \textbf{做法} & \textbf{原因} \\
+\midrule
+求 $QR$ 分解（$A=QR$）、化成上三角阵 $R$ & \textbf{只左乘}（$QA=R$） & 只需消去主对角线下方全部元素，不要求特征值不变 \\
+用 $QR$ 解方程组 $Ax=b$ 或最小二乘 & \textbf{只左乘}（$Rx=Qb$） & 方程两边同左乘 $Q$ 等价求解，与特征值无关 \\
+\midrule
+化成上 Hessenberg 阵 & \textbf{左右同乘}（$QAQ^\T=H$） & $Q^\T=Q^{-1}$，正交相似变换\textbf{严格保特征值} \\
+把对称矩阵化成对称三对角阵 & \textbf{左右同乘}（$QAQ^\T=T$） & 既保特征值，又保矩阵对称（$H^\T=H$） \\
+出现「正交相似变换」或为求特征值约化 & \textbf{左右同乘}（$QAQ^\T$） & 只要涉及特征值，左乘 $P/G$ 后必须右乘 $P^\T/G^\T$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{为什么左右同乘只能化上 Hessenberg、不能一步化上三角}：若左乘 $P_1$ 动了第 1 行，紧接着右乘 $P_1^\T$ 会把第 1 列与后面的列重新组合，刚消出的 $0$ 会立刻变回非零。因此必须令 $P_1=\begin{bmatrix}1&0\\0&\tilde{P}_1\end{bmatrix}$ 跳过第 1 行/列、留住次对角元 $(2,1)$ 只消 $(3,1),\dots,(n,1)$；这样右乘 $P_1^\T$ 不动第 1 列，消出的 $0$ 全部保留。
+
+\textbf{多次变换 $Q_1,Q_2,\dots,Q_k$ 连乘的顺序规律（越早做的越贴近 $A$，越晚做的越靠外侧）}：
+\begin{itemize}
+  \item \textbf{左右同乘（相似变换）}：$H = (Q_k\cdots Q_2 Q_1)\,A\,(Q_1^\T Q_2^\T\cdots Q_k^\T)$（左侧倒序无转置，右侧\textbf{正序全带转置}）：
+  \begin{itemize}
+    \item 全为 Householder（$P_i^\T=P_i$）：$H = (P_k\cdots P_2 P_1)\,A\,(P_1 P_2\cdots P_k)$（右侧可去转置号）；
+    \item 全为 Givens（$G_i^\T\neq G_i$）：$H = (G_k\cdots G_2 G_1)\,A\,(G_1^\T G_2^\T\cdots G_k^\T)$（右侧转置号不可省）；
+    \item 混用（如依次 $P_1\to G_2\to P_3$）：$H = (P_3 G_2 P_1)\,A\,(P_1 G_2^\T P_3)$。
+  \end{itemize}
+  \item \textbf{与 QR 分解统一记忆}：$Q_k\cdots Q_1 A=R \implies A=(Q_1^\T Q_2^\T\cdots Q_k^\T)R$。无论「左右同乘的右侧」还是「QR 分解里的 $Q$」，从左到右都是\textbf{正序加转置} $Q_1^\T Q_2^\T\cdots Q_k^\T$。
+\end{itemize}
+\end{procbox}
+
+\begin{examprob}[例 5.10（左右同乘 · Householder 化对称三对角阵）]
+用 Householder 正交相似变换把对称阵 $C=\begin{bmatrix}2&3&4\\3&1&0\\4&0&1\end{bmatrix}$ 化成对称三对角阵。
+\end{examprob}
+\textbf{严格按流程手算}：跳过第 1 行，取第 1 列下方 $(3,4)^\T$，复用例 5.6 的 $\tilde{P}_1=\begin{bmatrix}-0.6&-0.8\\-0.8&0.6\end{bmatrix}$ 嵌成 $P_1=\begin{bmatrix}1&0&0\\0&-0.6&-0.8\\0&-0.8&0.6\end{bmatrix}$（$P_1^\T=P_1$）：\\
+先左乘：$P_1 C = \begin{bmatrix}2&3&4\\-5&-0.6&-0.8\\0&-0.8&0.6\end{bmatrix}$；再右乘 $P_1^\T$（列 1 纹丝不动，右上角 $4$ 也同步变 $0$）：
+\[
+H_1 = (P_1 C)P_1^\T = \begin{bmatrix}2&-5&0\\-5&1&0\\0&0&1\end{bmatrix}\qquad (\text{迹 } 2+1+1=4=2+1+1\;\checkmark).
+\]
+
+\begin{examprob}[例 5.11（左右同乘 · Givens 化上 Hessenberg 阵）]
+用 Givens 正交相似变换把非对称阵 $A=\begin{bmatrix}2&-1&3\\2&0&1\\-2&1&4\end{bmatrix}$ 化成上 Hessenberg 阵。
+\end{examprob}
+\textbf{严格按流程手算}：跳过第 1 行，取第 1 列第 2、3 行的 $(2,-2)$，算 $r=2\sqrt{2},\; c=\frac{1}{\sqrt{2}},\; s=-\frac{1}{\sqrt{2}}$，构造 $G_{23}=\begin{bmatrix}1&0&0\\0&\frac{1}{\sqrt{2}}&-\frac{1}{\sqrt{2}}\\0&\frac{1}{\sqrt{2}}&\frac{1}{\sqrt{2}}\end{bmatrix}$。
+\begin{itemize}
+  \item 先左乘 $G_{23}A$（行 1 不动；新行 2 $=(\text{行}2-\text{行}3)/\sqrt{2}$；新行 3 $=(\text{行}2+\text{行}3)/\sqrt{2}$）：
+  \[
+  G_{23}A = \begin{bmatrix}2&-1&3\\2\sqrt{2}&-\frac{1}{\sqrt{2}}&-\frac{3}{\sqrt{2}}\\0&\frac{1}{\sqrt{2}}&\frac{5}{\sqrt{2}}\end{bmatrix}.
+  \]
+  \item 再右乘 $G_{23}^\T$（列 1 不动，保住左下角的 $0$；新列 2 $=(\text{列}2-\text{列}3)/\sqrt{2}$；新列 3 $=(\text{列}2+\text{列}3)/\sqrt{2}$）：
+  \[
+  H_2 = G_{23}AG_{23}^\T = \begin{bmatrix}2&-2\sqrt{2}&\sqrt{2}\\2\sqrt{2}&1&-2\\0&-2&3\end{bmatrix}\qquad (\text{迹 } 2+0+4=6=2+1+3\;\checkmark).
+  \]
+\end{itemize}
+
+\begin{procbox}[第二步：QR 迭代 2 行循环、可用分解与收敛条件]
+\textbf{符号速查}：上标 $(k)$ 表示 QR 迭代的\textbf{第 $k$ 轮矩阵}（$A^{(0)}=A$），$Q^{(k)}$ 为正交阵，$R^{(k)}$ 为上三角阵。
+\begin{enumerate}
+  \item \textbf{分解}：对当前矩阵做 QR 分解，$A^{(k)} = Q^{(k)} R^{(k)}$；
+  \item \textbf{倒乘}：交换顺序相乘得下一轮，$A^{(k+1)} = R^{(k)} Q^{(k)}$。
+\end{enumerate}
+\begin{itemize}
+  \item \textbf{本质（为何保特征值）}：由 $R^{(k)}=(Q^{(k)})^\T A^{(k)}$，得 $A^{(k+1)}=(Q^{(k)})^\T A^{(k)} Q^{(k)}$，每轮都是正交相似变换（可验 $\operatorname{tr}(A^{(k+1)})=\operatorname{tr}(A^{(k)})$）。
+  \item \textbf{3 种 QR 分解全部可用}：只要 $Q^{(k)}$ 正交、$R^{(k)}$ 上三角即可，\textbf{不限于 Gram-Schmidt}。考场手算 $2\times 2$ 用 Gram-Schmidt 或 1 次 Givens 旋转都很快；实际程序对上 Hessenberg 阵做 QR 迭代最常用 \textbf{$n-1$ 次 Givens 旋转}（每轮计算量由 $O(n^3)$ 降至 $O(n^2)$，且数值稳定性优于经典 Gram-Schmidt）。
+  \item \textbf{收敛条件}：若特征值模互不相等（$|\lambda_1|>|\lambda_2|>\dots>|\lambda_n|>0$），$A^{(k)}$ 收敛到\textbf{上三角阵}（实对称阵收敛到\textbf{对角阵}），对角元即全部特征值；若含共轭复特征值或等模特征值，收敛到\textbf{准上三角阵}，主对角线上出现 $2\times 2$ 块，逐块求特征值即可。
+\end{itemize}
+\end{procbox}
+
+\begin{examprob}[例 5.12（QR 迭代）：$2\times 2$ 矩阵做 1 轮 QR 迭代]
 对 $A^{(0)}=\begin{bmatrix}3&1\\1&0\end{bmatrix}$ 做 1 轮 QR 迭代，求出 $Q^{(0)}, R^{(0)}$ 与 $A^{(1)}$。
 \end{examprob}
 \textbf{严格按流程手算}（$A^{(0)}$ 的两列为 $a_1=(3,1)^\T,\; a_2=(1,0)^\T$）：
@@ -867,118 +1020,14 @@ a_3 = r_{13}q_1 + r_{23}q_2 + r_{33}q_3.
   验算迹：$\operatorname{tr}(A^{(1)}) = 3.3 + (-0.3) = 3 = 3+0 = \operatorname{tr}(A^{(0)})$ $\checkmark$（非对角元已由 $1$ 缩小至 $0.1$）。
 \end{itemize}
 
-\subsection{题型 5.4：幂法、反幂法、带位移反幂法与 Rayleigh 商（全 4 种题型）}
-
-\textbf{一句话记住 4 种方法的关系（不用背原理）}：
+\begin{checktrap}[第 5 节考场避坑清单]
 \begin{itemize}
-  \item \textbf{标准幂法}反复乘 $A$ $\to$ 算\textbf{最大模}特征值 $\lambda_1$；
-  \item \textbf{反幂法}把 $A$ 换成 $A^{-1}$（特征值倒成 $1/\lambda$）$\to$ 算\textbf{最小模}特征值 $\lambda_n$，结果取倒数 $1/m_k$；
-  \item \textbf{带位移反幂法}把 $A$ 换成 $(A-pI)^{-1}$（特征值变成 $1/(\lambda-p)$）$\to$ 算\textbf{离 $p$ 最近}的特征值，结果还原 $p+1/m_k$；
-  \item \textbf{Rayleigh 商}：由 $Sx=\lambda x$ 两边左乘 $x^\T$ 直接得 $\mu=\dfrac{x^\T S x}{x^\T x}$。
+  \item \textbf{Gershgorin 取交集对象}：必须是\textbf{所有行圆盘的并集}与\textbf{所有列圆盘的并集}取交集（$S_{\text{行}}\cap S_{\text{列}}$），绝不能逐个硬取 $D_i\cap\tilde{D}_i$。
+  \item \textbf{反幂法与带位移反幂法的特征值还原}：反幂法算出的最大模分量 $m_k$ 对应 $A^{-1}$ 的特征值，还原要取倒数 $\lambda_{\min}\approx 1/m_k$；带位移反幂法还原是 $\lambda\approx p+1/m_k$，不要漏加 $p$ 或写成减号。
+  \item \textbf{Householder 异号选取与 Givens 转置}：Householder 目标向量 $y$ 与 $b_1$ 选\textbf{异号}防相消；Givens 矩阵\textbf{不对称}（$G_{ij}^\T\neq G_{ij}$），写 $Q$ 或右侧相似变换时转置号绝对不能省。
+  \item \textbf{只左乘 vs 左右同乘别混用}：QR 分解只左乘、消主对角线下方全部元素；化上 Hessenberg / 对称三对角必须左右同乘、跳过第 1 行/列只消次对角线下方。
 \end{itemize}
-\textbf{符号速查}：$A$ 为待求特征值的方阵（Rayleigh 商中 $S$ 特指实对称矩阵）；$\lambda$ 为待求特征值；$x^{(k)}$ 为第 $k$ 步归一化后的近似特征向量，$y^{(k)}$ 为本步算完、尚未归一化的列向量；$m_k$ 为 $y^{(k)}$ 中\textbf{绝对值最大（保留正负号）的分量}；$p$ 为给定位移常数；$x$ 为非零近似特征向量，$\mu$ 为 Rayleigh 商算出的特征值估计值。
-
-\begin{procbox}[4 种幂法题型对照与标准步骤]
-\begin{center}
-\small
-\begin{tabular}{p{3.0cm}p{2.6cm}p{4.8cm}p{4.2cm}}
-\toprule
-\textbf{方法} & \textbf{求什么特征值} & \textbf{第 $k$ 步核心矩阵运算} & \textbf{归一化与特征值估计} \\
-\midrule
-\textbf{标准幂法} & 最大模 $\lambda_1$ & $y^{(k)} = A x^{(k-1)}$ & $x^{(k)} = y^{(k)}/m_k,\; \lambda_1 \approx m_k$ \\
-\textbf{反幂法} & 最小模 $\lambda_n$ & 解 $A y^{(k)} = x^{(k-1)}$（即 $y^{(k)}=A^{-1}x^{(k-1)}$） & $x^{(k)} = y^{(k)}/m_k,\; \lambda_n \approx \dfrac{1}{m_k}$ \\
-\textbf{带位移反幂法} & 离 $p$ 最近 $\lambda_j$ & 解 $(A-pI)y^{(k)} = x^{(k-1)}$ & $x^{(k)} = y^{(k)}/m_k,\; \lambda_j \approx p + \dfrac{1}{m_k}$ \\
-\textbf{Rayleigh 商} & 对称阵特征值加速 & 算标量 $x^\T S x$ 与 $x^\T x$ & $\mu = \dfrac{x^\T S x}{x^\T x}$（误差 $O(\varepsilon^2)$） \\
-\bottomrule
-\end{tabular}
-\end{center}
-\end{procbox}
-
-\begin{examprob}[例 5.9（标准幂法）：求矩阵主特征值（算 2 步）]
-用标准幂法求 $A=\begin{bmatrix}6&2&1\\2&3&1\\1&1&1\end{bmatrix}$ 的主特征值，取初值 $x^{(0)}=(1,1,1)^\T$ 算 2 步。
-\end{examprob}
-\textbf{严格按流程手算}（每步算 $y^{(k)}=Ax^{(k-1)}$，提最大模分量 $m_k$）：
-\begin{itemize}
-  \item \textbf{第 1 步（$k=1$）}：
-  \[
-  y^{(1)} = A x^{(0)} = \begin{bmatrix}6&2&1\\2&3&1\\1&1&1\end{bmatrix}\begin{bmatrix}1\\1\\1\end{bmatrix}
-          = \begin{bmatrix}6+2+1\\2+3+1\\1+1+1\end{bmatrix} = \begin{bmatrix}9\\6\\3\end{bmatrix}.
-  \]
-  绝对值最大分量为 $m_1 = 9$，故 $\lambda_1 \approx 9$，归一化得 $x^{(1)} = \dfrac{y^{(1)}}{9} = \begin{bmatrix}1\\\frac{2}{3}\\\frac{1}{3}\end{bmatrix}$。
-  \item \textbf{第 2 步（$k=2$）}：
-  \[
-  y^{(2)} = A x^{(1)} = \begin{bmatrix}6&2&1\\2&3&1\\1&1&1\end{bmatrix}\begin{bmatrix}1\\\frac{2}{3}\\\frac{1}{3}\end{bmatrix}
-          = \begin{bmatrix}6+\frac{4}{3}+\frac{1}{3}\\2+2+\frac{1}{3}\\1+\frac{2}{3}+\frac{1}{3}\end{bmatrix}
-          = \begin{bmatrix}\frac{23}{3}\\\frac{13}{3}\\2\end{bmatrix}.
-  \]
-  绝对值最大分量为 $m_2 = \dfrac{23}{3} \approx 7.667$，故 $\lambda_1 \approx \mathbf{7.667}$，归一化得 $x^{(2)} = \dfrac{y^{(2)}}{23/3} = \begin{bmatrix}1\\\frac{13}{23}\\\frac{6}{23}\end{bmatrix}$。
-\end{itemize}
-
-\begin{examprob}[例 5.10（反幂法）：求矩阵最小模特征值（算 2 步）]
-用反幂法求 $B=\begin{bmatrix}4&1\\2&3\end{bmatrix}$ 的最小模特征值，取初值 $x^{(0)}=(0,1)^\T$ 算 2 步。
-\end{examprob}
-\textbf{严格按流程手算}（每步解 $B y^{(k)} = x^{(k-1)}$，2 阶矩阵直接写出 $B^{-1}$ 最快）：\\
-先算 $B^{-1}$：$\det(B) = 4\times 3 - 1\times 2 = 10$，故
-\[
-B^{-1} = \frac{1}{10}\begin{bmatrix}3&-1\\-2&4\end{bmatrix}.
-\]
-\begin{itemize}
-  \item \textbf{第 1 步（$k=1$）}：
-  \[
-  y^{(1)} = B^{-1} x^{(0)} = \frac{1}{10}\begin{bmatrix}3&-1\\-2&4\end{bmatrix}\begin{bmatrix}0\\1\end{bmatrix}
-          = \begin{bmatrix}-0.1\\0.4\end{bmatrix}.
-  \]
-  最大模分量 $m_1 = 0.4 \implies \lambda_{\min} \approx \dfrac{1}{m_1} = \dfrac{1}{0.4} = 2.5$；归一化得 $x^{(1)} = \dfrac{y^{(1)}}{0.4} = \begin{bmatrix}-0.25\\1\end{bmatrix}$。
-  \item \textbf{第 2 步（$k=2$）}：
-  \[
-  y^{(2)} = B^{-1} x^{(1)} = \frac{1}{10}\begin{bmatrix}3&-1\\-2&4\end{bmatrix}\begin{bmatrix}-0.25\\1\end{bmatrix}
-          = \frac{1}{10}\begin{bmatrix}-0.75-1\\0.5+4\end{bmatrix}
-          = \begin{bmatrix}-0.175\\0.45\end{bmatrix}.
-  \]
-  最大模分量 $m_2 = 0.45 \implies \lambda_{\min} \approx \dfrac{1}{0.45} = \dfrac{20}{9} \approx \mathbf{2.222}$（逼近真值 $2$）；归一化得 $x^{(2)} = \begin{bmatrix}-\frac{7}{18}\\1\end{bmatrix}$。
-\end{itemize}
-
-\begin{examprob}[例 5.11（带位移反幂法）：求离给定 $p=1.5$ 最近的特征值（算 2 步）]
-对 $B=\begin{bmatrix}4&1\\2&3\end{bmatrix}$ 取位移 $p=1.5$、初值 $x^{(0)}=(0,1)^\T$，用带位移的反幂法算 2 步求离 $1.5$ 最近的特征值。
-\end{examprob}
-\textbf{严格按流程手算}（每步解 $(B-1.5I)y^{(k)}=x^{(k-1)}$）：\\
-先构造位移矩阵 $M = B - 1.5I$ 并求 $M^{-1}$：
-\[
-M = \begin{bmatrix}4&1\\2&3\end{bmatrix} - \begin{bmatrix}1.5&0\\0&1.5\end{bmatrix}
-  = \begin{bmatrix}2.5&1\\2&1.5\end{bmatrix},\qquad
-\det(M) = 2.5\times 1.5 - 2 = \frac{7}{4},\qquad
-M^{-1} = \frac{4}{7}\begin{bmatrix}1.5&-1\\-2&2.5\end{bmatrix}.
-\]
-\begin{itemize}
-  \item \textbf{第 1 步（$k=1$）}：
-  \[
-  y^{(1)} = M^{-1} x^{(0)} = \frac{4}{7}\begin{bmatrix}1.5&-1\\-2&2.5\end{bmatrix}\begin{bmatrix}0\\1\end{bmatrix}
-          = \begin{bmatrix}-\frac{4}{7}\\\frac{10}{7}\end{bmatrix}.
-  \]
-  最大模分量 $m_1 = \dfrac{10}{7}$，反解特征值 $\lambda \approx p + \dfrac{1}{m_1} = 1.5 + \dfrac{7}{10} = \mathbf{2.2}$；归一化得 $x^{(1)} = \dfrac{y^{(1)}}{10/7} = \begin{bmatrix}-\frac{2}{5}\\1\end{bmatrix}$。
-  \item \textbf{第 2 步（$k=2$）}：
-  \[
-  y^{(2)} = M^{-1} x^{(1)} = \frac{4}{7}\begin{bmatrix}1.5&-1\\-2&2.5\end{bmatrix}\begin{bmatrix}-\frac{2}{5}\\1\end{bmatrix}
-          = \frac{4}{7}\begin{bmatrix}-\frac{3}{5}-1\\\frac{4}{5}+\frac{5}{2}\end{bmatrix}
-          = \frac{4}{7}\begin{bmatrix}-\frac{8}{5}\\\frac{33}{10}\end{bmatrix}
-          = \begin{bmatrix}-\frac{32}{35}\\\frac{66}{35}\end{bmatrix}.
-  \]
-  最大模分量 $m_2 = \dfrac{66}{35}$，反解特征值 $\lambda \approx 1.5 + \dfrac{35}{66} = \dfrac{67}{33} \approx \mathbf{2.0303}$（仅 2 步就远比例 5.10 无位移反幂法的 $2.222$ 接近真值 $2$）。
-\end{itemize}
-
-\begin{examprob}[例 5.12（Rayleigh 商）：由近似特征向量估计对称阵特征值]
-对实对称阵 $S=\begin{bmatrix}4&1\\1&3\end{bmatrix}$，已知近似特征向量 $x=(2,1)^\T$，用 Rayleigh 商估计特征值。
-\end{examprob}
-\textbf{严格按流程手算}（按矩阵乘法分别算分子 $x^\T S x$ 和分母 $x^\T x$）：
-\begin{align*}
-S x &= \begin{bmatrix}4&1\\1&3\end{bmatrix}\begin{bmatrix}2\\1\end{bmatrix} = \begin{bmatrix}9\\5\end{bmatrix}, \\
-x^\T S x &= \begin{bmatrix}2&1\end{bmatrix}\begin{bmatrix}9\\5\end{bmatrix} = 2\times 9 + 1\times 5 = 23,\qquad
-x^\T x = \begin{bmatrix}2&1\end{bmatrix}\begin{bmatrix}2\\1\end{bmatrix} = 2^2+1^2 = 5.
-\end{align*}
-代入公式：
-\[
-\mu = \frac{x^\T S x}{x^\T x} = \frac{23}{5} = \mathbf{4.6} \qquad \left(\text{真实最大特征值 }\frac{7+\sqrt{5}}{2}\approx 4.618\right).
-\]
+\end{checktrap}
 
 % ==================== 模块 6 ====================
 \section{插值与最小二乘拟合}
