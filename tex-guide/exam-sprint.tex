@@ -82,6 +82,15 @@
   fonttitle=\bfseries\sffamily\small, title={#1}
 }
 
+\newenvironment{symtable}{%
+  \par\smallskip\noindent\textbf{符号速查}：\par\vspace{-4pt}%
+  \begin{center}\small\renewcommand{\arraystretch}{1.12}%
+  \begin{tabular}{@{}p{3.1cm}p{12.4cm}@{}}%
+  \toprule\textbf{符号} & \textbf{含义} \\\midrule
+}{%
+  \bottomrule\end{tabular}\end{center}\vspace{-4pt}%
+}
+
 \newcommand{\R}{\mathbb{R}}
 \newcommand{\C}{\mathbb{C}}
 \newcommand{\T}{\mathsf{T}}
@@ -138,7 +147,13 @@ $f^{(k)}(x)$ & 函数 $f$ 的 $k$ 阶导数 & 第 4、6、7 章 & 标量函数�
 \subsection{题型 1.1：有效数字位数判定与逆向求位数}
 
 \begin{procbox}[标准 3 步流程（只记「半个末位」判据）]
-\textbf{符号速查}：$x$ 为真值；$x^*$ 为近似值；$a_1,a_2,\dots,a_n$ 为各位数字（首位 $a_1\neq 0$）；$m$ 为 $10$ 的幂次；$n$ 为有效数字位数；$\varepsilon_r$ 为相对误差。
+\begin{symtable}
+  $x,\; x^*$ & 真值与近似值 \\
+  $a_1,a_2,\dots,a_n$ & 规格化浮点表示的各位数字（首位 $a_1\neq 0$） \\
+  $m$ & $10$ 的幂次（数量级指数） \\
+  $n$ & 有效数字位数 \\
+  $\varepsilon_r$ & 相对误差（$\frac{|x^*-x|}{|x|}$） \\
+\end{symtable}
 \begin{enumerate}
   \item \textbf{写规范形式}：把近似值写成 $x^* = \pm 0.a_1 a_2 \dots a_n \times 10^m$（首位 $a_1 \neq 0$），读出 $m$ 和 $a_1$；
   \item \textbf{判有效数字位数 $n$}：验证绝对误差 $|x - x^*| \le \dfrac{1}{2}\times 10^{m-n}$ 成立的最大整数 $n$；
@@ -177,7 +192,10 @@ $f^{(k)}(x)$ & 函数 $f$ 的 $k$ 阶导数 & 第 4、6、7 章 & 标量函数�
 \subsection{题型 1.2：防相近大数相减（3 种典型等价改写）}
 
 \begin{procbox}[3 种高频改写套路]
-\textbf{符号速查}：$a,b,c$ 为二次方程系数；$x_1,x_2$ 分别为绝对值较大、较小的两个根。
+\begin{symtable}
+  $a,b,c$ & 一元二次方程 $ax^2+bx+c=0$ 的系数 \\
+  $x_1,\; x_2$ & 绝对值较大、较小的两个实根 \\
+\end{symtable}
 
 (1) \textbf{根式相减} $\to$ 分子有理化（乘共轭）；
 (2) \textbf{三角相减}（如 $1-\cos x$）$\to$ 半角公式 $2\sin^2(x/2)$ 或 Taylor 展开；
@@ -206,7 +224,12 @@ x_2 = \frac{1}{x_1} = \frac{1}{99.99} = 0.010001\dots \to \mathbf{0.01000} \quad
 \subsection{题型 1.3：递推公式的数值稳定性（顺推 vs 倒推）}
 
 \begin{procbox}[标准 2 步流程：写出误差递推 $\to$ 看系数绝对值是否 $>1$]
-\textbf{符号速查}：$I_n$ 为第 $n$ 项递推值；$c_n$ 为已知常数项；$a$ 为递推放大系数；$e_n = I_n^* - I_n$ 为第 $n$ 步的绝对误差。
+\begin{symtable}
+  $I_n$ & 第 $n$ 项递推精确值（$I_n^*$ 为实际算出的近似值） \\
+  $c_n$ & 递推式中的已知常数项 \\
+  $a$ & 递推放大系数（$|a|>1$ 顺推不稳定） \\
+  $e_n$ & 第 $n$ 步的绝对误差（$e_n = I_n^* - I_n$） \\
+\end{symtable}
 
 对递推 $I_n = c_n + a I_{n-1}$，误差满足 $e_n = a\, e_{n-1}$：若 $|a|>1$，顺推不稳定，立刻反解成倒推 $I_{n-1} = \dfrac{1}{a}(I_n - c_n)$（误差每步缩小为原来的 $\dfrac{1}{|a|}<1$）。
 \end{procbox}
@@ -226,7 +249,14 @@ x_2 = \frac{1}{x_1} = \frac{1}{99.99} = 0.010001\dots \to \mathbf{0.01000} \quad
 \subsection{题型 2.1：不换行 LU 分解与换行列表主元 \texorpdfstring{$PA=LU$}{PA=LU}}
 
 \begin{procbox}[标准 4 步流程（不背长公式，消元乘数原地填进 $L$）]
-\textbf{符号速查}：$A$ 为系数阵，$b$ 为右端列向量；$L$ 为单位下三角阵（对角元全为 $1$，下方填消元乘数 $l_{ij}$）；$U$ 为消元后的上三角阵；$P$ 为记录行交换的置换阵（不换行时 $P=I$）；$a_{ij}^{(j)}$ 为第 $j$ 步消元时第 $i$ 行第 $j$ 列元素；$y$ 为中间向量（满足 $Ly=Pb$）。
+\begin{symtable}
+  $A,\; b$ & 系数矩阵与右端列向量 \\
+  $L$ & 单位下三角阵（对角元全为 $1$，下方填消元乘数 $l_{ij}$） \\
+  $U$ & 消元后的上三角阵 \\
+  $P$ & 记录行交换的置换阵（不换行时 $P=I$） \\
+  $a_{ij}^{(j)}$ & 第 $j$ 步消元时矩阵第 $i$ 行第 $j$ 列元素 \\
+  $y$ & 前代求出的中间向量（满足 $Ly=Pb$，再回代 $Ux=y$） \\
+\end{symtable}
 \begin{enumerate}
   \item \textbf{找主元（列主元时必做）}：在第 $j$ 列主对角线及其下方挑绝对值最大的元素所在行，与第 $j$ 行交换；\textbf{三处同步换}：(a) 当前矩阵行；(b) $L$ 中已算好的左半部分乘数；(c) 置换阵 $P$ 对应行；
   \item \textbf{消元填 $L$}：对第 $i>j$ 行算乘数 $l_{ij} = \dfrac{a_{ij}^{(j)}}{a_{jj}^{(j)}}$，填入 $L$ 的 $(i,j)$ 格，更新「新行 $i$ $=$ 原行 $i - l_{ij}\cdot$行 $j$」；消完即得上三角阵 $U$；
@@ -277,7 +307,11 @@ x_2 = \frac{1}{x_1} = \frac{1}{99.99} = 0.010001\dots \to \mathbf{0.01000} \quad
 \subsection{题型 2.2：Cholesky 分解（对称正定）与追赶法（三对角）}
 
 \begin{procbox}[Cholesky 2 行过程式 + 追赶法「顺手往下消」]
-\textbf{符号速查}：$A$ 为对称正定阵（元素 $a_{ij}$）；$G$ 为下三角阵（元素 $g_{ij}$ 为第 $i$ 行第 $j$ 列），$G^\T$ 为其转置（上三角阵）。
+\begin{symtable}
+  $A,\; a_{ij}$ & 对称正定系数矩阵及其第 $i$ 行第 $j$ 列元素 \\
+  $G,\; g_{ij}$ & Cholesky 分解的下三角阵及其第 $i$ 行第 $j$ 列元素 \\
+  $G^\T$ & $G$ 的转置（上三角阵，满足 $A=GG^\T$） \\
+\end{symtable}
 \begin{itemize}
   \item \textbf{Cholesky（$A=GG^\T$，按列从左到右算）}：对第 $j$ 列，先算对角元 $g_{jj}=\sqrt{a_{jj}-\text{第 }j\text{ 行左边已算元平方和}}$，再算下方元（$i>j$）$g_{ij}=\dfrac{a_{ij}-(\text{第 }i\text{ 行左边}\cdot\text{第 }j\text{ 行左边})}{g_{jj}}$。
   \item \textbf{追赶法（三对角阵）}：不用死背长下标 $u_i,l_i$！直接把三对角方程组写成增广矩阵，每步只消紧挨着的下一行 1 个元素（即「追」），消完变成上双对角阵，再从最后一行往回代（即「赶」）。
@@ -310,7 +344,12 @@ x_2 = \frac{1}{x_1} = \frac{1}{99.99} = 0.010001\dots \to \mathbf{0.01000} \quad
 \subsection{题型 2.3：范数、条件数与右端项扰动误差界}
 
 \begin{procbox}[3 种范数 + 扰动误差界公式]
-\textbf{符号速查}：$\|A\|_1,\|A\|_\infty,\|A\|_2$ 分别为矩阵的 1-范数、无穷范数、2-范数；$\lambda_{\max}(A^\T A)$ 为 $A^\T A$ 的最大特征值；$\operatorname{cond}(A)$ 为条件数；$\Delta b$ 为右端项扰动，$\Delta x$ 为解的误差。
+\begin{symtable}
+  $\|A\|_1,\|A\|_\infty,\|A\|_2$ & 矩阵的 1-范数（列和最大）、无穷范数（行和最大）、2-范数 \\
+  $\lambda_{\max}(A^\T A)$ & 对称矩阵 $A^\T A$ 的最大特征值 \\
+  $\operatorname{cond}(A)$ & 矩阵条件数（$\|A\|\cdot\|A^{-1}\|$，衡量病态程度） \\
+  $\Delta b,\; \Delta x$ & 右端项 $b$ 的扰动向量与解 $x$ 的误差向量 \\
+\end{symtable}
 \begin{itemize}
   \item $\|A\|_1=\max_j\sum_i|a_{ij}|$（列和最大）；$\|A\|_\infty=\max_i\sum_j|a_{ij}|$（行和最大）；$\|A\|_2=\sqrt{\lambda_{\max}(A^\T A)}$；
   \item $\operatorname{cond}(A)=\|A\|\cdot\|A^{-1}\|$；当右端项 $b$ 有扰动 $\Delta b$ 时，解的相对误差界为 $\dfrac{\|\Delta x\|}{\|x\|} \le \operatorname{cond}(A)\dfrac{\|\Delta b\|}{\|b\|}$。
@@ -334,7 +373,13 @@ x_2 = \frac{1}{x_1} = \frac{1}{99.99} = 0.010001\dots \to \mathbf{0.01000} \quad
 \subsection{题型 3.1：Jacobi / Gauss-Seidel / SOR 手算与迭代矩阵现推}
 
 \begin{procbox}[只记「拆 $A=D-L-U$ + 1 条加权平均」，考场 2 步现推矩阵式]
-\textbf{符号速查}：$D$ 为 $A$ 的对角阵，$-L, -U$ 分别为 $A$ 的严格下、上三角部分（故 $A=D-L-U$）；$x^{(k)}$ 为第 $k$ 步迭代向量，$x_i^{(k)}$ 为其第 $i$ 分量；$\tilde{x}_i^{(k+1)}$ 为 GS 临时值；$\omega$ 为 SOR 松弛因子；$B_J, B_G$ 分别为 Jacobi、GS 迭代矩阵。
+\begin{symtable}
+  $D,\; -L,\; -U$ & $A$ 的对角阵、严格下三角、严格上三角部分（$A=D-L-U$） \\
+  $x^{(k)},\; x_i^{(k)}$ & 第 $k$ 步迭代向量及其第 $i$ 个分量 \\
+  $\tilde{x}_i^{(k+1)}$ & SOR 中先算出的 Gauss-Seidel 临时更新值 \\
+  $\omega$ & SOR 松弛因子（收敛必要条件 $0<\omega<2$） \\
+  $B_J,\; B_G,\; B_\omega$ & Jacobi、Gauss-Seidel、SOR 的迭代矩阵 \\
+\end{symtable}
 \begin{enumerate}
   \item \textbf{写分量迭代式}：把第 $i$ 个方程反解出 $x_i = \frac{1}{a_{ii}}(b_i - \sum_{j\neq i}a_{ij}x_j)$；
   \begin{itemize}
@@ -371,7 +416,13 @@ x_2 = \frac{1}{x_1} = \frac{1}{99.99} = 0.010001\dots \to \mathbf{0.01000} \quad
 \subsection{题型 3.2：迭代收敛性判定、谱半径与渐近收敛率}
 
 \begin{procbox}[考场 3 档判定流程]
-\textbf{符号速查}：$B$ 为迭代矩阵（$B_J, B_G$ 或 $B_\omega$）；$I$ 为单位阵；$\lambda_i(B)$ 为 $B$ 的第 $i$ 个特征值；$\rho(B)$ 为谱半径（最大特征值模长）；$R_\infty(B)$ 为渐近收敛率。
+\begin{symtable}
+  $B$ & 迭代矩阵（$B_J$、$B_G$ 或 $B_\omega$） \\
+  $I$ & 同阶单位矩阵 \\
+  $\lambda_i(B)$ & 迭代矩阵 $B$ 的第 $i$ 个特征值 \\
+  $\rho(B)$ & $B$ 的谱半径（$\max_i|\lambda_i(B)|$，收敛充要条件 $\rho(B)<1$） \\
+  $R_\infty(B)$ & 渐近收敛率（$-\ln\rho(B)$，越大收敛越快） \\
+\end{symtable}
 \begin{enumerate}
   \item \textbf{秒判充分条件}：先看 $A$ 是否\textbf{按行严格对角占优}（$|a_{ii}|>\sum_{j\neq i}|a_{ij}|$）$\implies$ J、GS 均收敛；再看 $A$ 是否\textbf{对称正定} $\implies$ GS 收敛，且 SOR 在 $0<\omega<2$ 时必收敛；
   \item \textbf{精确求谱半径 $\rho(B)$}：解 $\det(\lambda I - B)=0$ 得全部特征值，取 $\rho(B)=\max_i|\lambda_i(B)|$，充要条件为 $\rho(B)<1$；
@@ -394,7 +445,13 @@ x_2 = \frac{1}{x_1} = \frac{1}{99.99} = 0.010001\dots \to \mathbf{0.01000} \quad
 \subsection{题型 3.3：共轭梯度法（CG，对称正定阵）}
 
 \begin{procbox}[只记「起手 3 初值 + 4 行循环」（$n$ 阶至多 $n$ 步精确收敛）]
-\textbf{符号速查}：$A$ 为对称正定阵；$x^{(k)}$ 为第 $k$ 步近似解；$r^{(k)}=b-Ax^{(k)}$ 为第 $k$ 步残差向量；$p^{(k)}$ 为第 $k$ 步共轭搜索方向；$\alpha_k$ 为步长标量；$\beta_k$ 为方向组合系数标量。\\
+\begin{symtable}
+  $A$ & 对称正定系数矩阵 \\
+  $x^{(k)}$ & 第 $k$ 步近似解向量 \\
+  $r^{(k)}$ & 第 $k$ 步残差向量（$r^{(k)}=b-Ax^{(k)}$） \\
+  $p^{(k)}$ & 第 $k$ 步共轭搜索方向向量 \\
+  $\alpha_k,\; \beta_k$ & 第 $k$ 步的步长标量与共轭方向组合系数标量 \\
+\end{symtable}
 \textbf{起手 3 初值}：给定 $x^{(0)}$，算 $r^{(0)}=b-Ax^{(0)}$，令 $p^{(0)}=r^{(0)}$。\\
 \textbf{第 $k$ 步 4 行循环}（$r^{(k)}=0$ 停止）：
 \[
@@ -430,7 +487,12 @@ p^{(k+1)} = r^{(k+1)} + \beta_k p^{(k)}.
 \subsection{题型 4.1：二分法步数与不动点迭代收敛性}
 
 \begin{procbox}[2 条判据]
-\textbf{符号速查}：$[a,b]$ 为含根初始区间；$k$ 为二分次数；$\varepsilon$ 为允许误差限；$\varphi(x)$ 为由 $f(x)=0$ 改写出的迭代函数（$x=\varphi(x)$）；$L$ 为压缩常数（$0<L<1$）。
+\begin{symtable}
+  $[a,b]$ & 含根初始区间（满足 $f(a)f(b)<0$） \\
+  $k,\; \varepsilon$ & 二分次数与允许误差限 \\
+  $\varphi(x)$ & 由 $f(x)=0$ 等价改写出的迭代函数（$x=\varphi(x)$） \\
+  $L$ & 压缩常数（满足 $|\varphi'(x)|\le L < 1$） \\
+\end{symtable}
 \begin{itemize}
   \item \textbf{二分法}：第 $k$ 步区间长 $\frac{b-a}{2^k}$，中点误差 $\le \frac{b-a}{2^{k+1}}$，令其 $\le \varepsilon$ 解最小整数 $k$；
   \item \textbf{不动点 $x_{k+1}=\varphi(x_k)$}：在 $[a,b]$ 上验 2 条件：(1) \textbf{自映射} $a\le\varphi(x)\le b$；(2) \textbf{压缩} $\max_{[a,b]}|\varphi'(x)|\le L<1$。
@@ -464,7 +526,12 @@ p^{(k+1)} = r^{(k+1)} + \beta_k p^{(k)}.
 \end{center}
 
 \begin{procbox}[数形结合 1 秒推 3 类公式]
-\textbf{符号速查}：$x_k$ 为第 $k$ 步近似根，$x^*$ 为真根；$f', f''$ 分别为一、二阶导数；$m$ 为重根重数（如二重根 $m=2$）；$\mu(x)=f(x)/f'(x)$ 为把重根化为单根的辅助函数。
+\begin{symtable}
+  $x_k,\; x^*$ & 第 $k$ 步近似根与方程真根 \\
+  $f',\; f''$ & $f(x)$ 的一阶、二阶导数 \\
+  $m$ & 重根重数（如二重根取 $m=2$） \\
+  $\mu(x)$ & 辅助函数 $\mu(x)=f(x)/f'(x)$（将重根转化为单根） \\
+\end{symtable}
 \begin{enumerate}
   \item \textbf{Newton 法（单根 2 阶收敛）}：切线 $y-f(x_k)=f'(x_k)(x-x_k)$ 令 $y=0 \implies x_{k+1} = x_k - \dfrac{f(x_k)}{f'(x_k)}$；
   \item \textbf{割线法（免求导，1.618 阶）}：把 $f'(x_k)$ 换成两点差商 $\frac{f(x_k)-f(x_{k-1})}{x_k-x_{k-1}} \implies x_{k+1} = x_k - \dfrac{f(x_k)(x_k-x_{k-1})}{f(x_k)-f(x_{k-1})}$；
@@ -531,7 +598,12 @@ f''(0.5) = 3.
 \subsection{题型 5.1：Gershgorin 圆盘（直接算 vs 转置算，取交集）}
 
 \begin{procbox}[标准 3 步流程（行画圆 $\to$ 转置列画圆 $\to$ 并集取交集）]
-\textbf{符号速查}：$a_{ii}$ 为主对角元（圆心）；$R_i$ 为第 $i$ 行非对角元绝对值之和（行圆盘 $D_i$ 半径）；$C_j$ 为第 $j$ 列非对角元绝对值之和（列圆盘 $\tilde{D}_j$ 半径）；$S_{\text{行}}, S_{\text{列}}$ 分别为所有行/列圆盘的并集。
+\begin{symtable}
+  $a_{ii}$ & 矩阵第 $i$ 个主对角元（圆盘圆心） \\
+  $R_i,\; D_i$ & 第 $i$ 行非对角元绝对值之和（行圆盘半径）与第 $i$ 个行圆盘 \\
+  $C_j,\; \tilde{D}_j$ & 第 $j$ 列非对角元绝对值之和（列圆盘半径）与第 $j$ 个列圆盘 \\
+  $S_{\text{行}},\; S_{\text{列}}$ & 所有行圆盘的并集与所有列圆盘的并集 \\
+\end{symtable}
 \begin{enumerate}
   \item \textbf{直接对 $A$ 按行算（行圆盘 $D_i$）}：圆心 $a_{ii}$，半径 $R_i=\sum_{j\neq i}|a_{ij}|$，并集 $S_{\text{行}}=\bigcup D_i$；
   \item \textbf{转置成 $A^\T$ 按行算 $=$ 对 $A$ 按列算（列圆盘 $\tilde{D}_j$）}：圆心 $a_{jj}$，半径 $C_j=\sum_{i\neq j}|a_{ij}|$，并集 $S_{\text{列}}=\bigcup \tilde{D}_j$。因 $\det(\lambda I-A^\T)=\det(\lambda I-A)$，全部特征值必在\textbf{交集 $S_{\text{行}}\cap S_{\text{列}}$} 内（注意是并集取交集，不能逐个硬取 $D_i\cap\tilde{D}_i$）；
@@ -570,9 +642,16 @@ f''(0.5) = 3.
   \item \textbf{标准幂法}反复乘 $A$ $\to$ 算\textbf{主特征值（最大模 $\lambda_1$）}；
   \item \textbf{反幂法}把 $A$ 换成 $A^{-1}$（特征值倒成 $1/\lambda$）$\to$ 算\textbf{最小模特征值 $\lambda_n$}，结果取倒数 $1/m_k$；
   \item \textbf{带位移反幂法}把 $A$ 换成 $(A-pI)^{-1}$（特征值变成 $1/(\lambda-p)$）$\to$ 算\textbf{离 $p$ 最近的特征值 $\lambda_j$}，结果还原 $p+1/m_k$；
-  \item \textbf{Rayleigh 商}：由 $Sx=\lambda x$ 两边左乘 $x^\T$ 直接得 $\mu=\dfrac{x^\T S x}{x^\T x}$。
+  \item \textbf{Rayleigh 商}：由 $Sx=\lambda x$ 两边左乘 $x^\T$ 得 $\mu=\dfrac{x^\T S x}{x^\T x}$（$x$ 为精确特征向量时 $\mu=\lambda$ 精确成立；实际代入近似向量，故 $\mu$ 为估计值）。
 \end{itemize}
-\textbf{符号速查}：$A$ 为待求特征值的方阵（Rayleigh 商中 $S$ 特指实对称矩阵）；$\lambda$ 为待求特征值；$x^{(k)}$ 为第 $k$ 步归一化后的近似特征向量，$y^{(k)}$ 为本步算完、尚未归一化的列向量；$m_k$ 为 $y^{(k)}$ 中\textbf{绝对值最大（保留正负号）的分量}；$p$ 为给定位移常数；$x$ 为非零近似特征向量，$\mu$ 为 Rayleigh 商算出的特征值估计值。
+\begin{symtable}
+  $A,\; S$ & 待求特征值的方阵（$S$ 特指实对称矩阵） \\
+  $\lambda_1,\; \lambda_n,\; \lambda_j$ & 主特征值（最大模）、最小模特征值、离 $p$ 最近的特征值 \\
+  $x^{(k)},\; y^{(k)}$ & 第 $k$ 步归一化后的近似特征向量、尚未归一化的列向量 \\
+  $m_k$ & $y^{(k)}$ 中\textbf{绝对值最大（保留正负号）的分量} \\
+  $p$ & 带位移反幂法中给定的实数位移常数 \\
+  $x,\; \mu$ & Rayleigh 商中代入的非零近似特征向量与算出的特征值估计值 \\
+\end{symtable}
 
 \begin{procbox}[4 种幂法题型对照与标准步骤]
 \begin{center}
@@ -708,7 +787,13 @@ x^\T x = \begin{bmatrix}2&1\end{bmatrix}\begin{bmatrix}2\\1\end{bmatrix} = 2^2+1
 \end{center}
 
 \begin{procbox}[2 个基本正交工具 + 3 种 QR 分解统一对照]
-\textbf{符号速查}：$b$ 为待消元向量（首分量 $b_1$），$e_1=(1,0,\dots,0)^\T$，$y$ 为目标向量，$u=b-y$，$P$ 为 Householder 反射阵；$a,b$ 为待旋转两分量，$r=\sqrt{a^2+b^2}$，$c=\cos\theta,\; s=\sin\theta$，$G_{ij}$ 为作用于第 $i,j$ 维的 Givens 旋转阵；$I_n$ 为 $n$ 阶单位阵；$Q$ 为正交阵（满足 $Q^\T Q=I$，即 $Q^{-1}=Q^\T$），$R$ 为上三角阵（主对角线下方全为 $0$）。
+\begin{symtable}
+  $b,\; b_1,\; e_1$ & 待消元列向量、其第 1 个分量、标准基向量 $(1,0,\dots,0)^\T$ \\
+  $y,\; u,\; P$ & Householder 目标向量、法向量 $u=b-y$、反射阵 $P$ \\
+  $a,\; b,\; r$ & Givens 待旋转的两个分量及模长 $r=\sqrt{a^2+b^2}$ \\
+  $c,\; s,\; G_{ij}$ & $c=\cos\theta=a/r,\; s=\sin\theta=b/r$ 及作用于第 $i,j$ 维的旋转阵 \\
+  $I_n,\; Q,\; R$ & $n$ 阶单位阵、正交阵（$Q^\T Q=I$）、上三角阵（对角线下方全为 $0$） \\
+\end{symtable}
 \begin{itemize}
   \item \textbf{工具 1（Householder 反射阵 $P$，一次消整列）}：(1) 算 $\|b\|_2$，选与 $b_1$ \textbf{异号}目标 $y=\pm\|b\|_2 e_1$（防相消）；(2) 算 $u=b-y$ 及 $u^\T u$；(3) $P = I - \dfrac{2}{u^\T u}uu^\T$（\textbf{对称正交}：$P^\T=P,\; P^2=I$）。
   \item \textbf{工具 2（Givens 旋转阵 $G_{ij}$，一次消单个元素）}：(1) 对 $(a,b)$ 算 $r=\sqrt{a^2+b^2},\; c=a/r,\; s=b/r$（无需选异号）；(2) 把 $\begin{bmatrix}c&s\\-s&c\end{bmatrix}$ 嵌进 $I_n$ 第 $(i,i),(i,j),(j,i),(j,j)$ 格得 $G_{ij}$。\textbf{左乘 $G_{ij}$ 只改第 $i,j$ 行}（新行 $i=c\cdot\text{行}i+s\cdot\text{行}j$，新行 $j=-s\cdot\text{行}i+c\cdot\text{行}j$）；\textbf{右乘 $G_{ij}^\T$ 只改第 $i,j$ 列}。
@@ -721,7 +806,7 @@ x^\T x = \begin{bmatrix}2&1\end{bmatrix}\begin{bmatrix}2\\1\end{bmatrix} = 2^2+1
 \midrule
 \textbf{Householder QR} & 逐列左乘 $P_1,P_2,\dots,P_k$，一次消去一列下三角 & $Q = P_1^\T P_2^\T\cdots P_k^\T = P_1 P_2\cdots P_k$ & 稠密方阵（$3\times 3$ 只需 2 步） \\
 \textbf{Givens QR} & 逐个元素左乘 $G_{ij}$ 消去下三角非零元 & $Q = G_1^\T G_2^\T\cdots G_k^\T$（转置不可省） & 稀疏阵、上 Hessenberg 阵、或指定消某元素 \\
-\textbf{Gram-Schmidt QR} & 按列正交化：$a_k$ 减去在 $q_1,\dots,q_{k-1}$ 上的投影再单位化 & 直接按列拼成 $Q=[q_1,\dots,q_n]$ & 题干明确要求「正交化」、或 $2\times 2$ 快算 \\
+\textbf{Gram-Schmidt QR} & 按列正交化：$a_k$ 减去在 $q_1,\dots,q_{k-1}$ 上的投影再单位化 & 直接按列拼成 $Q=[q_1,\dots,q_n]$ & 题干明确要求「Gram-Schmidt（施密特）正交化」、或 $2\times 2$ 快算 \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -934,7 +1019,12 @@ a_3 = r_{13}q_1 + r_{23}q_2 + r_{33}q_3.
 \end{enumerate}
 
 \begin{procbox}[第一步：只左乘 vs 左右同乘辨别 + 多次连乘顺序口诀]
-\textbf{符号速查}：$Q_1,\dots,Q_k$ 为依次构造的正交变换阵（Householder $P_i$ 或 Givens $G_i$）；$H$ 为上 Hessenberg 阵（次对角线以下全为 $0$）；$T$ 为对称三对角阵（仅主对角线及上下相邻两条次对角线非零且对称）；$\operatorname{tr}(A)=\sum a_{ii}$ 为矩阵的迹（主对角元之和，正交相似变换下保持不变）。
+\begin{symtable}
+  $Q_1,\dots,Q_k$ & 依次构造的正交变换阵（Householder $P_i$ 或 Givens $G_i$） \\
+  $H$ & 上 Hessenberg 阵（次对角线以下全为 $0$） \\
+  $T$ & 对称三对角阵（仅主对角线及上下两条次对角线非零且对称） \\
+  $\operatorname{tr}(A)$ & 矩阵的迹（主对角元之和 $\sum a_{ii}$，正交相似变换下不变） \\
+\end{symtable}
 
 \begin{center}
 \small
@@ -990,7 +1080,10 @@ H_1 = (P_1 C)P_1^\T = \begin{bmatrix}2&-5&0\\-5&1&0\\0&0&1\end{bmatrix}\qquad (\
 \end{itemize}
 
 \begin{procbox}[第二步：QR 迭代 2 行循环、可用分解与收敛条件]
-\textbf{符号速查}：上标 $(k)$ 表示 QR 迭代的\textbf{第 $k$ 轮矩阵}（$A^{(0)}=A$），$Q^{(k)}$ 为正交阵，$R^{(k)}$ 为上三角阵。
+\begin{symtable}
+  $A^{(k)}$ & QR 迭代第 $k$ 轮得到的矩阵（初始 $A^{(0)}=A$） \\
+  $Q^{(k)},\; R^{(k)}$ & 第 $k$ 轮分解出的正交阵与上三角阵（$A^{(k)}=Q^{(k)}R^{(k)}$） \\
+\end{symtable}
 \begin{enumerate}
   \item \textbf{分解}：对当前矩阵做 QR 分解，$A^{(k)} = Q^{(k)} R^{(k)}$；
   \item \textbf{倒乘}：交换顺序相乘得下一轮，$A^{(k+1)} = R^{(k)} Q^{(k)}$。
@@ -1486,7 +1579,12 @@ A^\T A c = A^\T y.
 \subsection{题型 7.1：复化梯形、复化 Simpson、步长确定与 Romberg 外推}
 
 \begin{procbox}[系数规律 + 误差界 + Romberg 外推过程式]
-\textbf{符号速查}：$[a,b]$ 为积分区间，$n$ 为等分段数，$h=\frac{b-a}{n}$ 为步长，$f_k=f(a+kh)$ 为第 $k$ 个节点函数值；$T_n, S_n$ 为 $n$ 等分复化梯形/Simpson 近似值；Romberg 中 $T_m^{(k)}$ 的下标 $m$ 为外推列号（$m=0$ 梯形 $T$，$m=1$ Simpson $S$，$m=2$ Cotes $C$），上标 $(k)$ 为步长减半次数（分 $2^k$ 段）。
+\begin{symtable}
+  $[a,b],\; n,\; h$ & 积分区间、等分段数、步长 $h=\frac{b-a}{n}$ \\
+  $f_k$ & 第 $k$ 个等分节点的函数值 $f(a+kh)$ \\
+  $T_n,\; S_n$ & $n$ 等分复化梯形公式、复化 Simpson 公式的积分近似值 \\
+  $T_m^{(k)}$ & Romberg 外推表：下标 $m$ 为列号（$0$ 梯形/$1$ Simpson/$2$ Cotes），上标 $(k)$ 为步长减半次数（分 $2^k$ 段） \\
+\end{symtable}
 \begin{itemize}
   \item \textbf{复化梯形}（系数 $1,2,\dots,2,1$）：$T_n=\frac{h}{2}[f_0+2\sum_{k=1}^{n-1}f_k+f_n]$，误差 $\le\frac{b-a}{12}h^2\max|f''|$；
   \item \textbf{复化 Simpson}（$n$ 偶，系数 $1,4,2,4,\dots,4,1$）：$S_n=\frac{h}{3}[f_0+4\sum_{\text{奇}}f_k+2\sum_{\text{偶}}f_k+f_n]$，误差 $\le\frac{b-a}{180}h^4\max|f^{(4)}|$；
@@ -1524,7 +1622,11 @@ A^\T A c = A^\T y.
 \subsection{题型 7.2：代数精度与 Gauss 求积（待定系数现场推导 + 换元）}
 
 \begin{procbox}[不背节点：用 $1,t,\dots,t^{2n-1}$ 精确成立解出节点权重 + 换元公式]
-\textbf{符号速查}：$n$ 为求积节点个数；$t_k, A_k$ 为标准区间 $[-1,1]$ 上的 Gauss 节点与对应权重；$x\in[a,b]$ 为原积分变量，$t\in[-1,1]$ 为换元后变量。
+\begin{symtable}
+  $n$ & Gauss 求积节点个数（代数精度可达 $2n-1$） \\
+  $t_k,\; A_k$ & 标准区间 $[-1,1]$ 上的第 $k$ 个 Gauss 节点与对应求积权重 \\
+  $x,\; t$ & 原区间 $[a,b]$ 积分变量与换元后 $[-1,1]$ 积分变量 \\
+\end{symtable}
 \begin{itemize}
   \item $n$ 点 Gauss 求积最高达 $2n-1$ 次代数精度：依次代入 $f(t)=1,t,t^2,\dots,t^{2n-1}$ 解 $2n$ 个方程；
   \item 任意区间 $[a,b]\to[-1,1]$：令 $x=\dfrac{a+b}{2}+\dfrac{b-a}{2}t,\; dx=\dfrac{b-a}{2}dt$（别忘乘 $\dfrac{b-a}{2}$！）。
@@ -1548,7 +1650,11 @@ A_0+A_1=2,\qquad A_0 t_0+A_1 t_1=0,\qquad A_0 t_0^2+A_1 t_1^2=\frac{2}{3},\qquad
 \subsection{题型 7.3：数值微分（Taylor 展开现场推导差商公式）}
 
 \begin{procbox}[写 2 行 Taylor 展开，相减得 $f'$、相加得 $f''$]
-\textbf{符号速查}：$x$ 为求导点；$h$ 为自变量步长；$f', f'', f'''$ 为各阶导数；$O(h^p)$ 为截断误差阶数（$p$ 越大精度越高）。
+\begin{symtable}
+  $x,\; h$ & 求导点位置与自变量步长 \\
+  $f',\; f'',\; f'''$ & 函数的一阶、二阶、三阶导数 \\
+  $O(h^p)$ & 截断误差阶数（$p$ 越大，步长缩小时误差降得越快） \\
+\end{symtable}
 \[
 f(x\pm h) = f(x) \pm hf'(x) + \frac{h^2}{2}f''(x) \pm \frac{h^3}{6}f'''(x) + O(h^4).
 \]
@@ -1586,7 +1692,11 @@ f(x\pm h) = f(x) \pm hf'(x) + \frac{h^2}{2}f''(x) \pm \frac{h^3}{6}f'''(x) + O(h
 \end{center}
 
 \begin{procbox}[5 种单步法核心公式]
-\textbf{符号速查}：初值问题 $y'=f(t,y)$ 中，$t_n$ 为第 $n$ 步时刻，$h=t_{n+1}-t_n$ 为步长，$y_n$ 为 $t_n$ 处的数值解；$k_1,k_2,k_3,k_4$ 为一步内在不同位置计算的斜率值；高阶降阶中 $y_1,\dots,y_m$ 表示原函数及其各阶导数。
+\begin{symtable}
+  $t_n,\; h,\; y_n$ & 第 $n$ 步时刻、步长 $h=t_{n+1}-t_n$、$t_n$ 处的数值解 \\
+  $k_1,k_2,k_3,k_4$ & 单步法在一步内不同采样点计算出的斜率值 \\
+  $y_1,\dots,y_m$ & 高阶 ODE 降阶引入的状态分量（原函数及其各阶导数） \\
+\end{symtable}
 \begin{itemize}
   \item \textbf{高阶降阶}：令 $y_1=y,\; y_2=y',\dots,\; y_m=y^{(m-1)}$，改写为 $m$ 个一阶方程；
   \item \textbf{显式 Euler（1 阶）}：$y_{n+1}=y_n+hf(t_n,y_n)$；\textbf{隐式 Euler（1 阶）}：$y_{n+1}=y_n+hf(t_{n+1},y_{n+1})$（把未知 $y_{n+1}$ 移到左边反解）；
@@ -1627,7 +1737,11 @@ f(x\pm h) = f(x) \pm hf'(x) + \frac{h^2}{2}f''(x) \pm \frac{h^3}{6}f'''(x) + O(h
 \subsection{题型 8.2：绝对稳定域与步长限制（直接代 \texorpdfstring{$y'=\lambda y$}{y'=lambda y} 现场推！）}
 
 \begin{procbox}[万能 2 步法：绝不背各方法稳定边界，考场直接现推！]
-\textbf{符号速查}：$\lambda$ 为测试方程 $y'=\lambda y$ 的复常数（满足 $\operatorname{Re}(\lambda)<0$）；$h$ 为步长；$z=h\lambda$ 为无量纲复变量；$R(z)$ 为稳定性放大因子（满足 $y_{n+1}=R(z)y_n$）。
+\begin{symtable}
+  $\lambda$ & 试验方程 $y'=\lambda y$ 的复常数（要求 $\operatorname{Re}(\lambda)<0$） \\
+  $h,\; z$ & 时间步长与无量纲复变量 $z=h\lambda$ \\
+  $R(z)$ & 稳定性放大因子（满足 $y_{n+1}=R(z)y_n$，绝对稳定要求 $|R(z)|<1$） \\
+\end{symtable}
 \begin{enumerate}
   \item 把测试方程 $y'=\lambda y$（$\operatorname{Re}(\lambda)<0$）代入数值格式，整理成 $y_{n+1} = R(z)\, y_n$（记 $z=h\lambda$）；
   \item 解不等式 $|R(z)|<1$（实数 $\lambda<0$ 时即 $-1<R(h\lambda)<1$），直接得出步长 $h$ 的范围。若对整个左半平面 $\operatorname{Re}(z)<0$ 恒满足 $|R(z)|<1$，则为 \textbf{A-稳定}（无步长限制）。
