@@ -184,23 +184,24 @@ $f^{(k)}(x)$ & 函数 $f$ 的 $k$ 阶导数 & 第 4、6、7 章 & 标量函数�
 (3) \textbf{二次方程 $ax^2+bx+c=0$（$b^2\gg 4ac$）求小根} $\to$ 先用同号相加求大根 $x_1$，再用韦达定理 $x_2 = \dfrac{c}{a x_1}$ 求小根。
 \end{procbox}
 
-\begin{examprob}[例 1.3：4 位有效数字下计算 (1) $\sqrt{101}-10$；(2) $x^2 - 100x + 1 = 0$ 的两个根]
-每一步运算结果均四舍五入保留 4 位有效数字，给出防相消的等价改写并算出结果。
+\begin{examprob}[例 1.3（分子有理化防相消）：4 位有效数字下计算 $\sqrt{101}-10$]
+每一步运算结果均四舍五入保留 4 位有效数字，给出防相消的等价改写并算出 $\sqrt{101}-10$。
 \end{examprob}
-\textbf{严格按流程手算}：
-\begin{enumerate}
-  \item \textbf{计算 $\sqrt{101}-10$（套路 1：分子有理化）}：\\
-  直接算：$\sqrt{101}\to 10.05$，$10.05-10=0.05$（仅剩 1 位有效数字，严重丢精度）。\\
-  改写：$\sqrt{101}-10 = \dfrac{(\sqrt{101}-10)(\sqrt{101}+10)}{\sqrt{101}+10} = \dfrac{1}{\sqrt{101}+10}$。\\
-  每步 4 位有效数字：$\sqrt{101}\to 10.05$；分母 $10.05+10=20.05$；相除 $1/20.05 = 0.049875\dots \to \mathbf{0.04988}$。
-  \item \textbf{解 $x^2-100x+1=0$（套路 3：先求大根，韦达定理求小根）}：\\
-  判别式 $\sqrt{100^2-4} = \sqrt{9996} = 99.979998\dots \to 99.98$。\\
-  先算同号相加的大根：$x_1 = \dfrac{100+99.98}{2} = \dfrac{199.98\to 200.0}{2} = \mathbf{100.0}$（或保留中间 $199.98/2=99.99$，真值 $99.989999$）。\\
-  若直接减算小根：$\frac{100-99.98}{2}=0.01$（只剩 1 位有效数字！）；改用韦达定理 $x_1 x_2 = c/a = 1$：
-  \[
-  x_2 = \frac{1}{x_1} = \frac{1}{99.99} = 0.010001\dots \to \mathbf{0.01000} \quad (\text{真值 } 0.01000100\dots).
-  \]
-\end{enumerate}
+\textbf{严格按流程手算（套路 1：分子有理化）}：\\
+直接算：$\sqrt{101}\to 10.05$，$10.05-10=0.05$（仅剩 1 位有效数字，严重丢精度）。\\
+改写：$\sqrt{101}-10 = \dfrac{(\sqrt{101}-10)(\sqrt{101}+10)}{\sqrt{101}+10} = \dfrac{1}{\sqrt{101}+10}$。\\
+每步 4 位有效数字：$\sqrt{101}\to 10.05$；分母 $10.05+10=20.05$；相除 $1/20.05 = 0.049875\dots \to \mathbf{0.04988}$。
+
+\begin{examprob}[例 1.4（韦达定理防相消）：4 位有效数字下求 $x^2 - 100x + 1 = 0$ 的两个根]
+每一步运算结果均四舍五入保留 4 位有效数字，求方程 $x^2 - 100x + 1 = 0$ 的两个实根。
+\end{examprob}
+\textbf{严格按流程手算（套路 3：先求大根，韦达定理求小根）}：\\
+判别式 $\sqrt{100^2-4} = \sqrt{9996} = 99.979998\dots \to 99.98$。\\
+先算同号相加的大根：$x_1 = \dfrac{100+99.98}{2} = \dfrac{199.98\to 200.0}{2} = \mathbf{100.0}$（或保留中间 $199.98/2=99.99$，真值 $99.989999$）。\\
+若直接减算小根：$\frac{100-99.98}{2}=0.01$（只剩 1 位有效数字！）；改用韦达定理 $x_1 x_2 = c/a = 1$：
+\[
+x_2 = \frac{1}{x_1} = \frac{1}{99.99} = 0.010001\dots \to \mathbf{0.01000} \quad (\text{真值 } 0.01000100\dots).
+\]
 
 \subsection{题型 1.3：递推公式的数值稳定性（顺推 vs 倒推）}
 
@@ -210,7 +211,7 @@ $f^{(k)}(x)$ & 函数 $f$ 的 $k$ 阶导数 & 第 4、6、7 章 & 标量函数�
 对递推 $I_n = c_n + a I_{n-1}$，误差满足 $e_n = a\, e_{n-1}$：若 $|a|>1$，顺推不稳定，立刻反解成倒推 $I_{n-1} = \dfrac{1}{a}(I_n - c_n)$（误差每步缩小为原来的 $\dfrac{1}{|a|}<1$）。
 \end{procbox}
 
-\begin{examprob}[例 1.4：判断递推式顺推稳定性并给出稳定算法]
+\begin{examprob}[例 1.5：判断递推式顺推稳定性并给出稳定算法]
 已知 $I_n = \int_0^1 \frac{x^n}{x+5}\,dx$ 满足 $I_n = \frac{1}{n} - 5I_{n-1}$。分析顺推算 $I_8$ 的稳定性，并写出稳定的倒推计算步骤。
 \end{examprob}
 \textbf{严格按流程手算}：
@@ -724,29 +725,29 @@ $P=I-\frac{2}{80}\begin{bmatrix}64&32\\32&16\end{bmatrix}=\begin{bmatrix}-0.6&-0
   \]
 \end{enumerate}
 
-\begin{examprob}[例 5.5（左右同乘 · 化上 Hessenberg / 对称三对角阵）：Householder 与 Givens 双示范]
-(1) 用 Householder 相似变换把对称阵 $C=\begin{bmatrix}2&3&4\\3&1&0\\4&0&1\end{bmatrix}$ 化成对称三对角阵；\\
-(2) 用 Givens 相似变换把非对称阵 $A=\begin{bmatrix}2&-1&3\\2&0&1\\-2&1&4\end{bmatrix}$ 化成上 Hessenberg 阵。
+\begin{examprob}[例 5.5（左右同乘 · Householder 化对称三对角阵）]
+用 Householder 正交相似变换把对称阵 $C=\begin{bmatrix}2&3&4\\3&1&0\\4&0&1\end{bmatrix}$ 化成对称三对角阵。
 \end{examprob}
-\textbf{严格按流程手算}：
-\begin{enumerate}
-  \item \textbf{Householder 化对称三对角阵}：跳过第 1 行，取第 1 列下方 $(3,4)^\T$，复用例 5.2 的 $\tilde{P}_1=\begin{bmatrix}-0.6&-0.8\\-0.8&0.6\end{bmatrix}$ 嵌成 $P_1=\begin{bmatrix}1&0&0\\0&-0.6&-0.8\\0&-0.8&0.6\end{bmatrix}$（$P_1^\T=P_1$）：\\
-  先左乘：$P_1 C = \begin{bmatrix}2&3&4\\-5&-0.6&-0.8\\0&-0.8&0.6\end{bmatrix}$；再右乘 $P_1^\T$（列 1 纹丝不动，右上角 $4$ 也同步变 $0$）：
+\textbf{严格按流程手算}：跳过第 1 行，取第 1 列下方 $(3,4)^\T$，复用例 5.2 的 $\tilde{P}_1=\begin{bmatrix}-0.6&-0.8\\-0.8&0.6\end{bmatrix}$ 嵌成 $P_1=\begin{bmatrix}1&0&0\\0&-0.6&-0.8\\0&-0.8&0.6\end{bmatrix}$（$P_1^\T=P_1$）：\\
+先左乘：$P_1 C = \begin{bmatrix}2&3&4\\-5&-0.6&-0.8\\0&-0.8&0.6\end{bmatrix}$；再右乘 $P_1^\T$（列 1 纹丝不动，右上角 $4$ 也同步变 $0$）：
+\[
+H_1 = (P_1 C)P_1^\T = \begin{bmatrix}2&-5&0\\-5&1&0\\0&0&1\end{bmatrix}\qquad (\text{迹 } 2+1+1=4=2+1+1\;\checkmark).
+\]
+
+\begin{examprob}[例 5.6（左右同乘 · Givens 化上 Hessenberg 阵）]
+用 Givens 正交相似变换把非对称阵 $A=\begin{bmatrix}2&-1&3\\2&0&1\\-2&1&4\end{bmatrix}$ 化成上 Hessenberg 阵。
+\end{examprob}
+\textbf{严格按流程手算}：跳过第 1 行，取第 1 列第 2、3 行的 $(2,-2)$，算 $r=2\sqrt{2},\; c=\frac{1}{\sqrt{2}},\; s=-\frac{1}{\sqrt{2}}$，构造 $G_{23}=\begin{bmatrix}1&0&0\\0&\frac{1}{\sqrt{2}}&-\frac{1}{\sqrt{2}}\\0&\frac{1}{\sqrt{2}}&\frac{1}{\sqrt{2}}\end{bmatrix}$。
+\begin{itemize}
+  \item 先左乘 $G_{23}A$（行 1 不动；新行 2 $=(\text{行}2-\text{行}3)/\sqrt{2}$；新行 3 $=(\text{行}2+\text{行}3)/\sqrt{2}$）：
   \[
-  H_1 = (P_1 C)P_1^\T = \begin{bmatrix}2&-5&0\\-5&1&0\\0&0&1\end{bmatrix}\qquad (\text{迹 } 2+1+1=4=2+1+1\;\checkmark).
+  G_{23}A = \begin{bmatrix}2&-1&3\\2\sqrt{2}&-\frac{1}{\sqrt{2}}&-\frac{3}{\sqrt{2}}\\0&\frac{1}{\sqrt{2}}&\frac{5}{\sqrt{2}}\end{bmatrix}.
   \]
-  \item \textbf{Givens 化上 Hessenberg 阵}：跳过第 1 行，取第 1 列第 2、3 行的 $(2,-2)$，算 $r=2\sqrt{2},\; c=\frac{1}{\sqrt{2}},\; s=-\frac{1}{\sqrt{2}}$，构造 $G_{23}=\begin{bmatrix}1&0&0\\0&\frac{1}{\sqrt{2}}&-\frac{1}{\sqrt{2}}\\0&\frac{1}{\sqrt{2}}&\frac{1}{\sqrt{2}}\end{bmatrix}$。
-  \begin{itemize}
-    \item 先左乘 $G_{23}A$（行 1 不动；新行 2 $=(\text{行}2-\text{行}3)/\sqrt{2}$；新行 3 $=(\text{行}2+\text{行}3)/\sqrt{2}$）：
-    \[
-    G_{23}A = \begin{bmatrix}2&-1&3\\2\sqrt{2}&-\frac{1}{\sqrt{2}}&-\frac{3}{\sqrt{2}}\\0&\frac{1}{\sqrt{2}}&\frac{5}{\sqrt{2}}\end{bmatrix}.
-    \]
-    \item 再右乘 $G_{23}^\T$（列 1 不动，保住左下角的 $0$；新列 2 $=(\text{列}2-\text{列}3)/\sqrt{2}$；新列 3 $=(\text{列}2+\text{列}3)/\sqrt{2}$）：
-    \[
-    H_2 = G_{23}AG_{23}^\T = \begin{bmatrix}2&-2\sqrt{2}&\sqrt{2}\\2\sqrt{2}&1&-2\\0&-2&3\end{bmatrix}\qquad (\text{迹 } 2+0+4=6=2+1+3\;\checkmark).
-    \]
-  \end{itemize}
-\end{enumerate}
+  \item 再右乘 $G_{23}^\T$（列 1 不动，保住左下角的 $0$；新列 2 $=(\text{列}2-\text{列}3)/\sqrt{2}$；新列 3 $=(\text{列}2+\text{列}3)/\sqrt{2}$）：
+  \[
+  H_2 = G_{23}AG_{23}^\T = \begin{bmatrix}2&-2\sqrt{2}&\sqrt{2}\\2\sqrt{2}&1&-2\\0&-2&3\end{bmatrix}\qquad (\text{迹 } 2+0+4=6=2+1+3\;\checkmark).
+  \]
+\end{itemize}
 
 \subsection{题型 5.3：Gram-Schmidt QR 分解与 QR 迭代}
 
@@ -804,68 +805,67 @@ a_3 = r_{13}q_1 + r_{23}q_2 + r_{33}q_3.
 \end{itemize}
 \end{procbox}
 
-\begin{examprob}[例 5.6：3×3 矩阵 Gram-Schmidt QR 分解 + 2×2 QR 迭代 1 轮]
-(1) 用 Gram-Schmidt 正交化对 $A=\begin{bmatrix}1&1&1\\2&-1&-1\\2&-4&5\end{bmatrix}$ 做 $A=QR$ 分解；\\
-(2) 对 $A^{(0)}=\begin{bmatrix}3&1\\1&0\end{bmatrix}$ 做 1 轮 QR 迭代，求出 $Q^{(0)}, R^{(0)}$ 与 $A^{(1)}$。
+\begin{examprob}[例 5.7：$3\times 3$ 矩阵 Gram-Schmidt QR 分解]
+用 Gram-Schmidt 正交化对 $A=\begin{bmatrix}1&1&1\\2&-1&-1\\2&-4&5\end{bmatrix}$ 做 $A=QR$ 分解。
 \end{examprob}
-\textbf{严格按流程手算}：
-\begin{enumerate}
-  \item \textbf{第 (1) 问：Gram-Schmidt QR 分解}（先写出 $A$ 的 3 列：$a_1=(1,2,2)^\T,\; a_2=(1,-1,-4)^\T,\; a_3=(1,-1,5)^\T$）：
-  \begin{itemize}
-    \item \textbf{处理第 1 列（$k=1$）}：
-    \[
-    r_{11} = \|a_1\|_2 = \sqrt{1^2+2^2+2^2} = 3,\qquad
-    q_1 = \frac{a_1}{r_{11}} = \frac{1}{3}\begin{bmatrix}1\\2\\2\end{bmatrix}.
-    \]
-    \item \textbf{处理第 2 列（$k=2$）}：
-    \begin{align*}
-    r_{12} &= q_1^\T a_2 = \frac{1}{3}(1\cdot 1 + 2\cdot(-1) + 2\cdot(-4)) = \frac{1-2-8}{3} = -3\quad\text{（填 $R$ 第 1 行第 2 列）}, \\
-    u_2 &= a_2 - r_{12}q_1 = \begin{bmatrix}1\\-1\\-4\end{bmatrix} - (-3)\cdot\frac{1}{3}\begin{bmatrix}1\\2\\2\end{bmatrix}
-         = \begin{bmatrix}1+1\\-1+2\\-4+2\end{bmatrix} = \begin{bmatrix}2\\1\\-2\end{bmatrix}, \\
-    r_{22} &= \|u_2\|_2 = \sqrt{2^2+1^2+(-2)^2} = 3\quad\text{（填 $R$ 第 2 行第 2 列）},\qquad
-    q_2 = \frac{u_2}{r_{22}} = \frac{1}{3}\begin{bmatrix}2\\1\\-2\end{bmatrix}.
-    \end{align*}
-    \item \textbf{处理第 3 列（$k=3$）}：
-    \begin{align*}
-    r_{13} &= q_1^\T a_3 = \frac{1}{3}(1\cdot 1 + 2\cdot(-1) + 2\cdot 5) = \frac{1-2+10}{3} = 3\quad\text{（填 $R$ 第 1 行第 3 列）}, \\
-    r_{23} &= q_2^\T a_3 = \frac{1}{3}(2\cdot 1 + 1\cdot(-1) + (-2)\cdot 5) = \frac{2-1-10}{3} = -3\quad\text{（填 $R$ 第 2 行第 3 列）}, \\
-    u_3 &= a_3 - r_{13}q_1 - r_{23}q_2
-         = \begin{bmatrix}1\\-1\\5\end{bmatrix} - 3\cdot\frac{1}{3}\begin{bmatrix}1\\2\\2\end{bmatrix} - (-3)\cdot\frac{1}{3}\begin{bmatrix}2\\1\\-2\end{bmatrix}
-         = \begin{bmatrix}1-1+2\\-1-2+1\\5-2-2\end{bmatrix} = \begin{bmatrix}2\\-2\\1\end{bmatrix}, \\
-    r_{33} &= \|u_3\|_2 = \sqrt{2^2+(-2)^2+1^2} = 3\quad\text{（填 $R$ 第 3 行第 3 列）},\qquad
-    q_3 = \frac{u_3}{r_{33}} = \frac{1}{3}\begin{bmatrix}2\\-2\\1\end{bmatrix}.
-    \end{align*}
-    \item \textbf{按列拼出 $Q=[q_1,q_2,q_3]$，按脚标 $(j,k)$ 填入 $R$}：
-    \[
-    Q = \frac{1}{3}\begin{bmatrix}1&2&2\\2&1&-2\\2&-2&1\end{bmatrix},\qquad
-    R = \begin{bmatrix}r_{11}&r_{12}&r_{13}\\0&r_{22}&r_{23}\\0&0&r_{33}\end{bmatrix}
-      = \begin{bmatrix}3&-3&3\\0&3&-3\\0&0&3\end{bmatrix}\qquad(\text{验 }QR=A\;\checkmark).
-    \]
-  \end{itemize}
+\textbf{严格按流程手算}（先写出 $A$ 的 3 列：$a_1=(1,2,2)^\T,\; a_2=(1,-1,-4)^\T,\; a_3=(1,-1,5)^\T$）：
+\begin{itemize}
+  \item \textbf{处理第 1 列（$k=1$）}：
+  \[
+  r_{11} = \|a_1\|_2 = \sqrt{1^2+2^2+2^2} = 3,\qquad
+  q_1 = \frac{a_1}{r_{11}} = \frac{1}{3}\begin{bmatrix}1\\2\\2\end{bmatrix}.
+  \]
+  \item \textbf{处理第 2 列（$k=2$）}：
+  \begin{align*}
+  r_{12} &= q_1^\T a_2 = \frac{1}{3}(1\cdot 1 + 2\cdot(-1) + 2\cdot(-4)) = \frac{1-2-8}{3} = -3\quad\text{（填 $R$ 第 1 行第 2 列）}, \\
+  u_2 &= a_2 - r_{12}q_1 = \begin{bmatrix}1\\-1\\-4\end{bmatrix} - (-3)\cdot\frac{1}{3}\begin{bmatrix}1\\2\\2\end{bmatrix}
+       = \begin{bmatrix}1+1\\-1+2\\-4+2\end{bmatrix} = \begin{bmatrix}2\\1\\-2\end{bmatrix}, \\
+  r_{22} &= \|u_2\|_2 = \sqrt{2^2+1^2+(-2)^2} = 3\quad\text{（填 $R$ 第 2 行第 2 列）},\qquad
+  q_2 = \frac{u_2}{r_{22}} = \frac{1}{3}\begin{bmatrix}2\\1\\-2\end{bmatrix}.
+  \end{align*}
+  \item \textbf{处理第 3 列（$k=3$）}：
+  \begin{align*}
+  r_{13} &= q_1^\T a_3 = \frac{1}{3}(1\cdot 1 + 2\cdot(-1) + 2\cdot 5) = \frac{1-2+10}{3} = 3\quad\text{（填 $R$ 第 1 行第 3 列）}, \\
+  r_{23} &= q_2^\T a_3 = \frac{1}{3}(2\cdot 1 + 1\cdot(-1) + (-2)\cdot 5) = \frac{2-1-10}{3} = -3\quad\text{（填 $R$ 第 2 行第 3 列）}, \\
+  u_3 &= a_3 - r_{13}q_1 - r_{23}q_2
+       = \begin{bmatrix}1\\-1\\5\end{bmatrix} - 3\cdot\frac{1}{3}\begin{bmatrix}1\\2\\2\end{bmatrix} - (-3)\cdot\frac{1}{3}\begin{bmatrix}2\\1\\-2\end{bmatrix}
+       = \begin{bmatrix}1-1+2\\-1-2+1\\5-2-2\end{bmatrix} = \begin{bmatrix}2\\-2\\1\end{bmatrix}, \\
+  r_{33} &= \|u_3\|_2 = \sqrt{2^2+(-2)^2+1^2} = 3\quad\text{（填 $R$ 第 3 行第 3 列）},\qquad
+  q_3 = \frac{u_3}{r_{33}} = \frac{1}{3}\begin{bmatrix}2\\-2\\1\end{bmatrix}.
+  \end{align*}
+  \item \textbf{按列拼出 $Q=[q_1,q_2,q_3]$，按脚标 $(j,k)$ 填入 $R$}：
+  \[
+  Q = \frac{1}{3}\begin{bmatrix}1&2&2\\2&1&-2\\2&-2&1\end{bmatrix},\qquad
+  R = \begin{bmatrix}r_{11}&r_{12}&r_{13}\\0&r_{22}&r_{23}\\0&0&r_{33}\end{bmatrix}
+    = \begin{bmatrix}3&-3&3\\0&3&-3\\0&0&3\end{bmatrix}\qquad(\text{验 }QR=A\;\checkmark).
+  \]
+\end{itemize}
 
-  \item \textbf{第 (2) 问：QR 迭代 1 轮}（$A^{(0)}=\begin{bmatrix}3&1\\1&0\end{bmatrix}$，列向量 $a_1=(3,1)^\T,\; a_2=(1,0)^\T$）：
-  \begin{itemize}
-    \item \textbf{第 1 步（对 $A^{(0)}$ 做 Gram-Schmidt 分解得 $A^{(0)}=Q^{(0)}R^{(0)}$）}：
-    \begin{align*}
-    r_{11} &= \|a_1\|_2 = \sqrt{3^2+1^2} = \sqrt{10},\qquad
-    q_1 = \frac{a_1}{r_{11}} = \frac{1}{\sqrt{10}}\begin{bmatrix}3\\1\end{bmatrix}, \\
-    r_{12} &= q_1^\T a_2 = \frac{1}{\sqrt{10}}(3\cdot 1 + 1\cdot 0) = \frac{3}{\sqrt{10}}, \\
-    u_2 &= a_2 - r_{12}q_1 = \begin{bmatrix}1\\0\end{bmatrix} - \frac{3}{\sqrt{10}}\cdot\frac{1}{\sqrt{10}}\begin{bmatrix}3\\1\end{bmatrix}
-         = \begin{bmatrix}1-\frac{9}{10}\\0-\frac{3}{10}\end{bmatrix} = \frac{1}{10}\begin{bmatrix}1\\-3\end{bmatrix}, \\
-    r_{22} &= \|u_2\|_2 = \frac{\sqrt{1^2+(-3)^2}}{10} = \frac{1}{\sqrt{10}},\qquad
-    q_2 = \frac{u_2}{r_{22}} = \frac{1}{\sqrt{10}}\begin{bmatrix}1\\-3\end{bmatrix}.
-    \end{align*}
-    拼出 $Q^{(0)} = \frac{1}{\sqrt{10}}\begin{bmatrix}3&1\\1&-3\end{bmatrix}$，$R^{(0)} = \frac{1}{\sqrt{10}}\begin{bmatrix}10&3\\0&1\end{bmatrix}$（验算 $Q^{(0)}R^{(0)}=A^{(0)}$ $\checkmark$）。
-    \item \textbf{第 2 步（倒过来相乘得 $A^{(1)}=R^{(0)}Q^{(0)}$）}：
-    \[
-    A^{(1)} = R^{(0)} Q^{(0)}
-            = \frac{1}{10}\begin{bmatrix}10&3\\0&1\end{bmatrix}\begin{bmatrix}3&1\\1&-3\end{bmatrix}
-            = \frac{1}{10}\begin{bmatrix}33&1\\1&-3\end{bmatrix}
-            = \begin{bmatrix}3.3&0.1\\0.1&-0.3\end{bmatrix}.
-    \]
-    验算迹：$\operatorname{tr}(A^{(1)}) = 3.3 + (-0.3) = 3 = 3+0 = \operatorname{tr}(A^{(0)})$ $\checkmark$（非对角元已由 $1$ 缩小至 $0.1$）。
-  \end{itemize}
-\end{enumerate}
+\begin{examprob}[例 5.8：$2\times 2$ 矩阵 QR 迭代 1 轮]
+对 $A^{(0)}=\begin{bmatrix}3&1\\1&0\end{bmatrix}$ 做 1 轮 QR 迭代，求出 $Q^{(0)}, R^{(0)}$ 与 $A^{(1)}$。
+\end{examprob}
+\textbf{严格按流程手算}（$A^{(0)}$ 的两列为 $a_1=(3,1)^\T,\; a_2=(1,0)^\T$）：
+\begin{itemize}
+  \item \textbf{第 1 步（对 $A^{(0)}$ 做 Gram-Schmidt 分解得 $A^{(0)}=Q^{(0)}R^{(0)}$）}：
+  \begin{align*}
+  r_{11} &= \|a_1\|_2 = \sqrt{3^2+1^2} = \sqrt{10},\qquad
+  q_1 = \frac{a_1}{r_{11}} = \frac{1}{\sqrt{10}}\begin{bmatrix}3\\1\end{bmatrix}, \\
+  r_{12} &= q_1^\T a_2 = \frac{1}{\sqrt{10}}(3\cdot 1 + 1\cdot 0) = \frac{3}{\sqrt{10}}, \\
+  u_2 &= a_2 - r_{12}q_1 = \begin{bmatrix}1\\0\end{bmatrix} - \frac{3}{\sqrt{10}}\cdot\frac{1}{\sqrt{10}}\begin{bmatrix}3\\1\end{bmatrix}
+       = \begin{bmatrix}1-\frac{9}{10}\\0-\frac{3}{10}\end{bmatrix} = \frac{1}{10}\begin{bmatrix}1\\-3\end{bmatrix}, \\
+  r_{22} &= \|u_2\|_2 = \frac{\sqrt{1^2+(-3)^2}}{10} = \frac{1}{\sqrt{10}},\qquad
+  q_2 = \frac{u_2}{r_{22}} = \frac{1}{\sqrt{10}}\begin{bmatrix}1\\-3\end{bmatrix}.
+  \end{align*}
+  拼出 $Q^{(0)} = \frac{1}{\sqrt{10}}\begin{bmatrix}3&1\\1&-3\end{bmatrix}$，$R^{(0)} = \frac{1}{\sqrt{10}}\begin{bmatrix}10&3\\0&1\end{bmatrix}$（验算 $Q^{(0)}R^{(0)}=A^{(0)}$ $\checkmark$）。
+  \item \textbf{第 2 步（倒过来相乘得 $A^{(1)}=R^{(0)}Q^{(0)}$）}：
+  \[
+  A^{(1)} = R^{(0)} Q^{(0)}
+          = \frac{1}{10}\begin{bmatrix}10&3\\0&1\end{bmatrix}\begin{bmatrix}3&1\\1&-3\end{bmatrix}
+          = \frac{1}{10}\begin{bmatrix}33&1\\1&-3\end{bmatrix}
+          = \begin{bmatrix}3.3&0.1\\0.1&-0.3\end{bmatrix}.
+  \]
+  验算迹：$\operatorname{tr}(A^{(1)}) = 3.3 + (-0.3) = 3 = 3+0 = \operatorname{tr}(A^{(0)})$ $\checkmark$（非对角元已由 $1$ 缩小至 $0.1$）。
+\end{itemize}
 
 \subsection{题型 5.4：幂法、反幂法、带位移反幂法与 Rayleigh 商（全 4 种题型）}
 
@@ -894,94 +894,91 @@ a_3 = r_{13}q_1 + r_{23}q_2 + r_{33}q_3.
 \end{center}
 \end{procbox}
 
-\begin{examprob}[例 5.7（标准幂法 + 反幂法）：求最大与最小特征值]
-(1) 用标准幂法求 $A=\begin{bmatrix}6&2&1\\2&3&1\\1&1&1\end{bmatrix}$ 主特征值，取 $x^{(0)}=(1,1,1)^\T$ 算 2 步；\\
-(2) 用反幂法求 $B=\begin{bmatrix}4&1\\2&3\end{bmatrix}$ 最小特征值，取 $x^{(0)}=(0,1)^\T$ 算 2 步。
+\begin{examprob}[例 5.9（标准幂法）：求矩阵主特征值（算 2 步）]
+用标准幂法求 $A=\begin{bmatrix}6&2&1\\2&3&1\\1&1&1\end{bmatrix}$ 的主特征值，取初值 $x^{(0)}=(1,1,1)^\T$ 算 2 步。
 \end{examprob}
-\textbf{严格按流程手算}：
-\begin{enumerate}
-  \item \textbf{第 (1) 问：标准幂法（每步算 $y^{(k)}=Ax^{(k-1)}$，提最大模分量 $m_k$）}
-  \begin{itemize}
-    \item \textbf{第 1 步（$k=1$）}：
-    \[
-    y^{(1)} = A x^{(0)} = \begin{bmatrix}6&2&1\\2&3&1\\1&1&1\end{bmatrix}\begin{bmatrix}1\\1\\1\end{bmatrix}
-            = \begin{bmatrix}6+2+1\\2+3+1\\1+1+1\end{bmatrix} = \begin{bmatrix}9\\6\\3\end{bmatrix}.
-    \]
-    绝对值最大分量为 $m_1 = 9$，故 $\lambda_1 \approx 9$，归一化得 $x^{(1)} = \dfrac{y^{(1)}}{9} = \begin{bmatrix}1\\\frac{2}{3}\\\frac{1}{3}\end{bmatrix}$。
-    \item \textbf{第 2 步（$k=2$）}：
-    \[
-    y^{(2)} = A x^{(1)} = \begin{bmatrix}6&2&1\\2&3&1\\1&1&1\end{bmatrix}\begin{bmatrix}1\\\frac{2}{3}\\\frac{1}{3}\end{bmatrix}
-            = \begin{bmatrix}6+\frac{4}{3}+\frac{1}{3}\\2+2+\frac{1}{3}\\1+\frac{2}{3}+\frac{1}{3}\end{bmatrix}
-            = \begin{bmatrix}\frac{23}{3}\\\frac{13}{3}\\2\end{bmatrix}.
-    \]
-    绝对值最大分量为 $m_2 = \dfrac{23}{3} \approx 7.667$，故 $\lambda_1 \approx \mathbf{7.667}$，归一化得 $x^{(2)} = \dfrac{y^{(2)}}{23/3} = \begin{bmatrix}1\\\frac{13}{23}\\\frac{6}{23}\end{bmatrix}$。
-  \end{itemize}
-
-  \item \textbf{第 (2) 问：反幂法（每步解 $B y^{(k)} = x^{(k-1)}$，2 阶矩阵直接写出 $B^{-1}$ 最快）}\\
-  先算 $B^{-1}$：$\det(B) = 4\times 3 - 1\times 2 = 10$，故
+\textbf{严格按流程手算}（每步算 $y^{(k)}=Ax^{(k-1)}$，提最大模分量 $m_k$）：
+\begin{itemize}
+  \item \textbf{第 1 步（$k=1$）}：
   \[
-  B^{-1} = \frac{1}{10}\begin{bmatrix}3&-1\\-2&4\end{bmatrix}.
+  y^{(1)} = A x^{(0)} = \begin{bmatrix}6&2&1\\2&3&1\\1&1&1\end{bmatrix}\begin{bmatrix}1\\1\\1\end{bmatrix}
+          = \begin{bmatrix}6+2+1\\2+3+1\\1+1+1\end{bmatrix} = \begin{bmatrix}9\\6\\3\end{bmatrix}.
   \]
-  \begin{itemize}
-    \item \textbf{第 1 步（$k=1$）}：
-    \[
-    y^{(1)} = B^{-1} x^{(0)} = \frac{1}{10}\begin{bmatrix}3&-1\\-2&4\end{bmatrix}\begin{bmatrix}0\\1\end{bmatrix}
-            = \begin{bmatrix}-0.1\\0.4\end{bmatrix}.
-    \]
-    最大模分量 $m_1 = 0.4 \implies \lambda_{\min} \approx \dfrac{1}{m_1} = \dfrac{1}{0.4} = 2.5$；归一化得 $x^{(1)} = \dfrac{y^{(1)}}{0.4} = \begin{bmatrix}-0.25\\1\end{bmatrix}$。
-    \item \textbf{第 2 步（$k=2$）}：
-    \[
-    y^{(2)} = B^{-1} x^{(1)} = \frac{1}{10}\begin{bmatrix}3&-1\\-2&4\end{bmatrix}\begin{bmatrix}-0.25\\1\end{bmatrix}
-            = \frac{1}{10}\begin{bmatrix}-0.75-1\\0.5+4\end{bmatrix}
-            = \begin{bmatrix}-0.175\\0.45\end{bmatrix}.
-    \]
-    最大模分量 $m_2 = 0.45 \implies \lambda_{\min} \approx \dfrac{1}{0.45} = \dfrac{20}{9} \approx \mathbf{2.222}$（逼近真值 $2$）；归一化得 $x^{(2)} = \begin{bmatrix}-\frac{7}{18}\\1\end{bmatrix}$。
-  \end{itemize}
-\end{enumerate}
+  绝对值最大分量为 $m_1 = 9$，故 $\lambda_1 \approx 9$，归一化得 $x^{(1)} = \dfrac{y^{(1)}}{9} = \begin{bmatrix}1\\\frac{2}{3}\\\frac{1}{3}\end{bmatrix}$。
+  \item \textbf{第 2 步（$k=2$）}：
+  \[
+  y^{(2)} = A x^{(1)} = \begin{bmatrix}6&2&1\\2&3&1\\1&1&1\end{bmatrix}\begin{bmatrix}1\\\frac{2}{3}\\\frac{1}{3}\end{bmatrix}
+          = \begin{bmatrix}6+\frac{4}{3}+\frac{1}{3}\\2+2+\frac{1}{3}\\1+\frac{2}{3}+\frac{1}{3}\end{bmatrix}
+          = \begin{bmatrix}\frac{23}{3}\\\frac{13}{3}\\2\end{bmatrix}.
+  \]
+  绝对值最大分量为 $m_2 = \dfrac{23}{3} \approx 7.667$，故 $\lambda_1 \approx \mathbf{7.667}$，归一化得 $x^{(2)} = \dfrac{y^{(2)}}{23/3} = \begin{bmatrix}1\\\frac{13}{23}\\\frac{6}{23}\end{bmatrix}$。
+\end{itemize}
 
-\begin{examprob}[例 5.8（带位移反幂法 + Rayleigh 商加速）]
-(1) 对 $B=\begin{bmatrix}4&1\\2&3\end{bmatrix}$ 取位移 $p=1.5$、初值 $x^{(0)}=(0,1)^\T$，用带位移的反幂法算 2 步求离 $1.5$ 最近的特征值；\\
-(2) 对对称阵 $S=\begin{bmatrix}4&1\\1&3\end{bmatrix}$，已知近似特征向量 $x=(2,1)^\T$，用 Rayleigh 商估计特征值。
+\begin{examprob}[例 5.10（反幂法）：求矩阵最小模特征值（算 2 步）]
+用反幂法求 $B=\begin{bmatrix}4&1\\2&3\end{bmatrix}$ 的最小模特征值，取初值 $x^{(0)}=(0,1)^\T$ 算 2 步。
 \end{examprob}
-\textbf{严格按流程手算}：
-\begin{enumerate}
-  \item \textbf{第 (1) 问：带位移反幂法（每步解 $(B-1.5I)y^{(k)}=x^{(k-1)}$）}\\
-  先构造位移矩阵 $M = B - 1.5I$ 并求 $M^{-1}$：
+\textbf{严格按流程手算}（每步解 $B y^{(k)} = x^{(k-1)}$，2 阶矩阵直接写出 $B^{-1}$ 最快）：\\
+先算 $B^{-1}$：$\det(B) = 4\times 3 - 1\times 2 = 10$，故
+\[
+B^{-1} = \frac{1}{10}\begin{bmatrix}3&-1\\-2&4\end{bmatrix}.
+\]
+\begin{itemize}
+  \item \textbf{第 1 步（$k=1$）}：
   \[
-  M = \begin{bmatrix}4&1\\2&3\end{bmatrix} - \begin{bmatrix}1.5&0\\0&1.5\end{bmatrix}
-    = \begin{bmatrix}2.5&1\\2&1.5\end{bmatrix},\qquad
-  \det(M) = 2.5\times 1.5 - 2 = \frac{7}{4},\qquad
-  M^{-1} = \frac{4}{7}\begin{bmatrix}1.5&-1\\-2&2.5\end{bmatrix}.
+  y^{(1)} = B^{-1} x^{(0)} = \frac{1}{10}\begin{bmatrix}3&-1\\-2&4\end{bmatrix}\begin{bmatrix}0\\1\end{bmatrix}
+          = \begin{bmatrix}-0.1\\0.4\end{bmatrix}.
   \]
-  \begin{itemize}
-    \item \textbf{第 1 步（$k=1$）}：
-    \[
-    y^{(1)} = M^{-1} x^{(0)} = \frac{4}{7}\begin{bmatrix}1.5&-1\\-2&2.5\end{bmatrix}\begin{bmatrix}0\\1\end{bmatrix}
-            = \begin{bmatrix}-\frac{4}{7}\\\frac{10}{7}\end{bmatrix}.
-    \]
-    最大模分量 $m_1 = \dfrac{10}{7}$，反解特征值 $\lambda \approx p + \dfrac{1}{m_1} = 1.5 + \dfrac{7}{10} = \mathbf{2.2}$；归一化得 $x^{(1)} = \dfrac{y^{(1)}}{10/7} = \begin{bmatrix}-\frac{2}{5}\\1\end{bmatrix}$。
-    \item \textbf{第 2 步（$k=2$）}：
-    \[
-    y^{(2)} = M^{-1} x^{(1)} = \frac{4}{7}\begin{bmatrix}1.5&-1\\-2&2.5\end{bmatrix}\begin{bmatrix}-\frac{2}{5}\\1\end{bmatrix}
-            = \frac{4}{7}\begin{bmatrix}-\frac{3}{5}-1\\\frac{4}{5}+\frac{5}{2}\end{bmatrix}
-            = \frac{4}{7}\begin{bmatrix}-\frac{8}{5}\\\frac{33}{10}\end{bmatrix}
-            = \begin{bmatrix}-\frac{32}{35}\\\frac{66}{35}\end{bmatrix}.
-    \]
-    最大模分量 $m_2 = \dfrac{66}{35}$，反解特征值 $\lambda \approx 1.5 + \dfrac{35}{66} = \dfrac{67}{33} \approx \mathbf{2.0303}$（仅 2 步就远比无位移反幂法的 $2.222$ 接近真值 $2$）。
-  \end{itemize}
+  最大模分量 $m_1 = 0.4 \implies \lambda_{\min} \approx \dfrac{1}{m_1} = \dfrac{1}{0.4} = 2.5$；归一化得 $x^{(1)} = \dfrac{y^{(1)}}{0.4} = \begin{bmatrix}-0.25\\1\end{bmatrix}$。
+  \item \textbf{第 2 步（$k=2$）}：
+  \[
+  y^{(2)} = B^{-1} x^{(1)} = \frac{1}{10}\begin{bmatrix}3&-1\\-2&4\end{bmatrix}\begin{bmatrix}-0.25\\1\end{bmatrix}
+          = \frac{1}{10}\begin{bmatrix}-0.75-1\\0.5+4\end{bmatrix}
+          = \begin{bmatrix}-0.175\\0.45\end{bmatrix}.
+  \]
+  最大模分量 $m_2 = 0.45 \implies \lambda_{\min} \approx \dfrac{1}{0.45} = \dfrac{20}{9} \approx \mathbf{2.222}$（逼近真值 $2$）；归一化得 $x^{(2)} = \begin{bmatrix}-\frac{7}{18}\\1\end{bmatrix}$。
+\end{itemize}
 
-  \item \textbf{第 (2) 问：Rayleigh 商估计特征值}\\
-  按矩阵乘法分别算分子 $x^\T S x$ 和分母 $x^\T x$：
-  \begin{align*}
-  S x &= \begin{bmatrix}4&1\\1&3\end{bmatrix}\begin{bmatrix}2\\1\end{bmatrix} = \begin{bmatrix}9\\5\end{bmatrix}, \\
-  x^\T S x &= \begin{bmatrix}2&1\end{bmatrix}\begin{bmatrix}9\\5\end{bmatrix} = 2\times 9 + 1\times 5 = 23,\qquad
-  x^\T x = \begin{bmatrix}2&1\end{bmatrix}\begin{bmatrix}2\\1\end{bmatrix} = 2^2+1^2 = 5.
-  \end{align*}
-  代入公式：
+\begin{examprob}[例 5.11（带位移反幂法）：求离给定 $p=1.5$ 最近的特征值（算 2 步）]
+对 $B=\begin{bmatrix}4&1\\2&3\end{bmatrix}$ 取位移 $p=1.5$、初值 $x^{(0)}=(0,1)^\T$，用带位移的反幂法算 2 步求离 $1.5$ 最近的特征值。
+\end{examprob}
+\textbf{严格按流程手算}（每步解 $(B-1.5I)y^{(k)}=x^{(k-1)}$）：\\
+先构造位移矩阵 $M = B - 1.5I$ 并求 $M^{-1}$：
+\[
+M = \begin{bmatrix}4&1\\2&3\end{bmatrix} - \begin{bmatrix}1.5&0\\0&1.5\end{bmatrix}
+  = \begin{bmatrix}2.5&1\\2&1.5\end{bmatrix},\qquad
+\det(M) = 2.5\times 1.5 - 2 = \frac{7}{4},\qquad
+M^{-1} = \frac{4}{7}\begin{bmatrix}1.5&-1\\-2&2.5\end{bmatrix}.
+\]
+\begin{itemize}
+  \item \textbf{第 1 步（$k=1$）}：
   \[
-  \mu = \frac{x^\T S x}{x^\T x} = \frac{23}{5} = \mathbf{4.6} \qquad \left(\text{真实最大特征值 }\frac{7+\sqrt{5}}{2}\approx 4.618\right).
+  y^{(1)} = M^{-1} x^{(0)} = \frac{4}{7}\begin{bmatrix}1.5&-1\\-2&2.5\end{bmatrix}\begin{bmatrix}0\\1\end{bmatrix}
+          = \begin{bmatrix}-\frac{4}{7}\\\frac{10}{7}\end{bmatrix}.
   \]
-\end{enumerate}
+  最大模分量 $m_1 = \dfrac{10}{7}$，反解特征值 $\lambda \approx p + \dfrac{1}{m_1} = 1.5 + \dfrac{7}{10} = \mathbf{2.2}$；归一化得 $x^{(1)} = \dfrac{y^{(1)}}{10/7} = \begin{bmatrix}-\frac{2}{5}\\1\end{bmatrix}$。
+  \item \textbf{第 2 步（$k=2$）}：
+  \[
+  y^{(2)} = M^{-1} x^{(1)} = \frac{4}{7}\begin{bmatrix}1.5&-1\\-2&2.5\end{bmatrix}\begin{bmatrix}-\frac{2}{5}\\1\end{bmatrix}
+          = \frac{4}{7}\begin{bmatrix}-\frac{3}{5}-1\\\frac{4}{5}+\frac{5}{2}\end{bmatrix}
+          = \frac{4}{7}\begin{bmatrix}-\frac{8}{5}\\\frac{33}{10}\end{bmatrix}
+          = \begin{bmatrix}-\frac{32}{35}\\\frac{66}{35}\end{bmatrix}.
+  \]
+  最大模分量 $m_2 = \dfrac{66}{35}$，反解特征值 $\lambda \approx 1.5 + \dfrac{35}{66} = \dfrac{67}{33} \approx \mathbf{2.0303}$（仅 2 步就远比例 5.10 无位移反幂法的 $2.222$ 接近真值 $2$）。
+\end{itemize}
+
+\begin{examprob}[例 5.12（Rayleigh 商）：由近似特征向量估计对称阵特征值]
+对实对称阵 $S=\begin{bmatrix}4&1\\1&3\end{bmatrix}$，已知近似特征向量 $x=(2,1)^\T$，用 Rayleigh 商估计特征值。
+\end{examprob}
+\textbf{严格按流程手算}（按矩阵乘法分别算分子 $x^\T S x$ 和分母 $x^\T x$）：
+\begin{align*}
+S x &= \begin{bmatrix}4&1\\1&3\end{bmatrix}\begin{bmatrix}2\\1\end{bmatrix} = \begin{bmatrix}9\\5\end{bmatrix}, \\
+x^\T S x &= \begin{bmatrix}2&1\end{bmatrix}\begin{bmatrix}9\\5\end{bmatrix} = 2\times 9 + 1\times 5 = 23,\qquad
+x^\T x = \begin{bmatrix}2&1\end{bmatrix}\begin{bmatrix}2\\1\end{bmatrix} = 2^2+1^2 = 5.
+\end{align*}
+代入公式：
+\[
+\mu = \frac{x^\T S x}{x^\T x} = \frac{23}{5} = \mathbf{4.6} \qquad \left(\text{真实最大特征值 }\frac{7+\sqrt{5}}{2}\approx 4.618\right).
+\]
 
 % ==================== 模块 6 ====================
 \section{插值与最小二乘拟合}
@@ -1150,40 +1147,39 @@ R_n(x) = f(x) - P_n(x) = \frac{f^{(n+1)}(\xi)}{(n+1)!}\prod_{k=0}^{n}(x-x_k)
 \end{enumerate}
 \end{procbox}
 
-\begin{examprob}[例 6.2：区间最大误差界（线性插值）+ 指定点误差界（二次插值）]
-(1) 用 $[0, 0.2]$ 两端点对 $f(x)=\sin x$ 做线性插值，估计整个区间 $[0,0.2]$ 上的最大截断误差；\\
-(2) 用 $x_0=0,\; x_1=0.5,\; x_2=1$ 对 $f(x)=e^x$ 做二次插值，估计在 $x=0.25$ 处的截断误差上界。
+\begin{examprob}[例 6.2（区间最大误差界）：线性插值估计 $\sin x$ 截断误差]
+用 $[0, 0.2]$ 两端点对 $f(x)=\sin x$ 做线性插值，估计整个区间 $[0,0.2]$ 上的最大截断误差。
 \end{examprob}
 \textbf{严格按流程手算}：
-\begin{enumerate}
-  \item \textbf{区间最大误差（2 点线性插值）}：
-  \begin{itemize}
-    \item 第 1 步（定 $n$）：2 个节点 $x_0=0, x_1=0.2$，故 $n=1$，余项为 $|R_1(x)| = \dfrac{|f''(\xi)|}{2!}|(x-0)(x-0.2)|$，其中 $\xi\in(0,0.2)$。
-    \item 第 2 步（放缩 $f''$）：$f'(x)=\cos x \implies f''(x)=-\sin x$。在 $[0,0.2]$ 上 $\sin x$ 单调递增，故 $|f''(\xi)| = \sin\xi \le \sin 0.2 < 0.2$（用不等式 $\sin t < t\;(t>0)$，手算免查表）。
-    \item 第 3 步（求连乘项最大值）：对 $x\in[0,0.2]$，二次函数 $g(x)=x(0.2-x)=-(x-0.1)^2+0.01$ 在中点 $x=0.1$ 处取最大值 $0.1\times 0.1 = 0.01$。
-  \end{itemize}
-  合并第 2、3 步得：
-  \[
-  \max_{x\in[0,0.2]} |R_1(x)| \le \frac{0.2}{2}\times 0.01 = 10^{-3}.
-  \]
+\begin{itemize}
+  \item \textbf{第 1 步（定 $n$）}：2 个节点 $x_0=0, x_1=0.2$，故 $n=1$，余项为 $|R_1(x)| = \dfrac{|f''(\xi)|}{2!}|(x-0)(x-0.2)|$，其中 $\xi\in(0,0.2)$。
+  \item \textbf{第 2 步（放缩 $f''$）}：$f'(x)=\cos x \implies f''(x)=-\sin x$。在 $[0,0.2]$ 上 $\sin x$ 单调递增，故 $|f''(\xi)| = \sin\xi \le \sin 0.2 < 0.2$（用不等式 $\sin t < t\;(t>0)$，手算免查表）。
+  \item \textbf{第 3 步（求连乘项最大值）}：对 $x\in[0,0.2]$，二次函数 $g(x)=x(0.2-x)=-(x-0.1)^2+0.01$ 在中点 $x=0.1$ 处取最大值 $0.1\times 0.1 = 0.01$。
+\end{itemize}
+合并第 2、3 步得：
+\[
+\max_{x\in[0,0.2]} |R_1(x)| \le \frac{0.2}{2}\times 0.01 = 10^{-3}.
+\]
 
-  \item \textbf{指定点误差（3 点二次插值）}：
-  \begin{itemize}
-    \item 第 1 步（定 $n$）：3 个节点 $x_0=0, x_1=0.5, x_2=1$，故 $n=2$，$n+1=3$，余项为
-    \[
-    |R_2(x)| = \frac{|f'''(\xi)|}{3!}|(x-0)(x-0.5)(x-1)|,\qquad \xi\in(0,1).
-    \]
-    \item 第 2 步（放缩 $f'''$）：$f'''(x)=e^x$ 在 $[0,1]$ 上单调递增，故 $|f'''(\xi)| \le e^1 = e < 2.72$（若考场粗估也可用 $e<3$）。
-    \item 第 3 步（代入具体点 $x=0.25$）：
-    \[
-    |0.25\times(0.25-0.5)\times(0.25-1)| = \left|\frac{1}{4}\times\left(-\frac{1}{4}\right)\times\left(-\frac{3}{4}\right)\right| = \frac{3}{64}.
-    \]
-  \end{itemize}
-  合并得：
+\begin{examprob}[例 6.3（指定点误差界）：二次插值估计 $e^x$ 在 $x=0.25$ 处截断误差]
+用 $x_0=0,\; x_1=0.5,\; x_2=1$ 对 $f(x)=e^x$ 做二次插值，估计在 $x=0.25$ 处的截断误差上界。
+\end{examprob}
+\textbf{严格按流程手算}：
+\begin{itemize}
+  \item \textbf{第 1 步（定 $n$）}：3 个节点 $x_0=0, x_1=0.5, x_2=1$，故 $n=2$，$n+1=3$，余项为
   \[
-  |R_2(0.25)| \le \frac{e}{6}\times\frac{3}{64} = \frac{e}{128} < \frac{2.72}{128} = 0.02125.
+  |R_2(x)| = \frac{|f'''(\xi)|}{3!}|(x-0)(x-0.5)(x-1)|,\qquad \xi\in(0,1).
   \]
-\end{enumerate}
+  \item \textbf{第 2 步（放缩 $f'''$）}：$f'''(x)=e^x$ 在 $[0,1]$ 上单调递增，故 $|f'''(\xi)| \le e^1 = e < 2.72$（若考场粗估也可用 $e<3$）。
+  \item \textbf{第 3 步（代入具体点 $x=0.25$）}：
+  \[
+  |0.25\times(0.25-0.5)\times(0.25-1)| = \left|\frac{1}{4}\times\left(-\frac{1}{4}\right)\times\left(-\frac{3}{4}\right)\right| = \frac{3}{64}.
+  \]
+\end{itemize}
+合并得：
+\[
+|R_2(0.25)| \le \frac{e}{6}\times\frac{3}{64} = \frac{e}{128} < \frac{2.72}{128} = 0.02125.
+\]
 
 \subsection{题型 6.3：三次样条插值（分段多项式、\texorpdfstring{$M_i$}{Mi} 含义与 I/II 型边界）}
 
@@ -1230,72 +1226,70 @@ R_n(x) = f(x) - P_n(x) = \frac{f^{(n+1)}(\xi)}{(n+1)!}\prod_{k=0}^{n}(x-x_k)
 \end{enumerate}
 \end{procbox}
 
-\begin{examprob}[例 6.3：同一组 3 个节点，分别按 II 型自然边界与 I 型夹持边界完整求解]
-已知 3 个节点 $(x_0,y_0)=(0,0)$，$(x_1,y_1)=(1,1)$，$(x_2,y_2)=(2,0)$（共 $n=2$ 段，等步长 $h=1$）。\\
-(1) 在 \textbf{II 型自然边界} $M_0=M_2=0$ 下，求 $M_0,M_1,M_2$，写出两段完整表达式 $S_0(x), S_1(x)$，并验算内节点 $x_1=1$ 处的 $C^2$ 连续性；\\
-(2) 在 \textbf{I 型夹持边界} $S'(0)=1,\; S'(2)=-1$ 下，求 $M_0,M_1,M_2$ 并写出 $[0,1]$ 上的 $S_0(x)$ 与 $[1,2]$ 上的 $S_1(x)$。
+\begin{examprob}[例 6.4（II 型自然边界）：3 个节点求三次样条并验算 $C^2$ 连续性]
+已知 3 个节点 $(x_0,y_0)=(0,0)$，$(x_1,y_1)=(1,1)$，$(x_2,y_2)=(2,0)$（共 $n=2$ 段，等步长 $h=1$）。在 \textbf{II 型自然边界} $M_0=M_2=0$ 下，求 $M_0,M_1,M_2$，写出两段完整表达式 $S_0(x), S_1(x)$，并验算内节点 $x_1=1$ 处的 $C^2$ 连续性。
 \end{examprob}
 \textbf{严格按流程手算}：
-\begin{enumerate}
-  \item \textbf{第 (1) 问：II 型自然边界}
+\begin{itemize}
+  \item \textbf{第 1 步}：共 $3$ 个节点（$n=2$），未知数为 $M_0, M_1, M_2$，等步长 $h=1$，只有 1 个内节点 $i=1$（$x_1=1$）。
+  \item \textbf{第 2 步（列内节点方程）}：把 $i=1,\; h=1,\; y_0=0,\; y_1=1,\; y_2=0$ 代入等步长内节点方程：
+  \[
+  M_0 + 4M_1 + M_2 = \frac{6}{1^2}(y_2 - 2y_1 + y_0) = 6(0 - 2\times 1 + 0) = -12.
+  \]
+  \item \textbf{第 3 步（代 II 型边界求解）}：自然边界直接给 $M_0=0,\; M_2=0$，代入上式得 $0+4M_1+0=-12 \implies M_1=-3$。于是 $(M_0, M_1, M_2) = (0, -3, 0)$。
+  \item \textbf{第 4 步（代分段公式写 $S_0(x)$ 和 $S_1(x)$）}：
   \begin{itemize}
-    \item \textbf{第 1 步}：共 $3$ 个节点（$n=2$），未知数为 $M_0, M_1, M_2$，等步长 $h=1$，只有 1 个内节点 $i=1$（$x_1=1$）。
-    \item \textbf{第 2 步（列内节点方程）}：把 $i=1,\; h=1,\; y_0=0,\; y_1=1,\; y_2=0$ 代入等步长内节点方程：
-    \[
-    M_0 + 4M_1 + M_2 = \frac{6}{1^2}(y_2 - 2y_1 + y_0) = 6(0 - 2\times 1 + 0) = -12.
-    \]
-    \item \textbf{第 3 步（代 II 型边界求解）}：自然边界直接给 $M_0=0,\; M_2=0$，代入上式得 $0+4M_1+0=-12 \implies M_1=-3$。于是 $(M_0, M_1, M_2) = (0, -3, 0)$。
-    \item \textbf{第 4 步（代分段公式写 $S_0(x)$ 和 $S_1(x)$）}：
-    \begin{itemize}
-      \item 对第 0 段 $x\in[0,1]$（$x_0=0, x_1=1, y_0=0, y_1=1, M_0=0, M_1=-3, h=1$）：
-      \begin{align*}
-      S_0(x) &= 0\cdot\frac{(1-x)^3}{6} + (-3)\cdot\frac{(x-0)^3}{6} + \left(0 - 0\right)\frac{1-x}{1} + \left(1 - \frac{-3\cdot 1^2}{6}\right)\frac{x-0}{1} \\
-             &= -\frac{1}{2}x^3 + \frac{3}{2}x.
-      \end{align*}
-      \item 对第 1 段 $x\in[1,2]$（$x_1=1, x_2=2, y_1=1, y_2=0, M_1=-3, M_2=0, h=1$）：
-      \begin{align*}
-      S_1(x) &= (-3)\cdot\frac{(2-x)^3}{6} + 0\cdot\frac{(x-1)^3}{6} + \left(1 - \frac{-3\cdot 1^2}{6}\right)\frac{2-x}{1} + (0-0)\frac{x-1}{1} \\
-             &= -\frac{1}{2}(2-x)^3 + \frac{3}{2}(2-x) = \frac{1}{2}x^3 - 3x^2 + \frac{9}{2}x - 1.
-      \end{align*}
-    \end{itemize}
-    \item \textbf{考场 3 项必验（检验拼接点 $x_1=1$ 与端点）}：
-    \begin{itemize}
-      \item 函数值：$S_0(0)=0,\; S_0(1)=-\frac{1}{2}+\frac{3}{2}=1,\; S_1(1)=-\frac{1}{2}(1)^3+\frac{3}{2}(1)=1,\; S_1(2)=0$ $\checkmark$；
-      \item 一阶导：$S_0'(x)=-\frac{3}{2}x^2+\frac{3}{2} \Rightarrow S_0'(1)=0$；$S_1'(x)=\frac{3}{2}(2-x)^2-\frac{3}{2} \Rightarrow S_1'(1)=0$，左右相等 $\checkmark$；
-      \item 二阶导：$S_0''(x)=-3x \Rightarrow S_0''(0)=0,\; S_0''(1)=-3$；$S_1''(x)=-3(2-x) \Rightarrow S_1''(1)=-3,\; S_1''(2)=0$，左右相等且满足自然边界 $\checkmark$。
-    \end{itemize}
+    \item 对第 0 段 $x\in[0,1]$（$x_0=0, x_1=1, y_0=0, y_1=1, M_0=0, M_1=-3, h=1$）：
+    \begin{align*}
+    S_0(x) &= 0\cdot\frac{(1-x)^3}{6} + (-3)\cdot\frac{(x-0)^3}{6} + \left(0 - 0\right)\frac{1-x}{1} + \left(1 - \frac{-3\cdot 1^2}{6}\right)\frac{x-0}{1} \\
+           &= -\frac{1}{2}x^3 + \frac{3}{2}x.
+    \end{align*}
+    \item 对第 1 段 $x\in[1,2]$（$x_1=1, x_2=2, y_1=1, y_2=0, M_1=-3, M_2=0, h=1$）：
+    \begin{align*}
+    S_1(x) &= (-3)\cdot\frac{(2-x)^3}{6} + 0\cdot\frac{(x-1)^3}{6} + \left(1 - \frac{-3\cdot 1^2}{6}\right)\frac{2-x}{1} + (0-0)\frac{x-1}{1} \\
+           &= -\frac{1}{2}(2-x)^3 + \frac{3}{2}(2-x) = \frac{1}{2}x^3 - 3x^2 + \frac{9}{2}x - 1.
+    \end{align*}
   \end{itemize}
+  \item \textbf{考场 3 项必验（检验拼接点 $x_1=1$ 与端点）}：
+  \begin{itemize}
+    \item 函数值：$S_0(0)=0,\; S_0(1)=-\frac{1}{2}+\frac{3}{2}=1,\; S_1(1)=-\frac{1}{2}(1)^3+\frac{3}{2}(1)=1,\; S_1(2)=0$ $\checkmark$；
+    \item 一阶导：$S_0'(x)=-\frac{3}{2}x^2+\frac{3}{2} \Rightarrow S_0'(1)=0$；$S_1'(x)=\frac{3}{2}(2-x)^2-\frac{3}{2} \Rightarrow S_1'(1)=0$，左右相等 $\checkmark$；
+    \item 二阶导：$S_0''(x)=-3x \Rightarrow S_0''(0)=0,\; S_0''(1)=-3$；$S_1''(x)=-3(2-x) \Rightarrow S_1''(1)=-3,\; S_1''(2)=0$，左右相等且满足自然边界 $\checkmark$。
+  \end{itemize}
+\end{itemize}
 
-  \item \textbf{第 (2) 问：I 型夹持边界（$y_0'=1,\; y_2'=-1$）}
+\begin{examprob}[例 6.5（I 型夹持边界）：3 个节点给定端点导数求三次样条]
+仍取 3 个节点 $(x_0,y_0)=(0,0)$，$(x_1,y_1)=(1,1)$，$(x_2,y_2)=(2,0)$（等步长 $h=1$）。在 \textbf{I 型夹持边界} $S'(0)=1,\; S'(2)=-1$ 下，求 $M_0,M_1,M_2$ 并写出 $[0,1]$ 上的 $S_0(x)$ 与 $[1,2]$ 上的 $S_1(x)$。
+\end{examprob}
+\textbf{严格按流程手算}：
+\begin{itemize}
+  \item \textbf{第 1--3 步（联立内节点方程 + 2 个夹持边界方程）}：把 $h=1,\; y_0=0,\; y_1=1,\; y_2=0,\; y_0'=1,\; y_2'=-1$ 依次代入 3 个方程：
+  \[
+  \begin{cases}
+    2M_0 + M_1 = \dfrac{6}{1}\left(\dfrac{1-0}{1} - 1\right) = 0, & \text{（左端点 I 型边界）}\\[6pt]
+    M_0 + 4M_1 + M_2 = \dfrac{6}{1^2}(0 - 2\times 1 + 0) = -12, & \text{（内节点 $i=1$）}\\[6pt]
+    M_1 + 2M_2 = \dfrac{6}{1}\left(-1 - \dfrac{0-1}{1}\right) = 0. & \text{（右端点 I 型边界）}
+  \end{cases}
+  \]
+  由第 1、3 式直接解出 $M_0 = -\frac{1}{2}M_1,\; M_2 = -\frac{1}{2}M_1$，代入第 2 式：
+  \[
+  -\frac{1}{2}M_1 + 4M_1 - \frac{1}{2}M_1 = 3M_1 = -12 \implies M_1 = -4,\quad M_0 = 2,\quad M_2 = 2.
+  \]
+  \item \textbf{第 4 步（代分段公式写 $S_0(x)$ 和 $S_1(x)$）}：
   \begin{itemize}
-    \item \textbf{第 2、3 步（联立内节点方程 + 2 个夹持边界方程）}：把 $h=1,\; y_0=0,\; y_1=1,\; y_2=0,\; y_0'=1,\; y_2'=-1$ 依次代入 3 个方程：
-    \[
-    \begin{cases}
-      2M_0 + M_1 = \dfrac{6}{1}\left(\dfrac{1-0}{1} - 1\right) = 0, & \text{（左端点 I 型边界）}\\[6pt]
-      M_0 + 4M_1 + M_2 = \dfrac{6}{1^2}(0 - 2\times 1 + 0) = -12, & \text{（内节点 $i=1$）}\\[6pt]
-      M_1 + 2M_2 = \dfrac{6}{1}\left(-1 - \dfrac{0-1}{1}\right) = 0. & \text{（右端点 I 型边界）}
-    \end{cases}
-    \]
-    由第 1、3 式直接解出 $M_0 = -\frac{1}{2}M_1,\; M_2 = -\frac{1}{2}M_1$，代入第 2 式：
-    \[
-    -\frac{1}{2}M_1 + 4M_1 - \frac{1}{2}M_1 = 3M_1 = -12 \implies M_1 = -4,\quad M_0 = 2,\quad M_2 = 2.
-    \]
-    \item \textbf{第 4 步（代分段公式写 $S_0(x)$ 和 $S_1(x)$）}：
-    \begin{itemize}
-      \item $x\in[0,1]$（$M_0=2, M_1=-4, y_0=0, y_1=1, h=1$）：
-      \begin{align*}
-      S_0(x) &= 2\cdot\frac{(1-x)^3}{6} + (-4)\cdot\frac{x^3}{6} + \left(0-\frac{2}{6}\right)(1-x) + \left(1-\frac{-4}{6}\right)x \\
-             &= \frac{1}{3}(1-3x+3x^2-x^3) - \frac{2}{3}x^3 - \frac{1}{3}(1-x) + \frac{5}{3}x = -x^3 + x^2 + x.
-      \end{align*}
-      \item $x\in[1,2]$（$M_1=-4, M_2=2, y_1=1, y_2=0, h=1$）：
-      \begin{align*}
-      S_1(x) &= (-4)\cdot\frac{(2-x)^3}{6} + 2\cdot\frac{(x-1)^3}{6} + \left(1-\frac{-4}{6}\right)(2-x) + \left(0-\frac{2}{6}\right)(x-1) \\
-             &= x^3 - 5x^2 + 7x - 2.
-      \end{align*}
-    \end{itemize}
-    \item \textbf{验算边界导数}：$S_0'(x)=-3x^2+2x+1 \Rightarrow S_0'(0)=1=y_0'$；$S_1'(x)=3x^2-10x+7 \Rightarrow S_1'(2)=12-20+7=-1=y_2'$；且 $S_0'(1)=S_1'(1)=0$ $\checkmark$。
+    \item $x\in[0,1]$（$M_0=2, M_1=-4, y_0=0, y_1=1, h=1$）：
+    \begin{align*}
+    S_0(x) &= 2\cdot\frac{(1-x)^3}{6} + (-4)\cdot\frac{x^3}{6} + \left(0-\frac{2}{6}\right)(1-x) + \left(1-\frac{-4}{6}\right)x \\
+           &= \frac{1}{3}(1-3x+3x^2-x^3) - \frac{2}{3}x^3 - \frac{1}{3}(1-x) + \frac{5}{3}x = -x^3 + x^2 + x.
+    \end{align*}
+    \item $x\in[1,2]$（$M_1=-4, M_2=2, y_1=1, y_2=0, h=1$）：
+    \begin{align*}
+    S_1(x) &= (-4)\cdot\frac{(2-x)^3}{6} + 2\cdot\frac{(x-1)^3}{6} + \left(1-\frac{-4}{6}\right)(2-x) + \left(0-\frac{2}{6}\right)(x-1) \\
+           &= x^3 - 5x^2 + 7x - 2.
+    \end{align*}
   \end{itemize}
-\end{enumerate}
+  \item \textbf{验算边界导数}：$S_0'(x)=-3x^2+2x+1 \Rightarrow S_0'(0)=1=y_0'$；$S_1'(x)=3x^2-10x+7 \Rightarrow S_1'(2)=12-20+7=-1=y_2'$；且 $S_0'(1)=S_1'(1)=0$ $\checkmark$。
+\end{itemize}
 
 \subsection{题型 6.4：最小二乘拟合（直线、二次多项式与指数线性化）}
 
@@ -1324,100 +1318,101 @@ A^\T A c = A^\T y.
 把数据 $(x_i, y_i)$ 变成 $(x_i, \ln y_i)$ 后按\textbf{直线模型} $Y \approx c_0 + c_1 x$ 解出 $c_0, c_1$，最后还原 $a = e^{c_0},\; b = c_1$。
 \end{procbox}
 
-\begin{examprob}[例 6.4：直线拟合 + 二次多项式拟合（含非零残差）+ 指数模型线性化拟合]
-(1) 对 3 个点 $(0,1),(1,2),(2,5)$ 求最小二乘直线 $y=c_0+c_1 x$，并求残差平方和；\\
-(2) 对 4 个点 $(-2,5),(-1,1),(1,3),(2,5)$ 求最小二乘二次多项式 $y=c_0+c_1 x+c_2 x^2$，并求残差平方和；\\
-(3) 对 3 个点 $(0,1),\; (1,e^2),\; (2,e^3)$ 求形如 $y = a e^{bx}$ 的最小二乘拟合曲线。
+\begin{examprob}[例 6.6（直线拟合）：3 个点求最小二乘直线与残差平方和]
+对 3 个点 $(0,1),(1,2),(2,5)$ 求最小二乘直线 $y=c_0+c_1 x$，并求残差平方和。
 \end{examprob}
 \textbf{严格按流程手算}：
-\begin{enumerate}
-  \item \textbf{第 (1) 问：直线拟合 $y = c_0 + c_1 x$}
-  \begin{itemize}
-    \item \textbf{第 1 步（写 $A, y$）}：每行填 $[1,\; x_i]$，共 3 行：
-    \[
-    A = \begin{bmatrix} 1 & 0 \\ 1 & 1 \\ 1 & 2 \end{bmatrix},\qquad
-    y = \begin{bmatrix} 1 \\ 2 \\ 5 \end{bmatrix},\qquad
-    c = \begin{bmatrix} c_0 \\ c_1 \end{bmatrix}.
-    \]
-    \item \textbf{第 2 步（逐元素算 $A^\T A$ 与 $A^\T y$）}：
-    \begin{align*}
-    A^\T A &= \begin{bmatrix} 1 & 1 & 1 \\ 0 & 1 & 2 \end{bmatrix}
-              \begin{bmatrix} 1 & 0 \\ 1 & 1 \\ 1 & 2 \end{bmatrix}
-            = \begin{bmatrix} 1+1+1 & 0+1+2 \\ 0+1+2 & 0+1+4 \end{bmatrix}
-            = \begin{bmatrix} 3 & 3 \\ 3 & 5 \end{bmatrix}, \\
-    A^\T y &= \begin{bmatrix} 1 & 1 & 1 \\ 0 & 1 & 2 \end{bmatrix}
-              \begin{bmatrix} 1 \\ 2 \\ 5 \end{bmatrix}
-            = \begin{bmatrix} 1+2+5 \\ 0\cdot 1 + 1\cdot 2 + 2\cdot 5 \end{bmatrix}
-            = \begin{bmatrix} 8 \\ 12 \end{bmatrix}.
-    \end{align*}
-    \item \textbf{第 3 步（解法方程）}：
-    \[
-    \begin{cases} 3c_0 + 3c_1 = 8, \\ 3c_0 + 5c_1 = 12 \end{cases}
-    \xrightarrow{\text{下式减上式}} 2c_1 = 4 \implies c_1 = 2,
-    \]
-    代回第 1 式：$3c_0 + 6 = 8 \implies c_0 = \frac{2}{3}$。故拟合直线为 $\hat{y} = \frac{2}{3} + 2x$。
-    \item \textbf{第 4 步（算残差并验算）}：在 $x=0,1,2$ 处拟合值为 $\hat{y} = (\frac{2}{3},\; \frac{8}{3},\; \frac{14}{3})^\T$，残差为
-    \[
-    r = y - \hat{y} = \left(1-\frac{2}{3},\; 2-\frac{8}{3},\; 5-\frac{14}{3}\right)^\T = \left(\frac{1}{3},\; -\frac{2}{3},\; \frac{1}{3}\right)^\T.
-    \]
-    验算 $\sum r_i = \frac{1}{3}-\frac{2}{3}+\frac{1}{3} = 0$ $\checkmark$；残差平方和 $\sum r_i^2 = \frac{1}{9}+\frac{4}{9}+\frac{1}{9} = \frac{2}{3}$。
-  \end{itemize}
+\begin{itemize}
+  \item \textbf{第 1 步（写 $A, y$）}：每行填 $[1,\; x_i]$，共 3 行：
+  \[
+  A = \begin{bmatrix} 1 & 0 \\ 1 & 1 \\ 1 & 2 \end{bmatrix},\qquad
+  y = \begin{bmatrix} 1 \\ 2 \\ 5 \end{bmatrix},\qquad
+  c = \begin{bmatrix} c_0 \\ c_1 \end{bmatrix}.
+  \]
+  \item \textbf{第 2 步（逐元素算 $A^\T A$ 与 $A^\T y$）}：
+  \begin{align*}
+  A^\T A &= \begin{bmatrix} 1 & 1 & 1 \\ 0 & 1 & 2 \end{bmatrix}
+            \begin{bmatrix} 1 & 0 \\ 1 & 1 \\ 1 & 2 \end{bmatrix}
+          = \begin{bmatrix} 1+1+1 & 0+1+2 \\ 0+1+2 & 0+1+4 \end{bmatrix}
+          = \begin{bmatrix} 3 & 3 \\ 3 & 5 \end{bmatrix}, \\
+  A^\T y &= \begin{bmatrix} 1 & 1 & 1 \\ 0 & 1 & 2 \end{bmatrix}
+            \begin{bmatrix} 1 \\ 2 \\ 5 \end{bmatrix}
+          = \begin{bmatrix} 1+2+5 \\ 0\cdot 1 + 1\cdot 2 + 2\cdot 5 \end{bmatrix}
+          = \begin{bmatrix} 8 \\ 12 \end{bmatrix}.
+  \end{align*}
+  \item \textbf{第 3 步（解法方程）}：
+  \[
+  \begin{cases} 3c_0 + 3c_1 = 8, \\ 3c_0 + 5c_1 = 12 \end{cases}
+  \xrightarrow{\text{下式减上式}} 2c_1 = 4 \implies c_1 = 2,
+  \]
+  代回第 1 式：$3c_0 + 6 = 8 \implies c_0 = \frac{2}{3}$。故拟合直线为 $\hat{y} = \frac{2}{3} + 2x$。
+  \item \textbf{第 4 步（算残差并验算）}：在 $x=0,1,2$ 处拟合值为 $\hat{y} = (\frac{2}{3},\; \frac{8}{3},\; \frac{14}{3})^\T$，残差为
+  \[
+  r = y - \hat{y} = \left(1-\frac{2}{3},\; 2-\frac{8}{3},\; 5-\frac{14}{3}\right)^\T = \left(\frac{1}{3},\; -\frac{2}{3},\; \frac{1}{3}\right)^\T.
+  \]
+  验算 $\sum r_i = \frac{1}{3}-\frac{2}{3}+\frac{1}{3} = 0$ $\checkmark$；残差平方和 $\sum r_i^2 = \frac{1}{9}+\frac{4}{9}+\frac{1}{9} = \frac{2}{3}$。
+\end{itemize}
 
-  \item \textbf{第 (2) 问：二次多项式拟合 $y = c_0 + c_1 x + c_2 x^2$}
-  \begin{itemize}
-    \item \textbf{第 1 步（写 $A, y$）}：每行填 $[1,\; x_i,\; x_i^2]$，共 4 行：
-    \[
-    A = \begin{bmatrix} 1 & -2 & 4 \\ 1 & -1 & 1 \\ 1 & 1 & 1 \\ 1 & 2 & 4 \end{bmatrix},\qquad
-    y = \begin{bmatrix} 5 \\ 1 \\ 3 \\ 5 \end{bmatrix},\qquad
-    c = \begin{bmatrix} c_0 \\ c_1 \\ c_2 \end{bmatrix}.
-    \]
-    \item \textbf{第 2 步（逐元素算 $A^\T A$ 与 $A^\T y$）}：因为 $x_i=-2,-1,1,2$ 关于 0 对称，奇次幂之和 $\sum x_i = 0,\; \sum x_i^3 = 0$，矩阵自动分块，计算极快：
-    \begin{align*}
-    A^\T A &= \begin{bmatrix}
-      4 & -2-1+1+2 & 4+1+1+4 \\
-      0 & 4+1+1+4 & -8-1+1+8 \\
-      10 & 0 & 16+1+1+16
-    \end{bmatrix}
-    = \begin{bmatrix} 4 & 0 & 10 \\ 0 & 10 & 0 \\ 10 & 0 & 34 \end{bmatrix}, \\
-    A^\T y &= \begin{bmatrix}
-      5+1+3+5 \\
-      (-2)\cdot 5 + (-1)\cdot 1 + 1\cdot 3 + 2\cdot 5 \\
-      4\cdot 5 + 1\cdot 1 + 1\cdot 3 + 4\cdot 5
-    \end{bmatrix}
-    = \begin{bmatrix} 14 \\ 2 \\ 44 \end{bmatrix}.
-    \end{align*}
-    \item \textbf{第 3 步（解法方程）}：第 2 行直接给出 $10c_1 = 2 \implies c_1 = 0.2$；第 1、3 行联立：
-    \[
-    \begin{cases} 4c_0 + 10c_2 = 14 \implies 2c_0 + 5c_2 = 7, \\ 10c_0 + 34c_2 = 44 \implies 5c_0 + 17c_2 = 22. \end{cases}
-    \]
-    消去 $c_0$（下式 $\times 2 -$ 上式 $\times 5$）：$(34-25)c_2 = 44-35 \implies 9c_2 = 9 \implies c_2 = 1$，代回得 $2c_0 + 5 = 7 \implies c_0 = 1$。故拟合二次多项式为 $\hat{y} = 1 + 0.2x + x^2$。
-    \item \textbf{第 4 步（算残差并验算）}：在 $x=-2,-1,1,2$ 处，$\hat{y} = (4.6,\; 1.8,\; 2.2,\; 5.4)^\T$，残差为
-    \[
-    r = y - \hat{y} = (0.4,\; -0.8,\; 0.8,\; -0.4)^\T.
-    \]
-    验算 $\sum r_i = 0.4-0.8+0.8-0.4 = 0$ $\checkmark$；残差平方和 $\sum r_i^2 = 0.16+0.64+0.64+0.16 = 1.6$。
-  \end{itemize}
+\begin{examprob}[例 6.7（二次多项式拟合 · 含非零残差）：4 个点求最小二乘二次曲线]
+对 4 个点 $(-2,5),(-1,1),(1,3),(2,5)$ 求最小二乘二次多项式 $y=c_0+c_1 x+c_2 x^2$，并求残差平方和。
+\end{examprob}
+\textbf{严格按流程手算}：
+\begin{itemize}
+  \item \textbf{第 1 步（写 $A, y$）}：每行填 $[1,\; x_i,\; x_i^2]$，共 4 行：
+  \[
+  A = \begin{bmatrix} 1 & -2 & 4 \\ 1 & -1 & 1 \\ 1 & 1 & 1 \\ 1 & 2 & 4 \end{bmatrix},\qquad
+  y = \begin{bmatrix} 5 \\ 1 \\ 3 \\ 5 \end{bmatrix},\qquad
+  c = \begin{bmatrix} c_0 \\ c_1 \\ c_2 \end{bmatrix}.
+  \]
+  \item \textbf{第 2 步（逐元素算 $A^\T A$ 与 $A^\T y$）}：因为 $x_i=-2,-1,1,2$ 关于 0 对称，奇次幂之和 $\sum x_i = 0,\; \sum x_i^3 = 0$，矩阵自动分块，计算极快：
+  \begin{align*}
+  A^\T A &= \begin{bmatrix}
+    4 & -2-1+1+2 & 4+1+1+4 \\
+    0 & 4+1+1+4 & -8-1+1+8 \\
+    10 & 0 & 16+1+1+16
+  \end{bmatrix}
+  = \begin{bmatrix} 4 & 0 & 10 \\ 0 & 10 & 0 \\ 10 & 0 & 34 \end{bmatrix}, \\
+  A^\T y &= \begin{bmatrix}
+    5+1+3+5 \\
+    (-2)\cdot 5 + (-1)\cdot 1 + 1\cdot 3 + 2\cdot 5 \\
+    4\cdot 5 + 1\cdot 1 + 1\cdot 3 + 4\cdot 5
+  \end{bmatrix}
+  = \begin{bmatrix} 14 \\ 2 \\ 44 \end{bmatrix}.
+  \end{align*}
+  \item \textbf{第 3 步（解法方程）}：第 2 行直接给出 $10c_1 = 2 \implies c_1 = 0.2$；第 1、3 行联立：
+  \[
+  \begin{cases} 4c_0 + 10c_2 = 14 \implies 2c_0 + 5c_2 = 7, \\ 10c_0 + 34c_2 = 44 \implies 5c_0 + 17c_2 = 22. \end{cases}
+  \]
+  消去 $c_0$（下式 $\times 2 -$ 上式 $\times 5$）：$(34-25)c_2 = 44-35 \implies 9c_2 = 9 \implies c_2 = 1$，代回得 $2c_0 + 5 = 7 \implies c_0 = 1$。故拟合二次多项式为 $\hat{y} = 1 + 0.2x + x^2$。
+  \item \textbf{第 4 步（算残差并验算）}：在 $x=-2,-1,1,2$ 处，$\hat{y} = (4.6,\; 1.8,\; 2.2,\; 5.4)^\T$，残差为
+  \[
+  r = y - \hat{y} = (0.4,\; -0.8,\; 0.8,\; -0.4)^\T.
+  \]
+  验算 $\sum r_i = 0.4-0.8+0.8-0.4 = 0$ $\checkmark$；残差平方和 $\sum r_i^2 = 0.16+0.64+0.64+0.16 = 1.6$。
+\end{itemize}
 
-  \item \textbf{第 (3) 问：指数模型 $y = a e^{bx}$ 线性化拟合}
-  \begin{itemize}
-    \item \textbf{先线性化}：对 $y = a e^{bx}$ 两边取自然对数得 $\ln y = \ln a + b x$。令 $Y = \ln y,\; c_0 = \ln a,\; c_1 = b$，把 3 个点 $(0,1),(1,e^2),(2,e^3)$ 的纵坐标取对数，得到新数据点 $(0,0),\; (1,2),\; (2,3)$。
-    \item \textbf{列法方程}：$x$ 坐标与第 (1) 问相同，故设计矩阵 $A$ 和 $A^\T A$ 直接复用：
-    \[
-    A^\T A = \begin{bmatrix} 3 & 3 \\ 3 & 5 \end{bmatrix},\qquad
-    A^\T Y = \begin{bmatrix} 1 & 1 & 1 \\ 0 & 1 & 2 \end{bmatrix}
-             \begin{bmatrix} 0 \\ 2 \\ 3 \end{bmatrix}
-           = \begin{bmatrix} 0+2+3 \\ 0\cdot 0 + 1\cdot 2 + 2\cdot 3 \end{bmatrix}
-           = \begin{bmatrix} 5 \\ 8 \end{bmatrix}.
-    \]
-    \item \textbf{解方程并还原参数}：
-    \[
-    \begin{cases} 3c_0 + 3c_1 = 5, \\ 3c_0 + 5c_1 = 8 \end{cases}
-    \xrightarrow{\text{下式减上式}} 2c_1 = 3 \implies c_1 = \frac{3}{2},\qquad
-    3c_0 = 5 - \frac{9}{2} = \frac{1}{2} \implies c_0 = \frac{1}{6}.
-    \]
-    还原回原模型：$a = e^{c_0} = e^{1/6},\; b = c_1 = \frac{3}{2}$，故拟合曲线为 $y = e^{1/6} e^{\frac{3}{2}x}$。
-  \end{itemize}
-\end{enumerate}
+\begin{examprob}[例 6.8（指数模型线性化拟合）：求 $y = a e^{bx}$ 最小二乘曲线]
+对 3 个点 $(0,1),\; (1,e^2),\; (2,e^3)$ 求形如 $y = a e^{bx}$ 的最小二乘拟合曲线。
+\end{examprob}
+\textbf{严格按流程手算}：
+\begin{itemize}
+  \item \textbf{先线性化}：对 $y = a e^{bx}$ 两边取自然对数得 $\ln y = \ln a + b x$。令 $Y = \ln y,\; c_0 = \ln a,\; c_1 = b$，把 3 个点 $(0,1),(1,e^2),(2,e^3)$ 的纵坐标取对数，得到新数据点 $(0,0),\; (1,2),\; (2,3)$。
+  \item \textbf{列法方程}：设计矩阵 $A=\begin{bmatrix}1&0\\1&1\\1&2\end{bmatrix}$，算得
+  \[
+  A^\T A = \begin{bmatrix} 3 & 3 \\ 3 & 5 \end{bmatrix},\qquad
+  A^\T Y = \begin{bmatrix} 1 & 1 & 1 \\ 0 & 1 & 2 \end{bmatrix}
+           \begin{bmatrix} 0 \\ 2 \\ 3 \end{bmatrix}
+         = \begin{bmatrix} 0+2+3 \\ 0\cdot 0 + 1\cdot 2 + 2\cdot 3 \end{bmatrix}
+         = \begin{bmatrix} 5 \\ 8 \end{bmatrix}.
+  \]
+  \item \textbf{解方程并还原参数}：
+  \[
+  \begin{cases} 3c_0 + 3c_1 = 5, \\ 3c_0 + 5c_1 = 8 \end{cases}
+  \xrightarrow{\text{下式减上式}} 2c_1 = 3 \implies c_1 = \frac{3}{2},\qquad
+  3c_0 = 5 - \frac{9}{2} = \frac{1}{2} \implies c_0 = \frac{1}{6}.
+  \]
+  还原回原模型：$a = e^{c_0} = e^{1/6},\; b = c_1 = \frac{3}{2}$，故拟合曲线为 $y = e^{1/6} e^{\frac{3}{2}x}$。
+\end{itemize}
 
 \begin{checktrap}[第 6 节考场避坑清单]
 \begin{itemize}
@@ -1544,20 +1539,22 @@ f(x\pm h) = f(x) \pm hf'(x) + \frac{h^2}{2}f''(x) \pm \frac{h^3}{6}f'''(x) + O(h
 \end{itemize}
 \end{procbox}
 
-\begin{examprob}[例 8.1（显式族）：高阶降阶 + 显式 Euler、改进 Euler、RK4 手算 1 步]
-(1) 把 $y''+2y'+5y=\cos t,\; y(0)=1,\; y'(0)=0$ 化为一阶方程组；\\
-(2) 对 $y'=y-t^2+1,\; y(0)=0.5,\; h=0.2$，分别用显式 Euler、改进 Euler、RK4 算 $y_1$。
+\begin{examprob}[例 8.1（高阶 ODE 降阶）：把二阶初值问题化为一阶方程组]
+把 $y''+2y'+5y=\cos t,\; y(0)=1,\; y'(0)=0$ 化为一阶微分方程组并写出初值向量。
 \end{examprob}
-\textbf{严格按流程手算}：
-(1) 令 $y_1=y,\; y_2=y'$，得 $\begin{cases}y_1'=y_2,\\y_2'=-5y_1-2y_2+\cos t,\end{cases}$ 初值 $(y_1(0),y_2(0))^\T=(1,0)^\T$。\\
-(2) 代入 $t_0=0, y_0=0.5, h=0.2$：
+\textbf{严格按流程手算}：令 $y_1=y,\; y_2=y'$，得 $\begin{cases}y_1'=y_2,\\y_2'=-5y_1-2y_2+\cos t,\end{cases}$ 初值 $(y_1(0),y_2(0))^\T=(1,0)^\T$。
+
+\begin{examprob}[例 8.2（显式族）：显式 Euler、改进 Euler、RK4 手算 1 步]
+对 $y'=y-t^2+1,\; y(0)=0.5,\; h=0.2$，分别用显式 Euler、改进 Euler、经典 RK4 算 $y_1$。
+\end{examprob}
+\textbf{严格按流程手算}（代入 $t_0=0, y_0=0.5, h=0.2$）：
 \begin{itemize}
   \item \textbf{显式 Euler}：$k_1=f(0,0.5)=1.5 \implies y_1=0.5+0.2\times 1.5=\mathbf{0.8}$；
   \item \textbf{改进 Euler}：$k_1=1.5$；预估 $\bar{y}_1=0.8$，$k_2=f(0.2,0.8)=0.8-0.04+1=1.76 \implies y_1=0.5+\frac{0.2}{2}(1.5+1.76)=\mathbf{0.826}$；
   \item \textbf{经典 RK4}：$k_1=1.5$；$k_2=f(0.1,0.5+0.1\times 1.5)=f(0.1,0.65)=1.64$；$k_3=f(0.1,0.5+0.1\times 1.64)=f(0.1,0.664)=1.654$；$k_4=f(0.2,0.5+0.2\times 1.654)=f(0.2,0.8308)=1.7908 \implies y_1=0.5+\frac{0.2}{6}(1.5+3.28+3.308+1.7908)=\mathbf{0.829293}$。
 \end{itemize}
 
-\begin{examprob}[例 8.2（隐式族）：隐式 Euler 与梯形方法手算 1 步（反解 $y_1$ 示范）]
+\begin{examprob}[例 8.3（隐式族）：隐式 Euler 与梯形方法手算 1 步（反解 $y_1$ 示范）]
 对 $y' = -2y + 1,\; y(0)=1$，取步长 $h=0.5$，分别用隐式 Euler 与梯形方法算 $y_1$。
 \end{examprob}
 \textbf{严格按流程手算}：
@@ -1580,7 +1577,7 @@ f(x\pm h) = f(x) \pm hf'(x) + \frac{h^2}{2}f''(x) \pm \frac{h^3}{6}f'''(x) + O(h
 \end{enumerate}
 \end{procbox}
 
-\begin{examprob}[例 8.3：求 3 种常用 ODE 方法的绝对稳定步长范围]
+\begin{examprob}[例 8.4：求 3 种常用 ODE 方法的绝对稳定步长范围]
 对试验方程 $y'=-10y$，分别求显式 Euler、改进 Euler、梯形方法的绝对稳定步长 $h$ 的取值范围。
 \end{examprob}
 \textbf{严格按流程手算}（本题 $\lambda=-10$，令 $z=h\lambda=-10h<0$）：
