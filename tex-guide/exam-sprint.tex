@@ -8,7 +8,7 @@
 \usepackage{xcolor}
 \usepackage[most]{tcolorbox}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta, calc}
+\usetikzlibrary{arrows.meta, calc, decorations.pathreplacing}
 \usepackage{fancyhdr}
 \usepackage[colorlinks=true, linkcolor=NavyBlue, urlcolor=NavyBlue, bookmarksnumbered=true]{hyperref}
 
@@ -1418,19 +1418,46 @@ R_n(x) = f(x) - P_n(x) = \frac{f^{(n+1)}(\xi)}{(n+1)!}\prod_{k=0}^{n}(x-x_k)
 
 \subsection{题型 6.3：三次样条插值（分段多项式、\texorpdfstring{$M_i$}{Mi} 含义与 I/II 型边界）}
 
-\textbf{先把「三次样条」到底在干什么、$M_i$ 是什么、为什么缺 2 个方程讲清楚}：
+\textbf{先用一张图看清节点分类与数量关系（不再混 $n,\; n+1,\; n-1$）}：
+\begin{center}
+\begin{tikzpicture}[>=Stealth, scale=0.95]
+  \draw[NavyBlue, thick] (0,0) -- (12.2,0);
+  % Endpoints (outer nodes)
+  \fill[WarnRed] (0,0) circle (2.6pt) node[below=4pt, font=\scriptsize\bfseries, color=WarnRed] {$x_0$（左端点）};
+  \fill[WarnRed] (12.2,0) circle (2.6pt) node[below=4pt, font=\scriptsize\bfseries, color=WarnRed] {$x_n$（右端点）};
+  % Interior nodes
+  \fill[NavyBlue] (2.8,0) circle (2.4pt) node[below=4pt, font=\scriptsize, color=NavyBlue] {$x_1$};
+  \fill[NavyBlue] (5.6,0) circle (2.4pt) node[below=4pt, font=\scriptsize, color=NavyBlue] {$x_2$};
+  \node[font=\small, color=SlateGray] at (7.5,0.22) {$\cdots$};
+  \fill[NavyBlue] (9.4,0) circle (2.4pt) node[below=4pt, font=\scriptsize, color=NavyBlue] {$x_{n-1}$};
+  % Segment labels above
+  \node[above=3pt, font=\scriptsize, color=DeepGreen] at (1.4,0) {$S_0(x),\; h_0$};
+  \node[above=3pt, font=\scriptsize, color=DeepGreen] at (4.2,0) {$S_1(x),\; h_1$};
+  \node[above=3pt, font=\scriptsize, color=DeepGreen] at (10.8,0) {$S_{n-1}(x),\; h_{n-1}$};
+  % Brace for interior nodes
+  \draw[decorate, decoration={brace, amplitude=4pt, mirror}, NavyBlue] (2.6,-0.58) -- (9.6,-0.58)
+    node[midway, below=5pt, font=\scriptsize\sffamily, color=NavyBlue] {内节点：$x_1, x_2, \dots, x_{n-1}$（共 $n-1$ 个，每个左右各接一段）};
+  % Summary above
+  \node[font=\scriptsize\sffamily, color=SlateGray] at (6.1,0.72) {一共 $n+1$ 个节点（$2$ 个端点 $+$ $n-1$ 个内节点），切成 $n$ 个小区间（段）};
+\end{tikzpicture}
+\end{center}
+
+\begin{symtable}
+  $n$ & \textbf{分段数（小区间个数）}：例如给 $3$ 个点 $(x_0,x_1,x_2)$ 时，切成 $n=2$ 段；给 $4$ 个点时，$n=3$ 段 \\
+  $n+1$ & \textbf{节点总数}（下标从 $0$ 到 $n$）：$x_0, x_1, \dots, x_n$，同时也是未知数 $M_0,\dots,M_n$ 的总个数 \\
+  端点（外节点） & 最左边的 $x_0$ 和最右边的 $x_n$（固定只有 \textbf{2 个}，用来提供 2 个边界条件） \\
+  内节点 & 夹在中间的 $x_1, x_2, \dots, x_{n-1}$（共 \textbf{$n-1$ 个}，每个内节点左右两段拼接，可列 1 个方程） \\
+  $h_i$ & 第 $i$ 段小区间 $[x_i,x_{i+1}]$ 的长度 $h_i = x_{i+1}-x_i$（等距时简记为 $h$） \\
+  $S_i(x)$ & 第 $i$ 段小区间 $[x_i,x_{i+1}]$ 上的三次多项式（$i=0,1,\dots,n-1$，共 $n$ 段） \\
+  $M_i$ & 样条在节点 $x_i$ 处的\textbf{二阶导数值} $M_i \triangleq S''(x_i)$（共 $n+1$ 个待求未知数） \\
+  $\mu_i,\; \lambda_i$ & 不等距内节点方程的相邻段长权重：$\mu_i=\frac{h_{i-1}}{h_{i-1}+h_i},\; \lambda_i=\frac{h_i}{h_{i-1}+h_i}$ \\
+  $y_0',\; y_n'$ & I 型夹持边界中题目给定的左、右端点一阶导数值 $S'(x_0),\; S'(x_n)$ \\
+\end{symtable}
+
+\textbf{核心逻辑 2 句话记住}：
 \begin{itemize}
-  \item \textbf{什么是三次样条 $S(x)$}：如果节点很多，用一整条高次多项式去穿所有点容易剧烈震荡（Runge 现象）。三次样条的做法是：把区间 $[x_0,x_n]$ 按节点拆成 $n$ 个小区间 $[x_0,x_1], [x_1,x_2], \dots, [x_{n-1},x_n]$，在\textbf{每个小区间 $[x_i,x_{i+1}]$ 上各写一个三次多项式 $S_i(x)$}，并且要求：
-  \begin{enumerate}
-    \item 经过所有节点：$S(x_i)=y_i\;(i=0,1,\dots,n)$；
-    \item 在每个\textbf{内节点} $x_1,\dots,x_{n-1}$ 处，左右两段多项式的\textbf{函数值、一阶导数、二阶导数全部相等}（即 $S_{i-1}(x_i)=S_i(x_i),\; S_{i-1}'(x_i)=S_i'(x_i),\; S_{i-1}''(x_i)=S_i''(x_i)$），保证拼接处光滑无折角。
-  \end{enumerate}
-  \item \textbf{$M_i$ 是什么}：记 $M_i \triangleq S''(x_i)$，即样条函数在节点 $x_i$ 处的\textbf{二阶导数值}。只要算出这 $n+1$ 个数 $M_0, M_1, \dots, M_n$，每段三次多项式 $S_i(x)$ 就能直接代公式写出。
-  \item \textbf{为什么必须给 2 个边界条件}：一共有 $n+1$ 个未知数 $M_0,M_1,\dots,M_n$，但内节点只有 $n-1$ 个（$x_1,\dots,x_{n-1}$），每个内节点由「左右一阶导数相等」只能列出 1 个方程，所以内节点一共只给 $n-1$ 个方程，\textbf{还差 2 个方程}。因此题目必须在左右端点 $x_0, x_n$ 补 2 个边界条件：
-  \begin{itemize}
-    \item \textbf{II 型（自然边界）}：直接规定两端二阶导数为 0，即 $M_0=0,\; M_n=0$（最省事）；
-    \item \textbf{I 型（夹持边界）}：给定两端一阶导数值 $S'(x_0)=y_0',\; S'(x_n)=y_n'$，由此多出 2 个含 $M_0,M_1$ 和 $M_{n-1},M_n$ 的线性方程。
-  \end{itemize}
+  \item \textbf{三次样条在干什么}：不在整个区间用一条高次多项式（避免 Runge 震荡），而是在 $n$ 个小区间上各配一个三次多项式 $S_i(x)$，要求经过全部 $n+1$ 个节点，且在全部 $n-1$ 个内节点处左右函数值、一阶导、二阶导全部相等（光滑拼接）。
+  \item \textbf{为什么正好差 2 个方程}：未知数 $M_0,\dots,M_n$ 共 \textbf{$n+1$ 个}，而 $n-1$ 个内节点只能列出 \textbf{$n-1$ 个}方程，$(n+1)-(n-1)=\mathbf{2}$，因此必须由左、右 \textbf{2 个端点}补 2 个边界条件：\textbf{II 型自然边界}直接令 $M_0=M_n=0$；\textbf{I 型夹持边界}给定端点一阶导 $y_0',y_n'$ 列出 2 个线性方程。
 \end{itemize}
 
 \begin{procbox}[三次样条标准 4 步流程（三弯矩法，先记等步长 $h$，附不等距通用式）]
