@@ -1688,107 +1688,271 @@ A^\T A c = A^\T y.
 % ==================== 模块 7 ====================
 \section{数值积分与数值微分}
 
+\textbf{全章知识脉络（3 大模块一眼看清）}：本章解决「定积分求近似值」与「离散点求导数」两类问题，按节点是否等距分为 3 节：
+\begin{center}
+\small
+\begin{tabular}{p{2.7cm}p{4.4cm}p{4.0cm}p{3.9cm}}
+\toprule
+\textbf{小节与目标} & \textbf{解决什么问题} & \textbf{核心方法} & \textbf{考场高频点} \\
+\midrule
+\textbf{7.1 等距求积} & 在等分节点上算 $\int_a^b f(x)\,dx$ & 复化梯形、复化 Simpson、Romberg 外推 & 系数规律、步长/段数反推、外推表手算 \\
+\textbf{7.2 Gauss 求积} & 自由选节点与权重达到最高代数精度 & 代数精度判定、待定系数、2/3 点 Gauss-Legendre & 待定系数求节点权重、$[a,b]\to[-1,1]$ 换元 \\
+\textbf{7.3 数值微分} & 用离散函数值估计 $f'(x), f''(x)$ & Taylor 展开推前向/后向/中心/三点单侧差商 & 现场推导差商与主误差项、误差阶对比 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
 \subsection{题型 7.1：复化梯形、复化 Simpson、步长确定与 Romberg 外推}
 
-\begin{procbox}[系数规律 + 误差界 + Romberg 外推过程式]
+\begin{procbox}[等距求积总对照 + 步长减半递推 + Romberg 外推表]
 \begin{symtable}
   $[a,b],\; n,\; h$ & 积分区间、等分段数、步长 $h=\frac{b-a}{n}$ \\
-  $f_k$ & 第 $k$ 个等分节点的函数值 $f(a+kh)$ \\
+  $f_k$ & 第 $k$ 个等分节点的函数值 $f(a+kh)$（$k=0,1,\dots,n$） \\
   $T_n,\; S_n$ & $n$ 等分复化梯形公式、复化 Simpson 公式的积分近似值 \\
-  $T_m^{(k)}$ & Romberg 外推表：下标 $m$ 为列号（$0$ 梯形/$1$ Simpson/$2$ Cotes），上标 $(k)$ 为步长减半次数（分 $2^k$ 段） \\
+  $T_m^{(k)}$ & Romberg 外推表：下标 $m$ 为列号（$0$ 梯形 $T$ / $1$ Simpson $S$ / $2$ Cotes $C$），上标 $(k)$ 为步长减半次数（分 $2^k$ 段） \\
 \end{symtable}
+
+\begin{center}
+\small
+\begin{tabular}{p{2.2cm}p{5.5cm}p{1.8cm}p{1.6cm}p{3.5cm}}
+\toprule
+\textbf{方法} & \textbf{计算公式（记节点权重规律）} & \textbf{段数 $n$ 要求} & \textbf{代数精度} & \textbf{截断误差上界} \\
+\midrule
+\textbf{复化梯形} & $T_n=\dfrac{h}{2}\big[f_0+2\sum_{k=1}^{n-1}f_k+f_n\big]$（权重 $1,2,\dots,2,1$） & 任意正整数 & $1$ 次 & $\dfrac{b-a}{12}h^2\max|f''|$ \\
+\textbf{复化 Simpson} & $S_n=\dfrac{h}{3}\big[f_0+4\sum_{\text{奇}}f_k+2\sum_{\text{偶}}f_k+f_n\big]$（权重 $1,4,2,4,\dots,4,1$） & \textbf{必须为偶数} & $3$ 次 & $\dfrac{b-a}{180}h^4\max|f^{(4)}|$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
 \begin{itemize}
-  \item \textbf{复化梯形}（系数 $1,2,\dots,2,1$）：$T_n=\frac{h}{2}[f_0+2\sum_{k=1}^{n-1}f_k+f_n]$，误差 $\le\frac{b-a}{12}h^2\max|f''|$；
-  \item \textbf{复化 Simpson}（$n$ 偶，系数 $1,4,2,4,\dots,4,1$）：$S_n=\frac{h}{3}[f_0+4\sum_{\text{奇}}f_k+2\sum_{\text{偶}}f_k+f_n]$，误差 $\le\frac{b-a}{180}h^4\max|f^{(4)}|$；
-  \item \textbf{Romberg 外推}：把步长反复减半算梯形值 $T_1, T_2, T_4,\dots$，逐列按过程式消除低阶误差：
+  \item \textbf{复化梯形步长减半递推（省一半计算量，Romberg 第 0 列必用）}：把 $n$ 段加密成 $2n$ 段时，旧节点全部复用，只需补算 $n$ 个新中点：
+  \[
+  T_{2n} = \frac{1}{2}T_n + \frac{h}{2}\sum_{k=0}^{n-1} f\!\left(a + \Big(k+\frac{1}{2}\Big)h\right)\qquad \left(\text{其中 }h=\frac{b-a}{n}\text{ 为加密前的旧步长}\right).
+  \]
+  \item \textbf{Romberg 外推过程式（逐列消除 $h^2, h^4, \dots$ 误差）}：先算第 0 列梯形值 $T_1, T_2, T_4,\dots$，向右逐列按「\textbf{下格乘 $4^m$ 减上格，除以 $4^m-1$}」递推：
   \[
   T_m^{(k)} = \frac{4^m T_{m-1}^{(k+1)} - T_{m-1}^{(k)}}{4^m - 1}
-  \qquad \Big(m=1:\;\frac{4T_{2n}-T_n}{3};\; m=2:\;\frac{16S_{2n}-S_n}{15}\Big).
+  \qquad \left(m=1:\; S_k=\frac{4T_{2n}-T_n}{3};\quad m=2:\; C_k=\frac{16S_{2n}-S_n}{15}\right).
   \]
 \end{itemize}
 \end{procbox}
 
-\begin{examprob}[例 7.1：复化梯形/Simpson 数值积分与步长确定]
-计算 $\int_0^1 \frac{dx}{1+x^2}$：取 $n=4$（$h=0.25$）算复化梯形值 $T_4$ 与复化 Simpson 值 $S_4$；若要求复化梯形误差 $\le 10^{-4}$，至少分几段？
-\end{examprob}
-\textbf{严格按流程手算}：先列表算 5 个节点：$f(0)=1,\; f(0.25)=\frac{16}{17}\approx 0.9412,\; f(0.5)=0.8,\; f(0.75)=0.64,\; f(1)=0.5$。\\
-(1) $T_4 = \frac{0.25}{2}[1+2(0.9412+0.8+0.64)+0.5] = 0.125\times 6.2624 = \mathbf{0.7828}$；\\
-(2) $S_4 = \frac{0.25}{3}[1+4(0.9412+0.64)+2(0.8)+0.5] = \frac{0.25}{3}\times 9.4248 = \mathbf{0.7854}$（真值 $\frac{\pi}{4}\approx 0.785398$）；\\
-(3) 确定步长：$f'(x)=\frac{-2x}{(1+x^2)^2},\; f''(x)=\frac{6x^2-2}{(1+x^2)^3}$，在 $[0,1]$ 上 $|f''(x)|\le |f''(0)|=2$。代入误差界 $\frac{1-0}{12}h^2\cdot 2 \le 10^{-4} \iff \frac{1}{6n^2}\le 10^{-4} \iff n\ge\sqrt{1666.7}\approx 40.8$，故至少取 $n=\mathbf{41}$ 段。
-
-\begin{examprob}[例 7.2：Romberg 外推完整手算表]
-用 Romberg 外推计算 $\int_0^1 \frac{dx}{1+x}$：先算 $T_1, T_2, T_4$，再外推算出 $S_1, S_2$ 与 $C_1$。
+\begin{examprob}[例 7.1：复化梯形 / 复化 Simpson 数值积分与步长（段数）确定]
+计算 $\int_0^1 \frac{dx}{1+x^2}$：(1) 取 $n=4$（$h=0.25$）分别算复化梯形值 $T_4$ 与复化 Simpson 值 $S_4$；(2) 若要求截断误差 $\le 10^{-4}$，复化梯形与复化 Simpson 分别至少应分几段？
 \end{examprob}
 \textbf{严格按流程手算}：
 \begin{enumerate}
-  \item \textbf{第 0 列（梯形值）}：\\
-  $T_1 = \frac{1}{2}[f(0)+f(1)] = \frac{1}{2}(1+0.5) = 0.750000$；\\
-  $T_2 = \frac{1}{2}T_1 + \frac{1}{2}f(0.5) = 0.375 + \frac{1}{2}(\frac{2}{3}) = 0.708333$；\\
-  $T_4 = \frac{1}{2}T_2 + \frac{1}{4}[f(0.25)+f(0.75)] = 0.354167 + \frac{1}{4}(0.8 + 0.571429) = 0.697024$。
-  \item \textbf{第 1 列（$m=1$，Simpson 外推 $\frac{4\text{下}-\text{上}}{3}$）}：\\
-  $S_1 = \frac{4(0.708333)-0.750000}{3} = 0.694444$；$S_2 = \frac{4(0.697024)-0.708333}{3} = 0.693254$。
-  \item \textbf{第 2 列（$m=2$，Cotes 外推 $\frac{16\text{下}-\text{上}}{15}$）}：\\
-  $C_1 = \frac{16(0.693254)-0.694444}{15} = \mathbf{0.693175}$（真值 $\ln 2 \approx 0.693147$，误差仅 $2.8\times 10^{-5}$！）。
+  \item \textbf{算 $T_4$ 与 $S_4$}：先列出 $n=4$（$h=0.25$）的 5 个节点函数值：
+  \[
+  f_0=f(0)=1,\;\; f_1=f(0.25)=\frac{16}{17}\approx 0.9412,\;\; f_2=f(0.5)=0.8,\;\; f_3=f(0.75)=0.64,\;\; f_4=f(1)=0.5.
+  \]
+  \begin{itemize}
+    \item 复化梯形（权重 $1,2,2,2,1$）：$T_4 = \dfrac{0.25}{2}\big[1+2(0.9412+0.8+0.64)+0.5\big] = 0.125\times 6.2624 = \mathbf{0.7828}$；
+    \item 复化 Simpson（权重 $1,4,2,4,1$）：$S_4 = \dfrac{0.25}{3}\big[1+4(0.9412+0.64)+2(0.8)+0.5\big] = \dfrac{0.25}{3}\times 9.4248 = \mathbf{0.7854}$（真值 $\frac{\pi}{4}\approx 0.785398$）。
+  \end{itemize}
+  \item \textbf{反推最少分段数 $n$}（$b-a=1,\; h=1/n$）：
+  \begin{itemize}
+    \item \textbf{复化梯形}：$f'(x)=\frac{-2x}{(1+x^2)^2},\; f''(x)=\frac{6x^2-2}{(1+x^2)^3}$，在 $[0,1]$ 上 $\max|f''(x)|=|f''(0)|=2$。代误差界：
+    \[
+    \frac{1}{12}\cdot\frac{1}{n^2}\cdot 2 \le 10^{-4} \iff n^2 \ge \frac{10^4}{6} \approx 1666.7 \implies n \ge 40.8 \implies \text{至少取 } n = \mathbf{41}\text{ 段}.
+    \]
+    \item \textbf{复化 Simpson}：求四阶导得 $\max_{x\in[0,1]}|f^{(4)}(x)|=|f^{(4)}(0)|=24$。代误差界：
+    \[
+    \frac{1}{180}\cdot\frac{1}{n^4}\cdot 24 \le 10^{-4} \iff n^4 \ge \frac{24\times 10^4}{180} \approx 1333.3 \implies n \ge 6.04.
+    \]
+    注意 Simpson 要求 $n$ \textbf{必须为偶数}，故不能取 $7$，至少取 $n = \mathbf{8}$ 段（比梯形法省 5 倍以上）。
+  \end{itemize}
 \end{enumerate}
 
-\subsection{题型 7.2：代数精度与 Gauss 求积（待定系数现场推导 + 换元）}
+\begin{examprob}[例 7.2：Romberg 外推完整手算表]
+用 Romberg 外推计算 $\int_0^1 \frac{dx}{1+x}$：先用步长减半递推算 $T_1, T_2, T_4$，再外推算出 $S_1, S_2$ 与 $C_1$。
+\end{examprob}
+\textbf{严格按流程手算}：
+\begin{enumerate}
+  \item \textbf{第 0 列（梯形值 $T_1, T_2, T_4$）}：
+  \begin{align*}
+  T_1 &= \frac{1}{2}\big[f(0)+f(1)\big] = \frac{1}{2}(1+0.5) = 0.750000, \\
+  T_2 &= \frac{1}{2}T_1 + \frac{1}{2}f(0.5) = 0.375 + \frac{1}{2}\cdot\frac{2}{3} = 0.708333, \\
+  T_4 &= \frac{1}{2}T_2 + \frac{1}{4}\big[f(0.25)+f(0.75)\big] = 0.354167 + \frac{1}{4}(0.8 + 0.571429) = 0.697024.
+  \end{align*}
+  \item \textbf{第 1 列（$m=1$，Simpson 外推 $\frac{4\text{下}-\text{上}}{3}$）与第 2 列（$m=2$，Cotes 外推 $\frac{16\text{下}-\text{上}}{15}$）}：
+  \begin{center}
+  \small
+  \renewcommand{\arraystretch}{1.22}
+  \begin{tabular}{c|c|c|c|c}
+  \toprule
+  $k$ & 段数 $2^k$ & 第 0 列（梯形 $T$） & 第 1 列（$S=\frac{4\text{下}-\text{上}}{3}$） & 第 2 列（$C=\frac{16\text{下}-\text{上}}{15}$） \\
+  \midrule
+  $0$ & $1$ & $T_1 = 0.750000$ & & \\
+  $1$ & $2$ & $T_2 = 0.708333$ & $S_1 = \frac{4(0.708333)-0.750000}{3} = 0.694444$ & \\
+  $2$ & $4$ & $T_4 = 0.697024$ & $S_2 = \frac{4(0.697024)-0.708333}{3} = 0.693254$ & $C_1 = \frac{16(0.693254)-0.694444}{15} = \mathbf{0.693175}$ \\
+  \bottomrule
+  \end{tabular}
+  \end{center}
+  真值 $\ln 2 \approx 0.693147$，仅分 4 段经两次外推误差即降至 $2.8\times 10^{-5}$。
+\end{enumerate}
 
-\begin{procbox}[不背节点：用 $1,t,\dots,t^{2n-1}$ 精确成立解出节点权重 + 换元公式]
+\subsection{题型 7.2：代数精度与 Gauss 求积（待定系数推导 + 2/3 点公式 + 区间换元）}
+
+\begin{procbox}[代数精度判定 + Gauss-Legendre 节点权重 + 任意区间换元]
 \begin{symtable}
-  $n$ & Gauss 求积节点个数（代数精度可达 $2n-1$） \\
+  $m$ & 求积公式的代数精度（对 $1,x,\dots,x^m$ 全部精确成立，对 $x^{m+1}$ 不精确成立） \\
+  $n$ & Gauss 求积节点个数（最高代数精度可达 $2n-1$） \\
   $t_k,\; A_k$ & 标准区间 $[-1,1]$ 上的第 $k$ 个 Gauss 节点与对应求积权重 \\
-  $x,\; t$ & 原区间 $[a,b]$ 积分变量与换元后 $[-1,1]$ 积分变量 \\
+  $x,\; t$ & 原区间 $[a,b]$ 积分变量与换元后标准区间 $[-1,1]$ 积分变量 \\
 \end{symtable}
 \begin{itemize}
-  \item $n$ 点 Gauss 求积最高达 $2n-1$ 次代数精度：依次代入 $f(t)=1,t,t^2,\dots,t^{2n-1}$ 解 $2n$ 个方程；
-  \item 任意区间 $[a,b]\to[-1,1]$：令 $x=\dfrac{a+b}{2}+\dfrac{b-a}{2}t,\; dx=\dfrac{b-a}{2}dt$（别忘乘 $\dfrac{b-a}{2}$！）。
+  \item \textbf{代数精度判定（待定系数法通用）}：依次代入单片幂函数 $f(x)=1, x, x^2, \dots$，令「精确积分 $=$ 求积公式右端」；有几个待定参数（权重 + 自由节点）就列几个方程，再多验 1 次更高幂确定精确阶数 $m$。
+  \item \textbf{常用 $[-1,1]$ 上 Gauss-Legendre 公式速查（可现场用 $1,t,\dots,t^{2n-1}$ 推出）}：
+\end{itemize}
+\begin{center}
+\small
+\begin{tabular}{p{2.4cm}p{2.0cm}p{5.0cm}p{5.0cm}}
+\toprule
+\textbf{公式} & \textbf{代数精度} & \textbf{节点 $t_k \in [-1,1]$} & \textbf{对应权重 $A_k$} \\
+\midrule
+\textbf{2 点 Gauss} & $3$ 次 & $t_0 = -\dfrac{1}{\sqrt{3}},\;\; t_1 = \dfrac{1}{\sqrt{3}}$ & $A_0 = 1,\;\; A_1 = 1$ \\
+\textbf{3 点 Gauss} & $5$ 次 & $t_0 = -\sqrt{\dfrac{3}{5}},\;\; t_1 = 0,\;\; t_2 = \sqrt{\dfrac{3}{5}}$ & $A_0 = \dfrac{5}{9},\;\; A_1 = \dfrac{8}{9},\;\; A_2 = \dfrac{5}{9}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+  \item \textbf{任意区间 $[a,b]\to[-1,1]$ 换元（绝对不能漏乘半区长！）}：
+  \[
+  x = \frac{a+b}{2} + \frac{b-a}{2}\,t,\qquad dx = \frac{b-a}{2}\,dt
+  \implies \int_a^b f(x)\,dx = \frac{b-a}{2}\int_{-1}^1 f\!\left(\frac{a+b}{2}+\frac{b-a}{2}t\right)dt.
+  \]
 \end{itemize}
 \end{procbox}
 
-\begin{examprob}[例 7.3：现场推导 2 点 Gauss-Legendre 公式并计算积分]
+\begin{examprob}[例 7.3（待定系数 + 代数精度判定）：确定最高代数精度的求积参数]
+求常数 $A_0, A_1$ 与节点 $x_1$，使求积公式 $\int_0^1 f(x)\,dx \approx A_0 f(0) + A_1 f(x_1)$ 具有尽可能高的代数精度，并指出该公式的代数精度。
+\end{examprob}
+\textbf{严格按流程手算}：共有 $3$ 个待定参数（$A_0, A_1, x_1$），依次代入 $f(x)=1, x, x^2$ 列 3 个方程：
+\[
+\begin{cases}
+  f(x)=1: & A_0 + A_1 = \int_0^1 1\,dx = 1, \\
+  f(x)=x: & A_0\cdot 0 + A_1 x_1 = \int_0^1 x\,dx = \dfrac{1}{2}, \\
+  f(x)=x^2: & A_0\cdot 0 + A_1 x_1^2 = \int_0^1 x^2\,dx = \dfrac{1}{3}.
+\end{cases}
+\]
+第 3 式除以第 2 式得 $x_1 = \dfrac{1/3}{1/2} = \mathbf{\dfrac{2}{3}}$；代回第 2 式得 $A_1 = \dfrac{1/2}{2/3} = \mathbf{\dfrac{3}{4}}$；代回第 1 式得 $A_0 = 1 - \dfrac{3}{4} = \mathbf{\dfrac{1}{4}}$。\\
+\textbf{检验下一阶 $f(x)=x^3$}：精确积分 $\int_0^1 x^3\,dx = \dfrac{1}{4}$，公式右端 $= \dfrac{1}{4}\cdot 0^3 + \dfrac{3}{4}\left(\dfrac{2}{3}\right)^3 = \dfrac{2}{9} \neq \dfrac{1}{4}$。故最高代数精度为 \textbf{2 次}。
+
+\begin{examprob}[例 7.4（2 点 Gauss-Legendre 推导 + 换元）：现场推导并计算定积分]
 (1) 现场推导 $[-1,1]$ 上的 2 点 Gauss-Legendre 求积公式；(2) 用区间换元将其应用到 $\int_0^2 e^x\,dx$。
 \end{examprob}
 \textbf{严格按流程手算}：
-(1) 对 $\int_{-1}^1 f(t)\,dt \approx A_0 f(t_0)+A_1 f(t_1)$ 依次代 $f(t)=1,t,t^2,t^3$：
-\[
-A_0+A_1=2,\qquad A_0 t_0+A_1 t_1=0,\qquad A_0 t_0^2+A_1 t_1^2=\frac{2}{3},\qquad A_0 t_0^3+A_1 t_1^3=0.
-\]
-由对称性取 $A_0=A_1=1,\; t_0=-t_1$，代入第 3 式得 $2t_1^2=\frac{2}{3}\Rightarrow t_1=\frac{1}{\sqrt{3}},\; t_0=-\frac{1}{\sqrt{3}}$，故公式为 $f(-\frac{1}{\sqrt{3}})+f(\frac{1}{\sqrt{3}})$。\\
-(2) 换元：对 $[0,2]$，中点 $\frac{0+2}{2}=1$，半长 $\frac{2-0}{2}=1$，令 $x=1+t,\; dx=dt$：
-\[
-\int_0^2 e^x\,dx = \int_{-1}^1 e^{1+t}\,dt \approx e^{1-\frac{1}{\sqrt{3}}} + e^{1+\frac{1}{\sqrt{3}}} \approx 1.5260 + 4.8422 = \mathbf{6.3682}\quad(\text{真值 }e^2-1\approx 6.3891).
-\]
+\begin{enumerate}
+  \item 对 $\int_{-1}^1 f(t)\,dt \approx A_0 f(t_0)+A_1 f(t_1)$ 依次代 $f(t)=1,t,t^2,t^3$：
+  \[
+  A_0+A_1=2,\qquad A_0 t_0+A_1 t_1=0,\qquad A_0 t_0^2+A_1 t_1^2=\frac{2}{3},\qquad A_0 t_0^3+A_1 t_1^3=0.
+  \]
+  由对称性取 $A_0=A_1=1,\; t_0=-t_1$，代入第 3 式得 $2t_1^2=\frac{2}{3}\Rightarrow t_1=\frac{1}{\sqrt{3}},\; t_0=-\frac{1}{\sqrt{3}}$，故公式为 $f\!\left(-\frac{1}{\sqrt{3}}\right)+f\!\left(\frac{1}{\sqrt{3}}\right)$。
+  \item \textbf{换元}：对 $[0,2]$，中点 $\frac{0+2}{2}=1$，半区长 $\frac{2-0}{2}=1$，令 $x=1+t,\; dx=dt$：
+  \[
+  \int_0^2 e^x\,dx = \int_{-1}^1 e^{1+t}\,dt \approx e^{1-\frac{1}{\sqrt{3}}} + e^{1+\frac{1}{\sqrt{3}}} \approx 1.5260 + 4.8422 = \mathbf{6.3682}\quad(\text{真值 }e^2-1\approx 6.3891).
+  \]
+\end{enumerate}
 
-\subsection{题型 7.3：数值微分（Taylor 展开现场推导差商公式）}
+\begin{examprob}[例 7.5（3 点 Gauss-Legendre + 一般区间换元）：3 节点高精度求积]
+用 3 点 Gauss-Legendre 公式计算 $\int_1^3 \frac{1}{x}\,dx$（化简为精确分数并与真值 $\ln 3 \approx 1.09861$ 对比）。
+\end{examprob}
+\textbf{严格按流程手算}：
+\begin{itemize}
+  \item \textbf{第 1 步（换元 $[1,3]\to[-1,1]$）}：中点 $\frac{1+3}{2}=2$，半区长 $\frac{3-1}{2}=1$，令 $x = 2+t,\; dx = dt$，得 $\int_1^3 \frac{1}{x}\,dx = \int_{-1}^1 \frac{1}{2+t}\,dt$。
+  \item \textbf{第 2 步（代入 3 点节点与权重，对称项合并消根号）}：
+  \begin{align*}
+  \int_{-1}^1 \frac{1}{2+t}\,dt &\approx \frac{8}{9}\cdot\frac{1}{2+0} + \frac{5}{9}\left(\frac{1}{2-\sqrt{3/5}} + \frac{1}{2+\sqrt{3/5}}\right) \\
+  &= \frac{4}{9} + \frac{5}{9}\cdot\frac{4}{4 - 3/5} = \frac{4}{9} + \frac{5}{9}\cdot\frac{20}{17} = \frac{68+100}{153} = \mathbf{\frac{56}{51}} \approx \mathbf{1.09804}.
+  \end{align*}
+  仅用 3 个节点，与真值 $\ln 3 \approx 1.09861$ 误差仅为 $5.7\times 10^{-4}$。
+\end{itemize}
 
-\begin{procbox}[写 2 行 Taylor 展开，相减得 $f'$、相加得 $f''$]
+\subsection{题型 7.3：数值微分（Taylor 展开推导差商公式与误差分析）}
+
+\begin{procbox}[写 2 行 Taylor 展开，现推全部常用差商 + 误差阶对照]
 \begin{symtable}
   $x,\; h$ & 求导点位置与自变量步长 \\
   $f',\; f'',\; f'''$ & 函数的一阶、二阶、三阶导数 \\
   $O(h^p)$ & 截断误差阶数（$p$ 越大，步长缩小时误差降得越快） \\
 \end{symtable}
+核心原料（写出 $x\pm h$ 或 $x+2h$ 的 Taylor 展开）：
 \[
 f(x\pm h) = f(x) \pm hf'(x) + \frac{h^2}{2}f''(x) \pm \frac{h^3}{6}f'''(x) + O(h^4).
 \]
-\begin{itemize}
-  \item 只看上式移项：前向差商 $f'(x)\approx\dfrac{f(x+h)-f(x)}{h}$（1 阶精度 $O(h)$）；
-  \item 两式相减：中心差商 $f'(x)\approx\dfrac{f(x+h)-f(x-h)}{2h}$（2 阶精度 $O(h^2)$）；
-  \item 两式相加：二阶中心差商 $f''(x)\approx\dfrac{f(x+h)-2f(x)+f(x-h)}{h^2}$（2 阶精度 $O(h^2)$）。
-\end{itemize}
+\begin{center}
+\small
+\begin{tabular}{p{2.7cm}p{6.1cm}p{2.2cm}p{3.6cm}}
+\toprule
+\textbf{差商公式} & \textbf{表达式} & \textbf{精度阶} & \textbf{推导方式 / 适用场景} \\
+\midrule
+\textbf{前向差商} & $f'(x)\approx\dfrac{f(x+h)-f(x)}{h}$ & $O(h)$（1 阶） & 直接移项，左端点可用 \\
+\textbf{后向差商} & $f'(x)\approx\dfrac{f(x)-f(x-h)}{h}$ & $O(h)$（1 阶） & 直接移项，右端点可用 \\
+\textbf{一阶中心差商} & $f'(x)\approx\dfrac{f(x+h)-f(x-h)}{2h}$ & $O(h^2)$（2 阶） & 两式相减消去 $f''$，内点首选 \\
+\textbf{三点单侧差商} & $f'(x)\approx\dfrac{-3f(x)+4f(x+h)-f(x+2h)}{2h}$ & $O(h^2)$（2 阶） & $4f(x+h)-f(x+2h)$ 消去 $f''$，端点 2 阶 \\
+\textbf{二阶中心差商} & $f''(x)\approx\dfrac{f(x+h)-2f(x)+f(x-h)}{h^2}$ & $O(h^2)$（2 阶） & 两式相加消去 $f'$ 与 $f'''$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{步长 $h$ 不能无限小}：总误差 $=$ 截断误差 $O(h^p)$ $+$ 舍入误差 $O(\varepsilon_{\text{mach}}/h)$；当 $h$ 过小时，分子相近数相减再除以极小的 $h$ 会剧烈放大舍入误差。
 \end{procbox}
 
-\begin{examprob}[例 7.4：用前向差商、中心差商与二阶中心差商估计 $f(x)=e^x$ 在 $x=0$ 的导数]
-取步长 $h=0.1$，已知 $e^{-0.1}\approx 0.904837,\; e^0=1,\; e^{0.1}\approx 1.105171$，计算 $f'(0)$ 与 $f''(0)$ 的近似值。
+\begin{examprob}[例 7.6：用前向、后向、中心差商与二阶中心差商估计 $f(x)=e^x$ 在 $x=0$ 的导数]
+取步长 $h=0.1$，已知 $e^{-0.1}\approx 0.904837,\; e^0=1,\; e^{0.1}\approx 1.105171$，分别计算 $f'(0)$ 与 $f''(0)$ 的近似值并比较误差。
 \end{examprob}
-\textbf{严格按流程手算}：
-(1) 前向差商：$f'(0)\approx\frac{1.105171-1}{0.1}=1.05171$（误差 $0.0517$，仅 1 阶）；\\
-(2) 中心差商：$f'(0)\approx\frac{1.105171-0.904837}{0.2}=1.00167$（误差 $0.00167$，精度高 30 倍！）；\\
-(3) 二阶中心差商：$f''(0)\approx\frac{1.105171-2(1)+0.904837}{0.01}=1.0008$（真值 $1$）。
+\textbf{严格按流程手算}（真值 $f'(0)=f''(0)=1$）：
+\begin{itemize}
+  \item \textbf{前向差商}：$f'(0)\approx\dfrac{1.105171-1}{0.1}=\mathbf{1.05171}$（误差 $+0.0517$，1 阶）；
+  \item \textbf{后向差商}：$f'(0)\approx\dfrac{1-0.904837}{0.1}=\mathbf{0.95163}$（误差 $-0.0484$，1 阶）；
+  \item \textbf{一阶中心差商}：$f'(0)\approx\dfrac{1.105171-0.904837}{0.2}=\mathbf{1.00167}$（误差 $+0.00167$，2 阶，精度高 30 倍）；
+  \item \textbf{二阶中心差商}：$f''(0)\approx\dfrac{1.105171-2(1)+0.904837}{0.01}=\mathbf{1.0008}$（误差 $+0.0008$，2 阶）。
+\end{itemize}
+
+\begin{examprob}[例 7.7（高频考题）：用 Taylor 展开推导三点单侧 2 阶差商公式与主误差项]
+用 $f(x),\; f(x+h),\; f(x+2h)$ 推导 $f'(x)$ 的 2 阶精度数值微分公式，并写出主截断误差项。
+\end{examprob}
+\textbf{严格按流程手算}：写出两个 Taylor 展开式：
+\begin{align*}
+f(x+h)  &= f(x) + hf'(x) + \frac{h^2}{2}f''(x) + \frac{h^3}{6}f'''(x) + O(h^4), \\
+f(x+2h) &= f(x) + 2hf'(x) + 2h^2 f''(x) + \frac{4h^3}{3}f'''(x) + O(h^4).
+\end{align*}
+为消去 $f''(x)$，用 $4\times(\text{第 1 式}) - (\text{第 2 式})$：
+\[
+4f(x+h) - f(x+2h) = 3f(x) + 2hf'(x) + \left(\frac{4}{6}-\frac{4}{3}\right)h^3 f'''(x) + O(h^4) = 3f(x) + 2hf'(x) - \frac{2}{3}h^3 f'''(x) + O(h^4).
+\]
+移项除以 $2h$ 得：
+\[
+f'(x) = \frac{-3f(x)+4f(x+h)-f(x+2h)}{2h} + \frac{h^2}{3}f'''(x) + O(h^3).
+\]
+故截断误差主项为 $\mathbf{+\dfrac{h^2}{3}f'''(x)}$，确为 $O(h^2)$ 二阶精度。
+
+\begin{checktrap}[第 7 节考场避坑清单]
+\begin{itemize}
+  \item \textbf{复化 Simpson 的段数 $n$ 必须为偶数}：反推步长算出 $n\ge 6.04$ 时，必须向上取偶数 $n=8$，不能取 $7$。
+  \item \textbf{Gauss 求积换元勿漏半区长}：把 $[a,b]$ 换元到 $[-1,1]$ 时，$dx = \dfrac{b-a}{2}\,dt$，区间长度不等于 $2$ 时千万别漏乘 $\dfrac{b-a}{2}$。
+  \item \textbf{代数精度要多验一阶}：对 $1,x,x^2$ 成立只说明「至少 2 次」，必须再代 $x^3$ 验证不成立，才能断定代数精度恰好为 2 次。
+\end{itemize}
+\end{checktrap}
 
 % ==================== 模块 8 ====================
 \section{常微分方程（ODE）初值问题}
 
-\subsection{题型 8.1：高阶降阶 + 显式/隐式/梯形/改进 Euler/RK4 手算}
+\textbf{全章知识脉络（3 大模块一眼看清）}：本章解决初值问题 $y'=f(t,y),\; y(t_0)=y_0$ 的数值步进求解，按「怎么算 $\to$ 准不准 $\to$ 稳不稳」分为 3 节：
+\begin{center}
+\small
+\begin{tabular}{p{2.7cm}p{4.3cm}p{4.1cm}p{3.9cm}}
+\toprule
+\textbf{小节与目标} & \textbf{解决什么问题} & \textbf{核心方法} & \textbf{考场高频点} \\
+\midrule
+\textbf{8.1 单步法步进} & 从 $y_n$ 递推算 $y_{n+1}$ & 高阶降阶；显式/隐式/改进 Euler、梯形、RK4 & 隐式法移项反解 $y_{n+1}$、方程组手算 1 步 \\
+\textbf{8.2 误差与阶数} & 判断一个格式有多准 & 局部截断误差（LTE）与 Taylor 展开验证 & 区分单步 $O(h^{p+1})$ 与整体 $O(h^p)$ \\
+\textbf{8.3 稳定与刚性} & 判断步长 $h$ 选多大会发散 & 代入 $y'=\lambda y$ 推 $R(z)$、解 $|R(z)|<1$ & 实/复 $\lambda$ 步长限制、A-稳定与刚性方程 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{题型 8.1：高阶降阶与 5 种单步法（显式族 vs 隐式族）}
 
 \begin{center}
 \begin{tikzpicture}[>=Stealth, scale=0.82]
@@ -1803,37 +1967,56 @@ f(x\pm h) = f(x) \pm hf'(x) + \frac{h^2}{2}f''(x) \pm \frac{h^3}{6}f'''(x) + O(h
 \end{tikzpicture}
 \end{center}
 
-\begin{procbox}[5 种单步法核心公式]
+\begin{procbox}[高阶降阶 + 5 种单步法总对照]
 \begin{symtable}
   $t_n,\; h,\; y_n$ & 第 $n$ 步时刻、步长 $h=t_{n+1}-t_n$、$t_n$ 处的数值解 \\
   $k_1,k_2,k_3,k_4$ & 单步法在一步内不同采样点计算出的斜率值 \\
   $y_1,\dots,y_m$ & 高阶 ODE 降阶引入的状态分量（原函数及其各阶导数） \\
 \end{symtable}
-\begin{itemize}
-  \item \textbf{高阶降阶}：令 $y_1=y,\; y_2=y',\dots,\; y_m=y^{(m-1)}$，改写为 $m$ 个一阶方程；
-  \item \textbf{显式 Euler（1 阶）}：$y_{n+1}=y_n+hf(t_n,y_n)$；\textbf{隐式 Euler（1 阶）}：$y_{n+1}=y_n+hf(t_{n+1},y_{n+1})$（把未知 $y_{n+1}$ 移到左边反解）；
-  \item \textbf{梯形方法（2 阶隐式）}：$y_{n+1}=y_n+\frac{h}{2}[f(t_n,y_n)+f(t_{n+1},y_{n+1})]$（同样移项反解 $y_{n+1}$）；
-  \item \textbf{改进 Euler（2 阶显式）}：$k_1=f(t_n,y_n),\; k_2=f(t_n+h,y_n+hk_1),\; y_{n+1}=y_n+\frac{h}{2}(k_1+k_2)$；
-  \item \textbf{经典 RK4（4 阶，权重 $1:2:2:1$）}：$k_1=f(t_n,y_n),\; k_2=f(t_n+\frac{h}{2},y_n+\frac{h}{2}k_1),\; k_3=f(t_n+\frac{h}{2},y_n+\frac{h}{2}k_2),\; k_4=f(t_n+h,y_n+hk_3),\; y_{n+1}=y_n+\frac{h}{6}(k_1+2k_2+2k_3+k_4)$。
-\end{itemize}
+\textbf{高阶 ODE 降阶（通用 1 步）}：对 $m$ 阶方程 $y^{(m)}=F(t,y,y',\dots,y^{(m-1)})$，令 $y_1=y,\; y_2=y',\dots,\; y_m=y^{(m-1)}$，改写为 $m$ 个一阶方程组 $Y'=f(t,Y)$，后续单步法对向量 $Y$ 逐分量套用完全相同。
+
+\begin{center}
+\small
+\begin{tabular}{p{2.1cm}p{1.1cm}p{1.0cm}p{7.8cm}p{1.9cm}}
+\toprule
+\textbf{方法} & \textbf{类型} & \textbf{阶数} & \textbf{一步更新公式（$t_n \to t_{n+1}=t_n+h$）} & \textbf{稳定性} \\
+\midrule
+\textbf{显式 Euler} & 显式 & $1$ 阶 & $y_{n+1}=y_n+hf(t_n,y_n)$ & 条件稳定 \\
+\textbf{隐式 Euler} & 隐式 & $1$ 阶 & $y_{n+1}=y_n+hf(t_{n+1},y_{n+1})$（移项反解 $y_{n+1}$） & \textbf{A-稳定} \\
+\textbf{改进 Euler} & 显式 & $2$ 阶 & $k_1=f(t_n,y_n),\; k_2=f(t_n+h,y_n+hk_1),\; y_{n+1}=y_n+\frac{h}{2}(k_1+k_2)$ & 条件稳定 \\
+\textbf{梯形方法} & 隐式 & $2$ 阶 & $y_{n+1}=y_n+\frac{h}{2}\big[f(t_n,y_n)+f(t_{n+1},y_{n+1})\big]$（反解 $y_{n+1}$） & \textbf{A-稳定} \\
+\textbf{经典 RK4} & 显式 & $4$ 阶 & $k_1=f(t_n,y_n),\; k_2=f(t_n+\frac{h}{2},y_n+\frac{h}{2}k_1),\; k_3=f(t_n+\frac{h}{2},y_n+\frac{h}{2}k_2),\; k_4=f(t_n+h,y_n+hk_3),\; y_{n+1}=y_n+\frac{h}{6}(k_1+2k_2+2k_3+k_4)$ & 条件稳定 \\
+\bottomrule
+\end{tabular}
+\end{center}
 \end{procbox}
 
 \begin{examprob}[例 8.1（高阶 ODE 降阶）：把二阶初值问题化为一阶方程组]
 把 $y''+2y'+5y=\cos t,\; y(0)=1,\; y'(0)=0$ 化为一阶微分方程组并写出初值向量。
 \end{examprob}
-\textbf{严格按流程手算}：令 $y_1=y,\; y_2=y'$，得 $\begin{cases}y_1'=y_2,\\y_2'=-5y_1-2y_2+\cos t,\end{cases}$ 初值 $(y_1(0),y_2(0))^\T=(1,0)^\T$。
+\textbf{严格按流程手算}：令 $y_1=y,\; y_2=y'$，则 $y_1'=y'=y_2$，$y_2'=y''=-5y_1-2y_2+\cos t$，得
+\[
+\begin{cases}y_1'=y_2,\\y_2'=-5y_1-2y_2+\cos t,\end{cases}\qquad \text{初值 } \begin{bmatrix}y_1(0)\\y_2(0)\end{bmatrix}=\begin{bmatrix}1\\0\end{bmatrix}.
+\]
 
-\begin{examprob}[例 8.2（显式族）：显式 Euler、改进 Euler、RK4 手算 1 步]
+\begin{examprob}[例 8.2（显式族）：显式 Euler、改进 Euler、经典 RK4 手算 1 步]
 对 $y'=y-t^2+1,\; y(0)=0.5,\; h=0.2$，分别用显式 Euler、改进 Euler、经典 RK4 算 $y_1$。
 \end{examprob}
-\textbf{严格按流程手算}（代入 $t_0=0, y_0=0.5, h=0.2$）：
+\textbf{严格按流程手算}（代入 $t_0=0,\; y_0=0.5,\; h=0.2$）：
 \begin{itemize}
-  \item \textbf{显式 Euler}：$k_1=f(0,0.5)=1.5 \implies y_1=0.5+0.2\times 1.5=\mathbf{0.8}$；
-  \item \textbf{改进 Euler}：$k_1=1.5$；预估 $\bar{y}_1=0.8$，$k_2=f(0.2,0.8)=0.8-0.04+1=1.76 \implies y_1=0.5+\frac{0.2}{2}(1.5+1.76)=\mathbf{0.826}$；
-  \item \textbf{经典 RK4}：$k_1=1.5$；$k_2=f(0.1,0.5+0.1\times 1.5)=f(0.1,0.65)=1.64$；$k_3=f(0.1,0.5+0.1\times 1.64)=f(0.1,0.664)=1.654$；$k_4=f(0.2,0.5+0.2\times 1.654)=f(0.2,0.8308)=1.7908 \implies y_1=0.5+\frac{0.2}{6}(1.5+3.28+3.308+1.7908)=\mathbf{0.829293}$。
+  \item \textbf{显式 Euler}：$k_1=f(0,0.5)=0.5-0+1=1.5 \implies y_1=0.5+0.2\times 1.5=\mathbf{0.8}$；
+  \item \textbf{改进 Euler}：$k_1=1.5$；预估 $\bar{y}_1=0.5+0.2\times 1.5=0.8$，$k_2=f(0.2,0.8)=0.8-0.04+1=1.76 \implies y_1=0.5+\frac{0.2}{2}(1.5+1.76)=\mathbf{0.826}$；
+  \item \textbf{经典 RK4}（权重 $1:2:2:1$）：
+  \begin{align*}
+  k_1 &= f(0,\; 0.5) = 1.5, \\
+  k_2 &= f(0.1,\; 0.5+0.1\times 1.5) = f(0.1,\; 0.65) = 0.65 - 0.01 + 1 = 1.64, \\
+  k_3 &= f(0.1,\; 0.5+0.1\times 1.64) = f(0.1,\; 0.664) = 0.664 - 0.01 + 1 = 1.654, \\
+  k_4 &= f(0.2,\; 0.5+0.2\times 1.654) = f(0.2,\; 0.8308) = 0.8308 - 0.04 + 1 = 1.7908, \\
+  y_1 &= 0.5 + \frac{0.2}{6}(1.5 + 2\times 1.64 + 2\times 1.654 + 1.7908) = \mathbf{0.829293}.
+  \end{align*}
 \end{itemize}
 
-\begin{examprob}[例 8.3（隐式族）：隐式 Euler 与梯形方法手算 1 步（反解 $y_1$ 示范）]
+\begin{examprob}[例 8.3（隐式族）：隐式 Euler 与梯形方法手算 1 步（移项反解 $y_1$）]
 对 $y' = -2y + 1,\; y(0)=1$，取步长 $h=0.5$，分别用隐式 Euler 与梯形方法算 $y_1$。
 \end{examprob}
 \textbf{严格按流程手算}：
@@ -1843,24 +2026,91 @@ f(x\pm h) = f(x) \pm hf'(x) + \frac{h^2}{2}f''(x) \pm \frac{h^3}{6}f'''(x) + O(h
   \[
   y_1 = 1 + \frac{0.5}{2}\big[-1 + (-2y_1+1)\big] = 1 + 0.25(-2y_1) = 1 - 0.5y_1.
   \]
-  移项得 $1.5y_1 = 1 \implies y_1 = \mathbf{\frac{2}{3}} \approx 0.6667$（真值 $y(0.5)=\frac{1+e^{-1}}{2}\approx 0.6839$）。
+  移项得 $1.5y_1 = 1 \implies y_1 = \mathbf{\dfrac{2}{3}} \approx 0.6667$（真值 $y(0.5)=\frac{1+e^{-1}}{2}\approx 0.6839$）。
 \end{enumerate}
 
-\subsection{题型 8.2：绝对稳定域与步长限制（直接代 \texorpdfstring{$y'=\lambda y$}{y'=lambda y} 现场推！）}
+\begin{examprob}[例 8.4（方程组单步法）：一阶微分方程组手算 1 步]
+对一阶方程组 $\begin{cases}y_1'=y_2,\\ y_2'=-y_1,\end{cases}$ 初值 $Y^{(0)}=\begin{bmatrix}1\\0\end{bmatrix}$，步长 $h=0.2$，分别用显式 Euler 与改进 Euler 算 $Y^{(1)}$。
+\end{examprob}
+\textbf{严格按流程手算}（把右端写成向量函数 $F(Y)=\begin{bmatrix}y_2\\-y_1\end{bmatrix}$）：
+\begin{itemize}
+  \item \textbf{显式 Euler}：$K_1 = F(Y^{(0)}) = \begin{bmatrix}0\\-1\end{bmatrix} \implies Y^{(1)} = \begin{bmatrix}1\\0\end{bmatrix} + 0.2\begin{bmatrix}0\\-1\end{bmatrix} = \mathbf{\begin{bmatrix}1\\-0.2\end{bmatrix}}$。
+  \item \textbf{改进 Euler}：预估 $\bar{Y}^{(1)} = Y^{(0)} + hK_1 = \begin{bmatrix}1\\-0.2\end{bmatrix}$，算右端斜率 $K_2 = F(\bar{Y}^{(1)}) = \begin{bmatrix}-0.2\\-1\end{bmatrix}$，再平均：
+  \[
+  Y^{(1)} = \begin{bmatrix}1\\0\end{bmatrix} + \frac{0.2}{2}\left(\begin{bmatrix}0\\-1\end{bmatrix} + \begin{bmatrix}-0.2\\-1\end{bmatrix}\right)
+          = \mathbf{\begin{bmatrix}0.98\\-0.2\end{bmatrix}}
+  \quad\left(\text{真值 }\begin{bmatrix}\cos 0.2\\-\sin 0.2\end{bmatrix}\approx\begin{bmatrix}0.9801\\-0.1987\end{bmatrix}\right).
+  \]
+\end{itemize}
 
-\begin{procbox}[万能 2 步法：绝不背各方法稳定边界，考场直接现推！]
+\subsection{题型 8.2：局部截断误差（LTE）与方法阶数判定}
+
+\begin{procbox}[区分局部误差与整体误差 + Taylor 展开 2 步定阶]
 \begin{symtable}
-  $\lambda$ & 试验方程 $y'=\lambda y$ 的复常数（要求 $\operatorname{Re}(\lambda)<0$） \\
+  $y(t_n)$ & 微分方程在 $t_n$ 处的精确解 \\
+  $T_{n+1}$ & 局部截断误差（假设 $y_n=y(t_n)$ 精确，走 1 步产生的误差 $y(t_{n+1}) - y_{n+1}$） \\
+  $p$ & 方法的精度阶（单步局部误差 $T_{n+1}=O(h^{p+1})$ $\iff$ 整体误差 $O(h^p)$） \\
+\end{symtable}
+\begin{enumerate}
+  \item \textbf{写精确解展开}：在 $t_n$ 处对 $y(t_{n+1})=y(t_n+h)$ 做 Taylor 展开：$y(t_n+h)=y + hy' + \frac{h^2}{2}y'' + \frac{h^3}{6}y''' + \cdots$；
+  \item \textbf{与数值格式相减}：把数值格式右端也展开成 $h$ 的幂级数，与精确解相减，若最低次余项为 $C h^{p+1}$，则该方法是 \textbf{$p$ 阶方法}（因为从 $t_0$ 到 $T$ 共走 $N=(T-t_0)/h$ 步，单步 $O(h^{p+1})$ 累积 $N$ 步后整体误差降 1 阶变成 $O(h^p)$）。
+\end{enumerate}
+\end{procbox}
+
+\begin{examprob}[例 8.5（Taylor 定阶）：验证显式 Euler 为 1 阶、梯形方法为 2 阶]
+用 Taylor 展开分别求显式 Euler 与梯形方法的局部截断误差主项，并说明各自的方法阶数 $p$。
+\end{examprob}
+\textbf{严格按流程手算}（记 $y=y(t_n)$，利用 $y'=f(t_n,y(t_n))$）：
+\begin{enumerate}
+  \item \textbf{显式 Euler}：精确解 $y(t_n+h) = y + hy' + \frac{h^2}{2}y'' + O(h^3)$；格式给出 $y+hy'$。两者相减：
+  \[
+  T_{n+1} = y(t_n+h) - (y + hy') = \frac{h^2}{2}y'' + O(h^3) = O(h^2) \implies p = 2 - 1 = \mathbf{1\text{ 阶方法}}.
+  \]
+  \item \textbf{梯形方法}：把 $y'(t_n+h) = y' + hy'' + \frac{h^2}{2}y''' + O(h^3)$ 代入格式右端：
+  \[
+  y + \frac{h}{2}\big[y' + y'(t_n+h)\big] = y + hy' + \frac{h^2}{2}y'' + \frac{h^3}{4}y''' + O(h^4).
+  \]
+  用精确解 $y(t_n+h) = y + hy' + \frac{h^2}{2}y'' + \frac{h^3}{6}y''' + O(h^4)$ 减去上式：
+  \[
+  T_{n+1} = \left(\frac{1}{6}-\frac{1}{4}\right)h^3 y''' + O(h^4) = -\frac{h^3}{12}y''' + O(h^4) = O(h^3) \implies p = 3 - 1 = \mathbf{2\text{ 阶方法}}.
+  \]
+\end{enumerate}
+
+\subsection{题型 8.3：绝对稳定域、步长限制与刚性方程}
+
+\begin{procbox}[万能 2 步现推 $R(z)$ + 实/复特征值稳定条件 + 刚性方程]
+\begin{symtable}
+  $\lambda$ & 试验方程 $y'=\lambda y$ 的常数（实数或复数，要求 $\operatorname{Re}(\lambda)<0$） \\
   $h,\; z$ & 时间步长与无量纲复变量 $z=h\lambda$ \\
   $R(z)$ & 稳定性放大因子（满足 $y_{n+1}=R(z)y_n$，绝对稳定要求 $|R(z)|<1$） \\
 \end{symtable}
 \begin{enumerate}
-  \item 把测试方程 $y'=\lambda y$（$\operatorname{Re}(\lambda)<0$）代入数值格式，整理成 $y_{n+1} = R(z)\, y_n$（记 $z=h\lambda$）；
-  \item 解不等式 $|R(z)|<1$（实数 $\lambda<0$ 时即 $-1<R(h\lambda)<1$），直接得出步长 $h$ 的范围。若对整个左半平面 $\operatorname{Re}(z)<0$ 恒满足 $|R(z)|<1$，则为 \textbf{A-稳定}（无步长限制）。
+  \item \textbf{代试验方程推 $R(z)$}：把 $y'=\lambda y$ 代入数值格式，整理成 $y_{n+1} = R(z)\,y_n$（记 $z=h\lambda$）；
+  \item \textbf{解 $|R(z)|<1$ 定步长 $h$}：
+  \begin{itemize}
+    \item \textbf{实数 $\lambda<0$}：直接解 $-1 < R(h\lambda) < 1$；
+    \item \textbf{复数 $\lambda=a+bi\;(a<0)$}：把 $z=ha+hbi$ 代入 $|R(z)|^2 = (\operatorname{Re} R)^2 + (\operatorname{Im} R)^2 < 1$ 解 $h$；
+    \item \textbf{A-稳定}：若对整个左半平面 $\operatorname{Re}(z)<0$ 恒有 $|R(z)|<1$，则对任意 $h>0$ 均稳定。
+  \end{itemize}
 \end{enumerate}
+\begin{center}
+\small
+\begin{tabular}{p{2.3cm}p{4.3cm}p{3.4cm}p{4.6cm}}
+\toprule
+\textbf{方法} & \textbf{放大因子 $R(z)$} & \textbf{实轴稳定区间（$z<0$）} & \textbf{A-稳定性与适用场景} \\
+\midrule
+\textbf{显式 Euler} & $1+z$ & $-2 < z < 0$ & 非 A-稳定（$h < 2/|\lambda|$） \\
+\textbf{改进 Euler} & $1+z+\frac{1}{2}z^2$ & $-2 < z < 0$ & 非 A-稳定（$h < 2/|\lambda|$） \\
+\textbf{经典 RK4} & $1+z+\frac{z^2}{2}+\frac{z^3}{6}+\frac{z^4}{24}$ & $-2.785 < z < 0$ & 非 A-稳定（非刚性高精度首选） \\
+\textbf{隐式 Euler} & $\dfrac{1}{1-z}$ & 整个 $(-\infty,0)$ & \textbf{A-稳定}（强刚性方程首选） \\
+\textbf{梯形方法} & $\dfrac{1+z/2}{1-z/2}$ & 整个 $(-\infty,0)$ & \textbf{A-稳定}（2 阶刚性方程常用） \\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{刚性方程（Stiff ODE）考场一句话识别}：方程组特征值全在左半平面且模长悬殊（如 $\lambda_1=-1000,\; \lambda_2=-1$）。显式法步长被最大模 $|\lambda_1|=1000$ 死死卡在 $h<0.002$，计算极慢；必须换用 \textbf{A-稳定的隐式方法}（隐式 Euler 或梯形方法），摆脱稳定性对步长的限制。
 \end{procbox}
 
-\begin{examprob}[例 8.4：求 3 种常用 ODE 方法的绝对稳定步长范围]
+\begin{examprob}[例 8.6（实数 $\lambda<0$ 稳定步长）：求 3 种常用方法的绝对稳定步长范围]
 对试验方程 $y'=-10y$，分别求显式 Euler、改进 Euler、梯形方法的绝对稳定步长 $h$ 的取值范围。
 \end{examprob}
 \textbf{严格按流程手算}（本题 $\lambda=-10$，令 $z=h\lambda=-10h<0$）：
@@ -1874,6 +2124,27 @@ f(x\pm h) = f(x) \pm hf'(x) + \frac{h^2}{2}f''(x) \pm \frac{h^3}{6}f'''(x) + O(h
   当 $z<0$ 时，$1+z+\frac{z^2}{2}=\frac{1}{2}(z+1)^2+\frac{1}{2}>0>-1$ 恒成立，只需 $1+z+\frac{z^2}{2}<1 \iff z(1+\frac{z}{2})<0 \iff -2<z<0 \implies \mathbf{0<h<0.2}$。
   \item \textbf{梯形方法}：$y_{n+1}=y_n+\frac{h}{2}(\lambda y_n+\lambda y_{n+1}) \implies R(z)=\dfrac{1+z/2}{1-z/2}$。对任意 $z=-10h<0$，$|1-5h|<|1+5h|$ 恒成立，故\textbf{A-稳定，任意 $h>0$ 均稳定}。
 \end{enumerate}
+
+\begin{examprob}[例 8.7（复数 $\lambda$ 稳定步长）：振荡衰减方程的显式 Euler 步长限制]
+对试验方程 $y'=(-1+2i)y$，求显式 Euler 法的绝对稳定步长 $h$ 的取值范围。
+\end{examprob}
+\textbf{严格按流程手算}：本题 $\lambda = -1+2i$（实部 $-1<0$），显式 Euler 的放大因子为
+\[
+R(z) = 1 + h\lambda = (1 - h) + 2hi.
+\]
+绝对稳定要求 $|R(z)|^2 < 1$，展开实部与虚部的平方和：
+\[
+(1 - h)^2 + (2h)^2 < 1 \iff 1 - 2h + h^2 + 4h^2 < 1 \iff 5h^2 - 2h < 0 \iff h(5h - 2) < 0.
+\]
+结合 $h>0$，解得绝对稳定步长范围为 $\mathbf{0 < h < 0.4}$（注意不能误套实轴公式 $2/|\operatorname{Re}\lambda|=2$）。
+
+\begin{checktrap}[第 8 节考场避坑清单]
+\begin{itemize}
+  \item \textbf{隐式法必须把未知 $y_{n+1}$ 移到左边反解}：不能拿 $y_n$ 冒充右端的 $y_{n+1}$（那样就退化成显式 Euler 或改进 Euler）。
+  \item \textbf{局部误差阶比方法阶高 1}：局部截断误差 $O(h^{p+1})$ 对应的是 $p$ 阶方法（如局部误差 $O(h^3)$ 是 2 阶方法，不是 3 阶）。
+  \item \textbf{复特征值求稳定步长不能硬套实轴公式}：遇到 $\lambda=a+bi$（或二阶阻尼振荡方程），必须解复数模不等式 $|R(h\lambda)|^2<1$。
+\end{itemize}
+\end{checktrap}
 
 \begin{checktrap}[考场总核对清单（交卷前 1 分钟）]
 \begin{itemize}
