@@ -2288,16 +2288,18 @@ R_n(x) = f(x) - P_n(x) = \frac{f^{(n+1)}(\xi)}{(n+1)!}\prod_{k=0}^{n}(x-x_k)
 \begin{symtable}
   $a=x_0<\dots<x_n=b$ & 区间 $[a,b]$ 的网格划分，最大步长 $h=\max_{1\le k\le n}(x_k-x_{k-1})$（等距时 $h=\frac{b-a}{n}$） \\
   $\varphi(x)$ & 分段低次插值函数（在每个子区间 $[x_k,x_{k+1}]$ 上为低次多项式，整体拼接） \\
-  $M_2,\; M_4$ & 导数上界 $M_2=\|f''\|_\infty=\max_{[a,b]}|f''(x)|$，$M_4=\|f^{(4)}\|_\infty=\max_{[a,b]}|f^{(4)}(x)|$ \\
+  $C^k[a,b]$ & 光滑度记号，表示在 $[a,b]$ 上直到 $k$ 阶导数均连续：$C^0$ 仅函数连续（拼接处有折角），$C^1$ 函数与一阶导均连续（无折角），$C^2$ 直到二阶导均连续 \\
+  $\|g\|_\infty,\; M_2,\; M_4$ & 无穷范数 $\|g\|_\infty=\max_{x\in[a,b]}|g(x)|$（全区间最大绝对值）；故 $\|f-\varphi\|_\infty$ 为全区间最大绝对误差，$M_2=\|f''\|_\infty$，$M_4=\|f^{(4)}\|_\infty$ \\
+  $\varepsilon,\; \lceil u \rceil$ & 题目给定的目标误差上界（容限）；$\lceil u \rceil$ 表示向上取整（如 $\lceil 9.17\rceil=10$） \\
 \end{symtable}
 \begin{enumerate}
-  \item \textbf{Runge 现象（课件 6.3 §4.1）}：对 $f(x)=\dfrac{1}{1+x^2}$ 在 $[-5,5]$ 上取等距节点做高次多项式插值时，当 $|x| \le c\approx 3.63$ 误差趋于 $0$，但当 $|x|>c$ 时端点附近出现\textbf{剧烈震荡且次数 $n$ 越高越发散}（高阶导数无界导致 $\max|f^{(n+1)}|/(n+1)!$ 爆炸）。\\
+  \item \textbf{Runge 现象（课件 6.3 §4.1）}：对 $f(x)=\dfrac{1}{1+x^2}$ 在 $[-5,5]$ 上取等距节点做高次多项式插值时，以临界横坐标 $c\approx 3.63$（Runge 证明的收敛临界值）为界：内侧 $|x| \le 3.63$ 误差趋于 $0$，但外侧 $|x|>3.63$ 靠近端点处出现\textbf{剧烈震荡且次数 $n$ 越高越发散}（高阶导数无界导致 $\max|f^{(n+1)}|/(n+1)!$ 爆炸）。\\
   \textbf{两种克服办法}：(a) \textbf{分段低次插值}（固定每次数为 1 次或 3 次，加密网格使 $h\to 0$ 一致收敛）；(b) \textbf{非等距特殊节点插值}（如课件 7.1 的 Chebyshev 多项式 $T_{n+1}(x)$ 零点）。
   \item \textbf{分段线性插值（课件 6.3 §4.2，定理 6.3）}：每个子区间 $[x_k,x_{k+1}]$ 连直线段：
   \[
   \varphi(x) = \frac{x-x_{k+1}}{x_k-x_{k+1}}f(x_k) + \frac{x-x_k}{x_{k+1}-x_k}f(x_{k+1}),\qquad x\in[x_k,x_{k+1}],
   \]
-  整体 $C^0[a,b]$ 连续（节点处导数间断），误差界为：
+  整体属于 $C^0[a,b]$（函数连续，但拼接节点处有折角、一阶导数间断），误差界为：
   \[
   \|f - \varphi\|_\infty \le \mathbf{\frac{h^2}{8}\|f''\|_\infty = \frac{M_2}{8}h^2} \quad \text{（反推步长：} h \le \sqrt{\frac{8\varepsilon}{M_2}},\; n \ge \left\lceil\frac{b-a}{h}\right\rceil \text{）}.
   \]
@@ -2305,7 +2307,7 @@ R_n(x) = f(x) - P_n(x) = \frac{f^{(n+1)}(\xi)}{(n+1)!}\prod_{k=0}^{n}(x-x_k)
   \[
   \varphi(x) = f(x_k) + f[x_k,x_k](x-x_k) + f[x_k,x_k,x_{k+1}](x-x_k)^2 + f[x_k,x_k,x_{k+1},x_{k+1}](x-x_k)^2(x-x_{k+1}),
   \]
-  整体 $C^1[a,b]$ 连续（一阶导数连续、二阶导数一般间断），误差界为：
+  整体属于 $C^1[a,b]$（函数与一阶导数均连续、无折角，二阶导数一般间断），误差界为：
   \[
   \|f - \varphi\|_\infty \le \mathbf{\frac{h^4}{384}\|f^{(4)}\|_\infty = \frac{M_4}{384}h^4} \quad \text{（反推步长：} h \le \left(\frac{384\varepsilon}{M_4}\right)^{1/4}\text{）}.
   \]
@@ -2330,8 +2332,8 @@ R_n(x) = f(x) - P_n(x) = \frac{f^{(n+1)}(\xi)}{(n+1)!}\prod_{k=0}^{n}(x-x_k)
 \end{examprob}
 \textbf{考场标准答法}：
 \begin{enumerate}
-  \item \textbf{结论}：\textbf{不一致收敛}。虽然在中心区域 $|x|\le c\approx 3.63$ 内 $\lim_{n\to\infty}R_n(x)=0$，但在区间两端 $|x|>c$ 处会出现剧烈震荡且误差随 $n$ 增大而发散，这就是经典的 \textbf{Runge 现象}。
-  \item \textbf{原因}：$f(x)=\frac{1}{1+x^2}$ 的各阶导数在 $[-5,5]$ 上不能被同一常数 $M$ 一致界住，导致插值余项 $\frac{f^{(n+1)}(\xi)}{(n+1)!}\omega_{n+1}(x)$ 在端点附近趋于无穷。
+  \item \textbf{结论}：\textbf{不一致收敛}。虽然在收敛临界值 $c\approx 3.63$ 以内的中心区域（$|x|\le 3.63$）满足 $\lim_{n\to\infty}R_n(x)=0$，但在外侧靠近端点区域（$|x|>3.63$）会出现剧烈震荡且误差随 $n$ 增大而发散，这就是经典的 \textbf{Runge 现象}。
+  \item \textbf{原因}：$f(x)=\frac{1}{1+x^2}$ 的各阶导数在 $[-5,5]$ 上不能被同一常数 $M$ 一致界住，导致插值余项 $\frac{f^{(n+1)}(\xi)}{(n+1)!}\omega_{n+1}(x)$（其中节点多项式 $\omega_{n+1}(x)=\prod_{k=0}^n(x-x_k)$）在端点附近趋于无穷。
   \item \textbf{两种克服办法}：(1) 改用\textbf{分段低次插值}（分段线性、分段三次 Hermite 或三次样条），固定多项式次数并加密网格使 $h\to 0$ 保证一致收敛；(2) 放弃等距节点，改用\textbf{非等距特殊节点}（如 Chebyshev 多项式 $T_{n+1}(x)$ 的零点，使节点在端点处更密集、极小化 $\max|\omega_{n+1}(x)|$）。
 \end{enumerate}
 
