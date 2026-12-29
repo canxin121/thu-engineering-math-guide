@@ -2404,9 +2404,20 @@ R_n(x) = f(x) - P_n(x) = \frac{f^{(n+1)}(\xi)}{(n+1)!}\prod_{k=0}^{n}(x-x_k)
 \end{checktrap}
 
 \subsection{题型 6.5：三次样条插值（分段多项式、\texorpdfstring{$M_i$}{Mi} 含义、\texorpdfstring{$C^2$}{C2} 定参与 I/II 型边界）}
-\noindent\hwtag{作业5 第14题}\;\slidecite{课件 6.3 p.10--29}\par
+\noindent\hwtag{作业5 第14题}\;\slidecite{课件 6.3 p.10--29}\par\smallskip
 
-\textbf{先用一张图看清节点分类与数量关系（不再混 $n,\; n+1,\; n-1$）}：
+\textbf{先搞懂「三次样条（Cubic Spline）」到底是什么}：
+\begin{itemize}
+  \item \textbf{名字与物理直觉}：「样条（Spline）」原指工程制图中用来画光滑曲线的弹性细木条。把木条用压铁固定在给定的离散点 $(x_i,y_i)$ 上，相邻两钉之间自然弯曲成一段三次曲线，在每个钉子处既不断开、也不折角，连弯曲程度（曲率）都平滑过渡——数学上它恰好是所有过这些点的 $C^2$ 曲线中\textbf{总弯曲能量} $\int_a^b [S''(x)]^2\,\mathrm{d}x$ 最小的一条。
+  \item \textbf{严格数学定义（3 条缺一不可）}：给定节点 $a=x_0<x_1<\dots<x_n=b$ 及函数值 $y_i=f(x_i)$，函数 $S(x)$ 称为\textbf{三次样条插值函数}，当且仅当同时满足：
+  (1) \textbf{分段三次}：在每个子区间 $[x_i,x_{i+1}]$（$i=0,\dots,n-1$）上，$S(x)$ 都是一个次数 $\le 3$ 的多项式 $S_i(x)$；
+  (2) \textbf{严格过点}：$S(x_i)=y_i$（$i=0,1,\dots,n$）；
+  (3) \textbf{整体二阶光滑（$S\in C^2[a,b]$）}：在每个内节点 $x_i$（$i=1,\dots,n-1$）处，左右两段的函数值、一阶导（切线斜率）、二阶导（弯曲程度）全部相等，即 $S_{i-1}(x_i)=S_i(x_i),\; S'_{i-1}(x_i)=S'_i(x_i),\; S''_{i-1}(x_i)=S''_i(x_i)$。
+  \item \textbf{为什么需要它（对比 6.4 节）}：整体高次插值会产生 Runge 震荡；分段线性只有 $C^0$（节点处有尖角）；分段三次 Hermite 只有 $C^1$（曲率会突变，且要求题目给出每个内节点的导数值 $f'(x_i)$）。三次样条\textbf{既用分段低次避开了 Runge 震荡，又不需要给内节点导数，还能达到 $C^2[a,b]$ 的最高光滑度}。
+  \item \textbf{自由度账本与 $M_i$ 的由来}：$n$ 段三次多项式共有 $4n$ 个待定系数；每段两端过点（$2n$ 个方程）$+$ 内节点 $S',S''$ 连续（各 $n-1$ 个方程）合计 $4n-2$ 个方程，正好差 $4n-(4n-2)=\mathbf{2}$ \textbf{个边界条件}。为了不直接解 $4n$ 阶大方程组，记节点二阶导 $M_i \triangleq S''(x_i)$（力学上对应梁的弯矩，故称\textbf{三弯矩法}）：因为 $S_i(x)$ 是三次多项式，其二阶导 $S_i''(x)$ 在 $[x_i,x_{i+1}]$ 上必为\textbf{一次线性函数}，由两端点值 $M_i,M_{i+1}$ 线性插值就能唯一写出，再积分两次即可反推出整段 $S_i(x)$——于是未知数从 $4n$ 个瞬间压缩成只求 $n+1$ 个 $M_i$。
+\end{itemize}
+
+\textbf{再用一张图看清节点分类与数量关系（不再混 $n,\; n+1,\; n-1$）}：
 \begin{center}
 \begin{tikzpicture}[>=Stealth, scale=0.95]
   \draw[NavyBlue, thick] (0,0) -- (12.2,0);
@@ -2436,44 +2447,55 @@ R_n(x) = f(x) - P_n(x) = \frac{f^{(n+1)}(\xi)}{(n+1)!}\prod_{k=0}^{n}(x-x_k)
   端点（外节点） & 最左边的 $x_0$ 和最右边的 $x_n$（固定只有 \textbf{2 个}，用来提供 2 个边界条件） \\
   内节点 & 夹在中间的 $x_1, x_2, \dots, x_{n-1}$（共 \textbf{$n-1$ 个}，每个内节点左右两段拼接，可列 1 个方程） \\
   $h_i$ & 第 $i$ 段小区间 $[x_i,x_{i+1}]$ 的长度 $h_i = x_{i+1}-x_i$（等距时简记为 $h$） \\
+  $\delta_i$ & 第 $i$ 段的\textbf{割线斜率}（即一阶均差）：$\delta_i \triangleq f[x_i,x_{i+1}] = \dfrac{y_{i+1}-y_i}{h_i}$（$i=0,\dots,n-1$） \\
   $S_i(x)$ & 第 $i$ 段小区间 $[x_i,x_{i+1}]$ 上的三次多项式（$i=0,1,\dots,n-1$，共 $n$ 段） \\
   $M_i$ & 样条在节点 $x_i$ 处的\textbf{二阶导数值} $M_i \triangleq S''(x_i)$（共 $n+1$ 个待求未知数） \\
-  $\mu_i,\; \lambda_i$ & 不等距内节点方程的相邻段长权重：$\mu_i=\frac{h_{i-1}}{h_{i-1}+h_i},\; \lambda_i=\frac{h_i}{h_{i-1}+h_i}$ \\
+  $\mu_i,\; \lambda_i$ & 不等距内节点方程的相邻段长权重：$\mu_i=\frac{h_{i-1}}{h_{i-1}+h_i},\; \lambda_i=\frac{h_i}{h_{i-1}+h_i}$（满足 $\mu_i+\lambda_i=1$） \\
   $y_0',\; y_n'$ & I 型夹持边界中题目给定的左、右端点一阶导数值 $S'(x_0),\; S'(x_n)$ \\
 \end{symtable}
 
-\textbf{核心逻辑 2 句话记住}：
-\begin{itemize}
-  \item \textbf{三次样条在干什么}：不在整个区间用一条高次多项式（避免 Runge 震荡），而是在 $n$ 个小区间上各配一个三次多项式 $S_i(x)$，要求经过全部 $n+1$ 个节点，且在全部 $n-1$ 个内节点处左右函数值、一阶导、二阶导全部相等（光滑拼接）。
-  \item \textbf{为什么正好差 2 个方程}：未知数 $M_0,\dots,M_n$ 共 \textbf{$n+1$ 个}，而 $n-1$ 个内节点只能列出 \textbf{$n-1$ 个}方程，$(n+1)-(n-1)=\mathbf{2}$，因此必须由左、右 \textbf{2 个端点}补 2 个边界条件：\textbf{II 型边界}直接给定两端二阶导 $M_0=f''(x_0),\; M_n=f''(x_n)$（特例 $M_0=M_n=0$ 称为\textbf{自然边界}）；\textbf{I 型夹持边界}给定端点一阶导 $y_0',y_n'$ 列出 2 个线性方程。
-\end{itemize}
-
-\begin{procbox}[三次样条标准 4 步流程（三弯矩法，先记等步长 $h$，附不等距通用式）]
+\begin{procbox}[三次样条标准 4 步流程（三弯矩法，等距与不等距统一写法）]
 \hwtag{作业5 第14题}\;\slidecite{课件 6.3 p.10--29}\par\smallskip
-\textbf{记号}：段长 $h_i = x_{i+1}-x_i$（若所有节点等距，则 $h_0=h_1=\dots=h_{n-1}=h$）。
 \begin{enumerate}
-  \item \textbf{定未知数}：有 $n+1$ 个节点（$n$ 段），未知数为 $M_0, M_1, \dots, M_n$，先算步长 $h$（或各 $h_i$）。
+  \item \textbf{算步长 $h_i$ 与每段割线斜率 $\delta_i$}：有 $n+1$ 个节点（$n$ 段），未知数为 $M_0,M_1,\dots,M_n$。先算每段长度 $h_i=x_{i+1}-x_i$，再算每段的\textbf{割线斜率（一阶均差）}：
+  \[
+  \delta_i = f[x_i,x_{i+1}] = \frac{y_{i+1}-y_i}{h_i}\qquad (i=0,1,\dots,n-1).
+  \]
+  （先算 $\delta_i$ 一举三得：内节点右端项、I 型边界右端项，以及下面展开写 $S_i(x)$ 都会直接用到 $\delta_i$。）
   \item \textbf{列内节点方程（$i=1,\dots,n-1$，共 $n-1$ 个）}：
   \begin{itemize}
-    \item \textbf{等步长 $h$（最常考）}：$M_{i-1} + 4M_i + M_{i+1} = \dfrac{6}{h^2}(y_{i+1} - 2y_i + y_{i-1})$；
-    \item \textbf{不等距 $h_i$（通用式）}：$\mu_i M_{i-1} + 2M_i + \lambda_i M_{i+1} = 6f[x_{i-1},x_i,x_{i+1}]$，其中 $\mu_i=\dfrac{h_{i-1}}{h_{i-1}+h_i},\; \lambda_i=\dfrac{h_i}{h_{i-1}+h_i}$（当 $h_{i-1}=h_i=h$ 时 $\mu_i=\lambda_i=\frac{1}{2}$，两边乘 2 即退化为等步长公式）。
-  \end{itemize}
-  \item \textbf{按边界类型补 2 个方程，解线性方程组求 $M_0,\dots,M_n$}：
-  \begin{itemize}
-    \item \textbf{II 型边界}：直接给定 $M_0=f''(x_0),\; M_n=f''(x_n)$（若给定非零值则移到右端项；特别地，$M_0=M_n=0$ 称为\textbf{自然边界条件}）；
-    \item \textbf{I 型夹持边界（已知 $y_0', y_n'$）}：补两端方程
+    \item \textbf{不等距通用式（推荐去分母版，手算不易出错）}：
     \[
-    2M_0 + M_1 = \frac{6}{h_0}\left(\frac{y_1-y_0}{h_0} - y_0'\right),\qquad
-    M_{n-1} + 2M_n = \frac{6}{h_{n-1}}\left(y_n' - \frac{y_n-y_{n-1}}{h_{n-1}}\right).
+    h_{i-1}M_{i-1} + 2(h_{i-1}+h_i)M_i + h_i M_{i+1} = 6(\delta_i - \delta_{i-1}).
+    \]
+    （两边同除以 $h_{i-1}+h_i$ 即得课本常见形式 $\mu_i M_{i-1} + 2M_i + \lambda_i M_{i+1} = 6f[x_{i-1},x_i,x_{i+1}]$，其中 $\frac{\delta_i-\delta_{i-1}}{h_{i-1}+h_i}=f[x_{i-1},x_i,x_{i+1}]$ 正是二阶均差。）
+    \item \textbf{等步长 $h$ 特例（$h_i\equiv h$，最常考）}：把通用式两边同除以 $h$，立得
+    \[
+    M_{i-1} + 4M_i + M_{i+1} = \frac{6}{h}(\delta_i - \delta_{i-1}) = \frac{6}{h^2}(y_{i+1} - 2y_i + y_{i-1}).
     \]
   \end{itemize}
-  \item \textbf{代入分段公式写每一段 $S_i(x)$（$x\in[x_i, x_{i+1}]$）}：
-  \[
-  S_i(x) = M_i\frac{(x_{i+1}-x)^3}{6h_i} + M_{i+1}\frac{(x-x_i)^3}{6h_i}
-  + \left(y_i - \frac{M_i h_i^2}{6}\right)\frac{x_{i+1}-x}{h_i}
-  + \left(y_{i+1} - \frac{M_{i+1} h_i^2}{6}\right)\frac{x-x_i}{h_i}.
-  \]
-  \textbf{结构记忆法}：前两项用 $M_i, M_{i+1}$ 分别乘 $(x_{i+1}-x)^3/(6h_i)$ 和 $(x-x_i)^3/(6h_i)$（求两次导立刻看出 $S_i''(x_i)=M_i,\; S_i''(x_{i+1})=M_{i+1}$）；后两项把 $y_i, y_{i+1}$ 分别减去 $\frac{M_i h_i^2}{6}, \frac{M_{i+1} h_i^2}{6}$ 后再乘线性权重 $\frac{x_{i+1}-x}{h_i}, \frac{x-x_i}{h_i}$（代入 $x=x_i$ 时第一项和第三项抵消掉 $\frac{M_i h_i^2}{6}$，刚好等于 $y_i$）。
+  \item \textbf{按边界类型补 2 个方程，解三对角方程组求 $M_0,\dots,M_n$}（$(n+1)-(n-1)=2$ 个缺口由左右端点补齐）：
+  \begin{itemize}
+    \item \textbf{II 型边界}：直接给定 $M_0=f''(x_0),\; M_n=f''(x_n)$（若非零则移到右端项；特例 $M_0=M_n=0$ 称为\textbf{自然边界条件}）；
+    \item \textbf{I 型夹持边界（已知 $y_0', y_n'$）}：补两端方程
+    \[
+    2M_0 + M_1 = \frac{6}{h_0}\bigl(\delta_0 - y_0'\bigr),\qquad
+    M_{n-1} + 2M_n = \frac{6}{h_{n-1}}\bigl(y_n' - \delta_{n-1}\bigr).
+    \]
+  \end{itemize}
+  \item \textbf{代入分段公式写每一段 $S_i(x)$（$x\in[x_i, x_{i+1}]$）}（以下两种写法\textbf{完全等价}，按需选用）：
+  \begin{itemize}
+    \item \textbf{写法 A（两点对称式，适合等距或直接检验 $S_i(x_i)=y_i,\; S_i''(x_i)=M_i$，见例 6.12、6.13）}：
+    \[
+    S_i(x) = M_i\frac{(x_{i+1}-x)^3}{6h_i} + M_{i+1}\frac{(x-x_i)^3}{6h_i}
+    + \left(y_i - \frac{M_i h_i^2}{6}\right)\frac{x_{i+1}-x}{h_i}
+    + \left(y_{i+1} - \frac{M_{i+1} h_i^2}{6}\right)\frac{x-x_i}{h_i}.
+    \]
+    \item \textbf{写法 B（局部升幂式，令 $t=x-x_i$ 由写法 A 整理得到，不等距展开更省事，见例 6.14）}：
+    \[
+    S_i(x) = y_i + \left(\delta_i - \frac{h_i(2M_i+M_{i+1})}{6}\right)t + \frac{M_i}{2}t^2 + \frac{M_{i+1}-M_i}{6h_i}t^3\qquad (t=x-x_i).
+    \]
+  \end{itemize}
 \end{enumerate}
 \end{procbox}
 
@@ -2558,12 +2580,18 @@ R_n(x) = f(x) - P_n(x) = \frac{f^{(n+1)}(\xi)}{(n+1)!}\prod_{k=0}^{n}(x-x_k)
 
 \begin{examprob}[例 6.14（作业5 第14题 · 不等距自然三次样条）：4 节点三弯矩法完整求解]
 \hwtag{作业5 第14题}\;\slidecite{课件 6.3 p.15--22}\par\smallskip
-已知不等距节点 $(x_i)=(-3,-2,1,4)$，$(y_i)=(2,0,3,1)$，求满足自然边界条件 $M_0=M_3=0$ 的三次样条插值函数 $s(x)$。
+已知不等距节点 $(x_i)=(-3,-2,1,4)$，$(y_i)=(2,0,3,1)$，求满足自然边界条件 $M_0=M_3=0$ 的三次样条插值函数 $S(x)$。
 \end{examprob}
 \textbf{严格按流程手算}：
 \begin{enumerate}
-  \item \textbf{算步长与割线斜率}：$h_0=1,\; h_1=3,\; h_2=3$；$\delta_0=\dfrac{0-2}{1}=-2,\; \delta_1=\dfrac{3-0}{3}=1,\; \delta_2=\dfrac{1-3}{3}=-\dfrac{2}{3}$。
-  \item \textbf{列不等距内节点方程}（$h_{i-1}M_{i-1}+2(h_{i-1}+h_i)M_i+h_iM_{i+1}=6(\delta_i-\delta_{i-1})$，代入自然边界 $M_0=M_3=0$）：
+  \item \textbf{第 1 步（算步长 $h_i$ 与割线斜率 $\delta_i$）}：4 个节点切成 $n=3$ 段，未知数为 $M_0,M_1,M_2,M_3$。
+  \[
+  h_0 = -2-(-3)=1,\quad h_1 = 1-(-2)=3,\quad h_2 = 4-1=3;
+  \]
+  \[
+  \delta_0 = \frac{0-2}{1}=-2,\quad \delta_1 = \frac{3-0}{3}=1,\quad \delta_2 = \frac{1-3}{3}=-\frac{2}{3}.
+  \]
+  \item \textbf{第 2--3 步（列去分母内节点方程 + 代入自然边界 $M_0=M_3=0$ 求解）}：把 $h_i,\delta_i$ 与 $M_0=M_3=0$ 代入 $h_{i-1}M_{i-1}+2(h_{i-1}+h_i)M_i+h_iM_{i+1}=6(\delta_i-\delta_{i-1})$（$i=1,2$）：
   \[
   \begin{cases}
     2(1+3)M_1 + 3M_2 = 6\bigl(1-(-2)\bigr) = 18,\\
@@ -2571,17 +2599,17 @@ R_n(x) = f(x) - P_n(x) = \frac{f^{(n+1)}(\xi)}{(n+1)!}\prod_{k=0}^{n}(x-x_k)
   \end{cases}
   \iff \begin{bmatrix}8&3\\3&12\end{bmatrix}\begin{bmatrix}M_1\\M_2\end{bmatrix}=\begin{bmatrix}18\\-10\end{bmatrix}.
   \]
-  解得 $M_1 = \dfrac{82}{29},\; M_2 = -\dfrac{134}{87}$。
-  \item \textbf{写各段表达式}（令 $t=x-x_i$，代 $s_i(x)=y_i+\bigl(\delta_i-\frac{h_i(2M_i+M_{i+1})}{6}\bigr)t+\frac{M_i}{2}t^2+\frac{M_{i+1}-M_i}{6h_i}t^3$）：
+  解得 $M_1 = \dfrac{82}{29},\; M_2 = -\dfrac{134}{87}$（连同边界共得 $M_0=0,\; M_1=\frac{82}{29},\; M_2=-\frac{134}{87},\; M_3=0$）。
+  \item \textbf{第 4 步（用写法 B 局部升幂式写各段 $S_i(x)$）}：令 $t=x-x_i$，逐段代入 $S_i(x)=y_i+\bigl(\delta_i-\frac{h_i(2M_i+M_{i+1})}{6}\bigr)t+\frac{M_i}{2}t^2+\frac{M_{i+1}-M_i}{6h_i}t^3$：
   \[
-  s(x)=
+  S(x)=
   \begin{cases}
     2 - \dfrac{215}{87}(x+3) + \dfrac{41}{87}(x+3)^3, & -3\le x\le -2,\\[6pt]
     -\dfrac{92}{87}(x+2) + \dfrac{41}{29}(x+2)^2 - \dfrac{190}{783}(x+2)^3, & -2< x\le 1,\\[6pt]
     3 + \dfrac{76}{87}(x-1) - \dfrac{67}{87}(x-1)^2 + \dfrac{67}{783}(x-1)^3, & 1< x\le 4.
   \end{cases}
   \]
-  验算：4 节点值依次为 $2,0,3,1$，内节点 $x_1=-2$ 处 $s'(-2^-)=s'(-2^+)=-\frac{92}{87}$、$s''(-2^-)=s''(-2^+)=\frac{82}{29}$；$x_2=1$ 处 $s'(1^-)=s'(1^+)=\frac{76}{87}$、$s''(1^-)=s''(1^+)=-\frac{134}{87}$ $\checkmark$。
+  验算：4 节点值依次为 $2,0,3,1$，内节点 $x_1=-2$ 处 $S'(-2^-)=S'(-2^+)=-\frac{92}{87}$、$S''(-2^-)=S''(-2^+)=\frac{82}{29}$；$x_2=1$ 处 $S'(1^-)=S'(1^+)=\frac{76}{87}$、$S''(1^-)=S''(1^+)=-\frac{134}{87}$ $\checkmark$。
 \end{enumerate}
 
 \begin{checktrap}[第 6 节考场避坑清单]
