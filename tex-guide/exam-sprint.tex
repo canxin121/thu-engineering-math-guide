@@ -126,7 +126,7 @@
   \item \hwtag{作业X 第Y题}\;\slidecite{课件 X.Y p.A--B}：\textbf{作业必刷优先级}——表示该知识点或题型在 8 次书面作业中直接考过，并同时给出对应的精确课件 PDF 编号与页码。
   \item \slidetag{课件 X.Y p.A--B}：\textbf{课件正文防漏优先级}——表示该知识点或题型在课堂课件正文中明确讲授、但 8 次书面作业未出题，考前需重点防漏。
 \end{itemize}
-\textbf{考试范围说明}：本册严格对齐\textbf{课堂课件正文考试范围与 8 次书面作业}，已剔除全部课件带星号 \texttt{*} 选讲内容（如课件 4.3 §6*、§7*）及课本拓展/课程范围外内容（如函数误差传播、$F$-范数、人工神经网络补充说明、III 型周期样条、高阶 ODE 降阶、刚性方程、LMM 零稳定性），确保 0 幻觉页码、0 混入不考内容。
+\textbf{考试范围说明}：本册严格对齐\textbf{课堂课件正文考试范围与 8 次书面作业}，已剔除全部课件带星号 \texttt{*} 选讲内容（如非线性方程组等选讲内容）及课本拓展/课程范围外内容（如函数误差传播、$F$-范数、人工神经网络补充说明、III 型周期样条、高阶 ODE 降阶、刚性方程、LMM 零稳定性），确保 0 幻觉页码、0 混入不考内容。
 
 \tableofcontents
 \vspace{4pt}
@@ -198,7 +198,7 @@ $\varepsilon_{\mathrm{machine}}$ & 机器精度（双精度 IEEE 754 下为 $2^{
 \end{enumerate}
 \end{procbox}
 
-\begin{examprob}[例 1.1（课件 1 例 1.2.1 p.13；例 1.3 p.16--18；§4 p.19--21）：进制转换、IEEE 754 与误差来源辨析]
+\begin{examprob}[例 1.1：进制转换、IEEE 754 与误差来源辨析]
 \slidetag{课件 1 p.12--21}\par\smallskip
 (1) 将十进制整数 $53_{10}$ 与 $9_{10}$ 转为二进制；(2) 指出双精度 IEEE 754 下机器精度 $\varepsilon_{\mathrm{machine}}$ 及阶码全 1 的含义；(3) 用 $e^x \approx 1 + x + \frac{x^2}{2}$ 计算 $e^{0.1}$ 并在计算机中只保留 5 位十进制有效数字，指出产生哪两类误差。
 
@@ -542,7 +542,7 @@ A=\begin{pmatrix} 16 & 4 & 8\\ 4 & 5 & -4\\ 8 & -4 & 22\end{pmatrix},\qquad b=\b
 \end{enumerate}
 \end{examprob}
 
-\begin{examprob}[例 2.6（课件 2.2 定理 2.8 p.25、p.28；课件 2.3 p.3）：改进平方根法 $A=LDL^\T$（免开方）]
+\begin{examprob}[例 2.6：改进平方根法 $A=LDL^\T$（免开方）]
 \slidetag{课件 2.2 p.25、p.28；课件 2.3 p.3}\par\smallskip
 用改进平方根法 $A=LDL^\T$ 解方程组：
 \[
@@ -586,7 +586,7 @@ A=\begin{pmatrix} 4 & 2 & -2\\ 2 & 10 & 2\\ -2 & 2 & 5\end{pmatrix},\qquad b=\be
 
 \begin{procbox}[Thomas 追赶法（$O(n)$ 运算量）]
 \hwtag{作业1 第10题}\;\slidecite{课件 2.2 定理 2.7 p.17--23}\par\smallskip
-对于三对角阵（主对角 $b_i$、次下对角 $a_i$、次上对角 $c_i$），当满足\textbf{严格对角占优}条件（$|b_1|>|c_1|>0$，$|b_i|\ge |a_i|+|c_i|$ 且 $a_i c_i\neq 0$，$|b_n|>|a_n|>0$，课件 2.2 定理 2.7 p.21）时，可不换行稳定分解 $A=LU$：
+对于三对角阵（主对角 $b_i$、次下对角 $a_i$、次上对角 $c_i$），当满足\textbf{严格对角占优}条件（$|b_1|>|c_1|>0$，$|b_i|\ge |a_i|+|c_i|$ 且 $a_i c_i\neq 0$，$|b_n|>|a_n|>0$）时，可不换行稳定分解 $A=LU$：
 \begin{enumerate}
   \item \textbf{追（分解 + 前代）}：$u_1=b_1$，$y_1=f_1$；对 $i=2,\dots,n$ 算
   \[
@@ -632,7 +632,7 @@ A=\begin{pmatrix} 4 & 2 & -2\\ 2 & 10 & 2\\ -2 & 2 & 5\end{pmatrix},\qquad b=\be
   \[
   \|A\|_1=\max_j\sum_i|a_{ij}|\text{（最大列和）},\quad \|A\|_\infty=\max_i\sum_j|a_{ij}|\text{（最大行和）},\quad \|A\|_2=\sqrt{\rho(A^\T A)}.
   \]
-  特别地，若 $A$ 为实对称阵（课件 2.3 推论 2.19 p.23），则 $\|A\|_2 = \rho(A)$；若 $A$ 对称正定，则 $\operatorname{cond}_2(A) = \lambda_{\max}/\lambda_{\min}$。
+  特别地，若 $A$ 为实对称阵，则 $\|A\|_2 = \rho(A)$；若 $A$ 对称正定，则 $\operatorname{cond}_2(A) = \lambda_{\max}/\lambda_{\min}$。
   \item \textbf{条件数}：$\operatorname{cond}(A)=\|A\|\,\|A^{-1}\|$（恒有 $\operatorname{cond}(A)\ge 1$；远大于 1 时方程组\textbf{病态}）。
   \item \textbf{扰动与后验残差误差界}：
   \begin{itemize}
@@ -677,7 +677,7 @@ $\|A\|_\infty = 1999$，$\|A^{-1}\|_\infty = 1999$，于是 $\operatorname{cond}
 \end{enumerate}
 \end{examprob}
 
-\begin{examprob}[例 2.12（课件 2.4 定理 2.29--2.32 p.20--29）：三大扰动与残差误差界]
+\begin{examprob}[例 2.12：三大扰动与残差误差界]
 \slidetag{课件 2.4 p.20--29}\par\smallskip
 设 $A=\begin{pmatrix}2 & -1\\ 1 & 3\end{pmatrix}$，$b=\begin{pmatrix}1\\ 4\end{pmatrix}$（精确解 $x=(1,1)^\T$）。(1) 求 $\operatorname{cond}_\infty(A)$；(2) 若 $\frac{\|\delta b\|_\infty}{\|b\|_\infty}=1\%$，求相对误差上界；(3) 若同时 $\frac{\|\delta A\|_\infty}{\|A\|_\infty}=1\%$，求联合扰动上界；(4) 若近似解 $\tilde{x}=(1.02,\;0.98)^\T$，计算后验残差上下界并验证真实误差。
 
@@ -767,7 +767,7 @@ $B_J,\;B_G,\;L_\omega$ & Jacobi、Gauss-Seidel 与 SOR 的迭代矩阵。 \\
 \subsection{题型 3.2：迭代收敛充要/充分条件、反例与含参判定}
 \noindent\hwtag{作业2 第3题(1)、第4题、第6题}\;\slidecite{课件 3.1 §2 p.17--33；课件 3.2 p.5--12、p.23--28}\par
 
-\begin{procbox}[必背四大收敛判据（课件 3.1 定理 3.2.3；课件 3.2 定理 3.2.6--3.2.7 / 3.3.1--3.3.3）]
+\begin{procbox}[必背四大收敛判据]
 \hwtag{作业2 第3题(1)、第4题、第6题}\;\slidecite{课件 3.1 p.24；课件 3.2 p.6--7、p.23--28}\par\smallskip
 \begin{enumerate}
   \item \textbf{充要条件}：定常迭代收敛 $\iff$ 谱半径 $\rho(B) < 1$。
@@ -775,9 +775,9 @@ $B_J,\;B_G,\;L_\omega$ & Jacobi、Gauss-Seidel 与 SOR 的迭代矩阵。 \\
   \item \textbf{充分条件 2（严格对角占优）}：若 $A$ 按行或按列严格对角占优（$|a_{ii}| > \sum_{j\neq i}|a_{ij}|$），则 J 与 GS 均收敛（不满足时可先试\textbf{换行凑占优}）。
   \item \textbf{对称正定阵（SPD）判据}：
   \begin{itemize}
-    \item \textbf{Kahan 必要条件}（课件 3.2 定理 3.3.1 p.23--24）：SOR 收敛必有 $0 < \omega < 2$；
-    \item \textbf{Ostrowski-Reich 充要条件}（课件 3.2 定理 3.3.2 p.25--28）：若 $A$ 为 SPD，则 SOR 收敛 $\iff 0 < \omega < 2$（特别地 GS 必收敛）；
-    \item \textbf{课件 3.2 定理 3.3.3 p.28}：若 $A$ 与 $2D - A$ 均为 SPD，则 Jacobi 迭代收敛！
+    \item \textbf{Kahan 必要条件}：SOR 收敛必有 $0 < \omega < 2$；
+    \item \textbf{Ostrowski-Reich 充要条件}：若 $A$ 为 SPD，则 SOR 收敛 $\iff 0 < \omega < 2$（特别地 GS 必收敛）；
+    \item \textbf{对称正定阵 Jacobi 收敛充分条件}：若 $A$ 与 $2D - A$ 均为 SPD，则 Jacobi 迭代收敛！
   \end{itemize}
 \end{enumerate}
 \end{procbox}
@@ -802,11 +802,11 @@ $B_J,\;B_G,\;L_\omega$ & Jacobi、Gauss-Seidel 与 SOR 的迭代矩阵。 \\
 \begin{enumerate}
   \item $A(a)$ 的特征值为 $1+2a$（单重）与 $1-a$（二重）。$A$ 为 SPD $\iff 1+2a>0$ 且 $1-a>0 \iff -\frac{1}{2} < a < 1$，此时 GS 与 $0<\omega<2$ 的 SOR 必收敛。
   \item $2D-A(a) = \begin{pmatrix}1 & -a & -a\\ -a & 1 & -a\\ -a & -a & 1\end{pmatrix}$，特征值为 $1-2a$ 与 $1+a$。故 $2D-A$ 为 SPD $\iff -1 < a < \frac{1}{2}$。
-  \item 由课件 3.2 定理 3.3.3 p.28，二者交集 $-\frac{1}{2} < a < \frac{1}{2}$ 时，Jacobi 必收敛。
+  \item 由对称正定阵 Jacobi 收敛充分条件（$A$ 与 $2D-A$ 均正定），二者交集 $-\frac{1}{2} < a < \frac{1}{2}$ 时，Jacobi 必收敛。
 \end{enumerate}
 \end{examprob}
 
-\begin{examprob}[例 3.5（作业2 第3题(1)；课件 3.1 定理 3.2.3 p.24）：复特征值模判定 J 与 GS 均发散]
+\begin{examprob}[例 3.5（作业2 第3题(1)）：复特征值模判定 J 与 GS 均发散]
 \hwtag{作业2 第3题(1)}\;\slidecite{课件 3.1 p.24}\par\smallskip
 判定 $A=\begin{pmatrix}1 & 2 & -2\\ 1 & 1 & 1\\ 2 & 1 & 1\end{pmatrix}$ 的 J 法与 GS 法收敛性。
 
@@ -840,7 +840,7 @@ B_G = \begin{pmatrix}0 & -a & 0\\ 0 & a^2 & -a\\ 0 & -a^3 & a^2\end{pmatrix}.
 \subsection{题型 3.3：渐近收敛率与先验/后验误差估计及最少步数}
 \noindent\hwtag{作业2 第4题、第8题}\;\slidecite{课件 3.2 定理 3.2.5 p.2--4；定义 3.2.5 p.13--19}\par
 
-\begin{procbox}[收敛率定义（课件 3.2 定义 3.2.5 p.16 用自然对数 $\ln$）与误差界]
+\begin{procbox}[渐近收敛率定义（用自然对数 $\ln$）与误差界]
 \hwtag{作业2 第4题、第8题}\;\slidecite{课件 3.2 p.2--4、p.13--16}\par\smallskip
 \begin{enumerate}
   \item \textbf{渐近收敛速度}：$R(B) = -\ln \rho(B)$。$R$ 越大越快；若 $R(B_G)/R(B_J)=2$，说明 GS 达到同精度只需约一半步数。
@@ -861,7 +861,7 @@ R(B_J) = -\ln(0.25) = \ln 4 \approx 1.3863,\qquad R(B_G) = -\ln\!\left(\frac{1}{
 （同理，作业2 第4题中 $A=\begin{pmatrix}a & 1\\ 1 & a\end{pmatrix}$ 当 $|a|>1$ 时 $\rho(B_J)=1/|a|$、$\rho(B_G)=1/a^2$，亦得 $R(B_J):R(B_G)=1:2$。）
 \end{examprob}
 
-\begin{examprob}[例 3.8（课件 3.2 定理 3.2.5 p.2--4）：先验误差界反推最少迭代步数]
+\begin{examprob}[例 3.8：先验误差界反推最少迭代步数]
 \slidetag{课件 3.2 p.2--4}\par\smallskip
 若 $\|B\|_\infty \le q = 0.25$，$\|x^{(1)}-x^{(0)}\|_\infty = 2.5$，要求 $\|x^{(k)}-x^*\|_\infty \le \varepsilon = 10^{-4}$，求最少迭代步数 $k_{\min}$ 与后验误差放大系数。
 
@@ -875,7 +875,7 @@ R(B_J) = -\ln(0.25) = \ln 4 \approx 1.3863,\qquad R(B_G) = -\ln\!\left(\frac{1}{
 \subsection{\texorpdfstring{题型 3.4：最佳松弛因子 $\omega_b$ 计算}{题型 3.4：最佳松弛因子 ω\_b 计算}}
 \noindent\hwtag{作业2 第8题}\;\slidecite{课件 3.2 定理 3.3.4、例 3.11 p.32--34；课件 3.3 p.9--11}\par
 
-\begin{procbox}[最佳松弛因子公式（课件 3.2 定理 3.3.4 p.32）]
+\begin{procbox}[最佳松弛因子公式]
 \hwtag{作业2 第8题}\;\slidecite{课件 3.2 p.32；课件 3.3 p.9}\par\smallskip
 若矩阵 $A$ \textbf{对称正定且为三对角阵}，则 $\rho(L_1) = \rho(B_J)^2 < 1$，且 SOR 的最佳松弛因子与对应谱半径为：
 \[
@@ -919,7 +919,7 @@ R(B_J) = -\ln(0.25) = \ln 4 \approx 1.3863,\qquad R(B_G) = -\ln\!\left(\frac{1}{
 \end{enumerate}
 \end{procbox}
 
-\begin{examprob}[例 3.10（课件 3.3 §4(I) p.21--23）：最速下降法两步手算与收敛因子对比]
+\begin{examprob}[例 3.10：最速下降法两步手算与收敛因子对比]
 \slidetag{课件 3.3 p.21--23、p.36}\par\smallskip
 对 SPD 矩阵 $A=\begin{pmatrix}2 & 2\\ 2 & 5\end{pmatrix}$，$b=\begin{pmatrix}6\\ 3\end{pmatrix}$，从 $x^{(0)}=(0,0)^\T$ 用最速下降法算 2 步并比较 SD 与 CG 的收敛因子。
 
@@ -972,17 +972,17 @@ R(B_J) = -\ln(0.25) = \ln 4 \approx 1.3863,\qquad R(B_G) = -\ln\!\left(\frac{1}{
 % ==================== 模块 4 ====================
 \section{非线性方程（组）数值解法}
 
-\textbf{全章知识脉络（4 大模块一眼看清，严格对应课件 4.1--4.3 正文）}：本章解决非线性方程 $f(x)=0$ 的数值求根问题，严格按课件 $\S 1$--$\S 5$ 正文分为 4 节（已剔除带 \texttt{*} 选讲的 $\S 6^*$、$\S 7^*$）：
+\textbf{全章知识脉络（4 大模块一眼看清，严格对应课件 4.1--4.3 正文）}：本章解决非线性方程 $f(x)=0$ 的数值求根问题，按核心求根逻辑分为 4 节（已剔除非线性方程组等选讲内容）：
 \begin{center}
 \small
 \begin{tabular}{p{2.2cm}p{2.9cm}p{2.9cm}p{2.8cm}p{4.2cm}}
 \toprule
 \textbf{小节与目标} & \textbf{解决什么问题} & \textbf{核心方法} & \textbf{考场高频点} & \textbf{课件页码与作业覆盖} \\
 \midrule
-\textbf{4.1 二分与不动点} & 定有根区间、整体收敛与误差界 & 二分法、不动点迭代（$\S 1$--$\S 2$(I)(II)） & 正算中点与反推最少步数 $k$、自映射+压缩 2 条件 & \hwtag{作业3 第4题、第6题}\newline\slidecite{课件 4.1 p.15--32；课件 4.2 p.2--8} \\
-\textbf{4.2 收敛阶与定参} & 判局部收敛、算收敛阶、造高阶格式 & Taylor 导数判据（$\S 2$(III)、$\S 5$） & $|\varphi'(x^*)|<1$、定阶 $p$ 与渐近误差常数、待定参数 & \slidetag{课件 4.1 p.33--38；课件 4.2 p.9--15；课件 4.3 p.11--20} \\
-\textbf{4.3 Newton 与割线} & 高速求单根/重根及免求导求根 & Newton 法、重根修正、割线法（$\S 3$） & 单根 2 阶、重根退化 1 阶及 2 种加速、割线 $1.618$ 阶 & \hwtag{作业3 第8题(1)、第9题、第11题(1)(2)}\newline\slidecite{课件 4.2 p.16--29；课件 4.3 p.2--3} \\
-\textbf{4.4 迭代加速} & 对线性收敛序列提速，免求导达 2 阶 & Aitken $\Delta^2$、Steffensen 迭代（$\S 4$） & 课件正文非星号；手算 1 步并防分母为 $0$ & \slidetag{课件 4.2 p.30--36；课件 4.3 p.4--10} \\
+\textbf{4.1 二分与不动点} & 定有根区间、整体收敛与误差界 & 二分法、不动点迭代 & 正算中点与反推最少步数 $k$、自映射+压缩 2 条件 & \hwtag{作业3 第4题、第6题}\newline\slidecite{课件 4.1 p.15--32；课件 4.2 p.2--8} \\
+\textbf{4.2 收敛阶与定参} & 判局部收敛、算收敛阶、造高阶格式 & Taylor 导数判据 & $|\varphi'(x^*)|<1$、定阶 $p$ 与渐近误差常数、待定参数 & \slidetag{课件 4.1 p.33--38；课件 4.2 p.9--15；课件 4.3 p.11--20} \\
+\textbf{4.3 Newton 与割线} & 高速求单根/重根及免求导求根 & Newton 法、重根修正、割线法 & 单根 2 阶、重根退化 1 阶及 2 种加速、割线 $1.618$ 阶 & \hwtag{作业3 第8题(1)、第9题、第11题(1)(2)}\newline\slidecite{课件 4.2 p.16--29；课件 4.3 p.2--3} \\
+\textbf{4.4 迭代加速} & 对线性收敛序列提速，免求导达 2 阶 & Aitken $\Delta^2$、Steffensen 迭代 & 课件正文非星号；手算 1 步并防分母为 $0$ & \slidetag{课件 4.2 p.30--36；课件 4.3 p.4--10} \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -1000,12 +1000,12 @@ R(B_J) = -\ln(0.25) = \ln 4 \approx 1.3863,\qquad R(B_G) = -\ln\!\left(\frac{1}{
 \end{symtable}
 \begin{enumerate}
   \item \textbf{二分法（正算与反推步数）}：令 $[a_1,b_1]=[a,b]$，每次取中点 $c_k=(a_k+b_k)/2$：若 $f(a_k)f(c_k)<0$ 留 $[a_k,c_k]$，否则留 $[c_k,b_k]$。经过 $k$ 次二分后区间长 $\dfrac{b-a}{2^k}$，取中点作近似根误差 $|x_k-x^*|\le\dfrac{b-a}{2^{k+1}}$（注意题目要求的是「区间长 $\le\varepsilon$」还是「中点误差 $\le\varepsilon$」，两者相差 1 步）。
-  \item \textbf{不动点迭代整体收敛（定理 4.1--4.2）}：对 $x_{k+1}=\varphi(x_k)$，在 $[a,b]$ 上必验 2 个条件：
+  \item \textbf{不动点迭代整体收敛判据}：对 $x_{k+1}=\varphi(x_k)$，在 $[a,b]$ 上必验 2 个条件：
   \begin{itemize}
     \item \textbf{自映射}：$\forall x\in[a,b],\ a\le\varphi(x)\le b$（单调函数只需验端点值 $\varphi(a),\varphi(b)\in[a,b]$）；
     \item \textbf{压缩性}：$\max_{x\in[a,b]}|\varphi'(x)|\le L<1$（三角函数必用弧度制）。
   \end{itemize}
-  \item \textbf{误差界估计（定理 4.2）}：满足上述 2 条件时，唯一不动点 $x^*\in[a,b]$ 满足
+  \item \textbf{先验与后验误差界}：满足上述 2 条件时，唯一不动点 $x^*\in[a,b]$ 满足
   \[
   \text{先验界：}\quad |x_k-x^*|\le \frac{L^k}{1-L}|x_1-x_0|;\qquad
   \text{后验界：}\quad |x_k-x^*|\le \frac{L}{1-L}|x_k-x_{k-1}|.
@@ -1059,18 +1059,18 @@ R(B_J) = -\ln(0.25) = \ln 4 \approx 1.3863,\qquad R(B_G) = -\ln\!\left(\frac{1}{
   （核对真根 $x^*\approx 1.324718$：$|x_1-x^*|\approx 0.03249\le 0.03795$，$|x_2-x^*|\approx 0.00614\le 0.00797$，均严格成立。）
 \end{enumerate}
 
-\subsection{题型 4.2：局部收敛性、收敛阶判定与参数优化（含课件 \texorpdfstring{$\S 5$}{S5}）}
+\subsection{题型 4.2：局部收敛性、收敛阶判定与参数优化}
 \noindent\slidetag{课件 4.1 p.33--38；课件 4.2 p.9--15；课件 4.3 p.11--20}\par
 
-\begin{procbox}[局部收敛判据与收敛阶 Taylor 判据（定理 4.4、4.6）]
+\begin{procbox}[局部收敛判据与收敛阶 Taylor 判据]
 \slidetag{课件 4.1 p.34--38；课件 4.2 p.10--14}\par\smallskip
 \begin{symtable}
   $x^*,\; e_k$ & 不动点（$x^*=\varphi(x^*)$）与误差 $e_k=x_k-x^*$ \\
   $p,\; C$ & 收敛阶与渐近误差常数（满足 $\lim_{k\to\infty}\dfrac{|e_{k+1}|}{|e_k|^p}=C\neq 0$） \\
 \end{symtable}
 \begin{enumerate}
-  \item \textbf{局部收敛判据（定理 4.4）}：设 $x^*$ 为 $\varphi$ 的不动点且 $\varphi'$ 在 $x^*$ 附近连续，若 $|\varphi'(x^*)|<1$，则迭代 $x_{k+1}=\varphi(x_k)$ 局部收敛。
-  \item \textbf{收敛阶 $p$ 判定（定理 4.6）}：逐次求导代入真根 $x^*$。若
+  \item \textbf{局部收敛判据}：设 $x^*$ 为 $\varphi$ 的不动点且 $\varphi'$ 在 $x^*$ 附近连续，若 $|\varphi'(x^*)|<1$，则迭代 $x_{k+1}=\varphi(x_k)$ 局部收敛。
+  \item \textbf{收敛阶 $p$ 判定}：逐次求导代入真根 $x^*$。若
   \[
   \varphi'(x^*)=\varphi''(x^*)=\dots=\varphi^{(p-1)}(x^*)=0,\qquad \varphi^{(p)}(x^*)\neq 0,
   \]
@@ -1145,7 +1145,7 @@ R(B_J) = -\ln(0.25) = \ln 4 \approx 1.3863,\qquad R(B_G) = -\ln\!\left(\frac{1}{
   $\mu(x)$ & 辅助函数 $\mu(x)=f(x)/f'(x)$（将重根转化为单根） \\
 \end{symtable}
 \begin{enumerate}
-  \item \textbf{Newton 法（单根 2 阶收敛，定理 4.7）}：切线 $y-f(x_k)=f'(x_k)(x-x_k)$ 令 $y=0 \implies x_{k+1} = x_k - \dfrac{f(x_k)}{f'(x_k)}$。当 $f'(x^*)\neq 0$ 且 $f''$ 连续时局部 2 阶收敛，渐近误差常数 $\lim\dfrac{e_{k+1}}{e_k^2}=\dfrac{f''(x^*)}{2f'(x^*)}$。初值选取宜取在有根区间内且与 $f''(x)$ 同号的端点附近（Fourier 条件 $f(x_0)f''(x_0)>0$，保证单调收敛不越界）。若在有根区间上 $|f'(x)|\ge d_0>0$，由中值定理得\textbf{单根残差误差界} $|x_k-x^*|\le \dfrac{|f(x_k)|}{d_0}$（作业3 第8题(1)、第9题停机依据）。
+  \item \textbf{Newton 法（单根 2 阶收敛）}：切线 $y-f(x_k)=f'(x_k)(x-x_k)$ 令 $y=0 \implies x_{k+1} = x_k - \dfrac{f(x_k)}{f'(x_k)}$。当 $f'(x^*)\neq 0$ 且 $f''$ 连续时局部 2 阶收敛，渐近误差常数 $\lim\dfrac{e_{k+1}}{e_k^2}=\dfrac{f''(x^*)}{2f'(x^*)}$。初值选取宜取在有根区间内且与 $f''(x)$ 同号的端点附近（Fourier 条件 $f(x_0)f''(x_0)>0$，保证单调收敛不越界）。若在有根区间上 $|f'(x)|\ge d_0>0$，由中值定理得\textbf{单根残差误差界} $|x_k-x^*|\le \dfrac{|f(x_k)|}{d_0}$（作业3 第8题(1)、第9题停机依据）。
   \item \textbf{重根处理（普通 Newton 退化为线性收敛）}：设 $f(x)=(x-x^*)^m h(x),\; h(x^*)\neq 0$。
   \begin{itemize}
     \item \textbf{退化判定}：普通 Newton 满足 $\lim\dfrac{e_{k+1}}{e_k}=1-\dfrac{1}{m}\neq 0$（如二重根 $m=2$ 时误差每步仅减半，1 阶线性收敛）；
@@ -1240,11 +1240,11 @@ f''(0.5) = 3.
   $y_k,\; z_k$ & Steffensen 单步中连续两次迭代值 $y_k=\varphi(x_k),\; z_k=\varphi(y_k)$ \\
 \end{symtable}
 \begin{enumerate}
-  \item \textbf{Aitken $\Delta^2$ 加速（定理 4.8）}：对任一线性收敛序列，取连续 3 项 $x_k,x_{k+1},x_{k+2}$，按下式修正（使 $\lim\dfrac{\bar{x}_k-x^*}{x_k-x^*}=0$）：
+  \item \textbf{Aitken $\Delta^2$ 加速}：对任一线性收敛序列，取连续 3 项 $x_k,x_{k+1},x_{k+2}$，按下式修正（使 $\lim\dfrac{\bar{x}_k-x^*}{x_k-x^*}=0$）：
   \[
   \bar{x}_k = x_k - \frac{(\Delta x_k)^2}{\Delta^2 x_k} = x_k - \frac{(x_{k+1}-x_k)^2}{x_{k+2}-2x_{k+1}+x_k}.
   \]
-  \item \textbf{Steffensen 迭代法（定理 4.9，免求导 2 阶收敛）}：把 Aitken 嵌入不动点迭代 $x=\varphi(x)$，每步按「算两次 $\varphi$ 再套一次 Aitken」执行：
+  \item \textbf{Steffensen 迭代法（免求导 2 阶收敛）}：把 Aitken 嵌入不动点迭代 $x=\varphi(x)$，每步按「算两次 $\varphi$ 再套一次 Aitken」执行：
   \[
   y_k = \varphi(x_k),\quad z_k = \varphi(y_k),\quad x_{k+1} = x_k - \frac{(y_k-x_k)^2}{z_k-2y_k+x_k}.
   \]
@@ -1316,7 +1316,7 @@ f''(0.5) = 3.
   \item \textbf{直接对 $A$ 按行算（行圆盘 $D_i$）}：圆心 $a_{ii}$，半径 $R_i=\sum_{j\neq i}|a_{ij}|$，并集 $S_{\text{行}}=\bigcup D_i$；
   \item \textbf{转置成 $A^\T$ 按行算 $=$ 对 $A$ 按列算（列圆盘 $\tilde{D}_j$）}：圆心 $a_{jj}$，半径 $C_j=\sum_{i\neq j}|a_{ij}|$，并集 $S_{\text{列}}=\bigcup \tilde{D}_j$。因 $\det(\lambda I-A^\T)=\det(\lambda I-A)$，全部特征值必在\textbf{交集 $S_{\text{行}}\cap S_{\text{列}}$} 内（注意是并集取交集，不能逐个硬取 $D_i\cap\tilde{D}_i$）；
   \item \textbf{数连通块与定实根}：$k$ 个连通圆盘与其余隔开时恰含 $k$ 个特征值；实矩阵的\textbf{孤立圆盘}必含 $1$ 个实特征值（复特征值只能共轭成对出现）。
-  \item \textbf{特征值扰动界（Bauer-Fike 定理，课件定理 5.3）}：若 $A$ 可对角化（$P^{-1}AP=\operatorname{diag}(\lambda_1,\dots,\lambda_n)$），$\mu$ 为扰动矩阵 $A+E$ 的任意特征值，则 $\min_{\lambda\in\sigma(A)}|\lambda-\mu|\le \|P\|_p\|P^{-1}\|_p\|E\|_p$（$p=1,2,\infty$）；对实对称阵（$P$ 可取正交阵，$\kappa_2(P)=1$）简化为 $|\lambda-\mu|\le \|E\|_2$。
+  \item \textbf{特征值扰动界（Bauer-Fike 扰动定理）}：若 $A$ 可对角化（$P^{-1}AP=\operatorname{diag}(\lambda_1,\dots,\lambda_n)$），$\mu$ 为扰动矩阵 $A+E$ 的任意特征值，则 $\min_{\lambda\in\sigma(A)}|\lambda-\mu|\le \|P\|_p\|P^{-1}\|_p\|E\|_p$（$p=1,2,\infty$）；对实对称阵（$P$ 可取正交阵，$\kappa_2(P)=1$）简化为 $|\lambda-\mu|\le \|E\|_2$。
 \end{enumerate}
 \end{procbox}
 
@@ -1472,7 +1472,7 @@ x^\T x = \begin{bmatrix}2&1\end{bmatrix}\begin{bmatrix}2\\1\end{bmatrix} = 2^2+1
 \mu = \frac{x^\T S x}{x^\T x} = \frac{23}{5} = \mathbf{4.6} \qquad \left(\text{真实最大特征值 }\frac{7+\sqrt{5}}{2}\approx 4.618\right).
 \]
 
-\textbf{幂法特殊情形注记（课件定理 5.7 与 Aitken 加速）}：(1) 若按模最大实特征值为 $r$ 重根（$\lambda_1=\dots=\lambda_r$，$|\lambda_1|>|\lambda_{r+1}|$），$m_k$ 仍收敛到 $\lambda_1$，$v^{(k)}$ 收敛到相应特征子空间的某个方向；(2) 课件 5.1 未专讲等模异号/复共轭主特征值情形（该情形由 5.4 节 QR 迭代处理）；(3) 对课件例 5.2 矩阵 $m_3=6.5,\; m_4\approx 6.230769,\; m_5\approx 6.111111$，套 Aitken 公式一步即得 $\lambda_1^{(3)}\approx \mathbf{6.015385}$（真值 $6$）。
+\textbf{幂法特殊情形注记（重主特征值与 Aitken 加速）}：(1) 若按模最大实特征值为 $r$ 重根（$\lambda_1=\dots=\lambda_r$，$|\lambda_1|>|\lambda_{r+1}|$），$m_k$ 仍收敛到 $\lambda_1$，$v^{(k)}$ 收敛到相应特征子空间的某个方向；(2) 课件 5.1 未专讲等模异号/复共轭主特征值情形（该情形由 5.4 节 QR 迭代处理）；(3) 对课件例 5.2 矩阵 $m_3=6.5,\; m_4\approx 6.230769,\; m_5\approx 6.111111$，套 Aitken 公式一步即得 $\lambda_1^{(3)}\approx \mathbf{6.015385}$（真值 $6$）。
 
 \subsection{题型 5.3：正交变换工具与 QR 分解（只左乘，不保特征值）}
 \noindent\hwtag{作业4 第3题(1)(2)、第6题}\;\slidecite{课件 5.2 p.12--24}\par
@@ -2293,9 +2293,9 @@ R_n(x) = f(x) - P_n(x) = \frac{f^{(n+1)}(\xi)}{(n+1)!}\prod_{k=0}^{n}(x-x_k)
   $\varepsilon,\; \lceil u \rceil$ & 题目给定的目标误差上界（容限）；$\lceil u \rceil$ 表示向上取整（如 $\lceil 9.17\rceil=10$） \\
 \end{symtable}
 \begin{enumerate}
-  \item \textbf{Runge 现象（课件 6.3 §4.1）}：对 $f(x)=\dfrac{1}{1+x^2}$ 在 $[-5,5]$ 上取等距节点做高次多项式插值时，以临界横坐标 $c\approx 3.63$（Runge 证明的收敛临界值）为界：内侧 $|x| \le 3.63$ 误差趋于 $0$，但外侧 $|x|>3.63$ 靠近端点处出现\textbf{剧烈震荡且次数 $n$ 越高越发散}（高阶导数无界导致 $\max|f^{(n+1)}|/(n+1)!$ 爆炸）。\\
+  \item \textbf{Runge 现象}：对 $f(x)=\dfrac{1}{1+x^2}$ 在 $[-5,5]$ 上取等距节点做高次多项式插值时，以临界横坐标 $c\approx 3.63$（Runge 证明的收敛临界值）为界：内侧 $|x| \le 3.63$ 误差趋于 $0$，但外侧 $|x|>3.63$ 靠近端点处出现\textbf{剧烈震荡且次数 $n$ 越高越发散}（高阶导数无界导致 $\max|f^{(n+1)}|/(n+1)!$ 爆炸）。\\
   \textbf{两种克服办法}：(a) \textbf{分段低次插值}（固定每次数为 1 次或 3 次，加密网格使 $h\to 0$ 一致收敛）；(b) \textbf{非等距特殊节点插值}（如课件 7.1 的 Chebyshev 多项式 $T_{n+1}(x)$ 零点）。
-  \item \textbf{分段线性插值（课件 6.3 §4.2，定理 6.3）}：每个子区间 $[x_k,x_{k+1}]$ 连直线段：
+  \item \textbf{分段线性插值}：每个子区间 $[x_k,x_{k+1}]$ 连直线段：
   \[
   \varphi(x) = \frac{x-x_{k+1}}{x_k-x_{k+1}}f(x_k) + \frac{x-x_k}{x_{k+1}-x_k}f(x_{k+1}),\qquad x\in[x_k,x_{k+1}],
   \]
@@ -2303,7 +2303,7 @@ R_n(x) = f(x) - P_n(x) = \frac{f^{(n+1)}(\xi)}{(n+1)!}\prod_{k=0}^{n}(x-x_k)
   \[
   \|f - \varphi\|_\infty \le \mathbf{\frac{h^2}{8}\|f''\|_\infty = \frac{M_2}{8}h^2} \quad \text{（反推步长：} h \le \sqrt{\frac{8\varepsilon}{M_2}},\; n \ge \left\lceil\frac{b-a}{h}\right\rceil \text{）}.
   \]
-  \item \textbf{分段三次 Hermite 插值（课件 6.3 §4.3，定理 6.4）}：在每个子区间 $[x_k,x_{k+1}]$ 上用两端函数值与导数值写 3 次 Hermite 多项式（Newton 重节点形式）：
+  \item \textbf{分段三次 Hermite 插值}：在每个子区间 $[x_k,x_{k+1}]$ 上用两端函数值与导数值写 3 次 Hermite 多项式（Newton 重节点形式）：
   \[
   \varphi(x) = f(x_k) + f[x_k,x_k](x-x_k) + f[x_k,x_k,x_{k+1}](x-x_k)^2 + f[x_k,x_k,x_{k+1},x_{k+1}](x-x_k)^2(x-x_{k+1}),
   \]
@@ -2350,7 +2350,7 @@ R_n(x) = f(x) - P_n(x) = \frac{f^{(n+1)}(\xi)}{(n+1)!}\prod_{k=0}^{n}(x-x_k)
     \item 在 $[1,2]$ 上连 $(1,1)$ 与 $(2,4)$：$\varphi(x) = 1 + \dfrac{4-1}{2-1}(x-1) = 3x - 2$。
   \end{itemize}
   因 $1.4 \in [1,2]$，代入第二段得 $\varphi(1.4) = 3\times 1.4 - 2 = \mathbf{2.2}$。
-  \item \textbf{用定理 6.3 反推步长 $h$ 与等分数 $n$}：
+  \item \textbf{用分段线性插值误差界 $\frac{M_2}{8}h^2\le\varepsilon$ 反推步长 $h$ 与等分数 $n$}：
   \begin{itemize}
     \item 求二阶导数上界：$f''(x) = -\sin x$，在 $[0,\pi]$ 上 $M_2 = \max_{x\in[0,\pi]}|-\sin x| = 1$；
     \item 代入误差界 $\dfrac{M_2}{8}h^2 \le 10^{-4}$：
@@ -2380,7 +2380,7 @@ R_n(x) = f(x) - P_n(x) = \frac{f^{(n+1)}(\xi)}{(n+1)!}\prod_{k=0}^{n}(x-x_k)
     \]
     \item 拼接点 $x_1=1$ 处验证：$\varphi_1(1)=\varphi_2(1)=2$ 且 $\varphi_1'(1)=\varphi_2'(1)=3$，自动满足整体 $C^1[0,2]$ 连续 $\checkmark$。
   \end{itemize}
-  \item \textbf{用定理 6.4 反推最少等分数 $n$（对比 $O(h^4)$ vs $O(h^2)$）}：\\
+  \item \textbf{用分段三次 Hermite 误差界 $\frac{M_4}{384}h^4\le\varepsilon$ 反推最少等分数 $n$（对比 $O(h^4)$ vs $O(h^2)$）}：\\
   对 $f(x)=e^x$ 在 $[0,1]$ 上，$M_2 = M_4 = \max_{x\in[0,1]} e^x = e \approx 2.718282$。
   \begin{itemize}
     \item \textbf{分段三次 Hermite}：令 $\dfrac{M_4}{384}h^4 = \dfrac{e}{384}h^4 \le 10^{-6}$，得
@@ -2601,10 +2601,10 @@ R_n(x) = f(x) - P_n(x) = \frac{f^{(n+1)}(\xi)}{(n+1)!}\prod_{k=0}^{n}(x-x_k)
 \begin{tabular}{@{}p{2.6cm}p{2.7cm}p{3.4cm}p{3.3cm}p{3.4cm}@{}}
 \toprule
 \textbf{题型（课件节次）} & \textbf{什么时候用} & \textbf{核心公式 / 过程} & \textbf{高频考法与注意} & \textbf{课件页码与作业覆盖} \\\midrule
-\textbf{7.1 内积与正交多项式}\newline（7.1 \S1） & 构造正交基、检验带权正交 & $(f,g)=\int_a^b \rho fg\,\mathrm{d}x$；GS 与三项递推 & $[0,1]$ GS；Legendre/Chebyshev/Laguerre/Hermite & \slidetag{课件 7.1 p.3--18、p.23--24} \\\midrule
-\textbf{7.2 Chebyshev 零点插值}\newline（7.1 \S1(III)） & 在 $[-1,1]$ 压低插值余项上界 & $T_n(x)=\cos(n\arccos x)$；$\tilde T_n=T_n/2^{n-1}$ & 极小上范数 $1/2^{n-1}$；零点 $x_k=\cos\frac{2k-1}{2n}\pi$ & \slidetag{课件 7.1 p.19--22} \\\midrule
-\textbf{7.3 连续最佳平方逼近}\newline（7.2 \S2(I)(II)） & 低次多项式逼近连续函数 $f(x)$ & $Gc=b$；正交基 $c_k=\frac{(f,\varphi_k)}{(\varphi_k,\varphi_k)}$ & Hilbert 病态；$[a,b]\to[-1,1]$ 换元；均方误差 & \hwtag{作业6 第6题}\;\slidecite{课件 7.2 p.2--9} \\\midrule
-\textbf{7.4 离散最小二乘拟合}\newline（7.2 \S3(I)--(IV)） & 给定散点 $(x_i,y_i)$ 拟合曲线 & $A^\T A c = A^\T y$（列填 $\varphi_j(x_i)$） & 直线/二次；指数线性化并还原；一般基与加权 & \hwtag{作业6 第9题、第10题}\;\slidecite{课件 7.2 p.10--28} \\
+\textbf{7.1 内积与正交多项式} & 构造正交基、检验带权正交 & $(f,g)=\int_a^b \rho fg\,\mathrm{d}x$；GS 与三项递推 & $[0,1]$ GS；Legendre/Chebyshev/Laguerre/Hermite & \slidetag{课件 7.1 p.3--18、p.23--24} \\\midrule
+\textbf{7.2 Chebyshev 零点插值} & 在 $[-1,1]$ 压低插值余项上界 & $T_n(x)=\cos(n\arccos x)$；$\tilde T_n=T_n/2^{n-1}$ & 极小上范数 $1/2^{n-1}$；零点 $x_k=\cos\frac{2k-1}{2n}\pi$ & \slidetag{课件 7.1 p.19--22} \\\midrule
+\textbf{7.3 连续最佳平方逼近} & 低次多项式逼近连续函数 $f(x)$ & $Gc=b$；正交基 $c_k=\frac{(f,\varphi_k)}{(\varphi_k,\varphi_k)}$ & Hilbert 病态；$[a,b]\to[-1,1]$ 换元；均方误差 & \hwtag{作业6 第6题}\;\slidecite{课件 7.2 p.2--9} \\\midrule
+\textbf{7.4 离散最小二乘拟合} & 给定散点 $(x_i,y_i)$ 拟合曲线 & $A^\T A c = A^\T y$（列填 $\varphi_j(x_i)$） & 直线/二次；指数线性化并还原；一般基与加权 & \hwtag{作业6 第9题、第10题}\;\slidecite{课件 7.2 p.10--28} \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -2630,7 +2630,7 @@ $S^*(x),\;\delta$ & 最佳平方逼近函数（或最小二乘拟合曲线）及
   \varphi_k(x) = x^k - \sum_{j=0}^{k-1}\frac{(x^k,\varphi_j)}{(\varphi_j,\varphi_j)}\varphi_j(x),\qquad k=1,2,\dots
   \]
   等价三项递推：$\varphi_{n+1}(x)=(x-\alpha_n)\varphi_n(x)-\beta_n\varphi_{n-1}(x)$，其中 $\varphi_{-1}=0,\;\alpha_n=\frac{(x\varphi_n,\varphi_n)}{(\varphi_n,\varphi_n)},\;\beta_n=\frac{(\varphi_n,\varphi_n)}{(\varphi_{n-1},\varphi_{n-1})}$。
-  \item \textbf{四大经典正交多项式速查（课件 7.1 \S1）}：
+  \item \textbf{四大经典正交多项式速查}：
   \begin{center}\small
   \begin{tabular}{@{}p{2.2cm}p{1.9cm}p{1.9cm}p{5.0cm}p{3.9cm}@{}}
   \toprule
@@ -2709,7 +2709,7 @@ $S^*(x),\;\delta$ & 最佳平方逼近函数（或最小二乘拟合曲线）及
   \[
   x_k = \cos\frac{(2k-1)\pi}{2n},\qquad k=1,2,\dots,n.
   \]
-  \item \textbf{极小上范数定理（定理 7.4）}：首一多项式 $\tilde T_n(x)=\frac{1}{2^{n-1}}T_n(x)$ 在所有首一 $n$ 次多项式集合 $\tilde\Phi_n$ 中上范数最小：
+  \item \textbf{极小上范数性质}：首一多项式 $\tilde T_n(x)=\frac{1}{2^{n-1}}T_n(x)$ 在所有首一 $n$ 次多项式集合 $\tilde\Phi_n$ 中上范数最小：
   \[
   \max_{x\in[-1,1]}|\tilde T_n(x)|=\frac{1}{2^{n-1}}\le \max_{x\in[-1,1]}|p_n(x)|,\qquad \forall p_n\in\tilde\Phi_n.
   \]
@@ -2752,12 +2752,12 @@ $S^*(x),\;\delta$ & 最佳平方逼近函数（或最小二乘拟合曲线）及
 \begin{procbox}[只记过程式，考场现推结果]
 \hwtag{作业6 第6题}\;\slidecite{课件 7.2 p.2--9}\par\smallskip
 \begin{enumerate}
-  \item \textbf{一般基法方程（课件 7.2 \S2(I)）}：在 $\Phi=\operatorname{span}\{\varphi_0,\dots,\varphi_n\}$ 中求 $S^*(x)=\sum_{j=0}^n c_j\varphi_j(x)$ 使 $\norm{f-S^*}_2^2=\int_a^b\rho(x)[f(x)-S^*(x)]^2\,\mathrm{d}x$ 最小，等价于解正定法方程：
+  \item \textbf{一般基法方程}：在 $\Phi=\operatorname{span}\{\varphi_0,\dots,\varphi_n\}$ 中求 $S^*(x)=\sum_{j=0}^n c_j\varphi_j(x)$ 使 $\norm{f-S^*}_2^2=\int_a^b\rho(x)[f(x)-S^*(x)]^2\,\mathrm{d}x$ 最小，等价于解正定法方程：
   \[
   \sum_{j=0}^n (\varphi_k,\varphi_j)c_j = (f,\varphi_k),\qquad k=0,1,\dots,n.
   \]
   \textbf{注意}：在 $[0,1]$ 上取单项式基 $\{1,x,\dots,x^n\}$ 时，Gram 矩阵为 $H_{ij}=\frac{1}{i+j-1}$（Hilbert 矩阵），高阶时严重病态，实际优先用正交基。
-  \item \textbf{正交基直接展开（课件 7.2 \S2(II)）}：若 $\{\varphi_0,\dots,\varphi_n\}$ 带权正交，法方程矩阵对角化，无需解方程组：
+  \item \textbf{正交基直接展开}：若 $\{\varphi_0,\dots,\varphi_n\}$ 带权正交，法方程矩阵对角化，无需解方程组：
   \[
   c_k = \frac{(f,\varphi_k)}{(\varphi_k,\varphi_k)},\qquad S^*(x)=\sum_{k=0}^n c_k\varphi_k(x).
   \]
@@ -2839,7 +2839,7 @@ $S^*(x),\;\delta$ & 最佳平方逼近函数（或最小二乘拟合曲线）及
 \begin{procbox}[只记过程式，考场现推结果]
 \hwtag{作业6 第9题、第10题}\;\slidecite{课件 7.2 p.10--20、p.23、p.25--26}\par\smallskip
 \begin{enumerate}
-  \item \textbf{统一矩阵法方程（课件 7.2 \S3）}：给定 $m+1$ 个数据点 $(x_i,y_i)$ 与线性无关基函数 $\varphi_0,\dots,\varphi_n$（需 $m\ge n$ 且节点互异，以保证法方程矩阵满秩可逆），写设计矩阵 $A_{ij}=\varphi_j(x_i)$ 与观测向量 $y=(y_0,\dots,y_m)^\T$。最小化 $\sum_{i=0}^m \rho_i\big(y_i-S(x_i)\big)^2$ 的法方程为：
+  \item \textbf{统一矩阵法方程}：给定 $m+1$ 个数据点 $(x_i,y_i)$ 与线性无关基函数 $\varphi_0,\dots,\varphi_n$（需 $m\ge n$ 且节点互异，以保证法方程矩阵满秩可逆），写设计矩阵 $A_{ij}=\varphi_j(x_i)$ 与观测向量 $y=(y_0,\dots,y_m)^\T$。最小化 $\sum_{i=0}^m \rho_i\big(y_i-S(x_i)\big)^2$ 的法方程为：
   \[
   (A^\T W A)c = A^\T W y,\qquad W=\operatorname{diag}(\rho_0,\dots,\rho_m)\quad (\text{无权取 }W=I).
   \]
@@ -2978,12 +2978,12 @@ $S^*(x),\;\delta$ & 最佳平方逼近函数（或最小二乘拟合曲线）及
 \begin{tabular}{@{}p{2.6cm}p{2.5cm}p{3.4cm}p{3.1cm}p{3.8cm}@{}}
 \toprule
 \textbf{题型（课件节次）} & \textbf{什么时候用} & \textbf{核心公式 / 过程} & \textbf{高频考法与注意} & \textbf{课件页码与作业覆盖} \\\midrule
-\textbf{8.1 Newton-Cotes 与精度}\newline（8.1 \S1(I)--(V)） & 低阶求积、待定系数、判代数精度 & 梯形/Simpson/Cotes；验 $1,x,\dots,x^m$ & 含导数节点与 $k$；$n\ge 8$ 负权不稳定 & \hwtag{作业7 第3题(1)、第4题}\;\slidecite{课件 8.1 p.3--25} \\\midrule
-\textbf{8.2 复合求积与步长}\newline（8.2 \S2、中点） & 给定误差上限 $\varepsilon$ 反推 $n$ 与 $h$ & $T_n,\;M_n,\;S_n$ 与误差界 $O(h^2)/O(h^4)$ & $n$ 必向上取整；$S_n$ 共 $2n+1$ 点 & \hwtag{作业7 第6题}\;\slidecite{课件 8.2 p.2--13、p.26--28} \\\midrule
-\textbf{8.3 Romberg 与自适应}\newline（8.2 \S3--\S4） & 步长减半外推提阶；局部剧烈振荡 & $T_{j,k}=\frac{4^k T_{j,k-1}-T_{j-1,k-1}}{4^k-1}$；$|S_1-S_2|\le 15\varepsilon$ & 手算 $T$ 表；二分容差 $\varepsilon/2$ & \slidetag{课件 8.2 p.14--25} \\\midrule
-\textbf{8.4 Gauss 与二重积分}\newline（8.3 \S5、8.4 \S5--\S6） & 少节点达最高代数精度 $2n+1$ & 正交多项式零点；$[a,b]\to[-1,1]$ & GL 2/3 点；带权构造；GC/GLag/GH & \hwtag{作业7 第9题、第10题(2)}\;\slidecite{课件 8.3 p.1--24；课件 8.4 p.2--18} \\\midrule
+\textbf{8.1 Newton-Cotes 与精度} & 低阶求积、待定系数、判代数精度 & 梯形/Simpson/Cotes；验 $1,x,\dots,x^m$ & 含导数节点与 $k$；$n\ge 8$ 负权不稳定 & \hwtag{作业7 第3题(1)、第4题}\;\slidecite{课件 8.1 p.3--25} \\\midrule
+\textbf{8.2 复合求积与步长} & 给定误差上限 $\varepsilon$ 反推 $n$ 与 $h$ & $T_n,\;M_n,\;S_n$ 与误差界 $O(h^2)/O(h^4)$ & $n$ 必向上取整；$S_n$ 共 $2n+1$ 点 & \hwtag{作业7 第6题}\;\slidecite{课件 8.2 p.2--13、p.26--28} \\\midrule
+\textbf{8.3 Romberg 与自适应} & 步长减半外推提阶；局部剧烈振荡 & $T_{j,k}=\frac{4^k T_{j,k-1}-T_{j-1,k-1}}{4^k-1}$；$|S_1-S_2|\le 15\varepsilon$ & 手算 $T$ 表；二分容差 $\varepsilon/2$ & \slidetag{课件 8.2 p.14--25} \\\midrule
+\textbf{8.4 Gauss 与二重积分} & 少节点达最高代数精度 $2n+1$ & 正交多项式零点；$[a,b]\to[-1,1]$ & GL 2/3 点；带权构造；GC/GLag/GH & \hwtag{作业7 第9题、第10题(2)}\;\slidecite{课件 8.3 p.1--24；课件 8.4 p.2--18} \\\midrule
 \textbf{8.5 数值微分}\newline（8.4 (I)--(III)） & 离散点求导、差商推导与最优步长 & 前/后/中心/三点；$h^*=\sqrt[3]{3\varepsilon/M}$ & Taylor 消元；Richardson 外推 & \slidetag{课件 8.4 p.19--29} \\\midrule
-\textbf{8.6 蒙特卡罗与抽样}\newline（8.5 \S1--\S3） & 高维或复杂区域积分估计与抽样 & 均值法/投点法；LCG；$X=F^{-1}(U)$ & $O(N^{-1/2})$；指数与 Box-Muller & \slidetag{课件 8.5 p.2--28} \\
+\textbf{8.6 蒙特卡罗与抽样} & 高维或复杂区域积分估计与抽样 & 均值法/投点法；LCG；$X=F^{-1}(U)$ & $O(N^{-1/2})$；指数与 Box-Muller & \slidetag{课件 8.5 p.2--28} \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -3004,11 +3004,11 @@ $M_r$ & 导数上界 $M_r=\max_{x\in[a,b]}|f^{(r)}(x)|$（如 $M_2=\max|f''|,\;M
 \hwtag{作业7 第3题(1)、第4题}\;\slidecite{课件 8.1 p.3--18、p.20--25}\par\smallskip
 \begin{enumerate}
   \item \textbf{插值型求积与代数精度}：用节点 $x_0,\dots,x_n$ 上的 Lagrange 基函数积分得 $A_k=\int_a^b l_k(x)\,\mathrm{d}x$。若公式对 $1,x,\dots,x^m$ 均精确成立且对 $x^{m+1}$ 不成立，则称具有 \textbf{$m$ 次代数精度}（注意：插值型 $n+1$ 个节点至少有 $n$ 次代数精度）。
-  \item \textbf{Newton-Cotes 公式与余项（课件 8.1 \S1）}：将 $[a,b]$ 等分为 $n$ 份，$h=(b-a)/n$：
+  \item \textbf{Newton-Cotes 公式与余项}：将 $[a,b]$ 等分为 $n$ 份，$h=(b-a)/n$：
   \begin{itemize}
     \item \textbf{梯形公式（$n=1$，1 次精度）}：$I_1(f)=\frac{b-a}{2}[f(a)+f(b)]$，$E_1(f)=-\frac{(b-a)^3}{12}f''(\eta)$。
     \item \textbf{Simpson 公式（$n=2$，3 次精度）}：$I_2(f)=\frac{b-a}{6}\big[f(a)+4f(\frac{a+b}{2})+f(b)\big]$，$E_2(f)=-\frac{(b-a)^5}{2880}f^{(4)}(\eta)$。
-    \item \textbf{Newton-Cotes 规律（定理 8.2）}：$n$ 为\textbf{奇数}时余项 $O(h^{n+2})$、代数精度 $n$；$n$ 为\textbf{偶数}时因对称抵消，余项 $O(h^{n+3})$、代数精度 $n+1$。
+    \item \textbf{Newton-Cotes 奇偶规律}：$n$ 为\textbf{奇数}时余项 $O(h^{n+2})$、代数精度 $n$；$n$ 为\textbf{偶数}时因对称抵消，余项 $O(h^{n+3})$、代数精度 $n+1$。
   \end{itemize}
   \item \textbf{数值稳定性}：当 $n\le 7$ 时全部 $C_k^{(n)}>0$，扰动误差 $\le (b-a)\varepsilon$，\textbf{数值稳定}；当 $n\ge 8$ 时出现负的 Cotes 系数，舍入误差会被放大，\textbf{数值不稳定}，实际中一般不用。
 \end{enumerate}
@@ -3123,7 +3123,7 @@ $M_r$ & 导数上界 $M_r=\max_{x\in[a,b]}|f^{(r)}(x)|$（如 $M_2=\max|f''|,\;M
 \begin{procbox}[只记过程式，考场现推结果]
 \slidetag{课件 8.2 p.14--25}\par\smallskip
 \begin{enumerate}
-  \item \textbf{Romberg 求积（课件 8.2 \S3）}：
+  \item \textbf{Romberg 求积}：
   \begin{itemize}
     \item \textbf{第 0 列（步长减半递推复化梯形）}：令 $T_{j,0}=T_{2^j}$，旧点 100\% 复用，只补算新中点：
     \[
@@ -3137,7 +3137,7 @@ $M_r$ & 导数上界 $M_r=\max_{x\in[a,b]}|f^{(r)}(x)|$（如 $M_2=\max|f''|,\;M
     \]
     系数速记：$k=1$ 除以 $3$（等价复合 Simpson）；$k=2$ 除以 $15$（Cotes 阶）；$k=3$ 除以 $63$。当 $|T_{j,j}-T_{j-1,j-1}|<\varepsilon$ 时停止。
   \end{itemize}
-  \item \textbf{自适应 Simpson 后验估计（课件 8.2 \S4）}：对当前区间 $[a,b]$（中点 $c=\frac{a+b}{2}$，容许误差 $\varepsilon$），计算整段 Simpson 值 $S_1=S(a,b)$ 与两半段之和 $S_2=S(a,c)+S(c,b)$。后验误差估计为
+  \item \textbf{自适应 Simpson 后验估计}：对当前区间 $[a,b]$（中点 $c=\frac{a+b}{2}$，容许误差 $\varepsilon$），计算整段 Simpson 值 $S_1=S(a,b)$ 与两半段之和 $S_2=S(a,c)+S(c,b)$。后验误差估计为
   \[
   \left|\int_a^b f(x)\,\mathrm{d}x - S_2\right|\approx \frac{1}{15}|S_1-S_2|.
   \]
@@ -3197,7 +3197,7 @@ $j$ & $n=2^j$ & $T_{j,0}$（梯形） & $T_{j,1}$（$\div 3$） & $T_{j,2}$（$\
 \begin{procbox}[只记过程式，考场现推结果]
 \hwtag{作业7 第9题、第10题(2)}\;\slidecite{课件 8.3 p.12--24；课件 8.4 p.2--7、p.12--15}\par\smallskip
 \begin{enumerate}
-  \item \textbf{Gauss 求积核心定理（定理 8.4）}：带权求积 $\int_a^b \rho(x)f(x)\,\mathrm{d}x\approx\sum_{k=0}^n A_k f(x_k)$ 达到最高代数精度 \textbf{$2n+1$ 次} $\iff$ 节点 $x_0,\dots,x_n$ 是 $[a,b]$ 上以 $\rho(x)$ 为权的 $n+1$ 次正交多项式 $\varphi_{n+1}(x)$ 的零点。所有 Gauss 权系数恒满足 $A_k>0$（\textbf{必然数值稳定}）。
+  \item \textbf{Gauss 求积核心定理}：带权求积 $\int_a^b \rho(x)f(x)\,\mathrm{d}x\approx\sum_{k=0}^n A_k f(x_k)$ 达到最高代数精度 \textbf{$2n+1$ 次} $\iff$ 节点 $x_0,\dots,x_n$ 是 $[a,b]$ 上以 $\rho(x)$ 为权的 $n+1$ 次正交多项式 $\varphi_{n+1}(x)$ 的零点。所有 Gauss 权系数恒满足 $A_k>0$（\textbf{必然数值稳定}）。
   \item \textbf{一般构造 3 步法}：(1) 设首一正交多项式 $\varphi_{n+1}(x)$，由 $(\varphi_{n+1},x^j)_\rho=0\;(j=0,\dots,n)$ 解出系数；(2) 解 $\varphi_{n+1}(x)=0$ 得节点 $x_k$；(3) 代 $f(x)=1,x,\dots,x^n$ 解线性方程组得权重 $A_k$。
   \item \textbf{四大标准 Gauss 型公式速查（课件 8.4）}：
   \begin{center}\small
@@ -3355,7 +3355,7 @@ h^* = \sqrt[3]{\frac{3\varepsilon}{M}}.
 \begin{procbox}[只记过程式，考场现推结果]
 \slidetag{课件 8.5 p.8--28}\par\smallskip
 \begin{enumerate}
-  \item \textbf{两种蒙特卡罗积分法（课件 8.5 \S2，收敛阶均为 $O(N^{-1/2})$）}：
+  \item \textbf{两种蒙特卡罗积分法（收敛阶均为 $O(N^{-1/2})$）}：
   \begin{itemize}
     \item \textbf{方法 1（投点法）}：将 $f$ 归一化到 $[0,1]\times[0,1]$（令 $g(t)=\frac{f(a+(b-a)t)-L}{M-L}$），撒 $N$ 个均匀点 $(x_i,y_i)$，统计 $y_i\le g(x_i)$ 次数 $m$，则 $I\approx(M-L)(b-a)\frac{m}{N}+(b-a)L$。
     \item \textbf{方法 2（平均值法）}：采样 $t_i\sim U(0,1)$，$x_i=a+(b-a)t_i$，则 $I\approx\frac{b-a}{N}\sum_{i=1}^N f(x_i)$。由中心极限定理，标准差 $\sigma_{A_N}=\frac{\sigma}{\sqrt{N}}$，置信概率约为 $68\%\;(1\sigma),\;95\%\;(2\sigma),\;99.7\%\;(3\sigma)$。
@@ -3415,12 +3415,12 @@ h^* = \sqrt[3]{\frac{3\varepsilon}{M}}.
 \begin{tabular}{@{}p{2.6cm}p{2.4cm}p{3.5cm}p{3.1cm}p{3.8cm}@{}}
 \toprule
 \textbf{题型（课件节次）} & \textbf{什么时候用} & \textbf{核心公式 / 过程} & \textbf{高频考法与注意} & \textbf{课件页码与作业覆盖} \\\midrule
-\textbf{9.1 简单单步法}\newline（9.1 \S1(I)--(IV)） & 手算 1 步；隐式法迭代收敛条件 & 显/隐 Euler、梯形；$hL<1,\;\frac{hL}{2}<1$ & 线性移项反解；非线性求 $L$ & \hwtag{作业8 第5题}\;\slidecite{课件 9.1 p.5--15} \\\midrule
-\textbf{9.2 Runge-Kutta}\newline（9.2 \S2(I)--(III)） & 避免高阶导数，构造高精度单步法 & 2 阶参数；RK4；Butcher 与隐式 RK & 中点/Heun；RK4；阶障 $P(R)$ & \hwtag{作业8 第8题}\;\slidecite{课件 9.2 p.8--29} \\\midrule
+\textbf{9.1 简单单步法} & 手算 1 步；隐式法迭代收敛条件 & 显/隐 Euler、梯形；$hL<1,\;\frac{hL}{2}<1$ & 线性移项反解；非线性求 $L$ & \hwtag{作业8 第5题}\;\slidecite{课件 9.1 p.5--15} \\\midrule
+\textbf{9.2 Runge-Kutta} & 避免高阶导数，构造高精度单步法 & 2 阶参数；RK4；Butcher 与隐式 RK & 中点/Heun；RK4；阶障 $P(R)$ & \hwtag{作业8 第8题}\;\slidecite{课件 9.2 p.8--29} \\\midrule
 \textbf{9.3 截断误差与定阶}\newline（9.1、9.2、9.3） & 判定阶数 $p$、主误差项与收敛性 & 一元/二元 Taylor；$T_{n+1}=O(h^{p+1})$ & 梯形/中点 2 阶；相容$\Rightarrow$收敛 & \hwtag{作业8 第8题}\;\slidecite{课件 9.1 p.16--25；课件 9.2 p.2--7；课件 9.3 p.3--18} \\\midrule
-\textbf{9.4 绝对稳定域}\newline（9.3 \S3(III)） & 判断步长 $h$ 取多大会发散 & 代 $y'=\lambda y$ 推 $E(z)$，解 $|E(z)|<1$ & 实/复 $\lambda$ 步长；隐式中点 A-稳定 & \hwtag{作业8 第9题}\;\slidecite{课件 9.3 p.19--28；课件 9.4 p.2--5} \\\midrule
-\textbf{9.5 线性多步法}\newline（9.4 \S4(I)--(III)） & 多步历史值提阶；推导 Adams & 插值推 AB/AM；$C_0=\dots=C_p=0$ & AB2/AM2 推导；Hamming 定阶 & \hwtag{作业8 第12题}\;\slidecite{课件 9.4 p.7--28、p.35} \\\midrule
-\textbf{9.6 预估-校正}\newline（9.4 \S4(IV)） & 免迭代显式预估 + 隐式校正 & PECE；PMECME 6 步修正流程 & 后验误差；ABM $251/270,\;-19/270$ & \slidetag{课件 9.4 p.29--39} \\
+\textbf{9.4 绝对稳定域} & 判断步长 $h$ 取多大会发散 & 代 $y'=\lambda y$ 推 $E(z)$，解 $|E(z)|<1$ & 实/复 $\lambda$ 步长；隐式中点 A-稳定 & \hwtag{作业8 第9题}\;\slidecite{课件 9.3 p.19--28；课件 9.4 p.2--5} \\\midrule
+\textbf{9.5 线性多步法} & 多步历史值提阶；推导 Adams & 插值推 AB/AM；$C_0=\dots=C_p=0$ & AB2/AM2 推导；Hamming 定阶 & \hwtag{作业8 第12题}\;\slidecite{课件 9.4 p.7--28、p.35} \\\midrule
+\textbf{9.6 预估-校正} & 免迭代显式预估 + 隐式校正 & PECE；PMECME 6 步修正流程 & 后验误差；ABM $251/270,\;-19/270$ & \slidetag{课件 9.4 p.29--39} \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -3440,7 +3440,7 @@ $C_0,\dots,C_q$ & 线性 $k$ 步法 Taylor 展开定阶系数（满足 $C_0=\dot
 \begin{procbox}[只记过程式，考场现推结果]
 \hwtag{作业8 第5题}\;\slidecite{课件 9.1 p.5--11、p.14}\par\smallskip
 \begin{enumerate}
-  \item \textbf{四大简单单步法（课件 9.1 \S1）}：
+  \item \textbf{四大简单单步法}：
   \begin{itemize}
     \item \textbf{显式 Euler}：$y_{n+1}=y_n+hf(x_n,y_n)$（显式，1 阶）。
     \item \textbf{隐式 Euler}：$y_{n+1}=y_n+hf(x_{n+1},y_{n+1})$（隐式，1 阶；不动点迭代收敛条件 \textbf{$hL<1$}）。
@@ -3504,7 +3504,7 @@ $x_n$ & $0.0$ & $0.1$ & $0.2$ & $0.3$ & $0.4$ & $0.5$ \\\midrule
 \begin{procbox}[只记过程式，考场现推结果]
 \hwtag{作业8 第8题}\;\slidecite{课件 9.2 p.11--18、p.22、p.26--29}\par\smallskip
 \begin{enumerate}
-  \item \textbf{一般 $R$ 级显式 RK 格式（课件 9.2 \S2(II)）}：
+  \item \textbf{一般 $R$ 级显式 RK 格式}：
   \[
   y_{n+1}=y_n+h\sum_{r=1}^R C_r K_r,\qquad K_r=f\!\left(x_n+a_r h,\;y_n+h\sum_{s=1}^{r-1}b_{rs}K_s\right),\quad a_1=0.
   \]
@@ -3561,7 +3561,7 @@ $x_n$ & $0.0$ & $0.1$ & $0.2$ & $0.3$ & $0.4$ & $0.5$ \\\midrule
 \hwtag{作业8 第8题}\;\slidecite{课件 9.1 p.18--20；课件 9.2 p.2--7；课件 9.3 p.5--18}\par\smallskip
 \begin{enumerate}
   \item \textbf{阶数与主误差项}：局部截断误差满足 $T_{n+1}=\psi(x_n,y(x_n))h^{p+1}+O(h^{p+2})$（$\psi\not\equiv 0$），则称方法为 \textbf{$p$ 阶}（注意：$T_{n+1}$ 的阶数比方法阶数高 $1$）。
-  \item \textbf{相容性与收敛性（课件 9.3 \S3(I)(II)）}：单步法 $y_{n+1}=y_n+h\varphi(x_n,y_n;h)$ \textbf{相容} $\iff \varphi(x,y;0)=f(x,y)$（等价于 $p\ge 1$）。\textbf{定理 9.2}：若单步法相容（$T_{n+1}=O(h^{p+1}),\;p\ge 1$）且增量函数 $\varphi$ 对 $y$ 满足 Lipschitz 条件，则单步法\textbf{收敛}，且整体误差 $e_n=O(h^p)$。
+  \item \textbf{相容性与收敛性}：单步法 $y_{n+1}=y_n+h\varphi(x_n,y_n;h)$ \textbf{相容} $\iff \varphi(x,y;0)=f(x,y)$（等价于 $p\ge 1$）。\textbf{收敛性判据}：若单步法相容（$T_{n+1}=O(h^{p+1}),\;p\ge 1$）且增量函数 $\varphi$ 对 $y$ 满足 Lipschitz 条件，则单步法\textbf{收敛}，且整体误差 $e_n=O(h^p)$。
   \item \textbf{二元 Taylor 展开口诀}：遇到 $f(x_n+\alpha h,\;y_n+\beta h f)$，按
   \[
   f(x+\Delta x,y+\Delta y)=f+f_x\Delta x+f_y\Delta y+\frac{1}{2}\bigl(f_{xx}\Delta x^2+2f_{xy}\Delta x\Delta y+f_{yy}\Delta y^2\bigr)+O(h^3)
@@ -3666,8 +3666,8 @@ T_{n+1}=\left[\frac{1}{6}y'''(x_n)-\frac{1}{8}(f_{xx}+2ff_{xy}+f^2f_{yy})\right]
 \begin{procbox}[只记过程式，考场现推结果]
 \hwtag{作业8 第12题}\;\slidecite{课件 9.4 p.9--28、p.35}\par\smallskip
 \begin{enumerate}
-  \item \textbf{一般形式（课件 9.4 \S4(I)）}：$\sum_{j=0}^k \alpha_j y_{n+j}=h\sum_{j=0}^k \beta_j f_{n+j}$（$\alpha_k=1$）。若 $\beta_k=0$ 为显式，否则为隐式（不动点迭代收敛条件 \textbf{$h|\beta_k|L<1$}）。
-  \item \textbf{待定系数定阶公式（课件 9.4 \S4(III)，约定 $0^0=1$）}：
+  \item \textbf{一般形式}：$\sum_{j=0}^k \alpha_j y_{n+j}=h\sum_{j=0}^k \beta_j f_{n+j}$（$\alpha_k=1$）。若 $\beta_k=0$ 为显式，否则为隐式（不动点迭代收敛条件 \textbf{$h|\beta_k|L<1$}）。
+  \item \textbf{待定系数定阶公式（约定 $0^0=1$）}：
   \[
   C_0=\sum_{j=0}^k\alpha_j,\qquad
   C_q=\frac{1}{q!}\sum_{j=0}^k j^q\alpha_j - \frac{1}{(q-1)!}\sum_{j=0}^k j^{q-1}\beta_j\quad (q=1,2,\dots).
@@ -3731,7 +3731,7 @@ T_{n+1}=\left[\frac{1}{6}y'''(x_n)-\frac{1}{8}(f_{xx}+2ff_{xy}+f^2f_{yy})\right]
 \begin{procbox}[只记过程式，考场现推结果]
 \slidetag{课件 9.4 p.29--35、p.37--39}\par\smallskip
 \begin{enumerate}
-  \item \textbf{PECE 流程（课件 9.4 \S4(IV)）}：用显式法 \textbf{P} 算出预估值 $y_{n+k}^{(0)}$ $\to$ \textbf{E} 算 $f_{n+k}^{(0)}=f(x_{n+k},y_{n+k}^{(0)})$ $\to$ 用隐式法 \textbf{C} 算出校正值 $y_{n+k}$ $\to$ \textbf{E} 算 $f_{n+k}=f(x_{n+k},y_{n+k})$。
+  \item \textbf{PECE 流程}：用显式法 \textbf{P} 算出预估值 $y_{n+k}^{(0)}$ $\to$ \textbf{E} 算 $f_{n+k}^{(0)}=f(x_{n+k},y_{n+k}^{(0)})$ $\to$ 用隐式法 \textbf{C} 算出校正值 $y_{n+k}$ $\to$ \textbf{E} 算 $f_{n+k}=f(x_{n+k},y_{n+k})$。
   \item \textbf{三大 4 阶组合后验误差估计}（设预估主误差系数为 $C_P$，校正为 $C_C$）：
   \[
   y(x_{n+4})-y_{n+4}\approx \frac{C_C}{C_P-C_C}\big(y_{n+4}^{(0)}-y_{n+4}\big)

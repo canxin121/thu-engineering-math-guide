@@ -206,7 +206,7 @@ $2$-范数 & $\sqrt{\sum x_i^2}$ & $\sqrt{\rho(A^\T A)}$ & 算 $A^\T A$ 最大�
   \begin{itemize}
     \item 速判 1：算出 $\|B\|_1 < 1$ 或 $\|B\|_\infty < 1 \implies$ 必收敛；
     \item 速判 2：$A$ \textbf{严格对角占优}（每行 $|a_{ii}| > \sum_{j\neq i}|a_{ij}|$）$\implies$ Jacobi 与 GS 必收敛；
-    \item 速判 3：$A$ \textbf{对称正定} $\implies$ GS 与 SOR（$0<\omega<2$）必收敛（Ostrowski-Reich 定理，课件 3.2 定理 3.3.2 p.25）；
+    \item 速判 3：$A$ \textbf{对称正定} $\implies$ GS 与 SOR（$0<\omega<2$）必收敛（Ostrowski-Reich 定理）；
     \item 终极充要判据：解 $\det(\lambda I - B)=0$ 得全部特征值，$\rho(B) = \max_i|\lambda_i| < 1 \iff$ 收敛（渐近收敛率 $R_\infty(B)=-\ln\rho(B)$ 越大越快）。
     \item \textbf{终止条件与误差界}：若 $\|B\|<1$，有后验界 $\|x^{(k)}-x^*\| \le \dfrac{\|B\|}{1-\|B\|}\|x^{(k)}-x^{(k-1)}\| < \varepsilon$；实用常查 $\|x^{(k)}-x^{(k-1)}\|_\infty < \varepsilon$ 或残差 $\|b-Ax^{(k)}\|_\infty < \varepsilon$。
   \end{itemize}
