@@ -2124,17 +2124,14 @@ R_n(x) = f(x) - P_n(x) = \frac{f^{(n+1)}(\xi)}{(n+1)!}\prod_{k=0}^{n}(x-x_k)
     \item \textbf{填均差表}：相邻两个相同节点的一阶均差直接填 $f[x_i,x_i]=f'(x_i)$；其余所有均差照常按「后减前除以跨度（末节点减首节点）」计算；
     \item \textbf{写多项式}：沿表顶对角线逐项乘 $(x-z_0)(x-z_1)\cdots$，自动满足全部函数值与导数条件（与基函数法 $\sum [f(x_j)\alpha_j(x)+f'(x_j)\beta_j(x)]$ 结果唯一等价）。
   \end{itemize}
-  \item \textbf{Hermite 插值余项公式}（设总共给出 $N$ 个插值条件，多项式次数 $\le N-1$）：
+  \item \textbf{统一插值余项公式（完全 / 不完全 Hermite 乃至普通插值只有这一条）}：把第 1 步写出的 $N$ 个节点（含重数）直接连乘：
+  \[
+  R(x) = f(x) - H(x) = \frac{f^{(N)}(\xi)}{N!}\prod_{k=0}^{N-1}(x - z_k) = \frac{f^{(N)}(\xi)}{N!}\prod_i (x - x_i)^{m_i},\qquad \xi\in(a,b),
+  \]
+  其中 $m_i$ 为节点 $x_i$ 在表中出现的重数（只给 $f$ 则 $m_i=1$，给 $f,f'$ 则 $m_i=2$），总条件数 $N=\sum m_i$。
   \begin{itemize}
-    \item \textbf{标准完全 Hermite}（$n+1$ 个节点全给 $f, f'$，共 $2n+2$ 个条件）：
-    \[
-    R_{2n+1}(x) = f(x) - H_{2n+1}(x) = \frac{f^{(2n+2)}(\xi)}{(2n+2)!}\prod_{i=0}^n (x-x_i)^2,\qquad \xi\in(a,b).
-    \]
-    特别地，2 点 3 次 Hermite 余项为 $R_3(x) = \dfrac{f^{(4)}(\xi)}{24}(x-x_0)^2(x-x_1)^2$。
-    \item \textbf{不完全 Hermite}（部分节点为重节点，如 $x_0, x_1, x_1, x_2$ 共 4 个条件）：按节点重数直接写乘积：
-    \[
-    R(x) = \frac{f^{(4)}(\xi)}{4!}(x-x_0)(x-x_1)^2(x-x_2).
-    \]
+    \item \textbf{特例（标准完全 Hermite，全为二重）}：$m_i\equiv 2,\; N=2n+2 \implies R_{2n+1}(x)=\dfrac{f^{(2n+2)}(\xi)}{(2n+2)!}\prod_{i=0}^n(x-x_i)^2$（2 点 3 次即 $\dfrac{f^{(4)}(\xi)}{24}(x-x_0)^2(x-x_1)^2$）；
+    \item \textbf{特例（不完全 Hermite，如 $x_0,x_1,x_1,x_2$）}：$N=4 \implies R(x)=\dfrac{f^{(4)}(\xi)}{4!}(x-x_0)(x-x_1)^2(x-x_2)$。
   \end{itemize}
 \end{enumerate}
 \end{procbox}
