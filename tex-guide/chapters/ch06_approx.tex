@@ -29,6 +29,16 @@
 \]
 （千万别把 $(f-a_0-a_1x)^2$ 展开再积分，直接套此式省 80\% 计算量。）
 
+\begin{formula}[一般基函数下的 Gram 矩阵非奇异充要条件（解的存在唯一性）]
+在一般函数空间 $\operatorname{span}\{\varphi_0,\varphi_1,\dots,\varphi_n\}$ 中求最佳平方逼近 $p_n^* = \sum_{k=0}^n a_k\varphi_k$ 时，法方程系数矩阵为 \textbf{Gram 矩阵} $G = \bigl[(\varphi_i,\varphi_j)\bigr]_{i,j=0}^n$（带权内积 $(u,v)=\int_a^b w(x)u(x)v(x)\,\mathrm{d}x$，$w(x)>0$）。其核心充要条件为：
+\[
+\varphi_0,\varphi_1,\dots,\varphi_n \text{ 在 } [a,b] \text{ 上线性无关}
+\iff G \text{ 对称正定（非奇异）}
+\iff \text{最佳平方逼近解存在且唯一}.
+\]
+（多项式基 $\{1,x,\dots,x^n\}$ 线性无关，因此对任意连续函数与正权函数，最佳平方逼近多项式总存在唯一。）
+\end{formula}
+
 \begin{center}
 \begin{tikzpicture}[>=Stealth, x=2.6cm, y=0.45cm]
   \draw[->, SlateGray, thick] (-0.18, 0) -- (2.35, 0) node[right, font=\scriptsize] {$x$};
@@ -168,6 +178,15 @@ n & \sum x_i & \sum x_i^2\\
 \end{itemize}
 \end{membox}
 
+\begin{formula}[一般基函数与带权离散最小二乘的矩阵形式]
+给定 $n$ 组散点 $(x_i, y_i)$ 与正权重 $w_i > 0$（各点精度相同时取 $w_i=1$），用一般线性无关基函数 $\{\varphi_0,\dots,\varphi_m\}$ 构成拟合函数 $p(x) = \sum_{j=0}^m c_j\varphi_j(x)$，使带权残差平方和 $\sum_{i=1}^n w_i\bigl(y_i - p(x_i)\bigr)^2$ 最小。记设计矩阵 $T\in\R^{n\times(m+1)}$（元素 $T_{ij}=\varphi_j(x_i)$）、权矩阵 $W=\operatorname{diag}(w_1,\dots,w_n)$、系数向量 $c=(c_0,\dots,c_m)^\T$ 及观测向量 $y=(y_1,\dots,y_n)^\T$，则法方程的统一矩阵形式为：
+\[
+T^\T W T\, c = T^\T W y
+\qquad \text{（无权时 } W=I,\text{ 简化为 } T^\T T\, c = T^\T y\text{）}.
+\]
+\textbf{满秩与唯一解条件}：当基函数为多项式 $\{1,x,\dots,x^m\}$ 时，只要点集中\textbf{至少包含 $m+1$ 个互异节点 $x_i$}，$T$ 必列满秩，法方程系数矩阵 $T^\T W T$ 对称正定，最小二乘解 $c$ 存在且唯一。
+\end{formula}
+
 \subsection{情形 4：非线性曲线拟合（先变量代换拉直，算完别忘还原）}
 遇到指数、幂函数等非线性模型，若直接对原参数求偏导会得到非线性方程组、很难手算；通过\textbf{取对数（要求对应数据 $>0$）或取倒数}变量代换拉直成线性关系 $Y = B + AX$，套用情形 2 的直线公式求解后再还原参数（注：这最小化的是拉直后变量的残差平方和，工程上最常用）：
 \begin{center}
@@ -219,7 +238,7 @@ n & \sum x_i & \sum x_i^2\\
 拟合 5 组数据 $(0,1.5),(1,2.5),(2,3.5),(3,5.0),(4,7.5)$。
 \begin{enumerate}
   \item 取 $Y_i = \ln y_i$：$0.405465,\; 0.916291,\; 1.252763,\; 1.609438,\; 2.014903$。
-  \item 算 4 个和（$n=5$）：$\sum x_i = 10$，$\sum x_i^2 = 30$，$\sum Y_i = 6.198860$，$\sum x_i Y_i = 16.309743$。
+  \item 算 4 个和（$n=5$）：$\sum x_i = 10$，$\sum x_i^2 = 30$，$\sum Y_i = 6.198860$，$\sum x_i Y_i = 16.309743$（注：按上述 6 位小数表值 $Y_i$ 直接相加得 $16.309743$；若用未舍入高精度 $\ln y_i$ 求和则为 $16.309742$，差异仅源于中间 6 位小数舍入）。
   \item 解 $\begin{cases}5B + 10a = 6.198860,\\ 10B + 30a = 16.309743.\end{cases}$\\
   $(2)-2\times(1)$ 得 $10a = 3.912023 \implies a = 0.391202$；代回第 1 式 $5B = 6.198860 - 3.912023 = 2.286837 \implies B = 0.457367$。
   \item \textbf{关键一步（最容易忘）}：还原 $c = e^B = e^{0.457367} \approx 1.5799$。最终曲线：$y \approx 1.5799\,e^{0.3912x}$。
@@ -242,22 +261,45 @@ n & \sum x_i & \sum x_i^2\\
 \qquad
 \text{最小均方误差平方} = (f, f) - \sum_{k=0}^{n} a_k^2(\varphi_k, \varphi_k).
 \]
-\textbf{全书最常考的 2 组标准正交多项式（区间 $[-1,1]$）}：
+\textbf{全书最常考的正交多项式汇总表}：
 \begin{center}
 \small
-\begin{tabular}{lp{2.4cm}p{5.0cm}p{3.4cm}}
+\begin{tabular}{lp{1.9cm}p{1.9cm}p{4.8cm}p{2.9cm}}
 \toprule
-名称 & 权函数 $w(x)$ & 前 4 项与递推公式 & 正交模平方 $(\varphi_k,\varphi_k)$ \\
+名称 & 区间 & 权函数 $w(x)$ & 前 4 项与递推公式 & 模平方 $(\varphi_k,\varphi_k)$ \\
 \midrule
-Legendre $P_k(x)$ & $1$ & $P_0=1,\; P_1=x,\; P_2=\frac{1}{2}(3x^2-1),\; P_3=\frac{1}{2}(5x^3-3x)$；$(k+1)P_{k+1}=(2k+1)xP_k - kP_{k-1}$ & $\dfrac{2}{2k+1}$ \\
-Chebyshev $T_k(x)$ & $\dfrac{1}{\sqrt{1-x^2}}$ & $T_0=1,\; T_1=x,\; T_2=2x^2-1,\; T_3=4x^3-3x$；$T_{k+1}=2xT_k - T_{k-1}$ & $k=0$ 为 $\pi$；$k\ge 1$ 为 $\dfrac{\pi}{2}$ \\
+Legendre $P_k(x)$ & $[-1,1]$ & $1$ & $P_0=1,\; P_1=x,\; P_2=\frac{1}{2}(3x^2-1),\; P_3=\frac{1}{2}(5x^3-3x)$；$(k+1)P_{k+1}=(2k+1)xP_k - kP_{k-1}$ & $\dfrac{2}{2k+1}$ \\
+Chebyshev $T_k(x)$ & $[-1,1]$ & $\dfrac{1}{\sqrt{1-x^2}}$ & $T_0=1,\; T_1=x,\; T_2=2x^2-1,\; T_3=4x^3-3x$；$T_{k+1}=2xT_k - T_{k-1}$ & $k=0$ 为 $\pi$；$k\ge 1$ 为 $\dfrac{\pi}{2}$ \\
+\midrule
+Laguerre $L_k(x)$（拓展） & $[0,+\infty)$ & $\mathrm{e}^{-x}$ & $L_0=1,\; L_1=1-x$；$(k+1)L_{k+1}=(2k+1-x)L_k - kL_{k-1}$ & $1$（或 $(k!)^2$） \\
+Hermite $H_k(x)$（拓展） & $(-\infty,+\infty)$ & $\mathrm{e}^{-x^2}$ & $H_0=1,\; H_1=2x$；$H_{k+1}=2xH_k - 2kH_{k-1}$ & $\sqrt{\pi}\,2^k k!$ \\
 \bottomrule
 \end{tabular}
 \end{center}
 
+\begin{formula}[一般正交多项式的三项递推、零点定理与 Chebyshev 极小零偏差性质]
+\begin{enumerate}
+  \item \textbf{三项递推关系}：对区间 $[a,b]$ 上任意正权函数 $w(x)>0$，首一正交多项式序列 $\{p_k(x)\}$ 总满足三项递推：
+  \[
+  p_0(x) = 1,\qquad p_1(x) = x - \alpha_0,\qquad
+  p_{k+1}(x) = (x - \alpha_k)p_k(x) - \beta_k p_{k-1}(x) \quad (k\ge 1),
+  \]
+  其中 $\alpha_k = \dfrac{(xp_k, p_k)}{(p_k, p_k)}$，$\beta_k = \dfrac{(p_k, p_k)}{(p_{k-1}, p_{k-1})} > 0$。
+  \item \textbf{零点定理}：$n$ 次正交多项式 $p_n(x)$ 在开区间 $(a,b)$ 内恰好有\textbf{$n$ 个互不相同的实单零点}（Gauss 求积节点即取自这些零点）。
+  \item \textbf{Chebyshev 首一极小零偏差性质}：记首一 Chebyshev 多项式为 $\tilde{T}_n(x) = \dfrac{T_n(x)}{2^{n-1}}$（$n\ge 1$）。在 $[-1,1]$ 上所有首一 $n$ 次多项式 $p_n(x)$ 中，$\tilde{T}_n(x)$ 的最大绝对值达到理论最小：
+  \[
+  \max_{x\in[-1,1]} |p_n(x)| \ge \max_{x\in[-1,1]} |\tilde{T}_n(x)| = \frac{1}{2^{n-1}} = 2^{1-n}.
+  \]
+  \item \textbf{Chebyshev 零点插值余项界}：在 $[-1,1]$ 上取 $T_{n+1}(x)$ 的 $n+1$ 个零点 $x_k = \cos\!\dfrac{(2k+1)\pi}{2n+2}$（$k=0,1,\dots,n$）作为插值节点，可最大限度抑制 Runge 现象，且余项满足：
+  \[
+  |R_n(x)| = |f(x) - L_n(x)| \le \frac{M_{n+1}}{2^n(n+1)!}, \qquad M_{n+1} = \max_{x\in[-1,1]} |f^{(n+1)}(x)|.
+  \]
+\end{enumerate}
+\end{formula}
+
 \begin{membox}
 \begin{itemize}
-  \item \textbf{必背 2 组常见正交多项式}：Legendre 前 3 项 $P_0=1,\; P_1=x,\; P_2=\frac{1}{2}(3x^2-1)$（$[-1,1]$ 上权 $w=1$）；Chebyshev $T_n(x) = \cos(n\arccos x)$（$T_0=1,\; T_1=x,\; T_2=2x^2-1$）。
-  \item \textbf{正交基系数 1 行公式}：用正交基时法方程直接变对角阵，每个系数独立算出 $a_k = \dfrac{(f, \varphi_k)}{( \varphi_k, \varphi_k )}$，不用解方程组。
+  \item \textbf{必背 2 组常见正交多项式}：Legendre 前 3 项 $P_0=1,\; P_1=x,\; P_2=\frac{1}{2}(3x^2-1)$（$[-1,1]$ 上权 $w=1$）；Chebyshev $T_n(x) = \cos(n\arccos x)$（$T_0=1,\; T_1=x,\; T_2=2x^2-1$），首一极小零偏差界 $2^{1-n}$，零点插值余项界 $\dfrac{M_{n+1}}{2^n(n+1)!}$。
+  \item \textbf{正交基系数 1 行公式}：用正交基时法方程直接变对角阵，每个系数独立算出 $a_k = \dfrac{(f, \varphi_k)}{(\varphi_k, \varphi_k)}$，不用解方程组。
 \end{itemize}
 \end{membox}

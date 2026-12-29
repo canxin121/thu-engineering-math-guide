@@ -104,6 +104,12 @@
 \newcommand{\C}{\mathbb{C}}
 \newcommand{\T}{\mathsf{T}}
 \newcommand{\norm}[1]{\left\lVert #1 \right\rVert}
+\definecolor{ExtPurple}{RGB}{109, 40, 217}
+\definecolor{ExtBg}{RGB}{245, 243, 255}
+\definecolor{OptAmber}{RGB}{180, 83, 9}
+\newcommand{\exttag}{\textbf{\color{ExtPurple}[课本拓展・课件未讲]}}
+\newcommand{\opttag}{\textbf{\color{OptAmber}[课件选讲 *]}}
+
 
 \begin{document}
 
@@ -116,7 +122,15 @@
 \hrule height 0.8pt
 \vspace{8pt}
 
-\textbf{使用说明}：本讲义按“一句话规则 $\to$ 零跳步手算例题（覆盖正反各种情形）”编写，不讲抽象定理。只需会大一基础行列式与简单求导，从第 0 章顺次看即可。
+\textbf{使用说明}：本讲义按“一句话规则 $\to$ 零跳步手算例题（覆盖正反各种情形）”编写，不讲抽象定理。只需会大一基础行列式与简单求导，从第 0 章顺次看即可。教程第 1~8 章对应教材/课件第 2~9 章（含第 1 章引论融入第 1 章开头），部分图号沿用教材章号便于对照课件。
+
+\begin{tcolorbox}[breakable, colback=ExtBg, colframe=ExtPurple!80!black, boxrule=0.6pt, leftrule=3pt, arc=2pt, left=8pt, right=8pt, top=5pt, bottom=5pt, fonttitle=\bfseries\sffamily\small, title={考试范围标注说明（以课堂课件为考试大纲，课本仅作辅助）}]
+\begin{itemize}
+  \item \textbf{无特殊标注（默认）}：\textbf{课堂课件正文讲授内容（核心考试范围）}，复习、背诵与手算练习以此为主。
+  \item \opttag{}：课件中明确加星号 \texttt{*} 的选讲章节（如课件 4.3 §6* 函数极小化与阻尼牛顿法、§7* 非线性方程组与 Broyden 法），了解思路即可。
+  \item \exttag{}：课本《数值方法》中有但\textbf{课堂课件未讲授}的辅助/拓展内容（\textbf{非考试范围}，仅作背景理解与编程参考），全书共 5 处：第 2 章（$2D-A$ 对称正定判 Jacobi 收敛、PCG 预处理共轭梯度）、第 4 章（Gram-Schmidt QR 分解，课件 5.2 仅讲 Householder/Givens）、第 8 章（线性多步法零稳定性/根条件/Dahlquist 等价定理、刚性方程专题、高阶 ODE 降阶为一阶方程组）。
+\end{itemize}
+\end{tcolorbox}
 
 \begin{formula}[全书仅用的 4 个高频符号速查（随时翻回来看）]
 \begin{itemize}

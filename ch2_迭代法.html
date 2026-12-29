@@ -184,8 +184,8 @@ const P3_BG = [["0","-2","2"],["0","2","-3"],["0","2","-1"]];
 function p3Render(eng, showBJ = false, showBG = false, docks = {}) {
   eng.visualStage.innerHTML = `
     ${eng.matrixHTML({ id:"p3A", title:"原矩阵 A (D = I)", data:P3_A, size:"sm" })}
-    ${showBJ ? eng.matrixHTML({ id:"p3BJ", title:"B_J = −(L+U)", data:P3_BJ, size:"sm" }) : ""}
-    ${showBG ? eng.matrixHTML({ id:"p3BG", title:"B_G = −(I+L)⁻¹U", data:P3_BG, size:"sm" }) : ""}
+    ${showBJ ? eng.matrixHTML({ id:"p3BJ", title:"B_J = L+U (A=D−L−U)", data:P3_BJ, size:"sm" }) : ""}
+    ${showBG ? eng.matrixHTML({ id:"p3BG", title:"B_G = (I−L)⁻¹U (D=I)", data:P3_BG, size:"sm" }) : ""}
     <div class="side-dock" style="min-width:158px;">
       <div class="dock-label">谱半径判据 ρ(B)&lt;1</div>
       <div class="dock-slot mono ${docks.rj ? "filled" : ""}" id="p3-rj"><span class="k">ρ(B_J)</span><span class="v">√2 &gt; 1 ✗</span></div>
@@ -207,7 +207,7 @@ const PROB_DIV = {
       phase: "Jacobi 收敛性",
       setup(eng) { p3Render(eng, true, false); },
       async run(eng, token) {
-        eng.narrate(`A 的对角线全是 1（D = I），所以 <span class="c-sky">B_J = −(L + U)</span> 直接把非对角元变号、对角线清零！接着算特征多项式。`);
+        eng.narrate(`A 的对角线全是 1（D = I），按全书三分块约定 <span class="c-sky">A = D − L − U</span>（L, U 取原非对角元的负号），所以 <span class="c-sky">B_J = L + U</span> 直接把非对角元变号、对角线清零！接着算特征多项式。`);
         eng.setTheatre("det(λI − B_J) = 0", `
           <span class="math-token t-sky">λ³ + λ + 2 = (λ + 1)(λ² − λ + 2) = 0</span>
         `, `<span class="micro-badge">试根技巧</span> 代入 λ = −1 恰好为 0，立刻因式分解！`);

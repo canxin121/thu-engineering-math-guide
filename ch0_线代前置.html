@@ -229,7 +229,7 @@ function eigStage(eng, { step = 0 } = {}) {
   wrap.innerHTML = `
     ${eng.matrixHTML({ id: "eA", title: "矩阵 A", data: [["4","1"],["2","3"]], size: "" })}
     <span class="op-big">→</span>
-    ${eng.matrixHTML({ id: "eAL", title: "对角线减 λ：A − λI", data: [["4−λ","1"],["2","3−λ"]], size: "" })}
+    ${eng.matrixHTML({ id: "eAL", title: "λI − A（主对角为 λ − aᵢᵢ）", data: [["λ−4","-1"],["-2","λ−3"]], size: "" })}
   `;
   eng.visualStage.appendChild(wrap);
 
@@ -238,7 +238,7 @@ function eigStage(eng, { step = 0 } = {}) {
   dock.style.minWidth = "220px";
   dock.innerHTML = `
     <div class="dock-label">只靠大一行列式就能求出来！</div>
-    <div class="dock-slot sky mono ${step>=1?"filled":""}"><span class="k">特征方程</span><span class="v">${step>=1?"λ² − 7λ + 10 = 0":"det(A−λI)=0"}</span></div>
+    <div class="dock-slot sky mono ${step>=1?"filled":""}"><span class="k">特征方程</span><span class="v">${step>=1?"λ² − 7λ + 10 = 0":"det(λI−A)=0"}</span></div>
     <div class="dock-slot emerald mono ${step>=2?"filled":""}"><span class="k">特征值 λ</span><span class="v">${step>=2?"λ₁ = 5，λ₂ = 2":"待解"}</span></div>
     <div class="dock-slot amber mono ${step>=3?"filled":""}"><span class="k">谱半径 ρ(A)</span><span class="v">${step>=3?"max(|5|,|2|) = 5":"max |λᵢ|"}</span></div>
   `;
@@ -247,20 +247,20 @@ function eigStage(eng, { step = 0 } = {}) {
 
 const PROB_EIG = {
   id: "la-eig",
-  examTip: `<ul><li><strong>特征值定义</strong>：<code>Ax = λx</code>（<code>x ≠ 0</code>），意思是 A 乘在特殊方向 x 上只拉伸 λ 倍不拐弯。</li><li><strong>求特征值三步</strong>：① 对角线全减 <code>λ</code> 得 <code>A − λI</code>；② 令行列式 <code>det(A − λI) = 0</code>；③ 解多项式方程得所有 <code>λ</code>！</li><li><strong>速检技巧（大一必记）</strong>：所有特征值之和 = 主对角线之和（迹 <code>tr(A)</code>）；所有特征值之积 = <code>det(A)</code>！</li></ul>`,
+  examTip: `<ul><li><strong>特征值定义</strong>：<code>Ax = λx</code>（<code>x ≠ 0</code>），意思是 A 乘在特殊方向 x 上只拉伸 λ 倍不拐弯。</li><li><strong>求特征值三步</strong>：① 写出 <code>λI − A</code>（对角线为 <code>λ − aᵢᵢ</code>，非对角元变号）；② 令行列式 <code>det(λI − A) = 0</code>；③ 解多项式方程得所有 <code>λ</code>！</li><li><strong>速检技巧（大一必记）</strong>：所有特征值之和 = 主对角线之和（迹 <code>tr(A)</code>）；所有特征值之积 = <code>det(A)</code>！</li></ul>`,
   tabLabel: "0.3 特征值、特征向量与谱半径",
   title: "前置 0.3 · 用行列式手算特征值 λ 与谱半径 ρ(A)",
-  intro: `你已经会算行列式了，那你其实已经会求特征值了！只需把矩阵主对角线全减 λ，令 <span class="c-sky">det(A − λI) = 0</span> 解方程，取绝对值最大的就是<span class="c-amber">谱半径 ρ(A)</span>！`,
+  intro: `你已经会算行列式了，那你其实已经会求特征值了！只需写出 <span class="c-sky">λI − A</span>，令 <span class="c-sky">det(λI − A) = 0</span> 解方程，取绝对值最大的就是<span class="c-amber">谱半径 ρ(A)</span>！`,
   initStage(eng) { eigStage(eng, { step: 0 }); },
   scenes: [
     {
-      title: "1. 写 det(A − λI) = 0 并展开成一元二次方程",
+      title: "1. 写 det(λI − A) = 0 并展开成一元二次方程",
       phase: "特征方程",
       setup(eng) { eigStage(eng, { step: 0 }); },
       async run(eng, token) {
-        eng.narrate(`把 A = [4, 1; 2, 3] 主对角线各减 λ，按 2×2 行列式“主对角乘积 − 副对角乘积”展开：<span class="c-sky">(4−λ)(3−λ) − 1×2 = 0</span>！`);
-        eng.setTheatre("展开 2×2 行列式 det(A − λI) = 0", `
-          <span class="math-token t-sky">(4−λ)(3−λ) − 2 = 0</span>
+        eng.narrate(`把 A = [4, 1; 2, 3] 写成 λI − A = [λ−4, −1; −2, λ−3]，按 2×2 行列式“主对角乘积 − 副对角乘积”展开：<span class="c-sky">(λ−4)(λ−3) − (−1)(−2) = 0</span>！`);
+        eng.setTheatre("展开 2×2 行列式 det(λI − A) = 0", `
+          <span class="math-token t-sky">(λ−4)(λ−3) − 2 = 0</span>
           <span class="op-sym">⇒</span>
           <span class="math-token t-amber">λ² − 7λ + 10 = 0</span>
         `, `<span class="micro-badge">核对技巧</span> 4+3 = 7（迹），4×3−1×2 = 10（行列式），系数一次写对！`);

@@ -119,6 +119,18 @@
 \]
 又因 $\det(\lambda I - A^\T)=\det(\lambda I - A)$，$A^\T$ 与 $A$ 特征值完全相同，把上述证明直接套用到 $A^\T$ 上，即得列圆盘定理；两者同时成立，故全部特征值必落在 $S_{\text{行}} \cap S_{\text{列}}$ 内。
 
+\begin{formula}[Bauer-Fike 特征值扰动界定理（衡量特征值对误差的敏感度）]
+设 $n$ 阶矩阵 $A$ 可对角化，即存在可逆矩阵 $X$ 使 $A = X\Lambda X^{-1}$（$\Lambda = \operatorname{diag}(\lambda_1,\dots,\lambda_n)$）。对任意扰动矩阵 $E$，若 $\mu$ 是扰动矩阵 $A+E$ 的任一特征值，则对任意诱导矩阵范数 $\|\cdot\|_p$（如 $p=1,2,\infty$）有
+\[
+\min_{1\le i\le n} |\mu - \lambda_i| \le \kappa_p(X)\,\|E\|_p,
+\qquad \text{其中 } \kappa_p(X) = \|X\|_p\,\|X^{-1}\|_p.
+\]
+\begin{itemize}
+  \item \textbf{几何与数值含义}：当特征向量矩阵 $X$ 病态（$\kappa_p(X)$ 很大）时，矩阵元素受到微小舍入误差 $E$ 也会使特征值发生剧烈偏移；
+  \item \textbf{实对称阵最优}：若 $A$ 为实对称阵，可取正交阵 $X$，此时 $\kappa_2(X) = 1$，扰动界收紧为 $\min_i|\mu - \lambda_i| \le \|E\|_2$（特征值问题是良态的）。
+\end{itemize}
+\end{formula}
+
 \begin{membox}
 \begin{itemize}
   \item \textbf{解题只背 3 句话}：(1) 行圆盘 $D_i$ 以 $a_{ii}$ 为圆心、同行其余绝对值之和 $R_i$ 为半径；(2) 转置成 $A^\T$ 再按行算等价于对 $A$ 按列算列圆盘 $\tilde{D}_j$，因 $A$ 与 $A^\T$ 特征值相同，所有特征值必在\textbf{行并集与列并集的交集} $S_{\text{行}}\cap S_{\text{列}}$ 内（注意是并集取交集，不是逐个 $D_i\cap\tilde{D}_i$）；(3) $k$ 个连通圆盘与其余隔开时恰含 $k$ 个特征值，实矩阵孤立圆盘必含 $1$ 个实特征值。
@@ -512,7 +524,9 @@
 \end{itemize}
 \end{membox}
 
-\subsection{Gram-Schmidt（格拉姆-施密特）QR 分解：减去投影分量实现正交化，边算边填 \texorpdfstring{$R$}{R}}
+\subsection{Gram-Schmidt（格拉姆-施密特）QR 分解：减去投影分量实现正交化，边算边填 \texorpdfstring{$R$ \exttag}{R [课本拓展・课件未讲]}}
+
+\noindent\exttag~\textbf{范围提示}：课件 5.2 仅讲授 \textbf{Householder 镜像反射}与 \textbf{Givens 平面旋转}做正交变换和 $QR$ 分解，未讲 Gram-Schmidt；本节保留作线代辅助对照，\textbf{考试请以 Householder 与 Givens 为主}。
 
 \textbf{1. 先看几何图：到底在干什么？}\\
 将矩阵 $A=[a_1,a_2,\dots,a_n]$ 按列分解为 $n$ 个列向量，Gram-Schmidt QR 分解的目标是将这组线性无关的列向量逐列正交化并单位化，得到一组两两正交的单位向量 $q_1,q_2,\dots,q_n$（组成正交矩阵 $Q$），同时把每一步计算出的投影长度 $r_{jk}=q_j^\T a_k$ 与正交化后向量的模长 $r_{kk}=\|u_k\|_2$ 直接填入上三角矩阵 $R$。
@@ -568,6 +582,11 @@ r_{kk} = \|u_k\|_2,\quad q_k = \frac{u_k}{r_{kk}}.
 \textbf{4. 原理解释（为什么正好满足 $A = QR$？）}\\
 把上述每一步移项写成 $a_1 = r_{11}q_1,\; a_2 = r_{12}q_1 + r_{22}q_2,\; \dots,\; a_k = \sum_{j=1}^{k-1}r_{jk}q_j + r_{kk}q_k$，拼成矩阵乘法正好就是 $[a_1,\dots,a_n] = [q_1,\dots,q_n]R$，即 $A=QR$（$Q$ 各列单位正交，$R$ 主对角元 $r_{kk}>0$ 上三角）。
 
+\begin{formula}[QR 分解存在性与唯一性定理]
+若实矩阵 $A\in\R^{m\times n}$（$m\ge n$）\textbf{列满秩}（特别地，$A\in\R^{n\times n}$ 非奇异），则存在正交列矩阵 $Q\in\R^{m\times n}$（$Q^\T Q = I_n$；方阵时 $Q$ 为正交矩阵）与上三角矩阵 $R\in\R^{n\times n}$，使得 $A = QR$。进一步地，\textbf{若规定上三角阵 $R$ 的主对角元严格为正（$\operatorname{diag}(R) > 0$，即 $r_{kk}>0$），则该 QR 分解唯一}。\\
+（若不限制 $r_{kk}>0$，同时将 $Q$ 的第 $k$ 列与 $R$ 的第 $k$ 行取反仍满足 $A=QR$；这就是 Householder 与 Gram-Schmidt 所得结果可能仅差列符号的原因。）
+\end{formula}
+
 \begin{membox}
 \begin{itemize}
   \item \textbf{不要背复杂下标求和公式}！只背 2 个几何动作：对每一列 $a_k$，先\textbf{减去}它在前面每个已单位化向量 $q_j$ 上的投影分量 $(q_j^\T a_k) q_j$，再\textbf{除以自身模长}得到 $q_k$。
@@ -590,15 +609,106 @@ r_{kk} = \|u_k\|_2,\quad q_k = \frac{u_k}{r_{kk}}.
   = \frac{1}{10}\begin{bmatrix}33&-1\\-1&-3\end{bmatrix} = \begin{bmatrix}3.3&-0.1\\-0.1&-0.3\end{bmatrix}.
   \]
 \end{enumerate}
-仅 1 轮，左下角就从 $1$ 降到 $-0.1$，对角线 $(3.3,\; -0.3)$ 已逼近真实特征值 $(3.303,\; -0.303)$！\textbf{1 秒自检}：迹不变 $3+0 = 3.3+(-0.3) = 3$ $\checkmark$。
+仅 1 轮，左下角就从 $1$ 降到 $-0.1$，对角线 $(3.3,\; -0.3)$ 已逼近真实特征值 $(3.303,\; -0.303)$！\textbf{1 秒自检}：迹不变 $3+0 = 3.3+(-0.3) = 3$ $\checkmark$。\\
+\textbf{符号约定注记}：本例所取 $R_0$ 的主对角元为 $(\sqrt{10},\, -1/\sqrt{10})$；若按唯一 QR 分解规范取 $\operatorname{diag}(R_0)>0$（即将 $q_2$ 与 $R_0$ 第 2 行同时取反），则 $A_1 = \begin{bmatrix}3.3&+0.1\\+0.1&-0.3\end{bmatrix}$。\textbf{特征值与非对角元绝对值不受 $q_2$ 符号约定影响}。
 \end{example}
 
 \textbf{2. 原理解释（为什么倒过来乘不改特征值？）}\\
 因 $Q_k^\T Q_k = I$，把 $A_k = Q_k R_k$ 两边左乘 $Q_k^\T$ 得 $R_k = Q_k^\T A_k$，代回即得 $A_{k+1} = R_k Q_k = Q_k^\T A_k Q_k = Q_k^{-1}A_k Q_k$，这是正交相似变换，特征值严格不变。
 
+\textbf{3. 基本 QR 迭代的收敛条件与不收敛反例}
+\begin{itemize}
+  \item \textbf{收敛条件}：当矩阵 $A$ 的特征值按模\textbf{严格分离}，即
+  \[
+  |\lambda_1| > |\lambda_2| > \dots > |\lambda_n| > 0
+  \]
+  （且满足相应的特征向量阵条件）时，基本 QR 迭代产生的矩阵序列 $\{A_k\}$ 收敛到上三角阵，主对角元依次逼近 $\lambda_1,\dots,\lambda_n$。
+  \item \textbf{不收敛反例}：对对称正交置换阵 $A_0 = \begin{bmatrix}0&1\\1&0\end{bmatrix}$（特征值为 $1$ 和 $-1$，满足 $|\lambda_1|=|\lambda_2|=1$，不严格分离），其 QR 分解可取 $Q_0 = A_0,\; R_0 = I$，于是 $A_1 = R_0 Q_0 = A_0$，无论迭代多少步都停在原地，永远不收敛！
+\end{itemize}
+
+\textbf{4. 实战提速与降阶：带位移 / 变位移 QR 算法与可约降阶}
+\begin{formula}[带位移 QR 算法（Rayleigh 商变位移）与可约降阶]
+在实际计算中，先将 $A$ 正交相似化为上 Hessenberg 阵 $H_0$，再按以下\textbf{带位移（原点平移）}流程迭代：
+\[
+\text{分解 } H_k - \mu_k I = Q_k R_k,
+\qquad
+\text{重构 } H_{k+1} = R_k Q_k + \mu_k I \quad (= Q_k^\T H_k Q_k).
+\]
+\begin{itemize}
+  \item \textbf{特征值不变性}：$H_{k+1} = Q_k^\T(H_k - \mu_k I)Q_k + \mu_k I = Q_k^\T H_k Q_k$，仍为正交相似变换。
+  \item \textbf{变位移选取（Rayleigh 商位移）}：每步取右下角元 $\mu_k = H_{k,nn}$ 作为位移量。随着迭代进行，$\mu_k$ 迅速逼近某个特征值，使末行次对角元 $h_{n,n-1}$ 的收敛速度从线性大幅加速到\textbf{二次（实对称阵可达三次）}。
+  \item \textbf{可约降阶（Deflation）}：若某个次对角元满足 $|h_{i+1,i}| \approx 0$（可视为 $0$），矩阵即可分裂为分块上三角阵，特征值等于各对角块特征值的并集。特别地，当末行次对角元 $h_{n,n-1}\to 0$ 时，直接读出特征值 $h_{nn}$，\textbf{划去末行末列}后对左上 $(n-1)\times(n-1)$ 子块继续迭代，逐步降阶直至求出全部特征值。
+\end{itemize}
+\end{formula}
+
 \begin{membox}
 \begin{itemize}
-  \item \textbf{只背 2 行循环}：(1) 分解 $A_k = Q_k R_k$；(2) 反过来乘 $A_{k+1} = R_k Q_k$（每轮自检 $\operatorname{tr}(A_k)$ 不变，最终趋于上三角阵，主对角线即全部特征值）。
+  \item \textbf{只背 2 行循环}：(1) 分解 $A_k = Q_k R_k$；(2) 反过来乘 $A_{k+1} = R_k Q_k$（每轮自检 $\operatorname{tr}(A_k)$ 不变）。
+  \item \textbf{收敛与提速要点}：基本 QR 需 $|\lambda_1|>|\lambda_2|>\dots>|\lambda_n|$（反例 $\begin{bmatrix}0&1\\1&0\end{bmatrix}$ 不收敛）；工程上用变位移 $\mu_k = H_{k,nn}$ 加速，次对角元为 $0$ 时直接分块降阶。
+\end{itemize}
+\end{membox}
+
+\subsection{对称矩阵特征值的 Jacobi（雅可比）方法}
+
+\textbf{1. 核心思想：一次消一对对称的非对角元，逼近对角阵}\\
+对于\textbf{实对称矩阵} $A = A^\T$，不必先化三对角阵，也可以反复使用平面旋转正交相似变换，\textbf{每次挑出绝对值最大的非对角元 $a_{pq}$（$p < q$）将其消为 $0$}。虽然之后的旋转可能会让前面刚清零的位置重新出现小非零值，但所有非对角元的平方和严格下降并趋于 $0$，矩阵最终收敛到对角阵 $\Lambda$（主对角线即全部特征值）。
+
+\begin{formula}[经典 Jacobi 方法核心公式]
+设实对称矩阵 $A = (a_{ij})$，选 $p < q$ 使 $|a_{pq}| = \max_{i<j}|a_{ij}|$（若 $a_{pq}=0$ 则已是对角阵）。构造第 $(p,q)$ 平面旋转阵 $J(p,q,\theta)$，使其主子块为 $\begin{bmatrix}c&s\\-s&c\end{bmatrix}$（$c=\cos\theta,\; s=\sin\theta$），执行正交相似变换 $B = J A J^\T$：
+\begin{itemize}
+  \item \textbf{消零旋转角}：要使新位置 $b_{pq}=b_{qp}=0$，旋转角 $\theta$ 满足
+  \[
+  \tan(2\theta) = \frac{2a_{pq}}{a_{pp}-a_{qq}}
+  \qquad\text{（当 } a_{pp}=a_{qq}\text{ 时直接取 } \theta = \pm\frac{\pi}{4}\text{）}.
+  \]
+  手算/编程中无需反求角度，直接令 $\omega = \dfrac{a_{pp}-a_{qq}}{2a_{pq}}$、$t = \tan\theta$，取绝对值较小根：
+  \[
+  t = \frac{\operatorname{sgn}(\omega)}{|\omega| + \sqrt{1+\omega^2}},
+  \qquad
+  c = \frac{1}{\sqrt{1+t^2}},
+  \qquad
+  s = tc.
+  \]
+  \item \textbf{非对角元平方和严格下降}：定义 $\operatorname{off}(A) = \sum_{i\neq j} a_{ij}^2$。正交相似变换保持 Frobenius 范数不变（$\|B\|_F^2 = \|A\|_F^2$），且每次旋转使
+  \[
+  \operatorname{off}(B) = \operatorname{off}(A) - 2a_{pq}^2,
+  \qquad
+  b_{pp}^2 + b_{qq}^2 = a_{pp}^2 + a_{qq}^2 + 2a_{pq}^2.
+  \]
+  \item \textbf{收敛率}：记上三角非对角元总数为 $N = \dfrac{n(n-1)}{2}$。经典 Jacobi 法每次消去最大非对角元，必有 $2a_{pq}^2 \ge \dfrac{1}{N}\operatorname{off}(A)$，故经 $k$ 步迭代后满足线性保证收敛界：
+  \[
+  \operatorname{off}(A_{k+1}) \le \left(1 - \frac{1}{N}\right)^k \operatorname{off}(A_1) \;\longrightarrow\; 0 \quad (k\to\infty).
+  \]
+  （若同时累乘旋转矩阵 $V = J_1^\T J_2^\T \cdots$，则 $V$ 的各列收敛到对应特征向量。）
+\end{itemize}
+\textbf{记号等价注记}：部分课件采用 $J(p,q,\theta)$（$(p,q)=s,\,(q,p)=-s$）并写成 $B = JAJ^\T$；而部分习题与讲义采用 $G(p,q,\theta)$（$(p,q)=-s,\,(q,p)=s$）并写成 $B = G^\T A G$。两者互为转置（$G=J^\T$），\textbf{在数学上完全等价}，考试按题面约定书写即可。
+\end{formula}
+
+\begin{example}[2×2 实对称矩阵 Jacobi 方法一步对角化]
+用 Jacobi 方法求 $A = \begin{bmatrix}3&4\\4&-3\end{bmatrix}$ 的全部特征值。
+\begin{enumerate}
+  \item 选最大非对角元：$p=1,\; q=2$，$a_{12}=4$，且 $a_{11}=3,\; a_{22}=-3$；初始 $\operatorname{off}(A) = 2\times 4^2 = 32$。
+  \item 算旋转参数：$\tan(2\theta) = \dfrac{2\times 4}{3-(-3)} = \dfrac{4}{3}$，或用 $\omega = \dfrac{3-(-3)}{2\times 4} = \dfrac{3}{4}$：
+  \[
+  t = \frac{1}{\frac{3}{4} + \sqrt{1+\frac{9}{16}}} = \frac{1}{\frac{3}{4}+\frac{5}{4}} = \frac{1}{2},
+  \qquad
+  c = \frac{1}{\sqrt{1+\frac{1}{4}}} = \frac{2}{\sqrt{5}},
+  \qquad
+  s = tc = \frac{1}{\sqrt{5}}.
+  \]
+  \item 构造 $J = \frac{1}{\sqrt{5}}\begin{bmatrix}2&1\\-1&2\end{bmatrix}$ 并计算 $B = JAJ^\T$（等价于 $G = J^\T$ 时算 $G^\T A G$）：
+  \[
+  B = \frac{1}{5}\begin{bmatrix}2&1\\-1&2\end{bmatrix}\begin{bmatrix}3&4\\4&-3\end{bmatrix}\begin{bmatrix}2&-1\\1&2\end{bmatrix}
+    = \frac{1}{5}\begin{bmatrix}10&5\\5&-10\end{bmatrix}\begin{bmatrix}2&-1\\1&2\end{bmatrix}
+    = \begin{bmatrix}5&0\\0&-5\end{bmatrix}.
+  \]
+\end{enumerate}
+一步即得全部特征值 $\lambda_1 = 5,\; \lambda_2 = -5$，且 $\operatorname{off}(B) = 0 = 32 - 2\times 4^2$ $\checkmark$。
+\end{example}
+
+\begin{membox}
+\begin{itemize}
+  \item \textbf{Jacobi 只背 3 条}：(1) 选最大 $|a_{pq}|$，算 $\tan(2\theta) = \dfrac{2a_{pq}}{a_{pp}-a_{qq}}$；(2) 每步非对角元平方和严格减少 $\operatorname{off}(B) = \operatorname{off}(A) - 2a_{pq}^2$；(3) 收敛率 $(1-1/N)^k$（$N=n(n-1)/2$），课件 $JAJ^\T$ 与 $G^\T A G$ 记号等价。
 \end{itemize}
 \end{membox}
 
@@ -652,16 +762,35 @@ r_{kk} = \|u_k\|_2,\quad q_k = \frac{u_k}{r_{kk}}.
 \textbf{情形 3（幂法什么时候会失效？）}：当按模最大特征值\textbf{不唯一}（例如 $A=\begin{bmatrix}1&0\\0&-1\end{bmatrix}$ 有 $|\lambda_1|=|\lambda_2|=1$）时，从 $(1,1)^\T$ 出发会变成 $(1,-1)^\T \to (1,1)^\T$ 来回震荡，永远不收敛。
 \end{example}
 
-\textbf{3. 原理解释（2 行代数展开）}\\
+\textbf{3. 原理解释（2 行代数展开）与 3 个必考进阶结论}\\
 设 $|\lambda_1| > |\lambda_2| \ge \dots \ge |\lambda_n|$ 且 $x^{(0)} = c_1 v_1 + \dots + c_n v_n$（$c_1\neq 0$），则
 \[
 A^k x^{(0)} = \lambda_1^k \left[c_1 v_1 + c_2\left(\frac{\lambda_2}{\lambda_1}\right)^k v_2 + \dots + c_n\left(\frac{\lambda_n}{\lambda_1}\right)^k v_n\right].
 \]
 因 $|\lambda_i/\lambda_1|<1$（$i\ge 2$），$k$ 增大时括号内后面各项全部趋于 $0$，方向收敛于 $v_1$（收敛快慢由 $|\lambda_2/\lambda_1|$ 决定）。
 
+\begin{itemize}
+  \item \textbf{主特征值为重根时仍收敛}：若 $\lambda_1 = \lambda_2 = \dots = \lambda_r$ 为 $r$ 重主特征值（对应 $r$ 个线性无关特征向量，如实对称阵或可对角化阵的正重根）且 $|\lambda_1| > |\lambda_{r+1}| \ge \dots \ge |\lambda_n|$，则只要 $x^{(0)}$ 在主特征子空间 $\operatorname{span}\{v_1,\dots,v_r\}$ 上的分量不全为零，幂法依然收敛到 $\lambda_1$（迭代向量收敛到该子空间内的某个特征向量），收敛速度由 $|\lambda_{r+1}/\lambda_1|$ 决定。
+  \item \textbf{Rayleigh 商的极值性质与二阶精度（实对称阵 $A=A^\T$）}：对任意非零向量 $x\in\R^n$，Rayleigh 商 $R(x) = \dfrac{x^\T A x}{x^\T x}$ 满足夹逼极值性质：
+  \[
+  \lambda_{\min} \le R(x) \le \lambda_{\max}.
+  \]
+  特别地，若 $x = v_i + \varepsilon w$（其中 $\|v_i\|_2=1$ 为特征向量，$w \perp v_i$ 为单位误差方向，$\varepsilon$ 为小量），则展开分子与分母：因 $Av_i = \lambda_i v_i$ 且 $w^\T v_i = 0$，一阶交叉项 $2\varepsilon\lambda_i w^\T v_i = 0$ 严格抵消，故
+  \[
+  R(x) = \frac{\lambda_i + \varepsilon^2 w^\T A w}{1 + \varepsilon^2} = \lambda_i + O(\varepsilon^2).
+  \]
+  也就是说，特征向量只算准到 $O(\varepsilon)$（例如 $10^{-2}$），代入 Rayleigh 商即可把特征值精度平方级提升到 $O(\varepsilon^2)$（$10^{-4}$）。
+  \item \textbf{Aitken $\Delta^2$ 加速公式（无须对称性，通用提速）}：当 $|\lambda_2/\lambda_1|$ 接近 $1$ 导致幂法收敛缓慢时，可对连续 3 步的特征值近似 $m_{k-2},\; m_{k-1},\; m_k$ 套用 Aitken $\Delta^2$ 加速：
+  \[
+  \hat{m}_k = m_k - \frac{(m_k - m_{k-1})^2}{m_k - 2m_{k-1} + m_{k-2}}
+  \qquad\text{（分母接近 $0$ 时停止加速，防止除零）}.
+  \]
+  例如在前面情形 1 中，取 $m_1 = 9,\; m_2 = \frac{23}{3} \approx 7.6667,\; m_3 = \frac{170}{23} \approx 7.3913$（此时误差约 $0.1033$），代入即得 $\hat{m}_3 \approx 7.3196$，误差瞬间压到 $0.0316$（精确 $\lambda_1 \approx 7.2880$）。
+\end{itemize}
+
 \begin{membox}
 \begin{itemize}
-  \item \textbf{核心动作（幂法）}：算 $y^{(k)} = Ax^{(k-1)}$，取\textbf{保留正负号}的最大模分量 $m_k$ 归一化 $x^{(k)} = y^{(k)}/m_k$，收敛后 $m_k \to \lambda_1$。
-  \item \textbf{反幂法 / 位移 / 加速口诀}：求最小模解 $Ay^{(k)} = x^{(k-1)}$ 取 $1/m_k$；求离 $p$ 最近解 $(A-pI)y^{(k)} = x^{(k-1)}$ 取 $p + 1/m_k$；实对称阵用 Rayleigh 商 $\mu_k = \dfrac{(x^{(k)})^\T A x^{(k)}}{(x^{(k)})^\T x^{(k)}}$ 精度直接翻倍。
+  \item \textbf{核心动作（幂法）}：算 $y^{(k)} = Ax^{(k-1)}$，取\textbf{保留正负号}的最大模分量 $m_k$ 归一化 $x^{(k)} = y^{(k)}/m_k$，收敛后 $m_k \to \lambda_1$（主特征值为重根时仍收敛）。
+  \item \textbf{反幂法 / 位移 / 加速口诀}：求最小模解 $Ay^{(k)} = x^{(k-1)}$ 取 $1/m_k$；求离 $p$ 最近解 $(A-pI)y^{(k)} = x^{(k-1)}$ 取 $p + 1/m_k$；实对称阵用 Rayleigh 商（$\lambda_{\min}\le R(x)\le\lambda_{\max}$，二阶精度 $O(\varepsilon^2)$）；一般阵用 Aitken $\Delta^2$ 加速。
 \end{itemize}
 \end{membox}

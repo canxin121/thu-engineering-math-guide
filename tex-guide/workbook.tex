@@ -79,6 +79,12 @@
 \newcommand{\C}{\mathbb{C}}
 \newcommand{\T}{\mathsf{T}}
 \newcommand{\norm}[1]{\left\lVert #1 \right\rVert}
+\definecolor{ExtPurple}{RGB}{109, 40, 217}
+\definecolor{ExtBg}{RGB}{245, 243, 255}
+\definecolor{OptAmber}{RGB}{180, 83, 9}
+\newcommand{\exttag}{\textbf{\color{ExtPurple}[课本拓展・课件未讲]}}
+\newcommand{\opttag}{\textbf{\color{OptAmber}[课件选讲 *]}}
+
 
 \begin{document}
 
@@ -91,7 +97,7 @@
 \hrule height 0.8pt
 \vspace{6pt}
 
-\textbf{使用说明}：本习题集按第 0--8 章分类编排，共 25 道原创手算题。每道题右上角标明对应考查知识点，题干下方\textbf{直接紧跟完整手算步骤、答案与自检}，无需前后翻页；所有记号与《零基础手算教程》及《考场手算背诵手册》完全一致。
+\textbf{使用说明}：本习题集按第 0--8 章分类编排，共 25 道原创手算题。每道题右上角标明对应考查知识点，题干下方\textbf{直接紧跟完整手算步骤、答案与自检}，无需前后翻页；所有记号与《零基础手算教程》及《考场手算背诵手册》完全一致。\textbf{考试范围说明}：本习题集严格对齐课堂课件正文考试范围，已剔除全部课件未讲的课本拓展与带 \texttt{*} 选讲子问。
 
 \tableofcontents
 \newpage
@@ -353,7 +359,7 @@ $B_G = \begin{bmatrix}0 & 0.5 & -0.5\\ 0 & -0.5 & -0.5\\ 0 & 0 & -0.5\end{bmatri
 由不动点 $p$ 阶收敛判别定理，该迭代法为\textbf{2 阶收敛}，渐近误差常数 $C = \dfrac{|\varphi''(\sqrt{a})|}{2!} = \mathbf{\dfrac{1}{2\sqrt{a}}}$。
 \end{sol}
 
-\begin{prob}{题 3.3}{牛顿法 vs 割线法（亦称割线法）+ 二重根修正牛顿法}
+\begin{prob}{题 3.3}{牛顿法 vs 割线法（亦称弦截法）+ 二重根修正牛顿法}
 (1) 对 $f(x) = x^2 - 3 = 0$，取 $x_0 = 2$ 用牛顿法算 $x_1, x_2$；另取 $x_0 = 2, x_1 = 1.5$ 用割线法算 $x_2$；\\
 (2) 方程 $g(x) = (x-2)^2(x+1) = 0$ 在 $x^*=2$ 处为几重根？写出恢复 2 阶收敛的修正牛顿法公式。
 \end{prob}
@@ -434,20 +440,20 @@ $B_G = \begin{bmatrix}0 & 0.5 & -0.5\\ 0 & -0.5 & -0.5\\ 0 & 0 & -0.5\end{bmatri
 \textbf{结论}：$A$ 是实矩阵，三个行圆盘各自孤立，故 $[4,6], [0,2], [-5,-3]$ 内各恰有 1 个实特征值；结合列圆盘 $C_1$ 更可直接锁定 $\mathbf{\lambda_1 = 5}$。
 \end{sol}
 
-\begin{prob}{题 4.2}{Householder（镜像反射）+ Gram-Schmidt QR 分解与 QR 迭代}
+\begin{prob}{题 4.2}{Householder（镜像反射）+ QR 分解与 QR 迭代}
 (1) 构造 Householder 矩阵 $P$，把向量 $b = (3, 4)^\T$ 变换为 $y = (-5, 0)^\T$；\\
-(2) 对 $A_0 = \begin{bmatrix}3 & 1\\ 4 & 2\end{bmatrix}$ 做 Gram-Schmidt QR 分解 $A_0 = Q_0 R_0$，并算 1 轮 QR 迭代 $A_1 = R_0 Q_0$（用迹验算）。
+(2) 利用第 (1) 问的 Householder 阵 $P$，对 $A_0 = \begin{bmatrix}3 & 1\\ 4 & 2\end{bmatrix}$ 做 QR 分解 $A_0 = Q_0 R_0$，并算 1 轮 QR 迭代 $A_1 = R_0 Q_0$（用迹验算）。
 \end{prob}
 \begin{sol}{题 4.2}
 (1) $\|b\|_2 = 5$，$y = -5e_1$，$u = b - y = (8, 4)^\T$，$u^\T u = 80$：
 \[
 P = I - \frac{2}{80}\begin{bmatrix}64 & 32\\ 32 & 16\end{bmatrix} = \begin{bmatrix}-0.6 & -0.8\\ -0.8 & 0.6\end{bmatrix}\qquad (\text{验算 }Pb=(-5,0)^\T\;\checkmark).
 \]
-(2) $q_1=(0.6, 0.8)^\T,\; r_{11}=5$；$r_{12}=q_1^\T a_2 = 0.6(1)+0.8(2)=2.2$；$\tilde{q}_2=(1,2)^\T-2.2(0.6,0.8)^\T=(-0.32,0.24)^\T$，$r_{22}=0.4$，$q_2=(-0.8, 0.6)^\T$。故
+(2) 左乘 $P$ 消去 $A_0$ 第 1 列下方元素得 $R_0 = PA_0 = \begin{bmatrix}-5 & -2.2\\ 0 & 0.4\end{bmatrix}$，因 $P^\T=P$，取 $Q_0 = P^\T = P$ 即得 $A_0=Q_0R_0$。做 1 轮 QR 迭代：
 \[
-Q_0=\begin{bmatrix}0.6&-0.8\\0.8&0.6\end{bmatrix},\quad
-R_0=\begin{bmatrix}5&2.2\\0&0.4\end{bmatrix},\quad
-A_1 = R_0 Q_0 = \begin{bmatrix}4.76 & -2.68\\ 0.32 & 0.24\end{bmatrix}.
+Q_0=\begin{bmatrix}-0.6&-0.8\\-0.8&0.6\end{bmatrix},\quad
+R_0=\begin{bmatrix}-5&-2.2\\0&0.4\end{bmatrix},\quad
+A_1 = R_0 Q_0 = \begin{bmatrix}4.76 & 2.68\\ -0.32 & 0.24\end{bmatrix}.
 \]
 验算：$\operatorname{tr}(A_1)=4.76+0.24=5=\operatorname{tr}(A_0)$ $\checkmark$。
 \end{sol}
@@ -633,6 +639,28 @@ $C_0 + C_1 = 1$；$C_1 + B_1 = \frac{1}{2}$；$C_1 + 2B_1 = \frac{1}{3}$。\\
 $A_0 = \dfrac{9-\sqrt{6}}{36} \approx 0.1820,\; A_1 = \dfrac{9+\sqrt{6}}{36} \approx 0.3180$（均大于 $0$ 且对 $1, x, x^2, x^3$ 均精确成立）。
 \end{sol}
 
+\begin{prob}{题 7.5}{数值微分（中心差商）、Richardson 外推与最优步长}
+设 $f(x) = e^x$，已知 6 位小数表值：$e^{0.8}=2.225541,\; e^{0.9}=2.459603,\; e^{1.1}=3.004166,\; e^{1.2}=3.320117$（真值 $f'(1)=e\approx 2.718282$）：\\
+(1) 用中心差商 $D(h)=\dfrac{f(1+h)-f(1-h)}{2h}$ 分别取 $h=0.2$ 与 $h=0.1$ 估算 $f'(1)$，再用 Richardson 外推 $D^*=\dfrac{4D(0.1)-D(0.2)}{3}$ 提高精度并比较误差；\\
+(2) 若函数值舍入误差限 $\varepsilon=10^{-6}$、三阶导数界 $M=\max|f'''|\approx 3$，求中心差商最小化总误差界 $\dfrac{M}{6}h^2+\dfrac{\varepsilon}{h}$ 的最优步长 $h^*$ 及对应最小误差界。
+\end{prob}
+\begin{sol}{题 7.5}
+(1) 分别代入中心差商公式：
+\begin{align*}
+D(0.2) &= \frac{e^{1.2}-e^{0.8}}{0.4} = \frac{3.320117-2.225541}{0.4} = \mathbf{2.736440}\quad(\text{误差 }1.82\times 10^{-2}),\\
+D(0.1) &= \frac{e^{1.1}-e^{0.9}}{0.2} = \frac{3.004166-2.459603}{0.2} = \mathbf{2.722815}\quad(\text{误差 }4.53\times 10^{-3}).
+\end{align*}
+$h$ 减半后误差缩为约 $1/4$（验证 $O(h^2)$ 收敛）。做一次 Richardson 外推（消去 $h^2$ 主误差项，达 $O(h^4)$）：
+\[
+D^* = \frac{4D(0.1)-D(0.2)}{3} = \frac{4(2.722815)-2.736440}{3} = \mathbf{2.718273}\quad(\text{误差仅 }9.1\times 10^{-6}\;\checkmark).
+\]
+(2) 令总误差界 $E(h)=\dfrac{M}{6}h^2+\dfrac{\varepsilon}{h}$ 对 $h$ 求导置零：
+\[
+E'(h) = \frac{M}{3}h - \frac{\varepsilon}{h^2} = 0 \implies h^* = \left(\frac{3\varepsilon}{M}\right)^{1/3} = \left(\frac{3\times 10^{-6}}{3}\right)^{1/3} = \mathbf{0.01}.
+\]
+对应最小总误差界为 $E(h^*) = \dfrac{3}{6}(0.01)^2 + \dfrac{10^{-6}}{0.01} = 5\times 10^{-5} + 10^{-4} = \mathbf{1.5\times 10^{-4}}$（若 $h$ 选得过小，舍入误差项 $\varepsilon/h$ 会急剧放大）。
+\end{sol}
+
 \section{第 8 章：常微分方程数值解法}
 
 \begin{prob}{题 8.1}{四种核心单步法（Euler 欧拉 / 梯形 / RK4 龙格-库塔）同题手算对比}
@@ -662,17 +690,72 @@ $\lambda = -20$，$z = -20h$，按绝对稳定条件 $|R(z)|<1$：
 
 
 
-\begin{prob}{题 8.3}{局部截断误差与阶数证明 + 二阶 ODE 化为一阶方程组}
-(1) 对 $y' = f(x, y)$，用 Taylor 展开证明显式 Euler 法的局部截断误差为 $T_{n+1} = \dfrac{h^2}{2}y''(x_n) + O(h^3)$（1 阶方法），并验证显式中点法 $y_{n+1} = y_n + h f\!\left(x_n+\frac{h}{2},\; y_n + \frac{h}{2}f(x_n,y_n)\right)$ 为 2 阶方法；\\
-(2) 将二阶初值问题 $y'' + 2y' + 5y = 0,\; y(0)=1,\; y'(0)=0$ 改写为一阶常微分方程组，并用显式 Euler 法（$h=0.1$）算第 1 步。
+\begin{prob}{题 8.3}{局部截断误差与阶数证明}
+对 $y' = f(x, y)$，用 Taylor 展开证明显式 Euler 法的局部截断误差为 $T_{n+1} = \dfrac{h^2}{2}y''(x_n) + O(h^3)$（1 阶方法），并验证显式中点法 $y_{n+1} = y_n + h f\!\left(x_n+\frac{h}{2},\; y_n + \frac{h}{2}f(x_n,y_n)\right)$ 为 2 阶方法。
 \end{prob}
 \begin{sol}{题 8.3}
-(1) 将真解在 $x_n$ 处展开：$y(x_{n+1}) = y(x_n) + h y'(x_n) + \frac{h^2}{2}y''(x_n) + O(h^3)$。\\
+将真解在 $x_n$ 处展开：$y(x_{n+1}) = y(x_n) + h y'(x_n) + \frac{h^2}{2}y''(x_n) + O(h^3)$。\\
 对显式 Euler 法，局部截断误差 $T_{n+1} = y(x_{n+1}) - [y(x_n) + h f(x_n, y(x_n))] = \frac{h^2}{2}y''(x_n) + O(h^3) = O(h^2)$，故为 1 阶方法。\\
-对显式中点法，用二元 Taylor 展开 $f(x_n+\frac{h}{2}, y_n+\frac{h}{2}f) = f + \frac{h}{2}(f_x + f_y f) + O(h^2) = y' + \frac{h}{2}y'' + O(h^2)$，乘以 $h$ 后恰好消去 $h$ 与 $h^2$ 两项，得 $T_{n+1} = O(h^3)$，故为 2 阶方法。\\
-(2) 令 $u_1 = y,\; u_2 = y'$，化为一阶方程组：
-$u_1' = u_2,\; u_2' = -5u_1 - 2u_2$，初值 $u^{(0)} = (1, 0)^\T$。\\
-显式 Euler 第 1 步（$h=0.1$）：$u_1^{(1)} = 1 + 0.1(0) = 1$，$u_2^{(1)} = 0 + 0.1(-5\cdot 1 - 2\cdot 0) = -0.5$，即 $y(0.1)\approx 1,\; y'(0.1)\approx -0.5$。
+对显式中点法，用二元 Taylor 展开 $f(x_n+\frac{h}{2}, y_n+\frac{h}{2}f) = f + \frac{h}{2}(f_x + f_y f) + O(h^2) = y' + \frac{h}{2}y'' + O(h^2)$，乘以 $h$ 后恰好消去 $h$ 与 $h^2$ 两项，得 $T_{n+1} = O(h^3)$，故为 2 阶方法。
+\end{sol}
+
+\begin{prob}{题 8.4}{隐式中点法（1 级 2 阶隐式 RK）的稳定函数与 A-稳定性}
+考虑隐式中点法 $y_{n+1} = y_n + h f\!\left(x_n+\frac{h}{2},\; \frac{y_n+y_{n+1}}{2}\right)$：\\
+(1) 代入模型方程 $y'=\lambda y$（$z=h\lambda$），求稳定函数 $R(z)$，证明该方法是 \textbf{A-稳定} 的；\\
+(2) 利用 $R(z)$ 的 Taylor 展开验证该方法在线性方程上为 2 阶（并给出主误差项）。
+\end{prob}
+\begin{sol}{题 8.4}
+(1) 代入 $f(x,y)=\lambda y$ 得 $y_{n+1} = y_n + h\lambda\dfrac{y_n+y_{n+1}}{2} = y_n + \dfrac{z}{2}(y_n+y_{n+1})$，移项整理：
+\[
+\left(1-\frac{z}{2}\right)y_{n+1} = \left(1+\frac{z}{2}\right)y_n \implies \mathbf{R(z) = \frac{1+z/2}{1-z/2}}.
+\]
+（与梯形法稳定函数完全相同！）设 $z = a + bi$，则
+\[
+|R(z)| < 1 \iff \left(1+\frac{a}{2}\right)^2 + \frac{b^2}{4} < \left(1-\frac{a}{2}\right)^2 + \frac{b^2}{4} \iff 2a < 0 \iff \operatorname{Re}(z) < 0.
+\]
+故绝对稳定域包含整个左半复平面，隐式中点法是 \textbf{A-稳定} 的。\\
+(2) 展开 $R(z) = (1+\frac{z}{2})(1+\frac{z}{2}+\frac{z^2}{4}+\frac{z^3}{8}+\dots) = 1 + z + \frac{z^2}{2} + \frac{z^3}{4} + O(z^4)$，与真解 $e^z = 1+z+\frac{z^2}{2}+\frac{z^3}{6}+O(z^4)$ 相减得局部截断误差
+$T_{n+1} = \bigl(\frac{1}{6}-\frac{1}{4}\bigr)z^3 y_n + O(z^4) = -\dfrac{h^3}{12}y'''(x_n) + O(h^4) = O(h^3)$，故为\textbf{2 阶方法}。
+\end{sol}
+
+\begin{prob}{题 8.5}{Adams 多步法（AB4 / AM3）定阶与 PECE 后验误差估计}
+已知 4 步显式 Adams-Bashforth（AB4）与 3 步隐式 Adams-Moulton（AM3，平移对齐到 $y_{n+4}$）：
+\begin{align*}
+\text{AB4:}\quad & y_{n+4}^{(0)} = y_{n+3} + \frac{h}{24}\bigl(55f_{n+3}-59f_{n+2}+37f_{n+1}-9f_n\bigr),\\
+\text{AM3:}\quad & y_{n+4} = y_{n+3} + \frac{h}{24}\bigl(9f_{n+4}^{(0)}+19f_{n+3}-5f_{n+2}+f_{n+1}\bigr).
+\end{align*}
+(1) 用线性多步法阶条件 $C_q = \frac{1}{q!}\bigl(\sum_{j=0}^k \alpha_j j^q - q\sum_{j=0}^k \beta_j j^{q-1}\bigr)$ 验证两者均为 4 阶方法，并求误差主项系数 $C_5$；\\
+(2) 推导 ABM 预估-校正（PECE）的后验误差估计公式（注意符号！）；\\
+(3) 对 $y'=-y,\; y(0)=1,\; h=0.1$，用精确初值 $y_0=1,\; y_1=0.904837,\; y_2=0.818731,\; y_3=0.740818$（真值 $y(0.4)=0.670320$）完成 1 步 PECE，并计算后验误差估计与修正值 $\tilde{y}_4$。
+\end{prob}
+\begin{sol}{题 8.5}
+(1) 两式均取 $\alpha_4=1,\; \alpha_3=-1$（其余 $\alpha_j=0$），故 $C_0=\alpha_4+\alpha_3=0$，对 $q\ge 1$ 有 $C_q = \frac{1}{q!}(4^q-3^q-q\sum \beta_j j^{q-1})$。
+\begin{itemize}
+  \item \textbf{AB4}（$\beta_0=-\frac{9}{24},\;\beta_1=\frac{37}{24},\;\beta_2=-\frac{59}{24},\;\beta_3=\frac{55}{24}$）：\\
+  $\sum\beta_j=1\Rightarrow C_1=0$；$\sum j\beta_j=\frac{7}{2}\Rightarrow C_2=0$；$\sum j^2\beta_j=\frac{37}{3}\Rightarrow C_3=0$；$\sum j^3\beta_j=\frac{175}{4}\Rightarrow C_4=0$；\\
+  $C_5 = \frac{1}{120}\Bigl[(4^5-3^5) - \frac{5}{24}(-9\cdot 0^4+37\cdot 1^4-59\cdot 2^4+55\cdot 3^4)\Bigr] = \frac{1}{120}\Bigl[781 - \frac{5\cdot 3548}{24}\Bigr] = \mathbf{+\dfrac{251}{720}}$。
+  \item \textbf{AM3}（$\beta_1=\frac{1}{24},\;\beta_2=-\frac{5}{24},\;\beta_3=\frac{19}{24},\;\beta_4=\frac{9}{24}$）：\\
+  同理验得 $C_1=C_2=C_3=C_4=0$，且
+  $C_5 = \frac{1}{120}\Bigl[781 - \frac{5}{24}(1\cdot 1^4-5\cdot 2^4+19\cdot 3^4+9\cdot 4^4)\Bigr] = \frac{1}{120}\Bigl[781 - \frac{5\cdot 3764}{24}\Bigr] = \mathbf{-\dfrac{19}{720}}$。
+\end{itemize}
+两式均满足 $C_0=\dots=C_4=0,\; C_5\neq 0$，故均为\textbf{4 阶方法}。\\
+(2) 设真解 $y(x_{n+4})-y_{n+4}^{(0)}\approx +\frac{251}{720}h^5 y^{(5)}(\xi)$，$y(x_{n+4})-y_{n+4}\approx -\frac{19}{720}h^5 y^{(5)}(\xi)$。两式相减消去 $y(x_{n+4})$：
+\[
+y_{n+4} - y_{n+4}^{(0)} \approx \left(\frac{251}{720}+\frac{19}{720}\right)h^5 y^{(5)}(\xi) = \frac{270}{720}h^5 y^{(5)}(\xi)
+\implies h^5 y^{(5)}(\xi) \approx \frac{720}{270}\bigl(y_{n+4}-y_{n+4}^{(0)}\bigr).
+\]
+代回校正误差式得\textbf{后验误差估计}（注意为负号，原课件 9.4 p.32 误印为正号）：
+\[
+y(x_{n+4}) - y_{n+4} \approx \mathbf{-\frac{19}{270}\bigl(y_{n+4}-y_{n+4}^{(0)}\bigr)},\qquad
+\tilde{y}_{n+4} = y_{n+4} - \frac{19}{270}\bigl(y_{n+4}-y_{n+4}^{(0)}\bigr).
+\]
+(3) 本题 $f_j = -y_j$（用全精度初值计算避免提前舍入）：
+\begin{itemize}
+  \item \textbf{P（预估）}：$y_4^{(0)} = y_3 + \frac{0.1}{24}(-55y_3+59y_2-37y_1+9y_0) = \mathbf{0.67032292}$（真实误差 $-2.87\times 10^{-6}$）；
+  \item \textbf{E（求值）}：$f_4^{(0)} = -y_4^{(0)} = -0.67032292$；
+  \item \textbf{C（校正）}：$y_4 = y_3 + \frac{0.1}{24}(-9y_4^{(0)}-19y_3+5y_2-y_1) = \mathbf{0.67031974}$（真实误差 $+3.09\times 10^{-7}$）；
+  \item \textbf{后验误差与修正}：$y_4-y_4^{(0)} = -3.18\times 10^{-6}$，估计误差 $-\frac{19}{270}(y_4-y_4^{(0)}) = \mathbf{+2.24\times 10^{-7}}$（与真实误差同号同量级！），修正值 $\tilde{y}_4 = 0.67031974 + 2.24\times 10^{-7} = \mathbf{0.67031996}$（误差进一步降至 $8.5\times 10^{-8}$）。
+\end{itemize}
 \end{sol}
 
 \end{document}

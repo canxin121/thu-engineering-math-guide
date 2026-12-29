@@ -76,7 +76,16 @@ k = \frac{I(x^{m+1}) - Q(x^{m+1})}{(m+1)!}.
 \end{membox}
 
 \subsection{复合梯形 vs 复合 Simpson（辛普森）（公式推导、误差界与反推份数）}
-直接在大区间 $[a,b]$ 上做高次等距插值再积分（高阶 Newton-Cotes 公式），当阶数 $n\ge 8$ 时会出现负权重导致数值不稳定。工程上的标准做法是把 $[a,b]$ 等分成很多小段，在每一小段上用低阶公式（梯形或 Simpson）再求和。
+直接在大区间 $[a,b]$ 上做高次等距插值再积分，即一般闭型 \textbf{Newton-Cotes 公式}：将 $[a,b]$ 等分为 $n$ 段（$h=(b-a)/n$，$x_k=a+kh$），
+\[
+I(f) \approx (b-a)\sum_{k=0}^n C_k^{(n)} f(x_k),\qquad
+C_k^{(n)} = \frac{1}{n}\int_0^n \prod_{\substack{j=0\\ j\neq k}}^n \frac{t-j}{k-j}\,\mathrm{d}t,
+\]
+其中 Cotes 系数满足 $\sum_{k=0}^n C_k^{(n)}=1$ 且左右对称 $C_k^{(n)} = C_{n-k}^{(n)}$。
+\begin{itemize}
+  \item \textbf{偶数 $n$ 代数精度多赚 1 次（定理 8.2）}：当 $n$ 为奇数时，代数精度至少为 $n$；当 $n$ 为\textbf{偶数}时，因节点关于区间中点对称、奇次幂误差自动抵消，代数精度至少为 $\mathbf{n+1}$（如 $n=2$ 的 Simpson 公式达 3 次精度，$n=4$ 的 Cotes 公式达 5 次精度）。
+  \item \textbf{高阶不稳定性（$n\ge 8$）}：当 $n=8$ 时\textbf{首次出现负的 Cotes 系数}（$C_k^{(8)}<0$），且随 $n$ 增大 $\sum_{k=0}^n |C_k^{(n)}|\to\infty$，会急剧放大函数值的舍入误差（数值不稳定）。因此工程上的标准做法是把 $[a,b]$ 等分成很多小段，在每一小段上用低阶公式（梯形、中点或 Simpson）再求和。
+\end{itemize}
 
 \textbf{第 0 步：先推导单段梯形公式与单段余项}
 在单个区间 $[x_k, x_{k+1}]$（宽度 $h = x_{k+1}-x_k$）上，用经过两端点的 1 次线性插值多项式
@@ -212,10 +221,29 @@ R(x^4) = \frac{2}{5}h^5 - \frac{2}{3}h^5 = -\frac{4}{15}h^5 = 4!\,k = 24k \impli
 \end{itemize}
 \end{example}
 
+\textbf{第 3 步：复合中点公式（开型低阶首选）与自适应 Simpson 算法}
+\begin{itemize}
+  \item \textbf{复合中点公式（$O(h^2)$，误差系数 $\frac{1}{24}$）}：把 $[a,b]$ 等分成 $N$ 段，步长 $h=(b-a)/N$，在每段中点 $x_{k+1/2}=a+(k+\frac{1}{2})h$ 处取值构造矩形面积：
+  \[
+  M_N = h\sum_{k=0}^{N-1} f(x_{k+1/2}),\qquad
+  R_M = I(f) - M_N = +\frac{b-a}{24}h^2 f''(\eta) \quad (\eta\in(a,b)).
+  \]
+  优点：无需计算端点函数值（适合端点奇异或无定义的情形）；误差系数 $\frac{1}{24}$ 恰好是复合梯形（$-\frac{1}{12}$）的\textbf{一半且符号相反}，故同样是 $O(h^2)$ 阶精度。
+  \item \textbf{自适应 Simpson 算法（$|S_2 - S_1|\le 15\varepsilon$ 判停准则）}：当被积函数在某些局部剧烈变化而在另一些地方很平缓时，全局均匀加密很浪费。自适应 Simpson 在误差大的子区间局部二分：
+  \begin{enumerate}
+    \item 对当前区间 $[a,b]$（中点 $c=(a+b)/2$，容许误差 $\varepsilon$），分别算整段 Simpson 值 $S_1 = S(a,b)$ 与两半段之和 $S_2 = S(a,c)+S(c,b)$；
+    \item 由 Simpson 余项为 $O(H^4)$ 可知：步长减半误差缩小为原来的 $\frac{1}{2^4}=\frac{1}{16}$，即
+    \[
+    I - S_1 \approx 16(I - S_2) \implies S_2 - S_1 \approx 15(I - S_2) \implies I - S_2 \approx \frac{1}{15}(S_2 - S_1);
+    \]
+    \item \textbf{判停准则}：若 $|S_2 - S_1| \le 15\varepsilon$，则认为 $S_2$ 满足精度要求，返回 $S_2$（或再做一步修正 $S_2 + \frac{1}{15}(S_2-S_1)$）；否则将 $[a,b]$ 拆成 $[a,c]$ 与 $[c,b]$，各分配容许误差 $\varepsilon/2$ 递归执行。
+  \end{enumerate}
+\end{itemize}
+
 \begin{membox}
 \begin{itemize}
-  \item \textbf{权重口诀}：复合梯形 $\frac{h}{2}[1, 2, 2, \dots, 2, 1]$；复合 Simpson $\frac{h}{3}[1, 4, 2, 4, \dots, 4, 1]$（总段数 $N$ 必须为偶数）。
-  \item \textbf{误差界只背小步长 $h$ 版，省背一半数字}：梯形 $\dfrac{b-a}{12}h^2 M_2$，Simpson $\dfrac{b-a}{180}h^4 M_4$（若题目按大段宽 $H=2h$ 算，现场把 $h=H/2$ 代入即得 $180\times 16 = 2880$，根本不用单独背 2880）。
+  \item \textbf{权重口诀}：复合梯形 $\frac{h}{2}[1, 2, 2, \dots, 2, 1]$；复合中点 $h[1,1,\dots,1]$（取中点）；复合 Simpson $\frac{h}{3}[1, 4, 2, 4, \dots, 4, 1]$（总段数 $N$ 必须为偶数）。
+  \item \textbf{误差界只背小步长 $h$ 版，省背一半数字}：梯形 $\dfrac{b-a}{12}h^2 M_2$，中点 $\dfrac{b-a}{24}h^2 M_2$，Simpson $\dfrac{b-a}{180}h^4 M_4$（若题目按大段宽 $H=2h$ 算，现场把 $h=H/2$ 代入即得 $180\times 16 = 2880$，根本不用单独背 2880）；自适应 Simpson 判停记 $|S_2-S_1|\le 15\varepsilon$。
 \end{itemize}
 \end{membox}
 
@@ -458,10 +486,104 @@ x = \frac{a+b}{2} + \frac{b-a}{2}t \quad (t\in[-1,1]),\qquad \mathrm{d}x = \frac
 \end{enumerate}
 \end{example}
 
+\begin{pitfall}[原课件勘误提示：课件 8.4 p.9 例 8.13 漏写 \texttt{0.}]
+用 Gauss-Legendre 计算 $\int_1^{1.5} e^{-x^2}\,\mathrm{d}x$ 时，原课件将 3 点 Gauss-Legendre 结果和精确值均漏写了小数点前的 \texttt{0.}，误印为 \texttt{1.093642} 与 \texttt{1.093643}（放大了 10 倍）。独立验算的正确值为：
+\begin{itemize}
+  \item 2 点 Gauss-Legendre：$\mathbf{0.1094003}$；
+  \item 3 点 Gauss-Legendre：$\mathbf{0.1093642}$（精确至 $0.1093641960$）；
+  \item 精确值：$\mathbf{0.1093643}$（精确至 $0.1093642608$）。
+\end{itemize}
+\end{pitfall}
+
+\textbf{第 4 步：四大经典 Gauss 求积族速查表（$n+1$ 个节点 $\to$ 代数精度 $2n+1$）}
+\begin{center}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l c c c p{4.6cm}@{}}
+\toprule
+\textbf{求积名称} & \textbf{区间} & \textbf{权函数 $w(x)$} & \textbf{正交多项式} & \textbf{节点 $x_k$ 与权重 $A_k$（$k=0,\dots,n$）} \\
+\midrule
+Gauss-Legendre & $[-1,1]$ & $1$ & $P_{n+1}(x)$ & 2 点：$\pm\frac{1}{\sqrt{3}}$（$1,\,1$）；3 点：$0,\,\pm\sqrt{\frac{3}{5}}$（$\frac{8}{9},\,\frac{5}{9},\,\frac{5}{9}$） \\
+Gauss-Chebyshev（第一类） & $[-1,1]$ & $\dfrac{1}{\sqrt{1-x^2}}$ & $T_{n+1}(x)$ & $x_k=\cos\dfrac{(2k+1)\pi}{2n+2}$，等权 $A_k=\dfrac{\pi}{n+1}$ \\
+Gauss-Laguerre & $[0,+\infty)$ & $e^{-x}$ & $L_{n+1}(x)$ & $L_{n+1}(x_k)=0$，2 点：$2\mp\sqrt{2}$（权 $\frac{2\pm\sqrt{2}}{4}$） \\
+Gauss-Hermite & $(-\infty,+\infty)$ & $e^{-x^2}$ & $H_{n+1}(x)$ & $H_{n+1}(x_k)=0$，2 点：$\mp\frac{1}{\sqrt{2}}$（权 $\frac{\sqrt{\pi}}{2},\,\frac{\sqrt{\pi}}{2}$） \\
+\bottomrule
+\end{tabular}
+\end{center}
+（注：部分参考书将节点总数记为 $m=n+1$，则最高代数精度等价记为 $2m-1$，本质相同。）
+
+\textbf{第 5 步：二重积分的复合梯形公式}
+在矩形区域 $D=[a,b]\times[c,d]$ 上，将 $x$ 方向等分为 $n$ 份（$h=\frac{b-a}{n}$，$x_i=a+ih$），$y$ 方向等分为 $m$ 份（$k=\frac{d-c}{m}$，$y_j=c+jk$），记 $f_{i,j}=f(x_i,y_j)$。先对内层 $y$ 再对外层 $x$ 应用复合梯形公式，得到：
+\[
+T_{n,m} = \frac{hk}{4}\left[
+  (f_{0,0}+f_{n,0}+f_{0,m}+f_{n,m})
+  + 2\sum_{i=1}^{n-1}(f_{i,0}+f_{i,m})
+  + 2\sum_{j=1}^{m-1}(f_{0,j}+f_{n,j})
+  + 4\sum_{i=1}^{n-1}\sum_{j=1}^{m-1} f_{i,j}
+\right],
+\]
+记忆口诀：\textbf{四角权 1、四边内点权 2、纯内点权 4}，外乘 $\dfrac{hk}{4}$，整体截断误差为 $O(h^2 + k^2)$。
+
 \begin{membox}
 \begin{itemize}
-  \item \textbf{必背标准 $[-1,1]$ 节点与权重}：2 点节点 $\pm\frac{1}{\sqrt{3}}$（权 $1, 1$）；3 点节点 $0,\; \pm\sqrt{\frac{3}{5}}$（权 $\frac{8}{9},\; \frac{5}{9},\; \frac{5}{9}$）。
+  \item \textbf{必背标准 $[-1,1]$ 节点与权重}：2 点节点 $\pm\frac{1}{\sqrt{3}}$（权 $1, 1$）；3 点节点 $0,\; \pm\sqrt{\frac{3}{5}}$（权 $\frac{8}{9},\; \frac{5}{9},\; \frac{5}{9}$）；Gauss-Chebyshev 为等权 $\frac{\pi}{n+1}$。
   \item \textbf{一般区间 $[a,b]$ 防坑}：换元 $x = \frac{a+b}{2} + \frac{b-a}{2}t$ 后，积分前面\textbf{千万别漏乘 $\frac{b-a}{2}$}！带权现推记住「算 4 个矩 $\mu_0\sim\mu_3$ $\to$ 2 条正交方程求首一二次式零点 $\to$ 代 $f=1, x$ 求权重」。
+\end{itemize}
+\end{membox}
+
+\subsection{数值微分：差商公式、最优步长与 Richardson 外推}
+数值微分利用函数在离散节点上的值近似导数 $f'(x)$ 或 $f''(x)$，所有公式均可通过 Taylor 展开直接推出。
+
+\textbf{第 0 步：常用差商公式与主截断误差总表}
+\begin{center}
+\footnotesize\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}l l c l@{}}
+\toprule
+\textbf{公式名称} & \textbf{计算公式} & \textbf{阶数} & \textbf{主截断误差项} \\
+\midrule
+前向差商（两点） & $f'(x)\approx\dfrac{f(x+h)-f(x)}{h}$ & $O(h)$ & $-\dfrac{h}{2}f''(\xi)$ \\[6pt]
+后向差商（两点） & $f'(x)\approx\dfrac{f(x)-f(x-h)}{h}$ & $O(h)$ & $+\dfrac{h}{2}f''(\xi)$ \\[6pt]
+中心差商（三点中点） & $f'(x)\approx\dfrac{f(x+h)-f(x-h)}{2h}$ & $O(h^2)$ & $-\dfrac{h^2}{6}f'''(\xi)$ \\[6pt]
+三点前向端点公式 & $f'(x)\approx\dfrac{-3f(x)+4f(x+h)-f(x+2h)}{2h}$ & $O(h^2)$ & $+\dfrac{h^2}{3}f'''(\xi)$ \\[6pt]
+三点后向端点公式 & $f'(x)\approx\dfrac{f(x-2h)-4f(x-h)+3f(x)}{2h}$ & $O(h^2)$ & $+\dfrac{h^2}{3}f'''(\xi)$ \\[6pt]
+二阶导中心差商 & $f''(x)\approx\dfrac{f(x+h)-2f(x)+f(x-h)}{h^2}$ & $O(h^2)$ & $-\dfrac{h^2}{12}f^{(4)}(\xi)$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{第 1 步：步长 $h$ 为什么不能无限小？——舍入 + 截断最优步长}
+以一阶中心差商为例，假设每个函数值计算时带有绝对舍入误差不超过 $\varepsilon$，且 $|f'''(x)|\le M$。则总误差界由「舍入误差」和「截断误差」两部分组成：
+\[
+E(h) = \frac{\varepsilon}{h} + \frac{M}{6}h^2.
+\]
+当 $h$ 太小，$\varepsilon/h$ 急剧放大（相近数相减导致有效数字大量丢失）；当 $h$ 太大，$\frac{M}{6}h^2$ 占主导。对 $E(h)$ 求导令其为 $0$：
+\[
+E'(h) = -\frac{\varepsilon}{h^2} + \frac{M}{3}h = 0 \implies h^* = \left(\frac{3\varepsilon}{M}\right)^{1/3}.
+\]
+这就是中心差商的\textbf{理论最优步长}（对于双精度浮点 $\varepsilon\approx 10^{-16}$，$h^*$ 约在 $10^{-5}\sim 10^{-6}$ 量级）。
+
+\textbf{第 2 步：Richardson 外推提升差商阶数}
+中心差商的误差展开只含 $h$ 的偶次幂：
+\[
+D(h) = \frac{f(x+h)-f(x-h)}{2h} = f'(x) + c_1 h^2 + c_2 h^4 + \cdots
+\]
+将步长减半得到 $D(h/2) = f'(x) + \frac{c_1}{4}h^2 + \frac{c_2}{16}h^4 + \cdots$，用 $\frac{4D(h/2)-D(h)}{3}$ 消去 $c_1 h^2$，即得\textbf{4 阶精度外推公式}：
+\[
+D_1(h) = \frac{4D(h/2) - D(h)}{3} = D\!\left(\frac{h}{2}\right) + \frac{D(h/2) - D(h)}{3} = f'(x) + O(h^4).
+\]
+
+\begin{example}[数值微分手算：估计 $f(x)=e^x$ 在 $x=0$ 的导数（真值 $f'(0)=f''(0)=1$）]
+取步长 $h=0.1$，已知 $e^{-0.1}\approx 0.904837,\; e^0=1,\; e^{0.1}\approx 1.105171$：
+\begin{itemize}
+  \item 前向差商：$\dfrac{1.105171-1}{0.1}=1.05171$（误差 $+0.0517$，$O(h)$）；
+  \item 后向差商：$\dfrac{1-0.904837}{0.1}=0.95163$（误差 $-0.0484$，$O(h)$）；
+  \item 中心差商：$\dfrac{1.105171-0.904837}{0.2}=\mathbf{1.00167}$（误差 $+0.00167$，$O(h^2)$，精度高约 30 倍）；
+  \item 二阶中心差商：$\dfrac{1.105171-2(1)+0.904837}{0.01}=\mathbf{1.0008}$（误差 $+0.0008$，$O(h^2)$）。
+\end{itemize}
+\end{example}
+
+\begin{membox}
+\begin{itemize}
+  \item \textbf{数值微分核心 3 条}：(1) 内点首选中心差商（2 阶，$-h^2 f'''/6$），端点用三点单侧公式（2 阶，$+h^2 f'''/3$）；(2) 中心差商总误差 $\frac{\varepsilon}{h}+\frac{M}{6}h^2$，最优步长 $h^*=(3\varepsilon/M)^{1/3}$；(3) Richardson 外推 $D_1(h)=\frac{4D(h/2)-D(h)}{3}$ 将 2 阶中心差商提升为 4 阶。
 \end{itemize}
 \end{membox}
 
@@ -524,8 +646,58 @@ I \approx 1 \times \frac{0.04 + 0.25 + 0.49 + 0.81}{4} = \frac{1.59}{4} = 0.3975
 点撒得越多（如 $N=10000$），结果就会稳定贴近真值 $0.3333$。
 \end{example}
 
+\textbf{第 2 步：大数定律、中心极限定理与 68--95--99.7\% 经验法则}
+\begin{itemize}
+  \item \textbf{大数定律（LLN）}：当 $X_1,\dots,X_N$ 独立同分布且期望存在时，样本均值 $\frac{1}{N}\sum_{i=1}^N f(X_i) \xrightarrow{P} \mathbb{E}[f(X)]$，保证 $\hat{I}_N \xrightarrow{P} I$。
+  \item \textbf{中心极限定理（CLT）}：当 $N$ 足够大时，估计误差近似服从正态分布：
+  \[
+  \hat{I}_N - I \;\approx\; N\!\left(0,\; \sigma_{\hat{I}}^2\right),\qquad
+  \sigma_{\hat{I}} = \frac{(b-a)\sigma}{\sqrt{N}}.
+  \]
+  由此得到著名的 \textbf{68--95--99.7\% 经验法则}：真值 $I$ 落在区间 $[\hat{I}_N - k\sigma_{\hat{I}},\; \hat{I}_N + k\sigma_{\hat{I}}]$ 内的概率，在 $k=1,2,3$ 时分别约为 $\mathbf{68.3\%}$、$\mathbf{95.4\%}$ 与 $\mathbf{99.7\%}$。
+\end{itemize}
+
+\textbf{第 3 步：投点法（Hit-or-Miss MC）与估 $\pi$}
+除均值法外，另一经典思路是\textbf{投点法}：若在 $[a,b]$ 上满足 $0 \le f(x) \le M$，则在矩形区域 $[a,b]\times[0,M]$ 内独立均匀投掷 $N$ 个随机点 $(X_i, Y_i)$，统计落入曲线下方（$Y_i \le f(X_i)$）的点数 $K$，则
+\[
+\hat{I}_N = (b-a)M \cdot \frac{K}{N}.
+\]
+\textbf{经典例子（估 $\pi$）}：在单位正方形 $[0,1]^2$ 内均匀投掷 $N$ 个点，落入第一象限四分之一单位圆 $X_i^2 + Y_i^2 \le 1$ 的理论概率为 $\frac{\pi/4}{1}=\frac{\pi}{4}$。若命中 $K$ 次，则 $\hat{\pi} = 4\dfrac{K}{N}$。
+
+\textbf{第 4 步：伪随机数生成器（PRNG）}
+计算机通过确定性递推公式模拟 $U(0,1)$ 均匀随机数序列，称为\textbf{伪随机数}：
+\begin{itemize}
+  \item \textbf{von Neumann 平方取中法}（1946 年）：取一个 $2k$ 位整数种子，平方后截取中间 $2k$ 位作为下一个数。缺点极明显：容易退化为 $0$ 或陷入极短循环，现代仅作历史了解。
+  \item \textbf{线性同余生成器（LCG）}：最经典的通用递推格式
+  \[
+  x_{n+1} = (a x_n + c) \bmod m,\qquad u_n = \frac{x_n}{m} \in [0, 1).
+  \]
+  当 $c=0$ 时称为乘同余生成器。其最大可能周期不超过 $m$（$c=0$ 时不超过 $m-1$）。
+  \item \textbf{最小标准 LCG（Park--Miller）}：$a = 16807 = 7^5,\; c = 0,\; m = 2^{31}-1 = 2147483647$（梅森素数），可达到满周期 $m-1$，统计性质良好。
+  \item \textbf{RANDU 缺陷警示}：IBM 早期广泛使用的生成器取 $a = 65539 = 2^{16}+3,\; c = 0,\; m = 2^{31}$，存在致命代数相关 $x_{n+2} \equiv 6x_{n+1} - 9x_n \pmod{2^{31}}$，导致任意连续三元组 $(u_n, u_{n+1}, u_{n+2})$ 全部落在单位立方体中仅有的 \textbf{15 张平行平面}上，严重破坏高维随机性与独立性。
+\end{itemize}
+
+\textbf{第 5 步：非均匀分布采样（逆变换法与 Box--Muller 变换）}
+\begin{itemize}
+  \item \textbf{逆变换采样（Inverse Transform Sampling）}：要生成累积分布函数（CDF）为 $F(x)$ 的随机变量 $X$，只需生成 $U\sim U(0,1)$，再反解 $X = F^{-1}(U)$（因为 $P(X\le x) = P(U\le F(x)) = F(x)$）。
+  \begin{itemize}
+    \item \emph{均匀分布 $U(a,b)$}：$X = a + (b-a)U$；
+    \item \emph{指数分布 $\operatorname{Exp}(\lambda)$}（密度 $\lambda e^{-\lambda x},\; x\ge 0$，$F(x)=1-e^{-\lambda x}$）：解 $1-e^{-\lambda X}=U$ 得
+    \[
+    X = -\frac{1}{\lambda}\ln(1-U) \quad (\text{因 } 1-U\stackrel{d}{=}U\text{，编程常直接写 } -\tfrac{1}{\lambda}\ln U).
+    \]
+  \end{itemize}
+  \item \textbf{Box--Muller 正态采样}：标准正态分布 $N(0,1)$ 的 CDF 无初等反函数，但可通过极坐标变换一次生成\textbf{一对相互独立的标准正态随机数}：取独立 $U_1, U_2 \sim U(0,1)$，令
+  \[
+  Z_1 = \sqrt{-2\ln U_1}\cos(2\pi U_2),\qquad
+  Z_2 = \sqrt{-2\ln U_1}\sin(2\pi U_2),
+  \]
+  则 $Z_1, Z_2 \stackrel{\text{i.i.d.}}{\sim} N(0,1)$。
+\end{itemize}
+
 \begin{membox}
 \begin{itemize}
-  \item \textbf{只背 1 条公式 + 1 条结论}：估计量 $\hat{I}_N = (b-a)\cdot\frac{1}{N}\sum_{i=1}^N f(X_i)$；误差阶恒为 $O(1/\sqrt{N})$，与积分维数 $d$ 无关（高维积分唯一不发生维数灾难的方法）。
+  \item \textbf{只背 1 条公式 + 1 条结论}：估计量 $\hat{I}_N = (b-a)\cdot\frac{1}{N}\sum_{i=1}^N f(X_i)$；误差阶恒为 $O(1/\sqrt{N})$，与积分维数 $d$ 无关（高维积分唯一不发生维数灾难的方法）；68--95--99.7\% 对应 $\pm 1,\pm 2,\pm 3\sigma_{\hat{I}}$。
+  \item \textbf{伪随机与采样速记}：LCG 为 $x_{n+1}=(ax_n+c)\bmod m$（最小标准 $a=16807,\; m=2^{31}-1$；RANDU 存在三维 15 平面缺陷）；逆变换 $X=F^{-1}(U)$（指数分布 $-\frac{1}{\lambda}\ln U$）；Box--Muller 用 $\sqrt{-2\ln U_1}\cos/\sin(2\pi U_2)$ 生成独立 $N(0,1)$。
 \end{itemize}
 \end{membox}

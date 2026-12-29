@@ -593,7 +593,7 @@ async function gRowElim(eng, { pivotRow, targetRow, multKey, multVal, items, tok
 
 const PROB_GAUSS = {
   id: "p62-2",
-  examTip: `<ul><li>每步消元前在当前列对角及下方选<strong>绝对值最大者</strong>换行（连带右端 b 一起换）。</li><li>本题强制 <strong>5 位有效数字</strong>：每步乘除加减后均需按四舍五入截断到 5 位有效数字。</li><li><span class="tip-warn">防坑</span>：注意 <code>0.0012345</code> 的前导 0 不算有效数字；最终解 <code>(1.4532, −1.5893, −0.27492)ᵀ</code>。</li></ul>`,
+  examTip: `<ul><li>每步消元前在当前列对角及下方选<strong>绝对值最大者</strong>换行（连带右端 b 一起换）。</li><li>本题强制 <strong>5 位有效数字</strong>：每步乘除加减后均需按<strong>四舍五入（五入，非银行家偶舍入）</strong>截断到 5 位有效数字。</li><li><span class="tip-warn">防坑</span>：注意 <code>0.0012345</code> 的前导 0 不算有效数字；最终解 <code>(1.4532, −1.5893, −0.27492)ᵀ</code>。</li></ul>`,
   tabLabel: "P62 #2 列主元 Gauss",
   title: "P62 第 2 题 · 列主元 Gauss 消去法（5 位有效数字）",
   intro: `每一步四则运算后<span class="c-amber">立即舍入到 5 位有效数字</span>。先挑每列绝对值最大的行换上去当主元，把左下角消成 0，再从底向上回代！`,
@@ -1188,7 +1188,7 @@ function p11Render(eng, aInv = P11_AINV_0, docks = {}) {
 
 const PROB_COND = {
   id: "p64-11",
-  examTip: `<ul><li><strong>条件数定义</strong>：<code>Cond(A)ᵥ = ‖A‖ᵥ · ‖A⁻¹‖ᵥ</code>。</li><li>实对称正定阵的 2-条件数捷径：<strong>Cond(B)₂ = λₘₐₓ / λₘᵢₙ</strong>（本题 = 3 + 2√2）。</li><li><span class="tip-warn">防坑</span>：非对称阵不能直接用特征值比算 2-条件数，需用奇异值比 σₘₐₓ / σₘᵢₙ。</li></ul>`,
+  examTip: `<ul><li><strong>条件数定义</strong>：<code>Cond(A)ₚ = ‖A‖ₚ · ‖A⁻¹‖ₚ</code>。</li><li>实对称正定阵的 2-条件数捷径：<strong>Cond(B)₂ = λₘₐₓ / λₘᵢₙ</strong>（本题 = 3 + 2√2）。</li><li><span class="tip-warn">防坑</span>：非对称阵不能直接用特征值比算 2-条件数，需用奇异值比 σₘₐₓ / σₘᵢₙ。</li></ul>`,
   tabLabel: "P64 #11 条件数",
   title: "P64 第 11 题 · 条件数 Cond(A)∞ 与 Cond(B)₂",
   intro: `条件数衡量方程组的“敏感度”：<span class="c-amber">Cond(A) = ‖A‖ · ‖A⁻¹‖</span>。如果是<span class="c-emerald">实对称正定阵</span>，2-条件数直接等于 <span class="c-emerald">λ_max / λ_min</span>！`,

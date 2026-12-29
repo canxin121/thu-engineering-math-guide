@@ -74,6 +74,9 @@
 \newcommand{\C}{\mathbb{C}}
 \newcommand{\T}{\mathsf{T}}
 \newcommand{\norm}[1]{\left\lVert #1 \right\rVert}
+\definecolor{HwRed}{RGB}{180, 35, 24}
+\newcommand{\csmap}[2]{\par\vspace{-2pt}{\scriptsize\color{SlateGray}\textbf{\color{HwRed}[#1]}\;#2}\par\vspace{1pt}}
+
 
 \begin{document}
 
@@ -84,7 +87,9 @@
 \end{center}
 \vspace{2pt}
 \hrule height 0.8pt
-\vspace{4pt}
+\vspace{3pt}
+{\footnotesize\noindent\textbf{考试范围与溯源说明}：本速查表严格对齐\textbf{课堂课件正文与全部 8 次书面作业}，每章首行标注高频书面作业题号与精确课件 PDF 页码（与《应试速通版》一一对应），已剔除课件未讲拓展与带 \texttt{*} 选讲内容。}
+\vspace{3pt}
 
 % ============================================================
 \section{第 0 章：手算必备前置工具}
@@ -112,7 +117,7 @@
 所在章与算法 & 矩阵式 & 主对角线特征 & 其余非零位置 \\
 \midrule
 第 1 章 Doolittle 分解 & $A = LU$（乘积） & $L$ \textbf{全为 $1$}；$U$ 为待求 $u_{ii}$ & $L$ 严格下三角；$U$ 严格上三角 \\
-第 1 章 Cholesky 平方根法 & $A = LL^\T$（乘积） & $L$ \textbf{严格 $>0$}（不是 $1$！） & $L$ 严格下三角；$L^\T$ 严格上三角 \\
+第 1 章 Cholesky 平方根法 & $A = LL^\T$（亦记 $GG^\T$） & $L$ \textbf{严格 $>0$}（不是 $1$！） & $L$ 严格下三角；$L^\T$ 严格上三角 \\
 第 1 章 三对角追赶法 & $A = LU$（乘积） & $L$ \textbf{全为 $1$}；$U$ 为待求 $u_i$ & $L$ 仅次下对角 $l_i$；$U$ 仅次上对角 $c_i$ \\
 第 2 章 迭代法三分块 & $A = D-L-U$（加减） & $D$ 存 $a_{ii}$；$L,U$ \textbf{主对角全为 $0$} & $-L$ 严格下三角、$-U$ 严格上三角（\textbf{取负号}） \\
 第 4 章 QR 分解 & $A = QR$（乘积） & $R$ 主对角 $>0$；$Q$ 满足 $Q^\T Q=I$ & $Q$ 满阵正交；$R$ 严格上三角 \\
@@ -124,6 +129,7 @@
 
 % ============================================================
 \section{第 1 章：误差与线性方程组直接法}
+\csmap{作业1：第2、3、6、10、11、13(2)、19题}{有效数字 课件 1 p.22--27；列主元 课件 2.1 p.33--36、2.2 p.1--4（第2题）；Doolittle 课件 2.2 p.5--16（第3题）；Cholesky/正定 课件 2.2 p.24--32（第6、19题）；追赶法 课件 2.2 p.17--23（第10题）；范数与条件数 课件 2.3 p.8--24、2.4 p.11--30（第11、13(2)题）}
 
 \begin{stepbox}[4 种直接法：考场怎么动手算]
 \begin{enumerate}
@@ -139,7 +145,7 @@
     \item 每填一格只用矩阵乘法「\textbf{$L$ 第 $i$ 行 $\times U$ 第 $j$ 列 $= a_{ij}$}」，永远只剩 1 个未知数；
     \item 解方程分两步：先从上往下前代解 $Ly=b$，再从下往上回代解 $Ux=y$。（无需换行存在唯一的充要条件：$\Delta_1,\dots,\Delta_{n-1}\neq 0$。）
   \end{itemize}
-  \item \textbf{Cholesky（乔列斯基 / 平方根法，$A$ 对称正定，$A=LL^\T$）}：摆出下三角 $L$（主对角\textbf{严格 $>0$，不是 $1$}）与 $L^\T$，按列从左往右填——每列先算主对角元（开根号），再算同列下方各格（除以该列对角元 $l_{jj}$）$\to$ 前代 $Ly=b$，回代 $L^\T x=y$。
+  \item \textbf{Cholesky（乔列斯基 / 平方根法，$A$ 对称正定，$A=LL^\T$，亦记 $A=GG^\T$；正定判据：实对称且顺序主子式 $\Delta_1,\dots,\Delta_n>0$，作业1 第19题）}：摆出下三角 $L$（主对角\textbf{严格 $>0$，不是 $1$}）与 $L^\T$，按列从左往右填——每列先算主对角元（开根号），再算同列下方各格（除以该列对角元 $l_{jj}$）$\to$ 前代 $Ly=b$，回代 $L^\T x=y$。
   \item \textbf{三对角追赶法（直接背 $LU=A,\; Ly=f,\; Ux=y$ 原式，无负号无分数！）}：读出下/主/上三条对角线 $a_i, b_i, c_i$（首行 $u_1=b_1$，上对角 $c_i$ 原样照抄）：
   \begin{itemize}
     \item \textbf{分解原式（$i=2,\dots,n$）}：$\mathbf{l_i u_{i-1} = a_i}$，$\mathbf{l_i c_{i-1} + u_i = b_i}$；
@@ -164,6 +170,10 @@ $2$-范数 & $\sqrt{\sum x_i^2}$ & $\sqrt{\rho(A^\T A)}$ & 算 $A^\T A$ 最大�
 \end{center}
 \begin{itemize}
   \item \textbf{条件数定义}：选用 $p$-范数（$p\in\{1,2,\infty\}$）定义 $\operatorname{cond}_p(A) = \|A\|_p\cdot\|A^{-1}\|_p \ge 1$；右端误差放大界 $\dfrac{\|\Delta x\|}{\|x\|} \le \operatorname{cond}(A)\dfrac{\|\Delta b\|}{\|b\|}$。
+  \item \textbf{联合扰动与后验残差界}：若 $\operatorname{cond}(A)\frac{\|\delta A\|}{\|A\|}<1$，则
+  $\dfrac{\|\delta x\|}{\|x\|} \le \dfrac{\operatorname{cond}(A)\bigl(\frac{\|\delta A\|}{\|A\|}+\frac{\|\delta b\|}{\|b\|}\bigr)}{1-\operatorname{cond}(A)\frac{\|\delta A\|}{\|A\|}}$；
+  残差 $r=b-A\tilde x$ 满足
+  $\dfrac{1}{\operatorname{cond}(A)}\dfrac{\|r\|}{\|b\|} \le \dfrac{\|x-\tilde x\|}{\|x\|} \le \operatorname{cond}(A)\dfrac{\|r\|}{\|b\|}$。
   \item \textbf{病态判断标准（看数量级）}：$\operatorname{cond}(A)\approx 10^k \implies$ 解最多损失约 $k$ 位有效数字。经验分级：$1\sim 10$ 良态；$10^2\sim 10^3$ 偏病态；$\ge 10^4$ 严重病态。\textbf{不可用 $\det(A)$ 很小判病态}（如 $0.01I_n$ 的 $\operatorname{cond}=1$）。
   \item \textbf{3 条秒算捷径}：$\rho(A)\le\|A\|$；正交阵 $Q$（$Q^\T Q=I$）有 $\|Q\|_2=\|Q^{-1}\|_2=1 \implies \operatorname{cond}_2(Q)=1$；实对称阵 $A$ 有 $\|A\|_2=\rho(A)$，可逆时 $\operatorname{cond}_2(A)=\dfrac{\max|\lambda_i|}{\min|\lambda_i|}$。
 \end{itemize}
@@ -171,6 +181,7 @@ $2$-范数 & $\sqrt{\sum x_i^2}$ & $\sqrt{\rho(A^\T A)}$ & 算 $A^\T A$ 最大�
 
 % ============================================================
 \section{第 2 章：线性方程组迭代法}
+\csmap{作业2：第2(1)、3(1)、4、6、8、12(1)题}{J/GS 课件 3.1 p.3--16（第2(1)题）；收敛判据 课件 3.1 p.24、3.2 p.6--7、p.23--28（第3(1)、4、6题）；渐近收敛率与最优 $\omega_b$ 课件 3.2 p.16、p.32（第4、8题）；CG 课件 3.3 p.24--36（第12(1)题）}
 
 \begin{stepbox}[矩阵三分块 $A=D-L-U$、手算迭代与求 $B_J, B_G$（绝不手求 $(D-L)^{-1}$！）]
 \begin{enumerate}
@@ -195,7 +206,7 @@ $2$-范数 & $\sqrt{\sum x_i^2}$ & $\sqrt{\rho(A^\T A)}$ & 算 $A^\T A$ 最大�
   \begin{itemize}
     \item 速判 1：算出 $\|B\|_1 < 1$ 或 $\|B\|_\infty < 1 \implies$ 必收敛；
     \item 速判 2：$A$ \textbf{严格对角占优}（每行 $|a_{ii}| > \sum_{j\neq i}|a_{ij}|$）$\implies$ Jacobi 与 GS 必收敛；
-    \item 速判 3：$A$ \textbf{对称正定} $\implies$ GS 与 SOR（$0<\omega<2$）必收敛（Ostrowski 定理）；
+    \item 速判 3：$A$ \textbf{对称正定} $\implies$ GS 与 SOR（$0<\omega<2$）必收敛（Ostrowski-Reich 定理，课件 3.2 定理 3.3.2 p.25）；
     \item 终极充要判据：解 $\det(\lambda I - B)=0$ 得全部特征值，$\rho(B) = \max_i|\lambda_i| < 1 \iff$ 收敛（渐近收敛率 $R_\infty(B)=-\ln\rho(B)$ 越大越快）。
     \item \textbf{终止条件与误差界}：若 $\|B\|<1$，有后验界 $\|x^{(k)}-x^*\| \le \dfrac{\|B\|}{1-\|B\|}\|x^{(k)}-x^{(k-1)}\| < \varepsilon$；实用常查 $\|x^{(k)}-x^{(k-1)}\|_\infty < \varepsilon$ 或残差 $\|b-Ax^{(k)}\|_\infty < \varepsilon$。
   \end{itemize}
@@ -214,7 +225,7 @@ $2$-范数 & $\sqrt{\sum x_i^2}$ & $\sqrt{\rho(A^\T A)}$ & 算 $A^\T A$ 最大�
     \[
     (D-\omega L)x^{(k+1)} = \bigl[(1-\omega)D+\omega U\bigr]x^{(k)} + \omega b \qquad (\text{1 秒验错：左矩阵} - \text{右矩阵} = \omega A).
     \]
-    \item \textbf{收敛范围}：$0 < \omega < 2$ 是\textbf{必要条件}（不满足必发散，满足也未必收敛；$A$ 对称正定时才保证收敛）。
+    \item \textbf{收敛范围与 Kahan 定理}：由 Kahan 定理 $\rho(L_\omega)\ge|\omega-1|$，故 $0 < \omega < 2$ 是\textbf{必要条件}（不满足必发散，满足也未必收敛；$A$ 对称正定时才保证收敛）。
     \item \textbf{三对角对称正定阵求最优 $\omega_b$（2 步）}：先算 $\rho(B_J)$，再套公式：
     \[
     \omega_b = \frac{2}{1 + \sqrt{1 - \rho(B_J)^2}},\qquad \rho(B_{\omega_b}) = \omega_b - 1.
@@ -236,12 +247,14 @@ $2$-范数 & $\sqrt{\sum x_i^2}$ & $\sqrt{\rho(A^\T A)}$ & 算 $A^\T A$ 最大�
       \item $\beta_k = \dfrac{\|r^{(k+1)}\|_2^2}{\|r^{(k)}\|_2^2}$（新残差平方和 $\div$ 旧残差平方和，分母直接抄刚才的 $\|r^{(k)}\|_2^2$）。
     \end{itemize}
     \item \textbf{每轮流水线与自检}：算 $Ap^{(k)}$ 出 $\alpha_k \to$ 更新 $x^{(k+1)}$ 与 $r^{(k+1)}$（$r=0$ 终止）$\to$ 出 $\beta_k$ 再算 $p^{(k+1)}$。\textbf{2 秒自检}：$(r^{(k+1)})^\T r^{(k)}=0$、$(p^{(k+1)})^\T Ap^{(k)}=0$。
+    \item \textbf{$A$-范数收敛界（$\gamma=\operatorname{cond}_2(A)$）}：$\|x^{(k)}-x^*\|_A \le 2\!\left(\dfrac{\sqrt{\gamma}-1}{\sqrt{\gamma}+1}\right)^{\!k}\|x^{(0)}-x^*\|_A$（远快于最速下降法的 $\left(\frac{\gamma-1}{\gamma+1}\right)^k$）。
   \end{itemize}
 \end{enumerate}
 \end{stepbox}
 
 % ============================================================
 \section{第 3 章：非线性方程求根}
+\csmap{作业3：第4、6、8(1)、9、11(1)(2)题}{二分法 课件 4.1 p.15--24；不动点迭代 课件 4.1 p.25--38、4.2 p.2--19（第4、6题）；Newton 与重根修正 课件 4.2 p.20--36、4.3 p.2--14（第8(1)、11(1)(2)题）；割线法 课件 4.3 p.15--20（第9题）}
 
 \begin{stepbox}[5 种求根法：手算步骤、终止条件与收敛阶]
 \begin{enumerate}
@@ -256,37 +269,38 @@ $2$-范数 & $\sqrt{\sum x_i^2}$ & $\sqrt{\rho(A^\T A)}$ & 算 $A^\T A$ 最大�
     (b) \textbf{未知重数 $m$}：令 $\mu(x)=\dfrac{f(x)}{f'(x)}$ 化为单根，先化简再套标准牛顿法 $x_{k+1} = x_k - \dfrac{\mu(x_k)}{\mu'(x_k)}$（不必背展开式）。\
     \textbf{重根终止条件}：因 $f'(x^*)=0$ 不存在 $d_0>0$，\textbf{不可用 $|f(x_k)|/d_0$}；两修正法均已恢复 $2$ 阶（$|x_{k+1}-x^*|\ll|x_{k+1}-x_k|$），实用看 $|x_{k+1}-x_k|<\varepsilon$（分母为 $0$ 立即停止）。
   \end{itemize}
-  \item \textbf{割线法（亦称割线法，免求导）}：给两个初值 $x_0, x_1$，算 $x_{k+1} = x_k - f(x_k)\dfrac{x_k - x_{k-1}}{f(x_k) - f(x_{k-1})}$（超线性 $1.618$ 阶）。\textbf{终止条件}：与牛顿法相同，严格界 $|x_k - x^*| \le |f(x_k)|/d_0 < \varepsilon$，实用看 $|x_{k+1}-x_k|<\varepsilon$（若 $f(x_k)=f(x_{k-1})$ 立即停止防除零）。
-  \item \textbf{考场证明“几阶收敛”}：算不动点 $\varphi(x)$ 在真根 $x^*$ 处的各阶导数，若 $\varphi'(x^*)=\dots=\varphi^{(p-1)}(x^*)=0$ 且 $\varphi^{(p)}(x^*)\neq 0$，即为 \textbf{$p$ 阶收敛}，渐近误差常数 $C = \dfrac{|\varphi^{(p)}(x^*)|}{p!}$。
+  \item \textbf{割线法（亦称弦截法，免求导）}：给两个初值 $x_0, x_1$，算 $x_{k+1} = x_k - f(x_k)\dfrac{x_k - x_{k-1}}{f(x_k) - f(x_{k-1})}$（超线性 $1.618$ 阶）。\textbf{终止条件}：与牛顿法相同，严格界 $|x_k - x^*| \le |f(x_k)|/d_0 < \varepsilon$，实用看 $|x_{k+1}-x_k|<\varepsilon$（若 $f(x_k)=f(x_{k-1})$ 立即停止防除零）。
+  \item \textbf{考场证明“几阶收敛”}：算不动点 $\varphi(x)$ 在真根 $x^*$ 处的各阶导数，若 $\varphi'(x^*)=\dots=\varphi^{(p-1)}(x^*)=0$ 且 $\varphi^{(p)}(x^*)\neq 0$，即为 \textbf{$p$ 阶收敛}，渐近误差常数 $C = \dfrac{|\varphi^{(p)}(x^*)|}{p!}$。（松弛加速 $x_{k+1}=x_k-\lambda f(x_k)$ 当 $0<m\le f'(x)\le M$ 时最优 $\lambda^*=\dfrac{2}{M+m}$；无除法求 $1/a$ 的 Newton 迭代 $x_{k+1}=x_k(2-ax_k)$，收敛条件 $0<x_0<2/a$。）
 \end{enumerate}
 \end{stepbox}
 
 % ============================================================
 \section{第 4 章：特征值计算与正交变换}
+\csmap{作业4：第3(1)(2)、5(1)、6、7题}{盖氏圆盘与幂法/反幂法 课件 5.1 p.2--22（第7题）；Householder/Givens 与 Hessenberg 课件 5.2 p.1--38（第3(1)(2)、5(1)题）；QR 分解与 QR 迭代 课件 5.3 p.1--20（第6题含 Gram-Schmidt QR）}
 
 \begin{stepbox}[数形结合解题套路 + 手算微示例：圆盘、反射/旋转、QR 与幂法]
 \begin{enumerate}
-  \item \textbf{Gershgorin（盖氏）圆盘 —— 复平面画圆圈根}：第 $i$ 行画圆「圆心 $=$ 主对角 $a_{ii}$，半径 $=$ 同行其余绝对值和 $R_i=\sum_{j\neq i}|a_{ij}|$」（列圆盘同理，行列取交集更紧）；$k$ 个相连圆盘恰含 $k$ 个特征值，\textbf{实矩阵孤立圆盘必含 $1$ 个实特征值}。\\
+  \item \textbf{Gershgorin（盖氏）圆盘 —— 复平面画圆圈根}：第 $i$ 行画圆「圆心 $=$ 主对角 $a_{ii}$，半径 $=$ 同行其余绝对值和 $R_i=\sum_{j\neq i}|a_{ij}|$」（列圆盘同理，行列取交集更紧）；$k$ 个相连圆盘恰含 $k$ 个特征值，\textbf{实矩阵孤立圆盘必含 $1$ 个实特征值}。\textbf{Bauer-Fike 扰动界}：若 $A=X\Lambda X^{-1}$ 可对角化，则 $A+\Delta A$ 的任一特征值 $\tilde{\lambda}$ 满足 $\min_i|\tilde{\lambda}-\lambda_i|\le \operatorname{cond}_p(X)\|\Delta A\|_p$。\\
   {\color{NavyBlue}\textbf{例}}：$A=\begin{bmatrix}4&1&0\\1&0&-1\\1&1&-4\end{bmatrix}$ 三圆实轴范围为 $[3,5]$、$[-2,2]$、$[-6,-2]$ $\implies$ $[3,5]$ 孤立必有 $1$ 实根，另两圆在 $-2$ 相切共含 $2$ 根。
   \item \textbf{Householder（镜像反射到 $e_1$ 轴，一次把第 2 项起全变成 0）}：对 $b$ 算长度 $\|b\|_2$，取目标 $y=\pm\|b\|_2 e_1$（与 $b_1$ 异号防相消），镜面法向量 $u=b-y$，代入 $P=I-2\dfrac{uu^\T}{u^\T u}$（满足 $Pb=y$）。\\
   {\color{NavyBlue}\textbf{例}}：$b=(3,4)^\T \Rightarrow \|b\|_2=5$，取 $y=(-5,0)^\T$，$u=(8,4)^\T$，$u^\T u=80 \Rightarrow P=I-\frac{1}{40}uu^\T=\begin{bmatrix}-0.6&-0.8\\-0.8&0.6\end{bmatrix}$（验 $Pb=(-5,0)^\T$）。
   \item \textbf{Givens（二维平面顺转 $\theta$，一次只消 1 个数）}：消 $(a,b)^\T$ 中的 $b$，算 $r=\sqrt{a^2+b^2},\; c=a/r,\; s=b/r$，在对应两行两列填 $\begin{bmatrix}c&s\\-s&c\end{bmatrix}$（验第二行 $-sa+cb=0$）。\textbf{化上 Hessenberg 防错}：必须\textbf{左右同乘 $GAG^\T$} 才保特征值且不破坏已消的 $0$！\\
   {\color{NavyBlue}\textbf{例}}：消 $(3,4)^\T$ 的 $4 \Rightarrow r=5, c=\frac{3}{5}, s=\frac{4}{5}$，$\begin{bmatrix}0.6&0.8\\-0.8&0.6\end{bmatrix}\begin{bmatrix}3\\4\end{bmatrix}=\begin{bmatrix}5\\0\end{bmatrix}$。
-  \item \textbf{Gram-Schmidt QR（$A=QR$：减去投影分量正交化，再除以模长单位化）}：第 1 列 $r_{11}=\|a_1\|_2,\; q_1=a_1/r_{11}$；后面每列算投影长度 $r_{ij}=q_i^\T a_j$ 填入 $R$，减去投影 $\tilde{q}_j=a_j-\sum_{i<j}r_{ij}q_i$，再算 $r_{jj}=\|\tilde{q}_j\|_2,\; q_j=\tilde{q}_j/r_{jj}$。\\
-  {\color{NavyBlue}\textbf{例}}：$a_1=(3,4)^\T, a_2=(5,0)^\T \Rightarrow r_{11}=5, q_1=(0.6,0.8)^\T$；$r_{12}=q_1^\T a_2=3$，减投影 $\tilde{q}_2=(5,0)^\T-3(0.6,0.8)^\T=(3.2,-2.4)^\T \Rightarrow r_{22}=4, q_2=(0.8,-0.6)^\T$。
-  \item \textbf{QR 迭代（分解再倒乘，下三角逐渐归零）}：$A_k=Q_kR_k \to A_{k+1}=R_kQ_k$（保特征值，每轮查 $\operatorname{tr}(A_k)$ 不变）。\\
+  \item \textbf{QR 分解（Householder/Givens/Gram-Schmidt，作业4 第6题）与 QR 迭代（分解再倒乘，下三角逐渐归零）}：$A_k=Q_kR_k \to A_{k+1}=R_kQ_k$（保特征值，每轮查 $\operatorname{tr}(A_k)$ 不变）。\\
   {\color{NavyBlue}\textbf{例}}：$A_0=\begin{bmatrix}3&1\\1&0\end{bmatrix}$ 做 1 轮得 $A_1=\begin{bmatrix}3.3&-0.1\\-0.1&-0.3\end{bmatrix}$，对角线立刻逼近真值 $(3.303,-0.303)$。
   \item \textbf{幂法家族（几何：反复乘 $A$ 把向量拉向主特征方向）}：
   \begin{itemize}
     \item \textbf{标准幂法（最大模 $\lambda_1$）}：算 $y^{(k)}=Ax^{(k-1)}$，提\textbf{保留正负号的最大模分量} $m_k$，令 $x^{(k)}=y^{(k)}/m_k$（收敛 $m_k\to\lambda_1$；如 $y^{(1)}=(9,6,3)^\T \Rightarrow m_1=9,\; x^{(1)}=(1,\frac{2}{3},\frac{1}{3})^\T$）。
     \item \textbf{反幂法（最小模 $\lambda_n$）}：不求逆，解 $Ay^{(k)}=x^{(k-1)}$ 归一化，收敛 $1/m_k\to\lambda_n$；\textbf{带位移（离 $p$ 最近）}：解 $(A-pI)y^{(k)}=x^{(k-1)}$，取 $\lambda\approx p+1/m_k$。
     \item \textbf{Rayleigh 商加速（对称阵 $A^\T=A$）}：$\mu_k=\dfrac{(x^{(k)})^\T Ax^{(k)}}{(x^{(k)})^\T x^{(k)}}$（误差平方级缩小）；\textbf{终止}：$|m_k-m_{k-1}|<\varepsilon$ 且 $\|x^{(k)}-x^{(k-1)}\|_\infty<\varepsilon$。
+    \item \textbf{幂法 Aitken $\Delta^2$ 加速（课件 5.1）}：由连续三步比值 $m_{k-2},m_{k-1},m_k$ 算 $\hat{\lambda}_k = m_k - \dfrac{(m_k - m_{k-1})^2}{m_k - 2m_{k-1} + m_{k-2}}$，无需对称阵也可加速收敛。
   \end{itemize}
 \end{enumerate}
 \end{stepbox}
 
 % ============================================================
 \section{第 5 章：插值法与三次样条}
+\csmap{作业5：第3、7、9、10、14题}{Lagrange 与误差 课件 6.1 p.2--29（第3、7题）；Newton 均差与 Hermite 课件 6.2 p.1--25（第9、10题）；分段插值与三次样条 课件 6.3 p.1--29（第14题）；Chebyshev 节点详见第 6 章（课件 7.1 p.19--24）}
 
 \begin{stepbox}[4 类插值手算套路与误差界]
 \begin{enumerate}
@@ -315,6 +329,7 @@ $2$-范数 & $\sqrt{\sum x_i^2}$ & $\sqrt{\rho(A^\T A)}$ & 算 $A^\T A$ 最大�
 
 % ============================================================
 \section{第 6 章：函数逼近与最小二乘法}
+\csmap{作业6：第6、9、10题}{正交多项式 课件 7.1 p.1--24；连续最佳平方逼近 课件 7.2 p.2--9（第6题）；离散最小二乘与指数线性化 课件 7.2 p.10--24（第9、10题）}
 
 \begin{stepbox}[4 类拟合手算套路与正交多项式速查]
 \begin{enumerate}
@@ -324,8 +339,9 @@ $2$-范数 & $\sqrt{\sum x_i^2}$ & $\sqrt{\rho(A^\T A)}$ & 算 $A^\T A$ 最大�
   \]
   \textbf{均方误差快捷公式（千万别展开平方再积分！）}：$\text{误差平方} = (f,f) - a_0(f,1) - a_1(f,x)$，最后开根号。
   \item \textbf{离散最小二乘（$n$ 组散点）}：直线 $y=b+ax$ 算 4 个和解 $\begin{bmatrix}n&\sum x_i\\\sum x_i&\sum x_i^2\end{bmatrix}\begin{bmatrix}b\\a\end{bmatrix}=\begin{bmatrix}\sum y_i\\\sum x_iy_i\end{bmatrix}$；抛物线 $y=a_0+a_1x+a_2x^2$ 扩成 $3\times 3$（若 $x_i$ 关于 $0$ 对称，奇次和 $\sum x_i=\sum x_i^3=0$，秒解！）。
-  \item \textbf{非线性拉直（算完别忘还原！）}：$y=ce^{ax} \xrightarrow{\ln} \ln y = B + ax$（还原 $c=e^B$）；$y=cx^a \xrightarrow{\ln} \ln y = B + a\ln x$（还原 $c=e^B$）；$y=\frac{1}{a+bx} \to \frac{1}{y}=a+bx$。
+  \item \textbf{非线性拉直（算完别忘还原；课件 7.2 p.23 仅详述指数模型，后两类为常见变式）}：$y=ce^{ax} \xrightarrow{\ln} \ln y = B + ax$（还原 $c=e^B$）；$y=cx^a \xrightarrow{\ln} \ln y = B + a\ln x$（还原 $c=e^B$）；$y=\frac{1}{a+bx} \to \frac{1}{y}=a+bx$。
   \item \textbf{正交多项式直接写系数（不解方程组）}：当 $(\varphi_i,\varphi_j)=0$（$i\neq j$）时，直接算 $a_k = \dfrac{(f,\varphi_k)}{(\varphi_k,\varphi_k)}$，误差平方 $=(f,f)-\sum_{k=0}^n a_k^2(\varphi_k,\varphi_k)$。
+  \item \textbf{Chebyshev 零点插值（防 Runge 震荡）}：在 $[-1,1]$ 上取 $T_n(x)$ 的 $n$ 个零点 $x_k=\cos\dfrac{2k+1}{2n}\pi$（$k=0,\dots,n-1$），首一多项式 $\tilde{T}_n(x)=T_n(x)/2^{n-1}$ 满足 $\max_{[-1,1]}|\tilde{T}_n(x)|=\dfrac{1}{2^{n-1}}$，插值误差上界达最小 $\dfrac{M_n}{n!\cdot 2^{n-1}}$。
 \end{enumerate}
 \begin{center}
 \small
@@ -342,14 +358,17 @@ Chebyshev（切比雪夫）$T_k(x)$ & $\dfrac{1}{\sqrt{1-x^2}}$ & $T_0=1,\; T_1=
 
 % ============================================================
 \section{第 7 章：数值积分与 Gauss（高斯）求积}
+\csmap{作业7：第3(1)、4、6、9、10(2)题}{代数精度与余项 课件 8.1 p.16--19（第3(1)、4题）；复合求积 课件 8.2 p.3--10（第6题）；Romberg/自适应 课件 8.2 p.11--28；带权 Gauss 与 GL 换元 课件 8.3 p.17--18、8.4 p.7--11（第9、10(2)题）；数值微分 课件 8.4 p.21--22；蒙特卡罗 课件 8.5 p.12--28}
 
 \begin{stepbox}[考场 4 类积分题怎么下手]
 \begin{enumerate}
   \item \textbf{求代数精度与余项常数 $k$}：依次代入 $f(x)=1, x, x^2, \dots$ 令“精确积分 $=$ 公式值”解出系数；继续往高次测，直到首次不等的 $x^{m+1}$，代数精度为 $m$；若余项 $R(f)=kf^{(m+1)}(\xi)$，直接代 $x^{m+1}$ 得 $k = \dfrac{R(x^{m+1})}{(m+1)!}$。
-  \item \textbf{复合梯形 vs 复合 Simpson（辛普森，$n$ 等分，$h=(b-a)/n$；Simpson 必取偶数 $n$）}：
+  \item \textbf{复合梯形 / 中点 / Simpson（$n$ 等分，$h=(b-a)/n$；Simpson 必取偶数 $n$）}：
   \begin{itemize}
     \item \textbf{复合梯形}：$T_n = \dfrac{h}{2}\bigl[f(x_0)+2\sum_{k=1}^{n-1}f(x_k)+f(x_n)\bigr]$（权 $1,2,\dots,2,1$）；误差界 $\le \dfrac{b-a}{12}h^2 M_2$（$M_2=\max|f''|$）。
-    \item \textbf{复合 Simpson}：$S_n = \dfrac{h}{3}\bigl[f(x_0)+4f(x_1)+2f(x_2)+\dots+4f(x_{n-1})+f(x_n)\bigr]$；误差界 $\le \dfrac{b-a}{180}h^4 M_4$（若按 $m$ 段宽 $H=2h$ 写则分母为 $2880$，完全等价）。
+    \item \textbf{复合中点}：$M_n = h\sum_{k=0}^{n-1}f(x_{k+1/2})$（开型无需端点）；误差界 $\le \dfrac{b-a}{24}h^2 M_2$（系数为梯形一半）。
+    \item \textbf{复合 Simpson}：$S_n = \dfrac{h}{3}\bigl[f(x_0)+4f(x_1)+2f(x_2)+\dots+4f(x_{n-1})+f(x_n)\bigr]$；误差界 $\le \dfrac{b-a}{180}h^4 M_4$（按 $m$ 段宽 $H=2h$ 写则分母为 $2880$，等价）。
+    \item \textbf{自适应 Simpson}：对比单段 $S_1$ 与对半两段之和 $S_2$，误差 $\approx \frac{1}{15}|S_2-S_1|$；若 $\mathbf{|S_2-S_1|\le 15\varepsilon}$ 则接受（常加修正 $S_2+\frac{S_2-S_1}{15}$），否则左右各取容差 $\varepsilon/2$ 递归。
   \end{itemize}
   \item \textbf{Romberg（龙贝格）外推（逐列填表）}：步长减半加密 $T_{2n} = \dfrac{1}{2}T_n + \dfrac{h}{2}\sum_{k=1}^n f(x_{k-1/2})$；向右依次套权重外推：
   \[
@@ -357,54 +376,82 @@ Chebyshev（切比雪夫）$T_k(x)$ & $\dfrac{1}{\sqrt{1-x^2}}$ & $T_0=1,\; T_1=
   C_k = \frac{16}{15}S_{k+1} - \frac{1}{15}S_k,\qquad
   R_k = \frac{64}{63}C_{k+1} - \frac{1}{63}C_k.
   \]
-  \textbf{终止条件}：主对角线上相邻两格之差 $|T(j,j)-T(j-1,j-1)| < \varepsilon$ 时停止加密。
+  \textbf{记号对照}：课件 $T(j,k)$ 与本手册 $T_{2^j}=T(j,0)$、$S_j=T(j,1)$、$C_{j-1}=T(j,2)$、$R_{j-2}=T(j,3)$ 一一对应；主对角相邻两格之差 $|T(j,j)-T(j-1,j-1)|<\varepsilon$ 时停止。
   \item \textbf{Gauss（高斯）求积（2 种必考题型 + 2 条定理）}：
   \begin{itemize}
     \item \textbf{题型 1（从零构造 2 点带权 Gauss）}：算 4 个带权积分 $\mu_k=\int_a^b w(x)x^k\,\mathrm{d}x$（$k=0,1,2,3$）$\to$ 设 $\omega_2(x)=x^2+bx+c$，令 $\mu_2+b\mu_1+c\mu_0=0$ 与 $\mu_3+b\mu_2+c\mu_1=0$ 解出 $b,c$，求根得节点 $x_0,x_1 \to$ 代 $f=1,x$ 解出权重 $A_0,A_1$。
     \item \textbf{题型 2（直接套标准 Gauss-Legendre）}：换元 $x=\dfrac{a+b}{2}+\dfrac{b-a}{2}t$，\textbf{切记乘 $\dfrac{b-a}{2}$}！\\
     \textbf{2 点（3 次精度）}：$t=\mp\dfrac{1}{\sqrt{3}}\approx\mp 0.577350$，权重 $1,\; 1$；\\
     \textbf{3 点（5 次精度）}：$t=0,\; \pm\sqrt{3/5}\approx\pm 0.774597$，权重 $\dfrac{8}{9},\; \dfrac{5}{9},\; \dfrac{5}{9}$。
-    \item \textbf{核心定理}：$n+1$ 点最高精度 $2n+1 \iff$ 节点为 $n+1$ 次正交多项式零点；权重恒正（$A_k>0$，数值稳定；而闭型 Newton-Cotes 在 $n\ge 8$ 时现负权不稳定）；余项 $R_n(f)=\dfrac{f^{(2n+2)}(\xi)}{(2n+2)!}\int_a^b w(x)\prod_{k=0}^n(x-x_k)^2\,\mathrm{d}x$。
+    \item \textbf{核心定理}：$n+1$ 点最高精度 $2n+1 \iff$ 节点为 $n+1$ 次正交多项式零点；权重恒正（$A_k>0$，数值稳定；闭型 Newton-Cotes 在 $n\ge 8$ 时现负权不稳定）；余项 $R_n(f)=\dfrac{f^{(2n+2)}(\xi)}{(2n+2)!}\int_a^b w(x)\prod_{k=0}^n(x-x_k)^2\,\mathrm{d}x$。
   \end{itemize}
-  \item \textbf{蒙特卡罗积分}：随机取 $N$ 个点取平均再乘区间宽 $\dfrac{b-a}{N}\sum_{i=1}^N f(x_i)$，误差 $O(1/\sqrt{N})$，与维数无关。
+  \item \textbf{数值微分与最优步长}：中心差商 $f'(x)\approx\dfrac{f(x+h)-f(x-h)}{2h}$（截断 $O(h^2)$，含舍入 $\varepsilon$ 总误差界 $\dfrac{M}{6}h^2+\dfrac{\varepsilon}{h}$，$M=\max|f'''|$）；\textbf{最优步长} $\mathbf{h^*=\left(\dfrac{3\varepsilon}{M}\right)^{1/3}}$（太小会放大舍入误差！）；二阶导 $f''(x)\approx\dfrac{f(x+h)-2f(x)+f(x-h)}{h^2}$；Richardson 外推 $D^*=\dfrac{4D(h/2)-D(h)}{3}$ 达 $O(h^4)$。
+  \item \textbf{蒙特卡罗积分与伪随机数}：\textbf{均值法} $\dfrac{b-a}{N}\sum_{i=1}^N f(x_i)$；\textbf{投点法（Hit-or-Miss）} 在包络矩形内撒 $N$ 点，面积 $\approx \text{矩形面积}\times\frac{N_{\text{内}}}{N}$（误差均 $O(1/\sqrt{N})$，与维数无关）。\textbf{LCG}：$X_{n+1}=(aX_n+c)\bmod m,\; U_n=X_n/m$（最小标准 $a=16807,c=0,m=2^{31}-1$）；\textbf{Box-Muller}：$Z_1=\sqrt{-2\ln U_1}\cos(2\pi U_2),\; Z_2=\sqrt{-2\ln U_1}\sin(2\pi U_2)\sim N(0,1)$。
 \end{enumerate}
 \end{stepbox}
 
 % ============================================================
 \section{第 8 章：常微分方程数值解法}
+\csmap{作业8：第5、8、9、12题}{Euler/梯形不动点收敛 课件 9.1 p.8--11（第5题）；RK 阶推导与阶障 课件 9.2 p.4--28（第8、9题）；绝对稳定性 课件 9.3 p.28、9.4 p.5（第9题）；LMM/Hamming 定阶与 PECE 课件 9.4 p.13--35（第12题）}
 
-\begin{stepbox}[4 种单步法手算推进 + 绝对稳定性速查]
-对初值问题 $y'=f(x,y),\; y(x_0)=y_0$（步长 $h$；局部截断误差 $T_{n+1}=O(h^{p+1})\iff p$ 阶方法，$h$ 减半整体误差缩为 $1/2^p$）：
+\begin{stepbox}[单步法手算、隐式收敛、$P(R)$ 阶障与绝对稳定性速查]
+对初值问题 $y'=f(x,y),\; y(x_0)=y_0$（步长 $h$，$f$ 对 $y$ 满足 Lipschitz 常数 $L$；局部截断误差 $T_{n+1}=O(h^{p+1})\iff p$ 阶方法，$h$ 减半整体误差缩为 $1/2^p$）：
 \begin{itemize}
-  \item \textbf{显式 Euler（欧拉，1 阶）}：$y_{n+1} = y_n + h f(x_n, y_n)$。
-  \item \textbf{改进 Euler（欧拉，2 阶，预估-校正）}：先预估 $\tilde{y}_{n+1} = y_n + hf(x_n,y_n)$，再校正 $y_{n+1} = y_n + \dfrac{h}{2}\bigl[f(x_n,y_n)+f(x_{n+1},\tilde{y}_{n+1})\bigr]$。
-  \item \textbf{梯形方法（2 阶，隐式、A-稳定）}：$y_{n+1} = y_n + \dfrac{h}{2}\bigl[f(x_n,y_n)+f(x_{n+1},y_{n+1})\bigr]$（线性方程直接移项解出 $y_{n+1}$）。
-  \item \textbf{经典四阶 Runge-Kutta（龙格-库塔，简称 RK4）}：算 4 个斜率按 $1:2:2:1$ 加权：
-  \[
-  k_1 = f(x_n, y_n),\quad
-  k_2 = f\!\left(x_n+\frac{h}{2},\,y_n+\frac{h}{2}k_1\right),\quad
-  k_3 = f\!\left(x_n+\frac{h}{2},\,y_n+\frac{h}{2}k_2\right),\quad
-  k_4 = f(x_n+h,\,y_n+h k_3),
-  \]
-  \[
-  y_{n+1} = y_n + \frac{h}{6}(k_1 + 2k_2 + 2k_3 + k_4).
-  \]
+  \item \textbf{显式 Euler（1 阶）}：$y_{n+1} = y_n + h f(x_n, y_n)$。
+  \item \textbf{改进 Euler（2 阶，预估-校正）}：先 $\tilde{y}_{n+1} = y_n + hf(x_n,y_n)$，再 $y_{n+1} = y_n + \dfrac{h}{2}\bigl[f(x_n,y_n)+f(x_{n+1},\tilde{y}_{n+1})\bigr]$。
+  \item \textbf{隐式 Euler（1 阶）/ 梯形（2 阶）/ 隐式中点（2 阶）}：梯形 $y_{n+1} = y_n + \frac{h}{2}[f_n+f_{n+1}]$；隐式中点 $y_{n+1}=y_n+hf\!\left(x_n+\frac{h}{2},\frac{y_n+y_{n+1}}{2}\right)$。\textbf{不动点收敛条件}：隐式 Euler 需 $hL<1$；梯形/隐式中点需 $\frac{1}{2}hL<1$（一般隐式 LMM 需 $h|\beta_k|L<1$）。
+  \item \textbf{经典四阶 Runge-Kutta（RK4）}：$k_1 = f(x_n, y_n),\; k_2 = f(x_n+\frac{h}{2},\,y_n+\frac{h}{2}k_1),\; k_3 = f(x_n+\frac{h}{2},\,y_n+\frac{h}{2}k_2),\; k_4 = f(x_n+h,\,y_n+h k_3)$，$y_{n+1} = y_n + \frac{h}{6}(k_1 + 2k_2 + 2k_3 + k_4)$。
+  \item \textbf{显式 RK 阶障 $P(R)$（$R$ 级最高达 $P$ 阶）}：$R=1\text{--}4\Rightarrow P=R$；$R=5\text{--}7\Rightarrow P=R-1$；$R=8\text{--}9\Rightarrow P=R-2$（1 级 2 阶隐式中点、2 级 4 阶 Gauss-RK 可突破显式阶障）。
 \end{itemize}
-\textbf{步长稳定性速查}：代入模型方程 $y'=\lambda y$（$\operatorname{Re}(\lambda)<0,\; z=h\lambda$）化为 $y_{n+1}=R(z)y_n$，要求 $|R(z)|<1$：
+\textbf{绝对稳定区间汇总}（代入 $y'=\lambda y,\; \operatorname{Re}(\lambda)<0,\; z=h\lambda$ 得 $y_{n+1}=R(z)y_n$，要求 $|R(z)|<1$）：
 \begin{center}
-\small
-\begin{tabular}{lp{4.2cm}p{5.8cm}}
+\scriptsize
+\setlength{\tabcolsep}{4.5pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}l l l@{}}
 \toprule
-方法 & 稳定函数 $R(z)$ & 实负轴稳定范围（$\lambda < 0$） \\
+方法 & 稳定函数 $R(z)$ & 实负轴绝对稳定范围（$\lambda < 0$） \\
 \midrule
 显式 Euler（1 阶） & $1 + z$ & $-2 < h\lambda < 0$（$h < 2/|\lambda|$） \\
-改进 Euler（2 阶） & $1 + z + \frac{1}{2}z^2$ & $-2 < h\lambda < 0$（$h < 2/|\lambda|$） \\
+改进 Euler / RK2（2 阶） & $1 + z + \frac{1}{2}z^2$ & $-2 < h\lambda < 0$（$h < 2/|\lambda|$） \\
+经典 RK3（3 阶） & $1 + z + \frac{z^2}{2!} + \frac{z^3}{3!}$ & $-2.513 < h\lambda < 0$（$h < 2.513/|\lambda|$） \\
 经典 RK4（4 阶） & $1 + z + \frac{z^2}{2!} + \frac{z^3}{3!} + \frac{z^4}{4!}$ & $-2.785 < h\lambda < 0$（$h < 2.785/|\lambda|$） \\
-隐式 Euler（1 阶） & $\dfrac{1}{1 - z}$ & 整个左半平面 $\operatorname{Re}(z)<0$（\textbf{A-稳定}，任意 $h>0$ 不爆） \\
-梯形方法（2 阶，隐式） & $\dfrac{1 + z/2}{1 - z/2}$ & 整个左半平面 $\operatorname{Re}(z)<0$（\textbf{A-稳定}，任意 $h>0$ 不爆） \\
+隐式 Euler（1 阶） & $\dfrac{1}{1 - z}$ & 整个左半平面 $\operatorname{Re}(z)<0$（\textbf{A-稳定}） \\
+梯形方法（2 阶，隐式） & $\dfrac{1 + z/2}{1 - z/2}$ & 整个左半平面 $\operatorname{Re}(z)<0$（\textbf{A-稳定}） \\
+隐式中点（2 阶，1 级 RK） & $\dfrac{1 + z/2}{1 - z/2}$ & 整个左半平面 $\operatorname{Re}(z)<0$（\textbf{A-稳定}） \\
 \bottomrule
 \end{tabular}
 \end{center}
+\end{stepbox}
+
+\begin{stepbox}[线性多步法（LMM）速查与 PECE 后验误差（课件 9.4 p.13--35）]
+\begin{center}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}l l c c@{}}
+\toprule
+方法 & 递推公式（$f_j = f(x_j, y_j)$） & 阶 $p$ & 误差主项 $C_{p+1}$ \\
+\midrule
+AB1（显式 Euler） & $y_{n+1}=y_n + h f_n$ & $1$ & $+\frac{1}{2}$ \\
+AB2 & $y_{n+2}=y_{n+1} + \frac{h}{2}(3f_{n+1}-f_n)$ & $2$ & $+\frac{5}{12}$ \\
+AB3 & $y_{n+3}=y_{n+2} + \frac{h}{12}(23f_{n+2}-16f_{n+1}+5f_n)$ & $3$ & $+\frac{3}{8}$ \\
+AB4 & $y_{n+4}=y_{n+3} + \frac{h}{24}(55f_{n+3}-59f_{n+2}+37f_{n+1}-9f_n)$ & $4$ & $+\frac{251}{720}$ \\
+AM1（梯形法） & $y_{n+1}=y_n + \frac{h}{2}(f_{n+1}+f_n)$ & $2$ & $-\frac{1}{12}$ \\
+AM2 & $y_{n+2}=y_{n+1} + \frac{h}{12}(5f_{n+2}+8f_{n+1}-f_n)$ & $3$ & $-\frac{1}{24}$ \\
+AM3（与 AB4 对齐） & $y_{n+4}=y_{n+3} + \frac{h}{24}(9f_{n+4}+19f_{n+3}-5f_{n+2}+f_{n+1})$ & $4$ & $-\frac{19}{720}$ \\
+Milne（显式） & $y_{n+4}=y_n + \frac{4h}{3}(2f_{n+3}-f_{n+2}+2f_{n+1})$ & $4$ & $+\frac{14}{45}$ \\
+Simpson（隐式） & $y_{n+4}=y_{n+2} + \frac{h}{3}(f_{n+4}+4f_{n+3}+f_{n+2})$ & $4$ & $-\frac{1}{90}$ \\
+Hamming（校正） & $y_{n+4}=\frac{1}{8}(9y_{n+3}-y_{n+1}) + \frac{3h}{8}(f_{n+4}+2f_{n+3}-f_{n+2})$ & $4$ & $-\frac{1}{40}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+  \item \textbf{PECE 后验误差估计}（$y_{n+4}^{(0)}$ 为预估值，$y_{n+4}$ 为校正值，均已核验符号，注意 $y(x_{n+4})-y_{n+4}\approx\frac{C_c}{C_p-C_c}(y_{n+4}-y_{n+4}^{(0)})$）：
+  \textbf{ABM（AB4+AM3）}：$-\dfrac{19}{270}\bigl(y_{n+4}-y_{n+4}^{(0)}\bigr)$（\textbf{原课件 9.4 p.32 误印为正号}）；
+  \textbf{Milne-Simpson}：$-\dfrac{1}{29}\bigl(y_{n+4}-y_{n+4}^{(0)}\bigr)$；
+  \textbf{Hamming（配 Milne 预估）}：$-\dfrac{9}{121}\bigl(y_{n+4}-y_{n+4}^{(0)}\bigr)$。
+\end{itemize}
 \end{stepbox}
 
 \end{document}

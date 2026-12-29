@@ -42,7 +42,7 @@ function p3Render(eng, docks = {}) {
 
 const PROB_LAG = {
   id: "p188-3",
-  examTip: `<ul><li><strong>Lagrange 插值</strong>：<code>Lₙ(x) = ∑ yₖ lₖ(x)</code>，基函数满足 <code>lₖ(xⱼ) = δₖⱼ</code>。</li><li><strong>总误差界 = 截断误差 + 舍入误差</strong>：<code>|Rₙ| ≤ M/(n+1)! · ∏|x − xᵢ|</code>，舍入传播 <code>∑|lₖ(x)| · ε</code>。</li><li><span class="tip-warn">防坑</span>：本题节点有 7 位小数舍入 <code>ε = 0.5×10⁻⁷</code>，别漏加 <code>∑|lₖ(x)|·ε</code>！</li></ul>`,
+  examTip: `<ul><li><strong>Lagrange 插值</strong>：<code>Lₙ(x) = ∑ yₖ lₖ(x)</code>，基函数满足 <code>lₖ(xⱼ) = δₖⱼ</code>。</li><li><strong>总误差界 = 截断误差 + 舍入误差</strong>：<code>|Rₙ| ≤ M/(n+1)! · ∏|x − xᵢ|</code>，舍入传播 <code>∑|lₖ(x)| · ε</code>。</li><li><span class="tip-warn">防坑</span>：本题节点有 6 位小数舍入 <code>ε = 0.5×10⁻⁶ (= 5×10⁻⁷)</code>，别漏加 <code>∑|lₖ(x)|·ε</code>！</li></ul>`,
   tabLabel: "P188 #3 Lagrange 与总误差",
   title: "P188 第 3 题 · 一次/二次 Lagrange 插值与“截断+舍入”总误差界",
   intro: `等距节点先换元 <span class="c-amber">t = (x − 0.82)/0.01</span>，x* = 0.826 瞬间变成清爽的 <span class="c-amber">t = 0.6</span>！算完插值值后，千万别忘把<span class="c-rose">函数表舍入误差 (≤ 5×10⁻⁷)</span> 也加进总误差界！`,

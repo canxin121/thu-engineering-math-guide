@@ -7,6 +7,37 @@
 \]
 （例如：量 $1\text{ m}$ 错 $0.01\text{ m}$，相对误差 $1\%$；量 $1000\text{ m}$ 同样错 $0.01\text{ m}$，相对误差仅 $0.001\%$，准得多！）
 
+\textbf{记号对照与误差限}：本教程（含速查卡与练习册）约定真值为 $x^*$、近似值为 $x$；而课程课件（\texttt{1-引论} p.\,22）约定真值为 $x$、近似值为 $x^*$，并记绝对误差限与相对误差限为
+\[
+|x^* - x| \le \delta(x^*),\qquad \frac{|x^* - x|}{|x|} \le \delta_r(x^*)\approx \frac{\delta(x^*)}{|x^*|}
+\]
+（按本教程记号即 $|x - x^*| \le \delta(x)$、$\delta_r(x) = \delta(x)/|x|$；考场审题务必看清题目给定的真值/近似值字母）。
+
+\textbf{误差的四大来源}：(1) \textbf{模型误差}（实际问题抽象为数学模型时的简化误差）；(2) \textbf{观测误差}（原始测量数据本身的误差）；(3) \textbf{截断误差（方法误差）}（用有限项代替无穷过程，如泰勒展开截断）；(4) \textbf{舍入误差}（计算机有限字长表示和运算带来的误差）。
+
+\begin{formula}[IEEE 754 浮点数格式与机器精度（考点速记）]
+浮点数规范形式为 $(-1)^s \times (1.f)_2 \times 2^{E - \text{bias}}$（$s$ 为符号位，$E$ 为阶码，$f$ 为尾数）：
+\begin{center}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+格式 & 总位宽 & 符号 / 阶码 / 尾数 & 阶码偏移量 bias & 机器精度 $\varepsilon_{\mathrm{mach}}$ \\
+\midrule
+单精度（float / single） & 32 bit & 1 / 8 / 23 bit & $127$ & $2^{-23} \approx 1.19\times 10^{-7}$ \\
+双精度（double） & 64 bit & 1 / 11 / 52 bit & $1023$ & $2^{-52} \approx 2.22\times 10^{-16}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{特殊阶码}：$E=0$ 表示零或\textbf{非规格化数}（隐含前导 $0$ 而非 $1$，平滑下溢）；$E$ 全为 $1$ 时，若 $f=0$ 表示 $\pm\infty$（\texttt{Inf}），若 $f\neq 0$ 表示非数（\texttt{NaN}）。机器精度 $\varepsilon_{\mathrm{mach}}$ 是使 $1 + \varepsilon > 1$ 在浮点运算中成立的最小正数（双精度为 $2^{-52}\approx 2.22\times 10^{-16}$）。
+\end{formula}
+
+\textbf{减少运算量与舍入误差：秦九韶算法（Horner 方法，例 1.7）}\\
+计算 $n$ 次多项式 $P_n(x) = a_n x^n + a_{n-1} x^{n-1} + \dots + a_1 x + a_0$ 时，逐项求幂再相加需 $\frac{n(n+1)}{2}$ 次乘法（如 $n=5$ 时需 $15$ 次乘法）。改写为嵌套形式：
+\[
+P_n(x) = \big(\cdots((a_n x + a_{n-1})x + a_{n-2})\cdots\big)x + a_0,
+\]
+递推 $b_n = a_n,\; b_k = b_{k+1} x + a_k\;(k=n-1,\dots,0)$，最终 $P_n(x) = b_0$，仅需 \textbf{$n$ 次乘法和 $n$ 次加法}（$n=5$ 时由 $15$ 次降为 $5$ 次，显著降低舍入误差累积）。
+
 \textbf{2. 有效数字怎么数、计算机怎么“保留 $k$ 位有效数字”？}\\
 计算机存数用\textbf{科学计数法} $\pm d_1.d_2\dots d_k\times 10^p$（首位 $d_1\neq 0$）。\textbf{“保留 $k$ 位有效数字”就是从左边第一个非 0 数字起只留 $k$ 位，第 $k+1$ 位四舍五入}；只要近似数与真值的误差不超过末位半个单位，这 $k$ 位就都是可靠的\textbf{有效数字}。
 
@@ -57,7 +88,7 @@ I_n + 5I_{n-1} = \int_0^1 \frac{x^n + 5x^{n-1}}{x+5}\,\mathrm{d}x
 \begin{itemize}
   \item $I_1 = 1 - 5I_0$：误差变 $5\varepsilon$（放大 5 倍）；
   \item $I_2 = \frac{1}{2} - 5I_1$：误差变 $25\varepsilon$（放大 25 倍）；
-  \item 推到 $I_{14}$：误差放大 $5^{14} \approx 61$ 亿倍！原本微不足道的 $3\times 10^{-9}$ 暴涨到十几，算出荒谬的 $I_{14} = 19.58$（真值只有 $0.0112$！）。
+  \item 推到 $I_{14}$：误差放大 $5^{14} \approx 61$ 亿倍！原本微不足道的 $3\times 10^{-9}$ 暴涨到十几，算出荒谬的 $I_{14} = 19.58$（真值只有 $0.0112$！\textbf{注}：精确以 8 位小数 $I_0 = 0.18232156$ 无中间舍入顺推得 $19.5794\approx 19.58$；不同初值舍入位数会导致符号与量级剧烈变化，如课件 \texttt{1-引论} p.\,31 因初值/中间舍入差异得 $-41.46$）。
 \end{itemize}
 
 \textbf{第 3 步（情形 B：倒过来往前推 $I_{n-1} = \frac{1}{5}(\frac{1}{n} - I_n)$——每步误差除以 5，随便猜都能算准！）}
@@ -181,6 +212,7 @@ I_n + 5I_{n-1} = \int_0^1 \frac{x^n + 5x^{n-1}}{x+5}\,\mathrm{d}x
 \begin{itemize}
   \item \textbf{不用背公式}：增广矩阵消元没有公式可背，只背动作——每消一列前，在当前列及下方挑\textbf{绝对值最大}的元素换到主对角线上，再把下方元素全消成 0。
   \item \textbf{为什么换行}：防止除以 0 或极小主元导致舍入误差被成倍放大。
+  \item \textbf{计算量对比（Cramer vs Gauss）}：Cramer 法则需计算 $n+1$ 个 $n$ 阶行列式，乘法量为 $O\big((n+1)!\big)$，高维彻底不可用；Gauss 消去法\textbf{消元步}乘除法次数为 $\sum_{k=1}^{n-1}(n-k+1)(n-k) = \mathbf{\dfrac{1}{3}n^3 - \dfrac{1}{3}n}$（\textbf{勘误提示}：课件 \texttt{2.1} p.\,11 误写为 $\frac{1}{3}n^3-n$，可用 $n=2$ 验得实际为 $2$ 次而非 $0.67$ 次），加上\textbf{回代步} $\mathbf{\dfrac{1}{2}n(n+1)}$ 次，总乘除法为 $\dfrac{1}{3}n^3 + \dfrac{1}{2}n^2 + \dfrac{1}{6}n \approx \dfrac{1}{3}n^3$。
 \end{itemize}
 \end{membox}
 
@@ -309,6 +341,19 @@ I_n + 5I_{n-1} = \int_0^1 \frac{x^n + 5x^{n-1}}{x+5}\,\mathrm{d}x
 \end{itemize}
 \end{membox}
 
+\begin{formula}[三角分解的 3 种常用变体：Crout、$LDU$ 与改进平方根法（$LDL^\T$）]
+\begin{itemize}
+  \item \textbf{Crout 分解 $A = \tilde{L}\tilde{U}$}：与 Doolittle 相反，$\tilde{L}$ 为下三角阵，$\tilde{U}$ 为\textbf{单位上三角阵}（主对角全为 $1$）；计算顺序改为“先算 $\tilde{L}$ 的一列，再算 $\tilde{U}$ 的一行”。
+  \item \textbf{$LDU$ 分解 $A = LDU$}：把 Doolittle 的 $U$ 按行提出对角阵 $D = \operatorname{diag}(u_{11},\dots,u_{nn})$，得 $A = L D \hat{U}$（$L$ 单位下三角、$\hat{U}$ 单位上三角），当各顺序主子式非零时分解唯一。
+  \item \textbf{改进平方根法（$LDL^\T$ 分解，免开平方）}：当 $A$ 为\textbf{实对称阵}且顺序主子式全非零时，唯一分解为 $A = LDL^\T$（$L$ 单位下三角，$D=\operatorname{diag}(d_1,\dots,d_n)$ 对角阵），递推公式为：
+  \[
+  d_j = a_{jj} - \sum_{k=1}^{j-1} d_k l_{jk}^2,\qquad
+  l_{ij} = \frac{1}{d_j}\left(a_{ij} - \sum_{k=1}^{j-1} l_{ik} d_k l_{jk}\right)\quad (i > j).
+  \]
+  相比标准 Cholesky（$LL^\T$），$LDL^\T$ \textbf{全程无需开平方}，运算量更小且可用于对称不定矩阵（只要 $d_j\neq 0$）；解 $Ax=b$ 依次解 $Ly=b$、$Dz=y$（直接逐分量除 $d_i$）、$L^\T x=z$。
+\end{itemize}
+\end{formula}
+
 \subsection{Cholesky（乔列斯基 / 平方根法）分解：对称正定矩阵的“省一半”LU}
 \textbf{1. 是什么、为什么比普通 LU 好？}
 \begin{itemize}
@@ -409,7 +454,7 @@ I_n + 5I_{n-1} = \int_0^1 \frac{x^n + 5x^{n-1}}{x+5}\,\mathrm{d}x
     \item \textbf{$U$ 第 $i$ 行}（$L$ 第 $i$ 行 $\times$ $U$ 第 $i$ 列）：$\mathbf{l_i c_{i-1} + u_i = b_i} \implies u_i = b_i - l_i c_{i-1}$（上对角 $c_i$ 同样原样照抄）。
   \end{itemize}
   \item \textbf{解 $Ax=f$ 分两步}（和 Doolittle 完全一样）：先从上往下前代解 $Ly=f$（称\textbf{追}），再从下往上回代解 $Ux=y$（称\textbf{赶}）。\\
-  （\textbf{稳定条件}：若严格对角占优 $|b_i| > |a_i| + |c_i|$，可保证所有 $u_i\neq 0$，无需换行。）
+  （\textbf{稳定条件}：若严格对角占优 $|b_i| > |a_i| + |c_i|$，可保证所有 $u_i\neq 0$，无需换行。更弱的条件见\textbf{定理 2.7}：若 $b_1 > c_1 > 0$（或 $|b_1| > |c_1| > 0$）、$|b_i| \ge |a_i| + |c_i|$ 且 $a_i c_i \neq 0$（$i=2,\dots,n-1$）、$|b_n| > |a_n| > 0$，则追赶法同样稳定且有界：$|b_i| - |a_i| < |u_i| < |b_i| + |a_i|$ 及 $0 < |c_i / u_i| < 1$，舍入误差不会放大。）
 \end{itemize}
 
 \begin{example}[追赶法完整手算 4 阶非对称三对角方程组（上下对角不同、含正负数）]
@@ -608,6 +653,37 @@ y_1 = \mathbf{6},\\
   \end{itemize}
 \end{enumerate}
 \end{example}
+
+\begin{formula}[进阶考点：范数等价性、矩阵微扰定理、联合误差界与预处理]
+\begin{enumerate}
+  \item \textbf{向量与矩阵范数等价不等式}（$x\in\R^n,\; A\in\R^{n\times n}$）：
+  \[
+  \|x\|_\infty \le \|x\|_2 \le \sqrt{n}\|x\|_\infty,\quad
+  \|x\|_2 \le \|x\|_1 \le \sqrt{n}\|x\|_2,\quad
+  \|x\|_\infty \le \|x\|_1 \le n\|x\|_\infty;
+  \]
+  \[
+  \frac{1}{\sqrt{n}}\|A\|_\infty \le \|A\|_2 \le \sqrt{n}\|A\|_\infty,\quad
+  \frac{1}{\sqrt{n}}\|A\|_1 \le \|A\|_2 \le \sqrt{n}\|A\|_1,\quad
+  \|A\|_2 \le \|A\|_F \le \sqrt{n}\|A\|_2.
+  \]
+  \item \textbf{矩阵逆微扰定理（Neumann 级数界，定理 2.23）}：若某个相容矩阵范数满足 $\|B\| < 1$，则 $I + B$ 可逆，且 $(I+B)^{-1} = \sum_{k=0}^\infty (-B)^k$ 满足
+  \[
+  \|(I+B)^{-1}\| \le \frac{1}{1 - \|B\|}.
+  \]
+  \item \textbf{系数矩阵与右端联合扰动误差界（定理 2.30、2.31）}：设 $(A+\delta A)(x+\delta x) = b+\delta b$ 且 $\dfrac{\|\delta A\|}{\|A\|} < \dfrac{1}{\operatorname{cond}(A)}$，则
+  \[
+  \frac{\|\delta x\|}{\|x\|} \le \frac{\operatorname{cond}(A)}{1 - \operatorname{cond}(A)\dfrac{\|\delta A\|}{\|A\|}}\left(\frac{\|\delta A\|}{\|A\|} + \frac{\|\delta b\|}{\|b\|}\right).
+  \]
+  （仅扰动 $\delta A$ 时令 $\delta b=0$；仅扰动 $\delta b$ 时令 $\delta A=0$，退化为 $\operatorname{cond}(A)\frac{\|\delta b\|}{\|b\|}$.)
+  \item \textbf{后验残差误差界（定理 2.32）}：设近似解 $\tilde{x}$ 的残差为 $r = b - A\tilde{x}$，则
+  \[
+  \frac{1}{\operatorname{cond}(A)}\frac{\|r\|}{\|b\|} \le \frac{\|x - \tilde{x}\|}{\|x\|} \le \operatorname{cond}(A)\frac{\|r\|}{\|b\|}.
+  \]
+  （\textbf{警示}：当 $A$ 严重病态时，即使残差 $\|r\|$ 很小，真误差 $\|x-\tilde{x}\|$ 仍可能很大！）
+  \item \textbf{条件数性质与预处理（Preconditioning）}：对任意正交阵 $U$（$U^\T U = I$）与非零标量 $\alpha$，有正交不变性 $\operatorname{cond}_2(AU) = \operatorname{cond}_2(UA) = \operatorname{cond}_2(A)$、缩放不变性 $\operatorname{cond}(\alpha A) = \operatorname{cond}(A)$ 及下界 $\operatorname{cond}(A) \ge \max_i|\lambda_i| / \min_i|\lambda_i|$。为改善病态方程组，常构造易求逆的预处理矩阵 $P, Q$ 降低条件数：\textbf{左预处理} $PAx=Pb$、\textbf{右预处理} $AQy=b\,(x=Qy)$、\textbf{双侧预处理} $PAQy=Pb\,(x=Qy)$。
+\end{enumerate}
+\end{formula}
 
 \begin{membox}
 \begin{itemize}

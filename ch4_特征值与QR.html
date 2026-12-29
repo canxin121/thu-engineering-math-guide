@@ -55,7 +55,7 @@ function p3StageGivens(eng, vec = ["1","1","1","1"], showJ = false) {
 
 const PROB_HHG = {
   id: "p148-3",
-  examTip: `<ul><li><strong>Householder 反射</strong>：<code>u = x − σe₁</code>（取 <code>σ = −sgn(x₁)‖x‖₂</code> 防相消），<code>P = I − 2uuᵀ/(uᵀu)</code>，一次消完后面全部分量。</li><li><strong>Givens 旋转</strong>：每次只在 <code>(p, q)</code> 平面旋转消去一个分量，<code>c = a/r, s = b/r</code>（<code>r = √(a²+b²)</code>）。</li><li><span class="tip-warn">防坑</span>：两者均为正交矩阵（<code>QᵀQ = I</code>），保持向量 2-范数不变。</li></ul>`,
+  examTip: `<ul><li><strong>Householder 反射</strong>：<code>u = x − σe₁</code>（严格防相消取 <code>σ = −sgn(x₁)‖x‖₂</code>），<code>P = I − 2uuᵀ/(uᵀu)</code>，一次消完后面全部分量。本题为手算简洁取 <code>+2e₁</code>，与严格异号 <code>y = −2e₁, u = (3,1,1,1)ᵀ, P = I − (1/6)uuᵀ</code>（<code>ch04_eigen.tex</code>）均合法且等价。</li><li><strong>Givens 旋转</strong>：每次只在 <code>(p, q)</code> 平面旋转消去一个分量，<code>c = a/r, s = b/r</code>（<code>r = √(a²+b²)</code>）。</li><li><span class="tip-warn">防坑</span>：两者均为正交矩阵（<code>QᵀQ = I</code>），保持向量 2-范数不变。</li></ul>`,
   tabLabel: "P148 #3 Householder & Givens",
   title: "P148 第 3 题(1)(2) · Householder 反射与 Givens 旋转消零",
   intro: `目标：把向量 <span class="c-sky">b = (1,1,1,1)ᵀ</span> 通过正交变换拍到第 1 坐标轴 <span class="c-emerald">(2,0,0,0)ᵀ</span>（保持长度 ‖b‖₂ = 2）。Householder <span class="c-amber">一镜全消</span>，Givens <span class="c-sky">逐个击破</span>！`,
@@ -66,7 +66,7 @@ const PROB_HHG = {
       phase: "(1) Householder 反射",
       setup(eng) { p3StageHouseholder(eng, false); },
       async run(eng, token) {
-        eng.narrate(`先算向量长度 <span class="c-amber">c = ‖b‖₂ = √(1+1+1+1) = 2</span>，再造反射轴 <span class="c-sky">u = b − 2e₁ = (−1,1,1,1)ᵀ</span>，算出 uᵀu = 4，一步代入公式得 P！`);
+        eng.narrate(`先算向量长度 <span class="c-amber">c = ‖b‖₂ = √(1+1+1+1) = 2</span>，本题为手算简洁取 <span class="c-sky">y = +2e₁</span> 造反射轴 <span class="c-sky">u = b − 2e₁ = (−1,1,1,1)ᵀ</span>（uᵀu = 4，一步代入得 P）；注：若按严格防相消异号规范 σ = −sgn(x₁)‖x‖₂ 则取 y = −2e₁、u = (3,1,1,1)ᵀ、P = I − (1/6)uuᵀ（与 ch04_eigen.tex 一致，均合法且等价）！`);
         eng.setTheatre("Householder 公式 P = I − 2uuᵀ / (uᵀu)", `
           <span class="math-token t-sky">u = (−1, 1, 1, 1)ᵀ</span>
           <span class="op-sym">，</span>
@@ -214,8 +214,8 @@ function qrRender(eng, Q, R) {
 const PROB_QR = {
   id: "p149-6",
   examTip: `<ul><li><strong>Gram-Schmidt QR 分解</strong>：按列正交化，<code>qₖ</code> 放进 Q，投影系数 <code>rᵢₖ = qᵢᵀaₖ</code> 与模长 <code>rₖₖ = ‖vₖ‖₂</code> 填进上三角 R。</li><li>考场验算：检查 <code>QᵀQ = I</code> 且 <code>QR = A</code>，<code>R</code> 对角元通常取正。</li><li><span class="tip-warn">防坑</span>：减去投影时必须用<strong>单位化后的 qᵢ</strong>（即 <code>(qᵢᵀaₖ)qᵢ</code>），别用未单位化的向量！</li></ul>`,
-  tabLabel: "P149 #6 Gram-Schmidt QR",
-  title: "P149 第 6 题 · Gram-Schmidt 正交化求 QR 分解",
+  tabLabel: "P149 #6 Gram-Schmidt QR [课本拓展]",
+  title: "P149 第 6 题 · Gram-Schmidt 正交化求 QR 分解 [课本拓展・课件未讲]",
   intro: `Gram-Schmidt 三步曲（逐列推进）：<span class="c-amber">1. 算投影填 R 上方</span> → <span class="c-sky">2. 减去投影变垂直</span> → <span class="c-emerald">3. 算长度填 R 对角、除以长度填 Q</span>！`,
   initStage(eng) { qrRender(eng, QR_Q0, QR_R0); },
   scenes: [

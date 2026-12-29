@@ -439,7 +439,7 @@ const PROB_P9 = {
   examTip: `<ul><li><strong>构造 n 点 Gauss 型公式三部曲</strong>：① 算矩 <code>μₖ = ∫ ρ(x)xᵏdx</code>（k=0..2n−1）；② 由正交条件 <code>(ωₙ, xʲ)_ρ = 0</code> 解出首一正交多项式 <code>ωₙ(x)</code> 并求根得节点；③ 解 <code>∑ Aₖxₖʲ = μⱼ</code> 得权重。</li><li><strong>考场自检 3 铁律</strong>：节点必全在开区间 <code>(0,1)</code> 内；权重必全为正且 <code>A₀ + A₁ = μ₀ = 2</code>；因为 <code>1/√x</code> 靠近 0 更大，节点整体偏左且 <code>A₀ &gt; A₁</code>！</li><li><span class="tip-warn">防坑</span>：求根公式解 <code>35x² − 30x + 3 = 0</code> 时，<code>Δ = 900 − 420 = 480 = 16×30</code>，别化简错根号！</li></ul>`,
   tabLabel: "P274 #9 带权 2 点 Gauss 构造",
   title: "P274 第 9 题 · 构造带权 1/√x 的 2 点 Gauss 型求积公式",
-  intro: `2 点 Gauss 型求积公式拥有最高 <span class="c-emerald">2×2 − 1 = 3 次代数精度</span>！三步构造：<span class="c-sky">算 4 个矩 μ₀~μ₃</span> → <span class="c-amber">求正交多项式 ω₂(x) 及两根</span> → <span class="c-violet">解权重 A₀, A₁</span>。`,
+  intro: `2 点 Gauss 型求积公式拥有最高 <span class="c-emerald">2×2 − 1 = 3 次代数精度</span>（教材记 n+1 个节点对应精度 2n+1）！三步构造：<span class="c-sky">算 4 个矩 μ₀~μ₃</span> → <span class="c-amber">求正交多项式 ω₂(x) 及两根</span> → <span class="c-violet">解权重 A₀, A₁</span>。`,
   initStage(eng) { p9Stage(eng); },
   scenes: [
     {

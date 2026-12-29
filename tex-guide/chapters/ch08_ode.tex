@@ -15,7 +15,32 @@ y(x_0) = y_0.
 \[
 y(x_{n+1}) - y(x_n) = \int_{x_n}^{x_{n+1}} f(x, y(x))\,\mathrm{d}x.
 \]
-对右端积分采取不同的数值求积公式，就立刻得到不同的单步法！衡量单步法精度的标准是\textbf{局部截断误差} $T_{n+1}$：假设第 $n$ 步完全精确（$y_n = y(x_n)$），走一步后精确解与公式值的差。若 $T_{n+1} = O(h^{p+1})$，则称该方法具有 \textbf{$p$ 阶精度}（因为走 $N = (b-a)/h$ 步累积后，整体误差约放大 $1/h$ 倍，变为 $O(h^p)$）。
+对右端积分采取不同的数值求积公式，就立刻得到不同的单步法！在展开具体格式前，先明确 3 个贯穿全章的基础概念：
+\begin{itemize}
+  \item \textbf{解的存在唯一性（Lipschitz 条件）}：设 $f(x,y)$ 在带状区域 $D=[a,b]\times\R$ 上连续，且关于 $y$ 满足 \textbf{Lipschitz 条件}：存在常数 $L>0$，使对任意 $(x,y_1),(x,y_2)\in D$ 有
+  \[
+  |f(x,y_1) - f(x,y_2)| \le L|y_1 - y_2| \qquad (\text{当 } f_y \text{ 连续有界时可取 } L=\max_D|f_y|).
+  \]
+  则初值问题在 $[a,b]$ 上存在\textbf{唯一}连续可微解 $y(x)$。
+  \item \textbf{方法阶数（Def 9.3）与局部截断误差（Def 9.4）}：一般显式单步法写作 $y_{n+1} = y_n + h\varphi(x_n, y_n; h)$。假设第 $n$ 步精确（$y_n = y(x_n)$），定义\textbf{局部截断误差（LTE）}为
+  \[
+  T_{n+1} = y(x_{n+1}) - \big[y(x_n) + h\varphi(x_n, y(x_n); h)\big].
+  \]
+  若存在正整数 $p$ 使 $T_{n+1} = O(h^{p+1})$（且至少存在问题使其主项系数非零），即
+  \[
+  T_{n+1} = C_{p+1} h^{p+1} y^{(p+1)}(x_n) + O(h^{p+2}) \quad (\text{单步法常写作 } \psi(x_n, y(x_n)) h^{p+1} + O(h^{p+2})),
+  \]
+  则称该方法具有 \textbf{$p$ 阶精度}，$C_{p+1}h^{p+1}$ 项（或 $\psi h^{p+1}$）称为\textbf{局部截断误差主项}。
+  \item \textbf{整体误差估计与证明思路}：记整体误差 $e_n = y(x_n) - y_n$。由精确解满足 $y(x_{n+1}) = y(x_n) + h\varphi(x_n, y(x_n); h) + T_{n+1}$，减去数值格式并用 $\varphi$ 关于 $y$ 的 Lipschitz 条件 $|{\varphi(x_n,y(x_n);h)-\varphi(x_n,y_n;h)}|\le L_\varphi |e_n|$，得递推不等式：
+  \[
+  |e_{n+1}| \le (1 + h L_\varphi)|e_n| + T,\qquad T = \max_n |T_{n+1}|.
+  \]
+  从 $e_0=0$ 逐层展开并用 $(1+hL_\varphi)^n \le e^{nhL_\varphi} \le e^{L_\varphi(b-a)}$，即得
+  \[
+  |e_n| \le \frac{T}{h L_\varphi}\big(e^{L_\varphi(x_n - x_0)} - 1\big).
+  \]
+  因此当 $T = O(h^{p+1})$ 时，除以 $h$ 后整体误差变为 $|e_n| = O(h^p)$（累积 $N=(b-a)/h$ 步后降 1 阶）。
+\end{itemize}
 
 \textbf{第 1 步：显式 Euler 法（1 阶）——左矩形积分与 Taylor 误差推导}
 把右端积分 $\int_{x_n}^{x_{n+1}} f(x, y(x))\,\mathrm{d}x$ 用左端点常数函数 $f(x_n, y_n)$ 近似（左矩形公式），得：
@@ -45,6 +70,21 @@ y_{n+1} = y_n + \frac{h}{2}\big[f(x_n, y_n) + f(x_{n+1}, y_{n+1})\big].
 y_{n+1} = y_n + \frac{h}{2}\Big[f(x_n, y_n) + f(x_{n+1}, \tilde{y}_{n+1})\Big].
 \]
 为什么替换后依然保持 2 阶？因为预测值误差 $\tilde{y}_{n+1} - y(x_{n+1}) = O(h^2)$，乘以外面因子 $\dfrac{h}{2}$ 后只引入 $O(h^3)$ 的额外误差，与梯形本身的 $O(h^3)$ 局部截断误差同阶，故整体仍是 \textbf{2 阶方法}。
+
+\textbf{补充：隐式 Euler / 梯形法的不动点迭代收敛条件}
+当右端 $f(x,y)$ 关于 $y$ 非线性时，隐式 Euler（$y_{n+1}=y_n+hf(x_{n+1},y_{n+1})$）和梯形方法无法直接移项反解，需构造不动点迭代：
+\begin{itemize}
+  \item \textbf{隐式 Euler 迭代}：$y_{n+1}^{(s+1)} = y_n + hf(x_{n+1}, y_{n+1}^{(s)})$。压缩系数为 $hL$，保证收敛的步长条件为 $\mathbf{hL < 1}$（即 $0 < h < 1/L$）。
+  \item \textbf{梯形方法迭代}：$y_{n+1}^{(s+1)} = y_n + \frac{h}{2}\big[f(x_n,y_n) + f(x_{n+1}, y_{n+1}^{(s)})\big]$。压缩系数为 $\frac{1}{2}hL$，保证收敛的步长条件为 $\mathbf{\frac{1}{2}hL < 1}$（即 $0 < h < 2/L$）。
+\end{itemize}
+
+\textbf{补充：Taylor 级数法（2 阶 / 3 阶）}
+直接将真解在 $x_n$ 处展开并截断到 $h^p$ 项（沿解曲线用链式法则 $y'' = f_x + f_y f$、$y''' = f_{xx}+2f_{xy}f+f_{yy}f^2+f_y(f_x+f_yf)$）：
+\[
+y_{n+1} = y_n + h f + \frac{h^2}{2}(f_x + f_y f) \quad (\text{2 阶}),\qquad
+y_{n+1} = y_n + h f + \frac{h^2}{2}y_n'' + \frac{h^3}{6}y_n''' \quad (\text{3 阶}).
+\]
+Taylor 级数法构造直接，但每升一阶都要手工求更高阶偏导数，工程中因此更常用\textbf{只算函数值 $f$、免求偏导}的 Runge-Kutta 法。
 
 \textbf{第 3 步：经典四阶 Runge-Kutta 法（RK4，4 阶）}
 如果在区间 $[x_n, x_{n+1}]$ 上改用\textbf{Simpson 求积公式}（左端点、中点、右端点按 $1:4:1$ 加权），由于中点处的 $y$ 值未知，RK4 在中点处用两种不同的试探斜率 $k_2, k_3$ 各算一次并均分权重 $4 = 2 + 2$，共算 4 个斜率：
@@ -155,7 +195,7 @@ $x_n$ & 精确解 & 显式 Euler & 改进 Euler & 梯形方法 & 经典 RK4 \\
 \end{center}
 \end{example}
 
-\noindent\textbf{补充：高阶 ODE 如何降阶为一阶方程组？}
+\noindent\exttag~\textbf{补充：高阶 ODE 如何降阶为一阶方程组？}（课件 9.1--9.4 仅讲标量初值问题，此项为课本与编程辅助）
 遇到二阶初值问题 $y'' = F(x, y, y'),\; y(x_0)=y_0,\; y'(x_0)=v_0$，只需令 $u_1 = y,\; u_2 = y'$，立刻化为一阶向量方程组 $u_1' = u_2,\; u_2' = F(x, u_1, u_2)$，初值 $u(x_0)=(y_0, v_0)^\T$。前面 4 种单步法把标量 $y_n$ 换成向量 $u^{(n)}$ 即可原样套用。
 
 \begin{membox}
@@ -164,6 +204,85 @@ $x_n$ & 精确解 & 显式 Euler & 改进 Euler & 梯形方法 & 经典 RK4 \\
   \item \textbf{阶数判别防错 + 高阶 ODE 降阶}：局部截断误差 $T_{n+1} = O(h^{p+1}) \iff p$ 阶方法（局部阶数比方法阶数高 1！）；遇到二阶方程 $y''=F(x,y,y')$，令 $u_1=y,\; u_2=y'$ 即化为一阶方程组直接套用上述 4 法。
 \end{itemize}
 \end{membox}
+
+\subsection{一般 Runge-Kutta 理论：Butcher 表、阶障与单步法收敛性}
+
+\textbf{第 0 步：一般 $R$ 级显式 RK 与 Butcher 表}
+将单步内计算的 $R$ 个斜率写成一般形式：
+\[
+\begin{cases}
+K_1 = f(x_n, y_n), \\
+K_i = f\!\left(x_n + a_i h,\; y_n + h\displaystyle\sum_{j=1}^{i-1} b_{ij} K_j\right) \quad (i = 2, \dots, R), \\
+y_{n+1} = y_n + h\displaystyle\sum_{i=1}^R c_i K_i,
+\end{cases}
+\]
+其中通常要求行和条件 $a_i = \sum_{j=1}^{i-1} b_{ij}$。所有参数可浓缩在 \textbf{Butcher 表}中（显式 RK 的系数矩阵 $B=(b_{ij})$ 为\textbf{严格下三角}）：
+\[
+\begin{array}{c|cccc}
+a_1 & & & & \\
+a_2 & b_{21} & & & \\
+\vdots & \vdots & \ddots & & \\
+a_R & b_{R1} & \cdots & b_{R,R-1} & \\
+\hline
+ & c_1 & c_2 & \cdots & c_R
+\end{array}
+\]
+
+\textbf{第 1 步：2 级 2 阶 RK 族与 3 级 3 阶 RK}
+将 2 级显式 RK（$y_{n+1}=y_n+h(c_1 K_1 + c_2 K_2)$，$K_2=f(x_n+a_2 h, y_n+b_{21}h K_1)$）做二元 Taylor 展开，与真解匹配到 $h^2$ 项，得 \textbf{4 未知数 3 方程}（1 个自由参数 $a_2\neq 0$）：
+\[
+c_1 + c_2 = 1,\qquad c_2 a_2 = \frac{1}{2},\qquad c_2 b_{21} = \frac{1}{2} \quad (b_{21} = a_2).
+\]
+三种最常用的 2 级 2 阶特例：
+\begin{itemize}
+  \item \textbf{显式中点法}（$a_2 = \frac{1}{2}$）：$c_1=0,\; c_2=1,\; b_{21}=\frac{1}{2}$，即 $y_{n+1}=y_n+hf\big(x_n+\frac{h}{2}, y_n+\frac{h}{2}K_1\big)$；
+  \item \textbf{改进 Euler 法}（$a_2 = 1$）：$c_1=\frac{1}{2},\; c_2=\frac{1}{2},\; b_{21}=1$，即 $y_{n+1}=y_n+\frac{h}{2}(K_1+K_2)$；
+  \item \textbf{Heun（Ralston）法}（$a_2 = \frac{2}{3}$）：$c_1=\frac{1}{4},\; c_2=\frac{3}{4},\; b_{21}=\frac{2}{3}$，即 $y_{n+1}=y_n+\frac{h}{4}(K_1+3K_2)$（常用来使 3 阶误差常数界最小）。
+\end{itemize}
+\textbf{常用 3 级 3 阶显式 RK（经典 Kutta 公式）}：
+\[
+\begin{cases}
+K_1 = f(x_n, y_n), \\
+K_2 = f\!\left(x_n + \frac{1}{2}h,\; y_n + \frac{1}{2}h K_1\right), \\
+K_3 = f(x_n + h,\; y_n - h K_1 + 2h K_2), \\
+y_{n+1} = y_n + \dfrac{h}{6}(K_1 + 4K_2 + K_3).
+\end{cases}
+\]
+（另有 Heun 3 级 3 阶：$a=(0,\frac{1}{3},\frac{2}{3})^\T$，$c=(\frac{1}{4},0,\frac{3}{4})$，$b_{21}=\frac{1}{3},\; b_{31}=0,\; b_{32}=\frac{2}{3}$。）
+
+\begin{pitfall}[原课件勘误提示：课件 9.3 p.26 的 $K_2$ 排印笔误]
+原课件 `9.3` p.26 在书写 3 级 3 阶 RK 时，误将第二级斜率印作 $K_2 = f\!\left(x_n + \frac{1}{2}h,\; y_n + \frac{1}{2}h \mathbf{K_2}\right)$。显式 RK 中 $K_2$ 绝对不能依赖自身，正确公式应为 $K_2 = f\!\left(x_n + \frac{1}{2}h,\; y_n + \frac{1}{2}h \mathbf{K_1}\right)$。
+\end{pitfall}
+
+\textbf{第 2 步：显式 RK 的 Butcher 阶障表（$R$ 级最高可达阶数 $P(R)$）}
+每步计算 $f$ 的次数称为级数 $R$。当 $R\ge 5$ 时，显式 RK 再也无法用 $R$ 次求值换取 $R$ 阶精度（这就是经典 RK4 性价比最高的原因）：
+\begin{center}
+\small
+\begin{tabular}{@{}c|ccccccccc@{}}
+\toprule
+级数 $R$ & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 \\
+\midrule
+最高阶数 $P(R)$ & 1 & 2 & 3 & 4 & 4 & 5 & 6 & 6 & 7 \\
+\bottomrule
+\end{tabular}
+\end{center}
+记忆规律：$R=1\text{--}4 \to R$；$R=5\text{--}7 \to R-1$；$R=8\text{--}9 \to R-2$。
+
+\textbf{第 3 步：隐式 RK 与对角隐式 RK（DIRK）}
+若 Butcher 表中的耦合矩阵 $B=(b_{ij})$ 不再是严格下三角（包含对角元或上三角元），即得到\textbf{隐式 RK}；若 $B$ 为下三角阵且对角元不全为 $0$，则称为\textbf{对角隐式 RK（DIRK）}（可逐级求解隐式方程，计算量远低于全隐式 RK）。隐式 RK 可突破阶障限制，$R$ 级最高可达 $\mathbf{2R}$ 阶（Gauss-Legendre RK 族），且天然具备优良稳定性：
+\begin{itemize}
+  \item \textbf{1 级 2 阶隐式中点法}（$a_1=\frac{1}{2},\; b_{11}=\frac{1}{2},\; c_1=1$）：
+  \[
+  y_{n+1} = y_n + h f\!\left(x_n + \frac{h}{2},\; \frac{y_n + y_{n+1}}{2}\right) \qquad (\text{A-稳定}).
+  \]
+  \item \textbf{2 级 4 阶 Gauss-RK}（$a_{1,2} = \frac{1}{2}\mp\frac{\sqrt{3}}{6}$，对应 2 点 Gauss-Legendre 节点，$c_1=c_2=\frac{1}{2}$，$b_{11}=b_{22}=\frac{1}{4}$，$b_{12}=\frac{1}{4}-\frac{\sqrt{3}}{6}$，$b_{21}=\frac{1}{4}+\frac{\sqrt{3}}{6}$，同样 \textbf{A-稳定}）。
+\end{itemize}
+
+\textbf{第 4 步：单步法的相容性（Def 9.6）与收敛性定理（Thm 9.2）}
+\begin{itemize}
+  \item \textbf{相容性（Def 9.6）}：若单步法 $y_{n+1}=y_n+h\varphi(x_n,y_n;h)$ 的局部截断误差满足 $\lim_{h\to 0}\frac{T_{n+1}}{h} = 0$（即 $T_{n+1}=o(h)$），称该方法与原微分方程\textbf{相容}。当 $\varphi$ 连续时，相容 $\iff \varphi(x,y;0) = f(x,y) \iff$ 方法至少具有 1 阶精度。
+  \item \textbf{收敛性定理（Thm 9.2）}：设单步法的增量函数 $\varphi(x,y;h)$ 关于 $y$ 满足 Lipschitz 条件（常数 $L_\varphi$），且该方法是\textbf{相容}的（$T_{n+1}=O(h^{p+1}),\; p\ge 1$），则当 $h\to 0,\; x_0+nh=x$ 固定时，数值解\textbf{收敛}于精确解 $y(x)$，且整体误差阶为 $O(h^p)$。对于显式 RK，只要右端 $f(x,y)$ 关于 $y$ 满足 Lipschitz 条件，$\varphi$ 就自动满足 Lipschitz 条件，因此所有相容的 RK 方法必然收敛。
+\end{itemize}
 
 \subsection{数值稳定性：为什么步长 \texorpdfstring{$h$}{h} 选太大，显式法会算爆？}
 前面分析的「阶数」只保证 $h\to 0$ 时误差趋于 0；但在实际计算中步长 $h$ 是有限的正数。若步长选得太大，即使精度很高的方法也可能出现数值解剧烈震荡并指数发散。
@@ -272,25 +391,152 @@ y_{n+1} = R(z)\,y_n \implies y_n = [R(z)]^n y_0,
 \end{itemize}
 \end{example}
 
-\textbf{各法绝对稳定区域速查}：
+\textbf{各法绝对稳定区域与 A-稳定性完整对比表}：
 \begin{center}
 \small
-\begin{tabular}{lp{4.2cm}p{5.5cm}}
+\begin{tabular}{lp{4.1cm}p{4.3cm}c}
 \toprule
-方法 & 稳定函数 $R(z)$（$z=h\lambda$） & 实负轴稳定范围（$\lambda < 0$） \\
+方法 & 稳定函数 $R(z)$（$z=h\lambda$） & 实负轴稳定区间（$\lambda < 0$） & A-稳定？ \\
 \midrule
-显式 Euler（1 阶） & $1 + z$ & $-2 < h\lambda < 0$（$h < 2/|\lambda|$） \\
-改进 Euler（2 阶） & $1 + z + \frac{1}{2}z^2$ & $-2 < h\lambda < 0$（$h < 2/|\lambda|$） \\
-经典 RK4（4 阶） & $1 + z + \frac{z^2}{2!} + \frac{z^3}{3!} + \frac{z^4}{4!}$ & $-2.785 < h\lambda < 0$（$h < 2.785/|\lambda|$） \\
-隐式 Euler（1 阶） & $\dfrac{1}{1 - z}$ & 整个左半平面 $\operatorname{Re}(z)<0$（\textbf{A-稳定}，任意 $h>0$ 不爆） \\
-梯形方法（2 阶，隐式） & $\dfrac{1 + z/2}{1 - z/2}$ & 整个左半平面 $\operatorname{Re}(z)<0$（\textbf{A-稳定}，任意 $h>0$ 不爆） \\
+显式 Euler（1 阶） & $1 + z$ & $(-2,\; 0)$（$h < 2/|\lambda|$） & 否 \\
+2 级 2 阶 RK（含改进 Euler） & $1 + z + \frac{z^2}{2!}$ & $(-2,\; 0)$（$h < 2/|\lambda|$） & 否 \\
+3 级 3 阶 RK（RK3） & $1 + z + \frac{z^2}{2!} + \frac{z^3}{3!}$ & $(-2.513,\; 0)$（$h < 2.513/|\lambda|$） & 否 \\
+经典 RK4（4 阶） & $1 + z + \frac{z^2}{2!} + \frac{z^3}{3!} + \frac{z^4}{4!}$ & $(-2.785,\; 0)$（$h < 2.785/|\lambda|$） & 否 \\
+隐式 Euler（1 阶） & $\dfrac{1}{1 - z}$ & $(-\infty,\; 0)$（任意 $h>0$ 不爆） & \textbf{是} \\
+梯形方法（2 阶，隐式） & $\dfrac{1 + z/2}{1 - z/2}$ & $(-\infty,\; 0)$（任意 $h>0$ 不爆） & \textbf{是} \\
+隐式中点法（2 阶，隐式） & $\dfrac{1 + z/2}{1 - z/2}$ & $(-\infty,\; 0)$（任意 $h>0$ 不爆） & \textbf{是} \\
 \bottomrule
 \end{tabular}
 \end{center}
+\exttag~\textbf{刚性方程（Stiff ODE）识别}（课件 9.3 讲了绝对稳定域与 A-稳定性，但未展开刚性方程专题）：若微分方程组雅可比矩阵的特征值均在左半复平面且模长相差悬殊（如 $\lambda_1=-1000,\; \lambda_2=-1$），显式方法的步长会被最大模 $|\lambda_1|$ 死死卡住（如 $h < 2/1000 = 0.002$），必须换用 \textbf{A-稳定的隐式方法}（隐式 Euler、梯形或隐式中点法）。
 
 \begin{membox}
 \begin{itemize}
   \item \textbf{不要死背每个方法的步长上限数字}！只背 1 个万能推法：把检验方程 $y' = \lambda y$ 代入该单步法（记 $z = h\lambda$），2 行整理成 $y_{n+1} = R(z) y_n$，令 $|R(z)| < 1$ 即可当场解出步长上限。
-  \item \textbf{值得顺手记住的 3 个高频结论}：(1) 显式 Euler 与改进 Euler 在负实轴上都是 $|h\lambda| < 2$；(2) RK4 约 $|h\lambda| < 2.785$；(3) 隐式 Euler 与梯形方法都是 A-稳定（对任意 $h>0$ 永不发散）。
+  \item \textbf{值得顺手记住的 4 个高频结论}：(1) 显式 Euler 与 RK2 在负实轴上都是 $(-2,0)$；(2) RK3 为 $(-2.513,0)$，RK4 为 $(-2.785,0)$；(3) 隐式 Euler、梯形与隐式中点都是 A-稳定（$(-\infty,0)$，任意 $h>0$ 不爆）。
+\end{itemize}
+\end{membox}
+
+\subsection{线性多步法（LMM）与预估-校正（PECE / PMECME）}
+单步法每推进 1 步只用到 $y_n$，却要多次计算右端函数 $f$（如 RK4 每步算 4 次 $f$）。\textbf{线性多步法（LMM）}充分利用前 $k$ 个历史节点 $y_n,\dots,y_{n+k-1}$ 及其斜率信息，每步只需极少的函数求值就能达到很高阶数（起步前 $k-1$ 个值需先用同阶单步法如 RK4 算出）。
+
+\textbf{第 0 步：通用 $k$ 步格式、显/隐式判定与隐式迭代收敛条件}
+\[
+\sum_{j=0}^k \alpha_j y_{n+j} = h\sum_{j=0}^k \beta_j f_{n+j}
+\qquad \big(\alpha_k = 1,\; \text{简记 } f_m = f(x_m, y_m)\big).
+\]
+\begin{itemize}
+  \item \textbf{显式 vs 隐式}：若 $\beta_k = 0$，右端不含未知 $f_{n+k}$，为\textbf{显式方法}；若 $\beta_k \neq 0$，右端含未知 $f(x_{n+k}, y_{n+k})$，为\textbf{隐式方法}。
+  \item \textbf{隐式迭代收敛条件}：若对隐式多步法用不动点迭代 $y_{n+k}^{(s+1)} = -\sum_{j=0}^{k-1}\alpha_j y_{n+j} + h\sum_{j=0}^{k-1}\beta_j f_{n+j} + h\beta_k f(x_{n+k}, y_{n+k}^{(s)})$ 求解，压缩系数为 $h|\beta_k|L$，保证收敛的步长条件为
+  \[
+  h|\beta_k|L < 1 \iff 0 < h < \frac{1}{|\beta_k|L}.
+  \]
+\end{itemize}
+
+\textbf{第 1 步：局部截断误差 $C_q$ 定阶公式（Def 9.10）}
+将精确解 $y(x_{n+j})$ 与导数 $y'(x_{n+j})=f(x_{n+j},y(x_{n+j}))$ 全部在 $x_n$ 处作 Taylor 展开，定义误差系数（约定 $0^0 = 1$）：
+\[
+C_0 = \sum_{j=0}^k \alpha_j,\qquad
+C_q = \frac{1}{q!}\sum_{j=0}^k j^q \alpha_j - \frac{1}{(q-1)!}\sum_{j=0}^k j^{q-1}\beta_j \quad (q = 1, 2, \dots).
+\]
+若 $C_0 = C_1 = \dots = C_p = 0$ 且 $C_{p+1} \neq 0$，则该方法具有 \textbf{$p$ 阶精度}，局部截断误差主项为：
+\[
+T_{n+k} = C_{p+1}\, h^{p+1}\, y^{(p+1)}(x_n) + O(h^{p+2}).
+\]
+
+\textbf{第 2 步：AB1--AB4、AM1--AM3、Milne、Simpson 与 Hamming 总表（统一对齐到 $y_{n+4}$）}
+为方便与 4 步法直接配对预估-校正，下表将各公式统一平移对齐至 $y_{n+4}$（主误差系数 $C_{p+1}$ 在平移下保持不变）：
+\begin{center}
+\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}l c l c@{}}
+\toprule
+\textbf{方法名称} & \textbf{阶数} & \textbf{递推公式（对齐到 $y_{n+4}$）} & \textbf{主误差项 $T_{n+4}$} \\
+\midrule
+AB1（显式 Euler） & 1 & $y_{n+4} = y_{n+3} + h f_{n+3}$ & $+\frac{1}{2}h^2 y''$ \\
+AB2 & 2 & $y_{n+4} = y_{n+3} + \frac{h}{2}(3f_{n+3} - f_{n+2})$ & $+\frac{5}{12}h^3 y^{(3)}$ \\
+AB3 & 3 & $y_{n+4} = y_{n+3} + \frac{h}{12}(23f_{n+3} - 16f_{n+2} + 5f_{n+1})$ & $+\frac{3}{8}h^4 y^{(4)}$ \\
+AB4 & 4 & $y_{n+4} = y_{n+3} + \frac{h}{24}(55f_{n+3} - 59f_{n+2} + 37f_{n+1} - 9f_n)$ & $+\frac{251}{720}h^5 y^{(5)}$ \\
+\midrule
+AM1（梯形方法） & 2 & $y_{n+4} = y_{n+3} + \frac{h}{2}(f_{n+4} + f_{n+3})$ & $-\frac{1}{12}h^3 y^{(3)}$ \\
+AM2 & 3 & $y_{n+4} = y_{n+3} + \frac{h}{12}(5f_{n+4} + 8f_{n+3} - f_{n+2})$ & $-\frac{1}{24}h^4 y^{(4)}$ \\
+AM3 & 4 & $y_{n+4} = y_{n+3} + \frac{h}{24}(9f_{n+4} + 19f_{n+3} - 5f_{n+2} + f_{n+1})$ & $-\frac{19}{720}h^5 y^{(5)}$ \\
+\midrule
+Milne（显式） & 4 & $y_{n+4} = y_n + \frac{4h}{3}(2f_{n+3} - f_{n+2} + 2f_{n+1})$ & $+\frac{14}{45}h^5 y^{(5)}$ \\
+Simpson LMM（隐式） & 4 & $y_{n+4} = y_{n+2} + \frac{h}{3}(f_{n+4} + 4f_{n+3} + f_{n+2})$ & $-\frac{1}{90}h^5 y^{(5)}$ \\
+Hamming（隐式） & 4 & $y_{n+4} = \frac{1}{8}(9y_{n+3} - y_{n+1}) + \frac{3h}{8}(f_{n+4} + 2f_{n+3} - f_{n+2})$ & $-\frac{1}{40}h^5 y^{(5)}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+规律速记：同阶下隐式 AM 比显式 AB \textbf{少用 1 步}且误差系数小得多；各 Adams 公式的 $\beta_j$ 系数之和均等于 $1$（自动满足 $C_1=0$）。
+
+\textbf{第 3 步：预估-校正方法（PECE）与后验误差估计}
+将同阶的\textbf{显式多步法（预估 P）}与\textbf{隐式多步法（校正 C）}配对使用，形成 \textbf{PECE 流程}：
+\[
+\textbf{P}\text{（显式算 } y_{n+k}^{(0)}\text{）} \;\to\;
+\textbf{E}\text{（算 } f_{n+k}^{(0)}\text{）} \;\to\;
+\textbf{C}\text{（代入隐式得 } y_{n+k}\text{）} \;\to\;
+\textbf{E}\text{（更新 } f_{n+k}\text{ 供下一步用）}.
+\]
+每步只需计算 \textbf{2 次 $f$}（比 4 阶 RK4 省一半算力）即可同时兼得 4 阶精度与更好的稳定性。设预估与校正主误差分别为 $y(x_{n+4})-y_{n+4}^{(0)} \approx C_p h^5 y^{(5)}$ 与 $y(x_{n+4})-y_{n+4} \approx C_c h^5 y^{(5)}$，两式相减得 $y_{n+4}-y_{n+4}^{(0)} \approx (C_p - C_c)h^5 y^{(5)}$，于是校正值的\textbf{后验误差估计}为：
+\[
+y(x_{n+4}) - y_{n+4} \;\approx\; \frac{C_c}{C_p - C_c}\big(y_{n+4} - y_{n+4}^{(0)}\big).
+\]
+三大经典 4 阶组合与后验误差比值汇总（全部对齐到 $y_{n+4}$）：
+\begin{center}
+\small
+\begin{tabular}{@{}l c c c l@{}}
+\toprule
+\textbf{经典组合} & \textbf{预估 P（$C_p$）} & \textbf{校正 C（$C_c$）} & \textbf{后验误差系数 $\frac{C_c}{C_p-C_c}$} & \textbf{特点} \\
+\midrule
+Adams--Bashforth--Moulton (ABM) & AB4 ($+\frac{251}{720}$) & AM3 ($-\frac{19}{720}$) & $\mathbf{-\dfrac{19}{270}}$ & 稳定可靠、最通用 \\
+Milne--Simpson & Milne ($+\frac{14}{45}$) & Simpson ($-\frac{1}{90}$) & $\mathbf{-\dfrac{1}{29}}$ & 误差小但易弱不稳定 \\
+Milne--Hamming & Milne ($+\frac{14}{45}$) & Hamming ($-\frac{1}{40}$) & $\mathbf{-\dfrac{9}{121}}$ & 克服 Milne 不稳定 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{pitfall}[原课件勘误提示：课件 9.4 p.32 的 ABM 后验误差符号笔误]
+原课件 `9.4` p.32 在推导 ABM 后验误差时有两处笔误：(1) 中间式漏写了 $-y_{n+4}$；(2) 将结论误印为 $y(x_{n+4}) - y_{n+4} \approx +\frac{19}{270}(y_{n+4} - y_{n+4}^{(0)})$（\textbf{符号相反}）。\\
+正确推导：由 $y(x)-y_p \approx +\frac{251}{720}h^5 y^{(5)}$ 与 $y(x)-y_c \approx -\frac{19}{720}h^5 y^{(5)}$ 相减得 $y_c - y_p \approx +\frac{270}{720}h^5 y^{(5)}$，故
+\[
+y(x_{n+4}) - y_{n+4} \;\approx\; \mathbf{-\frac{19}{270}}\big(y_{n+4} - y_{n+4}^{(0)}\big) \;=\; +\frac{19}{270}\big(y_{n+4}^{(0)} - y_{n+4}\big).
+\]
+这与课件 p.38 的修正公式 $\tilde{y}_{n+4} = y_{n+4} - \frac{19}{270}(y_{n+4} - y_{n+4}^{(0)})$ 完全一致。
+\end{pitfall}
+
+\textbf{第 4 步：带修正的预估-校正流程（PMECME）}
+利用上一轮的预估-校正差值，在预估和校正后各加一步误差修正（\textbf{M}odify），进一步抵消主截断误差项，形成 \textbf{PMECME} 6 步流程（以 ABM 为例，记 $d_n = y_{n+3} - y_{n+3}^{(0)}$）：
+\begin{enumerate}
+  \item \textbf{P（预估）}：用 AB4 算 $y_{n+4}^{(0)}$；
+  \item \textbf{M（预估修正）}：用上一步差值先修偏预估值 $p_{n+4} = y_{n+4}^{(0)} + \frac{251}{270}\big(y_{n+3} - y_{n+3}^{(0)}\big)$；
+  \item \textbf{E（求值）}：计算 $f_{n+4}^{(0)} = f(x_{n+4}, p_{n+4})$；
+  \item \textbf{C（校正）}：将 $f_{n+4}^{(0)}$ 代入 AM3 算得 $y_{n+4}$；
+  \item \textbf{M（校正修正）}：$\tilde{y}_{n+4} = y_{n+4} - \frac{19}{270}\big(y_{n+4} - y_{n+4}^{(0)}\big)$（对 Hamming 组合则为 $\tilde{y}_{n+4} = y_{n+4} - \frac{9}{121}(y_{n+4} - y_{n+4}^{(0)}) = \frac{112}{121}y_{n+4} + \frac{9}{121}y_{n+4}^{(0)}$）；
+  \item \textbf{E（更新斜率）}：计算 $f_{n+4} = f(x_{n+4}, \tilde{y}_{n+4})$ 供下一步使用。
+\end{enumerate}
+
+\exttag~\textbf{第 5 步：零稳定性（根条件）与 Dahlquist 收敛等价定理}（课件 9.4 仅讲 LMM 概念、Adams、待定系数、Milne/Hamming 与 PECE，未讲零稳定性与 Dahlquist 定理，以下仅作课本理论辅助）
+对线性 $k$ 步法定义\textbf{第一特征多项式} $\rho(\lambda) = \sum_{j=0}^k \alpha_j \lambda^j$。
+\begin{itemize}
+  \item \textbf{零稳定性（根条件）}：称线性 $k$ 步法满足\textbf{根条件}（零稳定），当且仅当 $\rho(\lambda)=0$ 的所有根都位于闭单位圆内（$|\lambda_i|\le 1$），且所有位于单位圆周上（$|\lambda_i|=1$）的根均为\textbf{单根}。
+  \item \textbf{Dahlquist 等价定理}：对于线性 $k$ 步法，\textbf{收敛 $\iff$ 相容（$C_0=C_1=0$）且零稳定（满足根条件）}。
+\end{itemize}
+（所有 Adams 族满足 $\rho(\lambda)=\lambda^k-\lambda^{k-1}=\lambda^{k-1}(\lambda-1)$，根为 $1$（单根）和 $0$（$k-1$ 重根），因此必然零稳定。）
+
+\begin{example}[PECE 手算 1 步：用 AB2 预估、AM2 校正求解 $y'=-y,\; y(0)=1,\; h=0.1$]
+已知起步值 $y_0=1,\; y_1=0.905$（对应 $f_0=-1,\; f_1=-0.905$），对比真值 $e^{-0.2}\approx 0.818731$：
+\begin{enumerate}
+  \item \textbf{P（AB2 预估）}：$y_2^{(0)} = 0.905 + 0.05\big[3(-0.905)-(-1)\big] = \mathbf{0.819250}$；
+  \item \textbf{E（算斜率）}：$f_2^{(0)} = -y_2^{(0)} = -0.819250$；
+  \item \textbf{C（AM2 校正）}：$y_2 = 0.905 + \frac{0.1}{12}\big[5(-0.819250)+8(-0.905)-(-1)\big] = \mathbf{0.818865}$；
+  \item \textbf{E（更新斜率）}：$f_2 = -y_2 = -0.818865$。
+\end{enumerate}
+误差从预估的 $5.2\times 10^{-4}$ 迅速降至校正后的 $1.3\times 10^{-4}$。
+\end{example}
+
+\begin{membox}
+\begin{itemize}
+  \item \textbf{LMM 与 PECE 速记}：隐式迭代收敛 $h|\beta_k|L<1$；用 $C_0=\dots=C_p=0,\; C_{p+1}\neq 0$（注意 $0^0=1$）判定 $p$ 阶；三大 4 阶组合后验误差系数：ABM $-\frac{19}{270}$、Milne--Simpson $-\frac{1}{29}$、Hamming $-\frac{9}{121}$。
+  \item \textbf{收敛判据}：单步法（课件核心）记「相容 + Lipschitz $\Rightarrow$ 收敛」。\exttag~线性多步法「相容 + 零稳定（根条件） $\iff$ 收敛」、高阶 ODE 降阶及刚性方程专题均属课本拓展，课件未讲。
 \end{itemize}
 \end{membox}

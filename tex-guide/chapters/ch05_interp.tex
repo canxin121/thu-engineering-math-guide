@@ -16,7 +16,11 @@
   L_n(x) = \sum_{k=0}^{n} y_k \ell_k(x).
   \]
 \end{enumerate}
-\textbf{2 秒自检}：取常函数 $f(x)\equiv 1$ 插值，因唯一性必有 $\sum_{k=0}^n \ell_k(x) \equiv 1$（手算完 $\ell_k$ 立刻相加检验是否等于 $1$）。
+\textbf{2 秒自检（节点恒等式）}：对幂函数 $f(x)=x^m$（$m=0,1,\dots,n$）做 $n$ 次插值，由插值多项式的唯一性必有
+\[
+\sum_{k=0}^{n} \ell_k(x)\, x_k^m \equiv x^m \qquad (m = 0, 1, \dots, n).
+\]
+特别地，取 $m=0$ 即得最常用的 $\sum_{k=0}^n \ell_k(x) \equiv 1$（手算完 $\ell_k$ 立刻相加检验是否等于 $1$）。
 
 \textbf{第 3 步：推出截断误差（Rolle 定理）与舍入误差界}
 \begin{enumerate}
@@ -24,7 +28,11 @@
   \[
   R_n(x) = f(x) - L_n(x) = \frac{f^{(n+1)}(\xi)}{(n+1)!}\prod_{j=0}^{n}(x - x_j).
   \]
-  算误差上限时，把 $|f^{(n+1)}(\xi)|$ 换成 $|f^{(n+1)}|$ 在包含节点与 $x$ 的区间上的最大值即可。
+  算误差上限时，把 $|f^{(n+1)}(\xi)|$ 换成 $|f^{(n+1)}|$ 在包含节点与 $x$ 的区间上的最大值 $M_{n+1}$ 即可。对\textbf{等距节点（步长 $h$）}，两个必背的最大截断误差常数为：
+  \begin{itemize}
+    \item \textbf{线性插值（$n=1$）}：$\max_{x\in[x_0,x_1]}|(x-x_0)(x-x_1)| = \dfrac{h^2}{4}$，故 $|R_1(x)| \le \dfrac{1}{8}h^2 M_2$；
+    \item \textbf{等距二次插值（$n=2$）}：$\max_{x\in[x_0,x_2]}|(x-x_0)(x-x_1)(x-x_2)| = \dfrac{2\sqrt{3}}{9}h^3$，故 $|R_2(x)| \le \dfrac{\sqrt{3}}{27}h^3 M_3$。
+  \end{itemize}
   \item \textbf{舍入误差}：若表值 $\tilde{y}_k$ 的单点舍入误差满足 $|\tilde{y}_k - y_k|\le \varepsilon$，则代入 $L_n(x)$ 引起的总舍入误差为：
   \[
   \left|\sum_{k=0}^n (\tilde{y}_k - y_k)\ell_k(x)\right| \le \varepsilon \sum_{k=0}^{n}|\ell_k(x)|.
@@ -93,7 +101,7 @@
 \end{itemize}
 \end{membox}
 
-\subsection{均差表（亦称均差表）与 Newton（牛顿）插值（节点乱序也能算！）}
+\subsection{均差表（亦称差商表）与 Newton（牛顿）插值（节点乱序也能算！）}
 \textbf{第 1 步：均差定义与递推，3 行直接推出 Newton 插值公式}\\
 定义 0 阶均差 $f[x_i] = f(x_i)$，1 阶均差 $f[x_i, x_{i+1}] = \dfrac{f(x_{i+1}) - f(x_i)}{x_{i+1} - x_i}$，一般 $k$ 阶均差由相邻两个 $k-1$ 阶均差相减再除以首尾节点之差：
 \[
@@ -204,6 +212,32 @@ R(x) = f(x) - H(x) = \frac{f^{(N)}(\xi)}{N!}\prod_{j}(x - x_j)^{m_j},
 （\textbf{一般区间 $[a,b]$ 换元}：若在 $[1,3]$（步长 $h=2$）上给 $y(1)=1, y'(1)=0,\; y(3)=2, y'(3)=0.5$，令 $t=\frac{x-1}{2}\in[0,1]$（即 $x=1+2t$），由链式法则 $\frac{\mathrm{d}y}{\mathrm{d}t}=\frac{\mathrm{d}y}{\mathrm{d}x}\cdot 2$，对 $t$ 的导数乘步长 $h=2$ 变为 $0$ 与 $1$，直接套上面的 $1+2t^2-t^3$ 再代回 $t=\frac{x-1}{2}$ 即可。）
 \end{example}
 
+\begin{example}[方法 3（最通用）：重节点均差表构造 Hermite 插值]
+若题目节点较多（如 3 个以上节点同时给函数值与导数值），待定系数解方程组太慢，最通用的办法是\textbf{把每个二重节点写两遍，列重节点均差表}：
+\begin{itemize}
+  \item 遇相同节点的 1 阶均差，直接用一阶导数代替：$\; f[x_k, x_k] = f'(x_k)$（一般 $f[\underbrace{x_k,\dots,x_k}_{m+1\text{个}}] = \dfrac{f^{(m)}(x_k)}{m!}$）；
+  \item 其余跨不同节点的格子，依然照抄普通均差公式「下减上 $\div$ 末节点减首节点」。
+\end{itemize}
+仍用上例数据（$x=0$ 处 $y=1,\; y'=0$；$x=1$ 处 $y=2,\; y'=1$），将节点列为 $0, 0, 1, 1$：
+\begin{center}
+\begin{tabular}{cccccc}
+\toprule
+$i$ & $x_i$ & $y_i$ & 一阶均差 & 二阶均差 & 三阶均差 \\
+\midrule
+0 & $0$ & $\mathbf{1}$ & & & \\
+1 & $0$ & $1$ & $f[0,0]=y'(0)=\mathbf{0}$ & & \\
+2 & $1$ & $2$ & $\frac{2-1}{1-0}=1$ & $\frac{1-0}{1-0}=\mathbf{1}$ & \\
+3 & $1$ & $2$ & $f[1,1]=y'(1)=1$ & $\frac{1-1}{1-0}=0$ & $\frac{0-1}{1-0}=\mathbf{-1}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+沿加粗顶行斜边抄出 Newton 形式：
+\[
+H_3(x) = 1 + 0\cdot x + 1\cdot x^2 + (-1)\cdot x^2(x-1) = 1 + 2x^2 - x^3 \;\checkmark.
+\]
+结果与待定系数法完全一致！
+\end{example}
+
 \begin{membox}
 \begin{itemize}
   \item \textbf{千万别死背一般区间 $[a,b]$ 的 4 个基函数展开式}！考场最稳两种方案：(1) 直接设三次多项式 $H_3(x)$ 或牛顿形式，把 4 个给定条件代入解线性方程；(2) 只背标准区间 $[0,1]$ 的 4 个基函数 + 换元 $t=(x-a)/h$（切记导数条件乘 $h$）。
@@ -211,9 +245,30 @@ R(x) = f(x) - H(x) = \frac{f^{(N)}(\xi)}{N!}\prod_{j}(x - x_j)^{m_j},
 \end{itemize}
 \end{membox}
 
+\subsection{分段低次插值：分段线性（$O(h^2)$）与分段三次 Hermite（$O(h^4)$）}
+\textbf{为什么要分段低次插值？（Runge 现象）}\\
+对 $f(x)=\dfrac{1}{1+x^2}$ 在 $[-5,5]$ 上（或等价缩放形式 $f(x)=\dfrac{1}{1+25x^2}$ 在 $[-1,1]$ 上）取等距节点做高次多项式插值时，节点越多，区间两端震荡越剧烈，这就是著名的 \textbf{Runge 现象}。工程上常用的解决思路有两种：改用 Chebyshev 节点（见下一章），或者\textbf{把大区间切成很多小段，每段只用低次多项式插值}：
+\begin{itemize}
+  \item \textbf{分段线性插值 $I_h(x)$（$O(h^2)$ 收敛）}：将区间 $[a,b]$ 剖分为 $a=x_0<x_1<\dots<x_n=b$（最大步长 $h = \max_i(x_{i+1}-x_i)$），在每小段 $[x_i,x_{i+1}]$ 上用直线连接 $(x_i,y_i)$ 与 $(x_{i+1},y_{i+1})$：
+  \[
+  I_h(x) = \frac{x - x_{i+1}}{x_i - x_{i+1}}y_i + \frac{x - x_i}{x_{i+1} - x_i}y_{i+1} \qquad (x\in[x_i, x_{i+1}]).
+  \]
+  若 $f\in C^2[a,b]$，由线性插值余项常数立即得全局一致误差界：
+  \[
+  \max_{x\in[a,b]} |f(x) - I_h(x)| \le \frac{1}{8}h^2 M_2 = O(h^2), \qquad M_2 = \max_{x\in[a,b]}|f''(x)|.
+  \]
+  \textbf{缺点}：折线在节点处只有 $C^0$ 连续，一阶导数有尖角跳变，不够光滑。
+  \item \textbf{分段三次 Hermite 插值 $I_h^{(3)}(x)$（$O(h^4)$ 收敛）}：在每个小区间 $[x_i,x_{i+1}]$ 上使用前面学过的两点三次 Hermite 多项式，同时匹配两端函数值 $y_i, y_{i+1}$ 与一阶导数值 $y_i', y_{i+1}'$。整体达到 $C^1$ 光滑连续，且当 $f\in C^4[a,b]$ 时具有四阶误差界：
+  \[
+  \max_{x\in[a,b]} |f(x) - I_h^{(3)}(x)| \le \frac{1}{384}h^4 M_4 = O(h^4), \qquad M_4 = \max_{x\in[a,b]}|f^{(4)}(x)|.
+  \]
+  \textbf{缺点}：需要事先知道每个节点的一阶导数值 $y_i'$，且二阶导数（曲率）在节点处一般仍不连续。
+\end{itemize}
+如果既不想额外提供全部内节点导数 $y_i'$，又要求整条曲线\textbf{曲率连续（$C^2$ 光滑）}，那就自然引出下面最重要的\textbf{三次样条插值}。
+
 \subsection{自然三次样条：分段拼接光滑曲线}
 \textbf{第 0 步：为什么要改用分段三次样条？（Runge 现象与 Chebyshev 节点）}\\
-等距节点过多时，单个高次插值多项式会在区间两端剧烈震荡（称为 \textbf{Runge 现象}）。解决办法有两条：(1) 改用 $[-1,1]$ 上的 \textbf{Chebyshev 节点} $x_k = \cos\!\left(\frac{2k+1}{2n+2}\pi\right)$（$k=0,\dots,n$），使余项因子 $\max_{[-1,1]}\bigl|\prod_{k=0}^n(x-x_k)\bigr|$ 达到理论最小值 $\dfrac{1}{2^n}$；(2) 保持原节点 $x_0 < x_1 < \dots < x_n$，每相邻两点间用一段\textbf{次数不超过 3} 的多项式 $s_i(x)$ 连接，并在所有内节点处保证函数值、一阶导数、二阶导数连续相等——这就是\textbf{三次样条}。
+等距节点过多时，单个高次插值多项式会在区间两端剧烈震荡（称为 \textbf{Runge 现象}；经典算例为 $[-5,5]$ 上的 $\frac{1}{1+x^2}$，与 $[-1,1]$ 上的 $\frac{1}{1+25x^2}$ 数学等价）。解决办法有两条：(1) 改用 $[-1,1]$ 上的 \textbf{Chebyshev 节点} $x_k = \cos\!\left(\frac{2k+1}{2n+2}\pi\right)$（$k=0,\dots,n$），使余项因子 $\max_{[-1,1]}\bigl|\prod_{k=0}^n(x-x_k)\bigr|$ 达到理论最小值 $\dfrac{1}{2^n}$；(2) 保持原节点 $x_0 < x_1 < \dots < x_n$，每相邻两点间用一段\textbf{次数不超过 3} 的多项式 $s_i(x)$ 连接，并在所有内节点处保证函数值、一阶导数、二阶导数连续相等——这就是\textbf{三次样条}。
 
 \textbf{第 1 步：3 行推出段内公式与三对角方程（三弯矩方程）}\\
 记每段步长 $h_i = x_{i+1}-x_i$、割线斜率 $\delta_i = \dfrac{y_{i+1}-y_i}{h_i}$、各节点二阶导数（弯矩）$M_i = s''(x_i)$，并令段内局部坐标 $u = x - x_i \in [0, h_i]$：
@@ -231,7 +286,7 @@ R(x) = f(x) - H(x) = \frac{f^{(N)}(\xi)}{N!}\prod_{j}(x - x_j)^{m_j},
   \[
   h_{i-1}M_{i-1} + 2(h_{i-1}+h_i)M_i + h_i M_{i+1} = 6(\delta_i - \delta_{i-1}) \qquad (i = 1, \dots, n-1).
   \]
-  自然边界直接补充 $M_0 = M_n = 0$；I 型边界条件（给定 $y_0',y_n'$）（给定两端切线斜率 $s_0'(x_0)=y_0'$ 与 $s_{n-1}'(x_n)=y_n'$）则把 $x=x_0$ 代入第 1 步推出的一阶导公式 $s_0'(x_0) = -\frac{h_0}{3}M_0 - \frac{h_0}{6}M_1 + \frac{y_1-y_0}{h_0} = y_0'$，两边同乘 $-\frac{6}{h_0}$ 整理成 $2M_0 + M_1 = \frac{6}{h_0}\!\left(\frac{y_1-y_0}{h_0} - y_0'\right)$（右端 $x=x_n$ 按完全相同的代入法整理成 $M_{n-1} + 2M_n = \frac{6}{h_{n-1}}\!\left(y_n' - \frac{y_n-y_{n-1}}{h_{n-1}}\right)$）。
+  自然边界直接补充 $M_0 = M_n = 0$；I 型边界条件（给定两端切线斜率 $s_0'(x_0)=y_0',\; s_{n-1}'(x_n)=y_n'$）则把 $x=x_0$ 代入第 1 步推出的一阶导公式 $s_0'(x_0) = -\frac{h_0}{3}M_0 - \frac{h_0}{6}M_1 + \frac{y_1-y_0}{h_0} = y_0'$，两边同乘 $-\frac{6}{h_0}$ 整理成 $2M_0 + M_1 = \frac{6}{h_0}\!\left(\frac{y_1-y_0}{h_0} - y_0'\right)$（右端 $x=x_n$ 按完全相同的代入法整理成 $M_{n-1} + 2M_n = \frac{6}{h_{n-1}}\!\left(y_n' - \frac{y_n-y_{n-1}}{h_{n-1}}\right)$）。
 \end{enumerate}
 
 \begin{center}
@@ -289,7 +344,7 @@ $(1)\times 4 - (2)$ 得 $29M_1 = 82 \implies M_1 = \dfrac{82}{29} = \dfrac{246}{
 \end{itemize}
 \end{example}
 
-\begin{example}[情形 2：I 型边界条件（给定 $y_0',y_n'$）三次样条（已知两端切线斜率 $y_0', y_n'$）]
+\begin{example}[情形 2：I 型边界条件三次样条（已知两端切线斜率 $y_0', y_n'$）]
 若题目给定两端导数 $s'(x_0)=y_0',\; s'(x_n)=y_n'$，内节点方程不变，只需把 $M_0=M_n=0$ 换成两个端点方程：
 \[
 2h_0 M_0 + h_0 M_1 = 6(\delta_0 - y_0'),\qquad
@@ -303,9 +358,44 @@ h_{n-1} M_{n-1} + 2h_{n-1} M_n = 6(y_n' - \delta_{n-1}).
 第 1 段 $[0,1]$：$b_0=1-\frac{1}{6}(12-6)=0$，得 $s_0(x) = 3x^2 - 2x^3$（验算：$s_0(0)=0,\; s_0'(0)=0,\; s_0(1)=1,\; s_0'(1)=0$ $\checkmark$）。
 \end{example}
 
+\begin{formula}[II 型非零边界条件与三次样条四阶收敛余项]
+\begin{itemize}
+  \item \textbf{II 型边界条件（含非零二阶导）}：若直接给定两端弯矩 $M_0 = s''(x_0) = y_0'',\; M_n = s''(x_n) = y_n''$（自然边界即 $y_0''=y_n''=0$ 的特例），只需将内节点三弯矩方程中 $i=1$ 左端的已知项 $h_0 M_0$ 和 $i=n-1$ 左端的已知项 $h_{n-1} M_n$ 移至右端常数列，仍为 $(n-1)$ 阶对称正定三对角方程组：
+  \[
+  2(h_0+h_1)M_1 + h_1 M_2 = 6(\delta_1 - \delta_0) - h_0 y_0'',\quad
+  h_{n-2}M_{n-2} + 2(h_{n-2}+h_{n-1})M_{n-1} = 6(\delta_{n-1} - \delta_{n-2}) - h_{n-1} y_n''.
+  \]
+  \item \textbf{四阶收敛余项公式}：当 $f\in C^4[a,b]$ 且在等距剖分（步长 $h$）上构造满足 I 型边界条件的三次样条 $s(x)$ 时，有经典四阶误差界：
+  \[
+  |f(x) - s(x)| \le \frac{5}{384}\, h^4 \max_{x\in[a,b]} |f^{(4)}(x)|.
+  \]
+\end{itemize}
+\end{formula}
+
+\begin{example}[情形 3（常考小题）：利用 $C^2$ 连续性确定分段三次样条参数]
+已知分段三次函数
+\[
+s(x) = \begin{cases}
+2x^3 - 3x^2 + 1, & x\in[0,1],\\
+a(x-1)^3 + b(x-1)^2 + c(x-1) + d, & x\in[1,2]
+\end{cases}
+\]
+是 $[0,2]$ 上的三次样条且满足 $s(2)=1$，求参数 $a,b,c,d$。
+\begin{enumerate}
+  \item 计算左段在衔接点 $x=1$ 处的值及一、二阶导数：
+  $s_0(1)=2-3+1=0$，
+  $s_0'(x)=6x^2-6x \Rightarrow s_0'(1)=0$，
+  $s_0''(x)=12x-6 \Rightarrow s_0''(1)=6$。
+  \item 由 $C^2$ 连续性对齐右段在 $x=1$ 处的值与导数：
+  $d = s_1(1) = 0$，$c = s_1'(1) = 0$，$2b = s_1''(1) = 6 \implies b = 3$。
+  \item 最后代入右端点条件 $s(2) = a + b + c + d = a + 3 = 1 \implies a = -2$。
+\end{enumerate}
+故右段为 $s_1(x) = -2(x-1)^3 + 3(x-1)^2$。
+\end{example}
+
 \begin{membox}
 \begin{itemize}
-  \item \textbf{只背 1 条三对角方程（三弯矩方程）}：$h_{i-1}M_{i-1} + 2(h_{i-1}+h_i)M_i + h_i M_{i+1} = 6(\delta_i - \delta_{i-1})$（等距直接记成 $M_{i-1} + 4M_i + M_{i+1} = \frac{6}{h}(\delta_i - \delta_{i-1})$）；自然边界补 $M_0 = M_n = 0$。
+  \item \textbf{只背 1 条三对角方程（三弯矩方程）}：$h_{i-1}M_{i-1} + 2(h_{i-1}+h_i)M_i + h_i M_{i+1} = 6(\delta_i - \delta_{i-1})$（等距直接记成 $M_{i-1} + 4M_i + M_{i+1} = \frac{6}{h}(\delta_i - \delta_{i-1})$）；自然边界补 $M_0 = M_n = 0$，II 型非零边界把 $h_0 y_0'',\; h_{n-1} y_n''$ 移到右端。
   \item \textbf{段内表达式省脑法}：别死背 $b_i$ 的展开式，记住 $s_i(x) = y_i + b_i u + \frac{M_i}{2}u^2 + \frac{M_{i+1}-M_i}{6h_i}u^3$（$u=x-x_i$），把右端点 $u=h_i$ 处 $s_i(x_{i+1})=y_{i+1}$ 代入 10 秒现解出 $b_i$！
 \end{itemize}
 \end{membox}

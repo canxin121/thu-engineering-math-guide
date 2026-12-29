@@ -2,7 +2,7 @@ PDF = engineering-math-guide.pdf
 TEX = main.tex
 CS_PDF = engineering-math-cheatsheet.pdf
 CS_TEX = cheatsheet.tex
-WB_PDF = engineering-math-workbook.pdf exam-sprint.pdf
+WB_PDF = engineering-math-workbook.pdf
 WB_TEX = workbook.tex
 ES_PDF = engineering-math-exam-sprint.pdf
 ES_TEX = exam-sprint.tex
@@ -22,7 +22,7 @@ $(CS_PDF): $(CS_TEX)
 $(WB_PDF): $(WB_TEX)
 	xelatex -interaction=nonstopmode -halt-on-error $(WB_TEX)
 	xelatex -interaction=nonstopmode -halt-on-error $(WB_TEX)
-	mv workbook.pdf exam-sprint.pdf $(WB_PDF)
+	mv workbook.pdf $(WB_PDF)
 
 cheatsheet: $(CS_PDF)
 $(ES_PDF): $(ES_TEX)
