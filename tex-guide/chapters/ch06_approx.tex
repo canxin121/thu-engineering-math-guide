@@ -1,8 +1,8 @@
-\section{函数逼近与最小二乘法（正交多项式、最佳平方逼近与拟合）}
+\section{函数逼近与最小二乘法（零基础图文精讲）}
 
-上一章讲的\textbf{插值法}，要求曲线像「穿糖葫芦」一样强行穿过每一个数据点。可现实里的测量数据往往带噪声，或者高次插值会出现剧烈震荡（Runge 现象）。\textbf{函数逼近与最小二乘法}换了一个更聪明的思路：\textbf{不强求穿过每个点，只要求「整体误差的平方」最小。}
+上一章讲的\textbf{插值法}，要求曲线像「穿糖葫芦」一样强行穿过每一个数据点。可现实里的测量数据往往带噪声，或者高次插值会出现剧烈震荡（Runge 现象）。\textbf{函数逼近与最小二乘法}换了一个更稳的思路：\textbf{不强求穿过每个点，只要求「整体误差的平方」最小。}
 
-本章内容看起来名词很多（内积、Gram 矩阵、法方程、Legendre、Chebyshev、最小二乘），其实\textbf{从头到尾只讲同一件事——在空间里找「垂足」（正交投影）}。先看下面这张对比图，3 秒抓住全章脉络。
+\textbf{阅读约定}：本章不默认你学过泛函分析或高阶线代——\textbf{每一个新符号、函数和公式，都会在第一次出现前用大白话讲透定义和来历}，你只需要会高中的求导、定积分和平面向量点积，就能从头顺到底。
 
 \begin{center}
 \begin{tikzpicture}[>=Stealth, scale=0.88]
@@ -10,7 +10,6 @@
   \begin{scope}[xshift=0cm]
     \draw[->, SlateGray, thick] (-0.2, 0) -- (3.8, 0) node[right, font=\tiny] {$x$};
     \draw[->, SlateGray, thick] (0, -0.2) -- (0, 2.8) node[above, font=\tiny] {$y$};
-    % Wobbly interpolating curve passing through all 5 points
     \draw[WarnRed, thick, smooth] plot coordinates {(0.4,0.8) (0.75,1.7) (1.1,1.3) (1.5,0.5) (1.9,1.0) (2.3,2.35) (2.7,1.9) (3.1,1.1) (3.4,1.65)};
     \foreach \x/\y in {0.4/0.8, 1.1/1.3, 1.9/1.0, 2.7/1.9, 3.4/1.65} {
       \fill[NavyBlue] (\x, \y) circle (2.2pt);
@@ -25,7 +24,7 @@
     \fill[SoftAmber, opacity=0.85] plot[domain=0.3:3.5, samples=35] (\x, {0.35 + 0.19*\x*\x}) -- plot[domain=3.5:0.3, samples=2] (\x, {-0.18 + 0.78*\x}) -- cycle;
     \draw[NavyBlue, very thick, domain=0.3:3.5, samples=35] plot (\x, {0.35 + 0.19*\x*\x});
     \draw[DeepGreen, very thick, domain=0.3:3.5] plot (\x, {-0.18 + 0.78*\x});
-    \node[font=\scriptsize\sffamily\bfseries, color=DeepGreen] at (1.85, -0.65) {(b) 最佳平方逼近：面积平方最小};
+    \node[font=\scriptsize\sffamily\bfseries, color=DeepGreen] at (1.85, -0.65) {(b) 最佳平方逼近：缝隙平方积分最小};
   \end{scope}
 
   % Panel (c): Discrete least squares
@@ -40,96 +39,179 @@
     \node[font=\scriptsize\sffamily\bfseries, color=NavyBlue] at (1.85, -0.65) {(c) 最小二乘：红竖线平方和最小};
   \end{scope}
 \end{tikzpicture}\\[-2pt]
-{\footnotesize\color{SlateGray}\sffamily 图 7.1：插值法 vs 最佳平方逼近 vs 最小二乘拟合（本章只做 (b) 和 (c)，本质都是让整体误差最小）}
+{\footnotesize\color{SlateGray}\sffamily 图 7.1：插值法 vs 最佳平方逼近 vs 最小二乘拟合（本章只做 (b) 连续函数逼近 与 (c) 离散散点拟合）}
 \end{center}
 \begin{figguide}
-\textbf{一眼分清三种需求}：
-(a) \textbf{插值}：数据完全精确，要求曲线一点不差穿过每个蓝点，代价是点间容易扭来扭去；
-(b) \textbf{连续最佳平方逼近}（第 7.2--7.3 节）：给的是已知连续函数 $f(x)$（比如 $e^x$ 或 $|x|$），想用简单多项式 $p_n^*(x)$ 替代它，让两曲线之间黄色缝隙的平方积分 $\int_a^b (f-p_n)^2\,\mathrm{d}x$ 最小；
-(c) \textbf{离散最小二乘拟合}（第 7.4--7.5 节）：给的是带误差的实验散点，想画一条光滑曲线穿过点云中间，让所有红色竖直残差的平方和 $\sum (y_i - \hat{y}_i)^2$ 最小。
+\textbf{一眼分清全章两大任务}：
+(b) \textbf{连续最佳平方逼近}（第 7.2--7.3 节）：题目给一个已知曲线 $f(x)$（比如 $e^x$ 或 $|x|$），让你找一条简单多项式 $p_n^*(x)$ 替代它，使两曲线之间的黄色缝隙平方积分最小；
+(c) \textbf{离散最小二乘拟合}（第 7.4--7.5 节）：题目给一堆带噪声的实验散点 $(x_i,y_i)$，让你画一条光滑曲线从点云中间穿过，使所有红色竖直偏差的平方和最小。
 \end{figguide}
 
-\begin{center}\small
-\begin{tabular}{p{2.3cm}p{3.4cm}p{3.8cm}p{4.1cm}}
+\subsection{先认全本章所有符号与核心概念（零未定义前置）}
+
+很多同学觉得本章「看不懂」，90\% 是因为教材一上来就丢出 $(u,v)$、$\varphi_k$、$\frac{\partial I}{\partial a_0}$、$w(x)$、$\|f-p^*\|_2$ 这些记号却没解释。下面我们先把\textbf{全章用到的全部符号}一张表认清，再逐个讲透它们的直觉。
+
+\begin{center}\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{p{2.2cm}p{2.7cm}p{9.4cm}}
 \toprule
-\textbf{核心场景} & \textbf{给定什么} & \textbf{内积 $(u,v)$ 怎么定义} & \textbf{要最小化的误差} \\
+\textbf{符号} & \textbf{中文读法 / 名称} & \textbf{大白话含义（用之前先看懂）} \\
 \midrule
-连续函数逼近 & 区间 $[a,b]$ 上的 $f(x)$ 与正权 $w(x)$ & $\displaystyle\int_a^b w(x)u(x)v(x)\,\mathrm{d}x$ & $\displaystyle\int_a^b w(x)\bigl(f(x)-p_n(x)\bigr)^2\,\mathrm{d}x$ \\
-离散散点拟合 & $n$ 组数据 $(x_i,y_i)$（可选权重 $w_i$） & $\displaystyle\sum_{i=1}^n w_i u(x_i)v(x_i)$ & $\displaystyle\sum_{i=1}^n w_i\bigl(y_i-p_n(x_i)\bigr)^2$ \\
+$f(x)$ & 被逼近函数 & 题目给的原曲线（复杂函数，如 $e^x,\; |x|$）。 \\
+$p_n(x),\; p_n^*(x)$ & $n$ 次逼近多项式 & 我们要找的简单多项式（次数 $\le n$）；右上角加星号 $*$ 表示「已经找到的\textbf{最佳}那一条」。 \\
+$a_0,a_1,\dots,a_n$ & 待定系数 & 多项式里需要算出来的数字，例如直线 $p_1(x)=a_0+a_1 x$ 中的截距 $a_0$ 和斜率 $a_1$。 \\
+$\varphi_0(x),\dots,\varphi_n(x)$ & 基函数（读作 phi） & 用来「搭积木」的基本函数。最常用的是\textbf{幂基} $\{1, x, x^2, \dots, x^n\}$，也可以换成更好算的\textbf{正交多项式} $\{P_0,P_1,\dots,P_n\}$。 \\
+$\operatorname{span}\{\varphi_0,\dots,\varphi_n\}$ & 线性张成空间 & 把 $\varphi_0,\dots,\varphi_n$ 各自乘一个常数再加起来能拼出的\textbf{所有函数}的集合，即形如 $\sum_{k=0}^n a_k \varphi_k(x)$ 的全体函数。 \\
+$w(x) > 0$ & 权函数（权重） & 给区间 $[a,b]$ 不同位置分配的「重要程度」正函数；不提权函数时默认 $w(x)\equiv 1$（处处同等重要）。 \\
+$(u, v)$ & 函数内积 & \textbf{注意：这里不是平面坐标点！}它是两个函数 $u,v$ 的「点积」：连续情形定义为 $\int_a^b w(x)u(x)v(x)\,\mathrm{d}x$，算出来是一个\textbf{具体实数}。 \\
+$\|u\|_2$ & $L^2$ 范数（长度） & 函数 $u$ 的「长度」，定义为 $\|u\|_2 = \sqrt{(u,u)} = \sqrt{\int_a^b w(x)u(x)^2\,\mathrm{d}x}$。因此 $\|f-p_n\|_2$ 就是\textbf{均方误差}。 \\
+$u \perp v$ & 两函数正交（垂直） & 定义为 $(u,v) = 0$，类比平面向量 $\mathbf{u}\cdot\mathbf{v}=0$。 \\
+$\dfrac{\partial I}{\partial a_0}$ & 偏导数 & 当函数 $I(a_0,a_1)$ 有多个自变量时，\textbf{把 $a_1$ 当成普通固定常数，只把 $a_0$ 当变量求导}。 \\
+$G$ & Gram 矩阵 & 元素为 $G_{ij}=(\varphi_i,\varphi_j)$ 的对称方阵，即所有基函数两两做内积排成的表。 \\
+$\hat{y}_i,\; r_i$ & 预测值与残差 & 离散拟合中，$\hat{y}_i = p(x_i)$ 是拟合曲线在 $x_i$ 处算出的高度；$r_i = y_i - \hat{y}_i$ 是真实点与拟合线的竖直差（残差）。 \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-\subsection{零基础直觉：内积、正交与「找垂足」原理}
+\subsubsection{概念 1：什么是「函数内积 \texorpdfstring{$(u,v)$}{(u,v)}」与「函数正交」？}
+把函数想象成\textbf{一根有无穷多个分量的长向量}，高中平面向量的点积规则完全照搬过来：
+\begin{itemize}
+  \item \textbf{高中平面向量}：两个向量 $\mathbf{u}=(u_1,u_2)$、$\mathbf{v}=(v_1,v_2)$ 的点积是「对应分量相乘再求和」$\mathbf{u}\cdot\mathbf{v} = u_1 v_1 + u_2 v_2$；若 $\mathbf{u}\cdot\mathbf{v}=0$，说明两向量垂直（正交）。
+  \item \textbf{连续函数内积}：函数在区间 $[a,b]$ 上有无穷多个点，把「求和 $\sum$」换成「定积分 $\int_a^b$」，就得到函数内积：
+  \[
+  (u, v) = \int_a^b w(x)\,u(x)v(x)\,\mathrm{d}x \qquad (\text{默认无权时 } w(x)=1,\text{ 即 } \int_a^b u(x)v(x)\,\mathrm{d}x).
+  \]
+  它和普通点积有完全一样的两条运算律：
+  \begin{enumerate}
+    \item \textbf{对称性}：$(u,v) = (v,u)$（乘积交换顺序积分不变）；
+    \item \textbf{线性性}：$(\alpha u + \beta g,\; v) = \alpha(u,v) + \beta(g,v)$（常数可提出来，加号可拆开）。
+  \end{enumerate}
+  \item \textbf{动手看一个「两函数垂直（正交）」的真实例子}：在区间 $[-1,1]$ 上（$w(x)=1$），函数 $u(x)=1$ 和 $v(x)=x$ 的内积为
+  \[
+  (1, x) = \int_{-1}^{1} 1\cdot x\,\mathrm{d}x = \left[\frac{x^2}{2}\right]_{-1}^{1} = \frac{1}{2} - \frac{1}{2} = 0.
+  \]
+  结果恰好为 $0$！所以我们就说：\textbf{函数 $1$ 和函数 $x$ 在 $[-1,1]$ 上互相正交（垂直）}。
+\end{itemize}
 
-别被「函数空间」吓到——把函数想象成\textbf{一根有无穷多个分量的长向量}，高中平面向量的一切规律几乎原封不动搬过来：
+\subsubsection{概念 2：为什么「求偏导令为 0」能找到最小误差？}
+先回想高中一元二次函数 $y = (a_0 - 3)^2 + 1$：图像是一条开口向上的抛物线，最低点（最小值）处切线是水平的，即导数 $y'=0$。
 
-\begin{center}\small
-\begin{tabular}{lcc}
-\toprule
-\textbf{概念} & \textbf{高中平面向量 $\mathbf{u},\mathbf{v}$} & \textbf{本章连续函数 $u(x),v(x)$（区间 $[a,b]$）} \\
-\midrule
-内积（点积） & $\mathbf{u}\cdot\mathbf{v} = \sum u_k v_k$ & $(u,v) = \int_a^b w(x)u(x)v(x)\,\mathrm{d}x$ \\
-长度平方（模平方） & $\|\mathbf{u}\|^2 = \mathbf{u}\cdot\mathbf{u}$ & $\|u\|^2 = (u,u) = \int_a^b w(x)u(x)^2\,\mathrm{d}x$ \\
-互相垂直（正交） & $\mathbf{u}\cdot\mathbf{v} = 0$ & $(u,v) = 0$ \\
-$\mathbf{u}$ 在 $\mathbf{v}$ 上的投影系数 & $a = \dfrac{\mathbf{u}\cdot\mathbf{v}}{\mathbf{v}\cdot\mathbf{v}}$ & $a = \dfrac{(u,v)}{(v,v)}$ \\
-\bottomrule
-\end{tabular}
-\end{center}
-
-\textbf{那「最佳平方逼近」在几何上到底在找什么？} 就像你想从墙外的点 $f$ 走到一块平板 $\Phi_n = \operatorname{span}\{\varphi_0,\dots,\varphi_n\}$（所有次数 $\le n$ 的多项式）上，怎么走距离最近？\textbf{直接朝平板做垂线，走到垂足 $p_n^*$！}
+现在我们要找一条直线 $p_1(x) = a_0 + a_1 x$ 去逼近 $f(x)$，有两个待定数字 $(a_0, a_1)$。把它们代入总平方误差：
+\[
+I(a_0, a_1) = \int_a^b \bigl(f(x) - a_0 - a_1 x\bigr)^2\,\mathrm{d}x.
+\]
+对每一对具体的 $(a_0, a_1)$，算完定积分 $I(a_0, a_1)$ 都会得到一个非负实数（误差大小）。把 $I(a_0, a_1)$ 画在三维空间里，它就像一个\textbf{开口向上的「光滑大碗」}：
+\begin{itemize}
+  \item 站在「碗底」（误差最小点），无论沿着 $a_0$ 方向走还是沿着 $a_1$ 方向走，切线都必须是水平的！
+  \item 「沿 $a_0$ 方向切线水平」就是\textbf{对 $a_0$ 的偏导数为 $0$}（把 $a_1$ 和 $x$ 全当普通数字常数，只把 $a_0$ 当变量求导），记作 $\dfrac{\partial I}{\partial a_0} = 0$；
+  \item 「沿 $a_1$ 方向切线水平」就是\textbf{对 $a_1$ 的偏导数为 $0$}（把 $a_0$ 和 $x$ 全当常数，只把 $a_1$ 当变量求导），记作 $\dfrac{\partial I}{\partial a_1} = 0$。
+\end{itemize}
 
 \begin{center}
-\begin{tikzpicture}[>=Stealth, scale=0.95]
-  % Subspace plane Phi_n
-  \fill[SoftBlue, opacity=0.9] (0,0) -- (6.2,0) -- (7.6,1.8) -- (1.4,1.8) -- cycle;
-  \draw[NavyBlue!70, thick] (0,0) -- (6.2,0) -- (7.6,1.8) -- (1.4,1.8) -- cycle;
-  \node[font=\scriptsize\sffamily\bfseries, color=NavyBlue] at (5.95, 0.35) {多项式子空间 $\Phi_n$};
+\begin{tikzpicture}[>=Stealth, scale=0.9]
+  % Left: 2D bowl metaphor for partial derivatives = 0
+  \begin{scope}[xshift=0cm]
+    \draw[->, SlateGray, thick] (0, 0.2) -- (4.4, 0.2) node[right, font=\scriptsize] {系数 $a_0, a_1$};
+    \draw[->, SlateGray, thick] (0.4, 0) -- (0.4, 3.2) node[above, font=\scriptsize] {误差 $I(a_0,a_1)$};
+    % Bowl curve
+    \draw[NavyBlue, very thick, domain=0.7:3.9, samples=40] plot (\x, {0.75 + 0.85*(\x-2.3)^2});
+    % Horizontal tangent at bottom
+    \draw[WarnRed, very thick, dashed] (1.3, 0.75) -- (3.3, 0.75);
+    \fill[DeepGreen] (2.3, 0.75) circle (2.5pt);
+    \node[font=\scriptsize\sffamily\bfseries, color=DeepGreen] at (2.3, 0.42) {碗底：最优 $(a_0^*,a_1^*)$};
+    \node[font=\scriptsize\sffamily, color=WarnRed] at (2.35, 1.45) {切线水平 $\implies \frac{\partial I}{\partial a_0}=0,\;\frac{\partial I}{\partial a_1}=0$};
+    \node[font=\scriptsize\sffamily\bfseries, color=NavyBlue] at (2.3, -0.35) {(a) 代数视角：误差碗底偏导全为 0};
+  \end{scope}
 
-  % Origin O, target f, projection p_n*
-  \coordinate (O) at (1.8, 0.75);
-  \coordinate (P) at (4.6, 1.05);
-  \coordinate (F) at (4.6, 3.35);
+  % Right: Geometric orthogonal projection
+  \begin{scope}[xshift=5.8cm, yshift=-0.1cm, scale=0.88]
+    \fill[SoftBlue, opacity=0.9] (0,0) -- (5.8,0) -- (7.0,1.7) -- (1.2,1.7) -- cycle;
+    \draw[NavyBlue!70, thick] (0,0) -- (5.8,0) -- (7.0,1.7) -- (1.2,1.7) -- cycle;
+    \node[font=\scriptsize\sffamily\bfseries, color=NavyBlue] at (5.3, 0.32) {多项式空间 $\Phi_n$};
 
-  % Basis arrows in plane
-  \draw[->, SlateGray, thick] (O) -- (3.0, 0.35) node[below, font=\scriptsize] {$\varphi_0$};
-  \draw[->, SlateGray, thick] (O) -- (2.9, 1.48) node[left, font=\scriptsize] {$\varphi_1$};
+    \coordinate (O) at (1.5, 0.7);
+    \coordinate (P) at (4.2, 1.0);
+    \coordinate (F) at (4.2, 3.25);
 
-  % Vectors O->F, O->P, and residual P->F
-  \draw[->, NavyBlue, very thick] (O) -- (F) node[above left, font=\small\bfseries] {$f$（原函数）};
-  \draw[->, DeepGreen, very thick] (O) -- (P) node[right, font=\small\bfseries] {$p_n^*$（垂足 = 最佳逼近）};
-  \draw[->, WarnRed, very thick, dashed] (P) -- (F) node[midway, right, font=\scriptsize\bfseries] {误差 $r = f - p_n^*$};
+    \draw[->, SlateGray, thick] (O) -- (2.7, 0.32) node[below, font=\scriptsize] {$\varphi_0$};
+    \draw[->, SlateGray, thick] (O) -- (2.55, 1.42) node[left, font=\scriptsize] {$\varphi_1$};
 
-  % Right-angle mark at P
-  \draw[WarnRed, thick] ($(P)+(-0.28,-0.03)$) -- ($(P)+(-0.28,0.25)$) -- ($(P)+(0,0.28)$);
+    \draw[->, NavyBlue, very thick] (O) -- (F) node[above left, font=\scriptsize\bfseries] {$f$（原函数）};
+    \draw[->, DeepGreen, very thick] (O) -- (P) node[right, font=\scriptsize\bfseries] {$p_n^*$（垂足）};
+    \draw[->, WarnRed, very thick, dashed] (P) -- (F) node[midway, right, font=\scriptsize\bfseries] {误差 $r=f-p_n^*$};
 
-  \fill[black!80] (O) circle (1.8pt) node[left, font=\scriptsize] {$0$};
-  \fill[DeepGreen] (P) circle (2pt);
-  \fill[NavyBlue] (F) circle (2pt);
-
-  % Right side summary note
-  \node[align=left, font=\scriptsize\sffamily, fill=SoftAmber, draw=WarnRed!50, rounded corners=2pt, inner sep=5pt] at (9.9, 1.95) {
-    \textbf{垂足同时给出两条黄金结论：}\\[3pt]
-    (1) \textbf{法方程}（误差垂直于每条基）：\\
-    \quad $(f - p_n^*,\; \varphi_i) = 0\quad (i=0,\dots,n)$\\[3pt]
-    (2) \textbf{勾股定理}（均方误差公式）：\\
-    \quad $\|f - p_n^*\|^2 = \|f\|^2 - \|p_n^*\|^2$
-  };
+    \draw[WarnRed, thick] ($(P)+(-0.26,-0.03)$) -- ($(P)+(-0.26,0.24)$) -- ($(P)+(0,0.26)$);
+    \fill[black!80] (O) circle (1.8pt) node[left, font=\scriptsize] {$0$};
+    \fill[DeepGreen] (P) circle (2pt);
+    \fill[NavyBlue] (F) circle (2pt);
+    \node[font=\scriptsize\sffamily\bfseries, color=DeepGreen] at (3.5, -0.45) {(b) 几何视角：垂足满足 $(f-p_n^*,\varphi_i)=0$};
+  \end{scope}
 \end{tikzpicture}\\[-2pt]
-{\footnotesize\color{SlateGray}\sffamily 图 7.2：最佳平方逼近的几何本质——$p_n^*$ 就是 $f$ 在多项式子空间 $\Phi_n$ 上的正交投影（垂足）}
+{\footnotesize\color{SlateGray}\sffamily 图 7.2：两种视角得出完全相同的法方程——(a) 代数上误差碗底偏导为 0，(b) 几何上误差向量垂直于每一条基函数}
 \end{center}
 \begin{figguide}
-\textbf{看懂这张图，本章就通了一半}：
-(1) 因为 $r = f - p_n^*$ 必须垂直于平板上的每一根坐标轴 $\varphi_0,\varphi_1,\dots,\varphi_n$，所以 $(f - p_n^*, \varphi_i) = 0$，移项就是\textbf{法方程} $(p_n^*, \varphi_i) = (f, \varphi_i)$——这和「对误差平方求偏导并令为 0」得到的结果\textbf{一模一样}！
-(2) 因为原点、垂足 $p_n^*$ 和 $f$ 围成一个直角三角形，直接套\textbf{勾股定理}：
-\[
-\|f - p_n^*\|^2 = \|f\|^2 - \|p_n^*\|^2 = (f,f) - \sum_{k=0}^n a_k (f, \varphi_k).
-\]
-这就是后面算均方误差时\textbf{根本不用硬展开平方积分}的原因！
+\textbf{把左右两张图合起来看，本章就彻底打通了}：
+(a) 偏导置零说的是：在误差最小值处，$\frac{\partial I}{\partial a_k}=0$；
+(b) 几何投影说的是：从点 $f$ 到多项式平板 $\Phi_n$ 距离最近的点是垂足 $p_n^*$，此时误差向量 $r=f-p_n^*$ 与平板上每一根基向量 $\varphi_i$ 都垂直，即 $(f-p_n^*, \varphi_i)=0$，同时原点、垂足 $p_n^*$、原函数 $f$ 围成直角三角形，直接满足\textbf{勾股定理} $\|f-p_n^*\|_2^2 = \|f\|_2^2 - \|p_n^*\|_2^2$！
 \end{figguide}
 
-\begin{formula}[本章最核心的两条通用模板：普通基 vs 正交基]
-设逼近函数为 $p_n^*(x) = \sum_{j=0}^n a_j \varphi_j(x)$，把 $(p_n^*, \varphi_i) = (f, \varphi_i)$ 写成矩阵方程就是\textbf{法方程}（系数矩阵 $G_{ij}=(\varphi_i,\varphi_j)$ 叫做 \textbf{Gram 矩阵}）：
+\subsection{连续函数的最佳平方逼近（零跳步推导 + 完整例题）}
+
+\subsubsection{零跳步推导：怎样一步步算出法方程和均方误差公式？}
+设题目给 $[a,b]$ 上的连续函数 $f(x)$，要找直线 $p_1(x) = a_0 + a_1 x$，使平方误差积分
+\[
+I(a_0, a_1) = \int_a^b \bigl(f(x) - a_0 - a_1 x\bigr)^2\,\mathrm{d}x
+\]
+最小。我们\textbf{不跳任何一步}，把 $\dfrac{\partial I}{\partial a_0} = 0$ 算给你看：
+\begin{enumerate}
+  \item \textbf{把求导号放进积分号里}（因为积分变量是 $x$，而求导变量是 $a_0$，互不干扰）：
+  \[
+  \frac{\partial I}{\partial a_0}
+  = \int_a^b \frac{\partial}{\partial a_0}\Bigl[\bigl(f(x) - a_0 - a_1 x\bigr)^2\Bigr]\,\mathrm{d}x.
+  \]
+  \item \textbf{用复合函数链式求导法则}：把 $f(x)$ 和 $a_1 x$ 都看作固定常数，设括号里为 $u = f(x)-a_0-a_1 x$，则 $(u^2)' = 2u\cdot u'$，而 $u$ 对 $a_0$ 求导得 $-1$，于是：
+  \[
+  \frac{\partial I}{\partial a_0}
+  = \int_a^b 2\bigl(f(x) - a_0 - a_1 x\bigr)\cdot(-1)\,\mathrm{d}x
+  = -2\int_a^b \bigl(f(x) - a_0 - a_1 x\bigr)\cdot 1\,\mathrm{d}x = 0.
+  \]
+  \item \textbf{两边同除以 $-2$，再把积分拆成 3 项，把常数 $a_0,a_1$ 提到积分号外面}：
+  \[
+  \int_a^b f(x)\cdot 1\,\mathrm{d}x - a_0\int_a^b 1\cdot 1\,\mathrm{d}x - a_1\int_a^b x\cdot 1\,\mathrm{d}x = 0.
+  \]
+  移项，再用刚才定义的内积记号 $(u,v)=\int_a^b u(x)v(x)\,\mathrm{d}x$ 简写，就得到\textbf{第 1 条法方程}：
+  \[
+  a_0(1,1) + a_1(1,x) = (f,1).
+  \]
+  \item \textbf{同理对 $a_1$ 求偏导}：$u = f(x)-a_0-a_1 x$ 对 $a_1$ 求导得 $-x$，完全一样的 3 步得到\textbf{第 2 条法方程}：
+  \[
+  \frac{\partial I}{\partial a_1} = -2\int_a^b \bigl(f(x)-a_0-a_1 x\bigr)\cdot x\,\mathrm{d}x = 0
+  \implies a_0(x,1) + a_1(x,x) = (f,x).
+  \]
+\end{enumerate}
+
+把这两条方程写成 $2\times 2$ 矩阵形式，就是直线最佳平方逼近的\textbf{法方程}（因为几何上代表误差沿「法线/垂直」方向，所以叫法方程）：
+\[
+\begin{bmatrix}(1,1) & (1,x)\\ (x,1) & (x,x)\end{bmatrix}\begin{bmatrix}a_0\\ a_1\end{bmatrix}
+= \begin{bmatrix}(f,1)\\ (f,x)\end{bmatrix}.
+\]
+
+\textbf{接着零跳步推出「均方误差快捷公式」}：
+上面两条偏导等式告诉我们：残差 $r = f - p_1^*$ 满足 $(r, 1)=0$ 且 $(r, x)=0$。
+因为 $p_1^* = a_0\cdot 1 + a_1\cdot x$，利用内积的线性性把 $p_1^*$ 拆开：
+\[
+(f - p_1^*,\; p_1^*) = a_0(f - p_1^*, 1) + a_1(f - p_1^*, x) = a_0\cdot 0 + a_1\cdot 0 = 0!
+\]
+（这就是图 7.2(b) 里误差 $r$ 垂直于垂足 $p_1^*$！）现在把误差平方拆开：
+\[
+\|f - p_1^*\|_2^2 = (f - p_1^*,\; f - p_1^*)
+= (f - p_1^*,\; f) - \underbrace{(f - p_1^*,\; p_1^*)}_{=\,0}
+= (f, f) - (p_1^*, f)
+= (f, f) - a_0(f, 1) - a_1(f, x).
+\]
+\textbf{为什么这个公式叫「快捷公式」？} 因为右边的 $(f,1)$ 和 $(f,x)$ 你在第 1 步解法方程时已经算过了，只需额外多算一个 $(f,f)=\int_a^b f(x)^2\,\mathrm{d}x$，完全不用硬展开 $(f(x)-a_0-a_1x)^2$，考场省 80\% 计算量！
+
+\begin{formula}[推广到任意 $n$ 次多项式与一般基函数的统一法方程]
+若用任意线性无关的基函数 $\{\varphi_0,\varphi_1,\dots,\varphi_n\}$ 构造逼近函数 $p_n^*(x) = \sum_{j=0}^n a_j \varphi_j(x)$，完全一样的偏导置零给出 $(n+1)\times(n+1)$ 阶法方程（系数矩阵 $G_{ij}=(\varphi_i,\varphi_j)$ 称为 \textbf{Gram 矩阵}）：
 \[
 \begin{bmatrix}
 (\varphi_0,\varphi_0) & (\varphi_0,\varphi_1) & \cdots & (\varphi_0,\varphi_n)\\
@@ -139,28 +221,12 @@ $\mathbf{u}$ 在 $\mathbf{v}$ 上的投影系数 & $a = \dfrac{\mathbf{u}\cdot\m
 \end{bmatrix}
 \begin{bmatrix}a_0\\ a_1\\ \vdots\\ a_n\end{bmatrix}
 =
-\begin{bmatrix}(f,\varphi_0)\\ (f,\varphi_1)\\ \vdots\\ (f,\varphi_n)\end{bmatrix}.
+\begin{bmatrix}(f,\varphi_0)\\ (f,\varphi_1)\\ \vdots\\ (f,\varphi_n)\end{bmatrix},
+\qquad
+\|f - p_n^*\|_2^2 = (f,f) - \sum_{k=0}^n a_k (f, \varphi_k).
 \]
-\begin{itemize}
-  \item \textbf{普通幂基} $\{1, x, x^2, \dots, x^n\}$：彼此\textbf{不垂直}，所以 $G$ 是一个\textbf{塞满数字的满阵}，必须联立解方程组（而且次数一高就会变病态，见 7.2 末尾）。
-  \item \textbf{正交基}（满足 $(\varphi_i,\varphi_j)=0,\; i\neq j$）：所有非对角格全变成 $0$，$G$ 直接塌成\textbf{对角阵}！不用解方程组，每个系数一行独立算出：
-  \[
-  a_k = \frac{(f, \varphi_k)}{(\varphi_k, \varphi_k)},
-  \qquad
-  \|f - p_n^*\|^2 = (f,f) - \sum_{k=0}^n a_k^2(\varphi_k, \varphi_k).
-  \]
-\end{itemize}
-\textbf{唯一性结论}：只要基函数 $\varphi_0,\dots,\varphi_n$ 线性无关（如多项式基），Gram 矩阵 $G$ 必对称正定（非奇异），最佳平方逼近解\textbf{一定存在且唯一}。
+\textbf{存在唯一性结论}：只要基函数 $\varphi_0,\dots,\varphi_n$ 线性无关（如多项式基 $\{1,x,\dots,x^n\}$）且权函数 $w(x)>0$，Gram 矩阵 $G$ 必对称正定（行列式非零、可逆），因此最佳平方逼近解\textbf{一定存在且唯一}。
 \end{formula}
-
-\subsection{连续函数的最佳平方逼近（普通幂基法方程）}
-
-先练最常见的考题：在区间 $[a,b]$ 上（默认权函数 $w(x)=1$），用直线 $p_1(x) = a_0 + a_1 x$ 去逼近曲线 $f(x)$。此时基函数是 $\varphi_0 = 1,\; \varphi_1 = x$，代入上面的通用法方程模板：
-\[
-\begin{bmatrix}(1,1) & (1,x)\\ (x,1) & (x,x)\end{bmatrix}\begin{bmatrix}a_0\\ a_1\end{bmatrix}
-= \begin{bmatrix}(f,1)\\ (f,x)\end{bmatrix}.
-\]
-（用求偏导验证也很快：对 $I(a_0,a_1)=\int_a^b (f - a_0 - a_1 x)^2\,\mathrm{d}x$ 分别求 $\frac{\partial I}{\partial a_0}=0,\; \frac{\partial I}{\partial a_1}=0$，化简后完全一致。）
 
 \begin{center}
 \begin{tikzpicture}[>=Stealth, x=2.6cm, y=0.45cm]
@@ -169,7 +235,6 @@ $\mathbf{u}$ 在 $\mathbf{v}$ 上的投影系数 & $a = \dfrac{\mathbf{u}\cdot\m
   \fill[SoftAmber, opacity=0.82] plot[domain=0:2, samples=40] (\x, {exp(\x)}) -- plot[domain=2:0, samples=2] (\x, {0.1945 + 3*\x}) -- cycle;
   \draw[NavyBlue, very thick, domain=0:2, samples=50] plot (\x, {exp(\x)}) node[right, font=\scriptsize] {$y=e^x$};
   \draw[DeepGreen, very thick, domain=0:2] plot (\x, {0.1945 + 3*\x}) node[right, font=\scriptsize\bfseries] {$p_1^*(x)\approx 0.19+3x$};
-  % Highlight endpoints not matching
   \fill[NavyBlue] (0,1) circle (2.2pt);
   \fill[NavyBlue] (2,7.389) circle (2.2pt);
   \fill[DeepGreen] (0,0.1945) circle (2.2pt);
@@ -182,105 +247,123 @@ $\mathbf{u}$ 在 $\mathbf{v}$ 上的投影系数 & $a = \dfrac{\mathbf{u}\cdot\m
 {\footnotesize\color{SlateGray}\sffamily 图 7.3：$e^x$ 在 $[0,2]$ 上的一次最佳平方逼近（绿线不强求过两端蓝点，而是从曲线「肚子中间」穿过）}
 \end{center}
 \begin{figguide}
-\textbf{怎么看这张图}：在 $x=0$ 和 $x=2$ 处，绿线都比蓝线 $e^x$ 矮一点；但在中间 $x\in(0.4,1.6)$ 处，绿线反而比蓝线高一点。两端偏低、中间偏高，整体缝隙互相折中，所以整个 $[0,2]$ 上缝隙平方的积分最小。
+\textbf{怎么看这张图}：在两端 $x=0$ 和 $x=2$ 处，绿线比 $e^x$ 矮一点；在中间 $x\in(0.4,1.6)$ 处，绿线反而比 $e^x$ 高一点。两端偏低、中间偏高互相折中，让整个 $[0,2]$ 上黄色缝隙平方的积分最小。
 \end{figguide}
 
-\begin{example}[例 7.1：{$[0,2]$ 上用直线 $a_0+a_1x$ 最佳平方逼近 $e^x$}]
-\textbf{第 1 步：列积分清单（共 5 个基础定积分 + 1 个误差用积分）}
+\begin{example}[{例 7.1：$[0,2]$ 上用直线 $p_1(x)=a_0+a_1x$ 最佳平方逼近 $f(x)=e^x$}]
+\textbf{第 1 步：把法方程和误差要用的 6 个定积分全部算出来}（其中 $(e^x,x)$ 用分部积分 $\int u\,\mathrm{d}v = uv - \int v\,\mathrm{d}u$，取 $u=x,\;\mathrm{d}v=e^x\mathrm{d}x$）：
+\[
+(e^x, x) = \int_0^2 x e^x\,\mathrm{d}x = \big[x e^x\big]_0^2 - \int_0^2 e^x\,\mathrm{d}x = 2e^2 - (e^2 - 1) = e^2 + 1.
+\]
+其余 5 个都是基础定积分，统一整理成清单表：
 \begin{center}\small
 \begin{tabular}{cccc}
 \toprule
-内积 & 定积分算式 & 结果 & 填入法方程的位置 \\
+内积符号 & 定积分计算过程 & 结果 & 填入法方程的位置 \\
 \midrule
-$(1,1)$ & $\int_0^2 1\,\mathrm{d}x$ & $2$ & 矩阵 $(1,1)$ 格 \\
-$(1,x)$ & $\int_0^2 x\,\mathrm{d}x$ & $2$ & 矩阵 $(1,2),(2,1)$ 格 \\
-$(x,x)$ & $\int_0^2 x^2\,\mathrm{d}x$ & $8/3$ & 矩阵 $(2,2)$ 格 \\
-$(e^x,1)$ & $\int_0^2 e^x\,\mathrm{d}x$ & $e^2 - 1$ & 右端第 1 行 \\
-$(e^x,x)$ & $\big[(x-1)e^x\big]_0^2$（分部积分） & $e^2 + 1$ & 右端第 2 行 \\
+$(1,1)$ & $\int_0^2 1\,\mathrm{d}x = [x]_0^2$ & $2$ & 矩阵 $(1,1)$ 格 \\
+$(1,x)$ & $\int_0^2 x\,\mathrm{d}x = [\frac{1}{2}x^2]_0^2$ & $2$ & 矩阵 $(1,2),(2,1)$ 格 \\
+$(x,x)$ & $\int_0^2 x^2\,\mathrm{d}x = [\frac{1}{3}x^3]_0^2$ & $8/3$ & 矩阵 $(2,2)$ 格 \\
+$(e^x,1)$ & $\int_0^2 e^x\,\mathrm{d}x = [e^x]_0^2$ & $e^2 - 1$ & 右端第 1 行 \\
+$(e^x,x)$ & 分部积分（见上） & $e^2 + 1$ & 右端第 2 行 \\
 \midrule
-$(e^x,e^x)$ & $\int_0^2 e^{2x}\,\mathrm{d}x$ & $(e^4-1)/2$ & 第 3 步算均方误差 \\
+$(e^x,e^x)$ & $\int_0^2 e^{2x}\,\mathrm{d}x = [\frac{1}{2}e^{2x}]_0^2$ & $(e^4-1)/2$ & 第 3 步算均方误差用 \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-\textbf{第 2 步：填法方程并求解}
+\textbf{第 2 步：把表里数字填进 $2\times 2$ 法方程并求解}
 \[
-\begin{bmatrix}2 & 2\\ 2 & 8/3\end{bmatrix}\begin{bmatrix}a_0\\ a_1\end{bmatrix} = \begin{bmatrix}e^2 - 1\\ e^2 + 1\end{bmatrix}.
+\begin{bmatrix}2 & 2\\ 2 & 8/3\end{bmatrix}\begin{bmatrix}a_0\\ a_1\end{bmatrix} = \begin{bmatrix}e^2 - 1\\ e^2 + 1\end{bmatrix}
+\quad\Longleftrightarrow\quad
+\begin{cases}
+2a_0 + 2a_1 = e^2 - 1,\\
+2a_0 + \frac{8}{3}a_1 = e^2 + 1.
+\end{cases}
 \]
-下式减上式，$e^2$ 直接抵消：$\dfrac{2}{3}a_1 = 2 \implies \mathbf{a_1 = 3}$；代回第 1 式 $2a_0 + 6 = e^2 - 1 \implies \mathbf{a_0 = \dfrac{e^2-7}{2} \approx 0.1945}$。
-故最佳逼近直线为：
-\[
-p_1^*(x) = \frac{e^2-7}{2} + 3x \approx 0.1945 + 3x.
-\]
+下式减上式，$2a_0$ 和 $e^2$ 同时抵消：$\left(\frac{8}{3}-2\right)a_1 = (e^2+1)-(e^2-1) \implies \frac{2}{3}a_1 = 2 \implies \mathbf{a_1 = 3}$。\\
+代回第 1 式：$2a_0 + 2\times 3 = e^2 - 1 \implies 2a_0 = e^2 - 7 \implies \mathbf{a_0 = \dfrac{e^2-7}{2} \approx 0.1945}$。\\
+因此最佳逼近直线为 $p_1^*(x) = \dfrac{e^2-7}{2} + 3x \approx 0.1945 + 3x$。
 
-\textbf{第 3 步：套勾股定理快捷公式算均方误差}（别硬展开 $(e^x-a_0-a_1x)^2$！）
+\textbf{第 3 步：套快捷公式算均方误差}（直接复用表里算好的 $(e^x,e^x),\; (e^x,1),\; (e^x,x)$）：
 \begin{align*}
 \|e^x - p_1^*\|_2^2 &= (e^x,e^x) - a_0(e^x,1) - a_1(e^x,x) \\
   &= \frac{e^4-1}{2} - \frac{e^2-7}{2}(e^2-1) - 3(e^2+1) \\
-  &= \frac{(e^4-1) - (e^4-8e^2+7) - (6e^2+6)}{2} = e^2 - 7 \approx 0.3891, \\
+  &= \frac{(e^4-1) - (e^4-8e^2+7) - (6e^2+6)}{2} = \frac{2e^2-14}{2} = e^2 - 7 \approx 0.3891, \\
 \text{均方误差 } \|e^x - p_1^*\|_2 &= \sqrt{e^2 - 7} \approx 0.6237.
 \end{align*}
 \end{example}
 
-\begin{pitfall}[为什么普通幂基 $1,x,x^2,\dots$ 不能往高次硬算？]
-在 $[0,1]$ 上用普通幂基 $\{1,x,x^2,\dots,x^n\}$ 时，Gram 矩阵第 $(i,j)$ 格是 $\int_0^1 x^{i+j}\,\mathrm{d}x = \dfrac{1}{i+j+1}$，这就是数值分析里臭名昭著的 \textbf{Hilbert（希尔伯特）矩阵}：
+\begin{pitfall}[为什么要学正交多项式？普通幂基 $\{1,x,x^2,\dots\}$ 的「病态灾难」]
+如果用普通幂基 $\{1,x,x^2,\dots,x^n\}$ 在 $[0,1]$ 上做高次逼近，Gram 矩阵第 $(i,j)$ 格是 $\int_0^1 x^{i+j}\,\mathrm{d}x = \dfrac{1}{i+j+1}$，这就是著名的 \textbf{Hilbert（希尔伯特）矩阵}：
 \[
-H_3 = \begin{bmatrix}1 & 1/2 & 1/3\\ 1/2 & 1/3 & 1/4\\ 1/3 & 1/4 & 1/5\end{bmatrix} \quad (\text{条件数}\approx 524), \qquad H_{10} \text{ 的条件数} \approx 1.6\times 10^{13}！
+H_3 = \begin{bmatrix}1 & 1/2 & 1/3\\ 1/2 & 1/3 & 1/4\\ 1/3 & 1/4 & 1/5\end{bmatrix} \quad (\text{条件数}\approx 524), \qquad H_{10} \text{ 的条件数} \approx 1.6\times 10^{13}\text{！}
 \]
-直觉原因很简单：在 $[0,1]$ 上 $x^5$ 和 $x^6$ 长得几乎一模一样（夹角接近 $0^\circ$），当坐标轴「挤在一起」时，矩阵几乎奇异，算出的系数误差会被放大几十亿倍。解决办法只有一个：\textbf{把「斜着的基」换成「互相垂直的正交多项式基」！}
+\textbf{「条件数」大（病态）是什么意思？} 通俗说就是「误差放大倍数极大」：右端输入只要有一丁点舍入误差（如 $10^{-12}$），解出来的系数 $a_k$ 就会错得离谱。根源在于 $[0,1]$ 上 $x^5$ 和 $x^6$ 长得几乎一模一样（夹角接近 $0^\circ$），坐标轴挤成一团。解决办法只有一个：\textbf{把「斜着挤在一起的基」换成「两两垂直的正交多项式基」！}
 \end{pitfall}
 
 \subsection{正交多项式：把满阵方程直接变成「对角阵秒解」}
 
-把坐标轴换成两两正交的多项式 $\{\varphi_0,\varphi_1,\dots,\varphi_n\}$（即满足 $(\varphi_i,\varphi_j)=0,\; i\neq j$）后，带来三个巨大好处：
-\begin{enumerate}
-  \item \textbf{不用解方程组}：法方程变成对角阵，每个系数独立算出 $a_k = \dfrac{(f,\varphi_k)}{(\varphi_k,\varphi_k)}$；
-  \item \textbf{升次不用重算}：想从 2 次升到 3 次，原来的 $a_0,a_1,a_2$ 一个都不用改，只需多算一个 $a_3$；
-  \item \textbf{数值极稳定}：不再出现病态 Hilbert 矩阵。
-\end{enumerate}
+如果我们选一组两两正交的基函数 $\{\varphi_0,\varphi_1,\dots,\varphi_n\}$（即只要 $i\neq j$，就有 $(\varphi_i,\varphi_j)=0$），再代入 7.2 节的 Gram 法方程，奇迹发生了——\textbf{所有非对角格全变成 $0$，矩阵塌成对角阵}：
+\[
+\begin{bmatrix}
+(\varphi_0,\varphi_0) & 0 & \cdots & 0\\
+0 & (\varphi_1,\varphi_1) & \cdots & 0\\
+\vdots & \vdots & \ddots & \vdots\\
+0 & 0 & \cdots & (\varphi_n,\varphi_n)
+\end{bmatrix}
+\begin{bmatrix}a_0\\ a_1\\ \vdots\\ a_n\end{bmatrix}
+=
+\begin{bmatrix}(f,\varphi_0)\\ (f,\varphi_1)\\ \vdots\\ (f,\varphi_n)\end{bmatrix}.
+\]
+每一行只有一个未知数，\textbf{根本不用消元解方程组}，直接除过去即可：
+\[
+a_k = \frac{(f, \varphi_k)}{(\varphi_k, \varphi_k)} \quad (k=0,1,\dots,n),
+\qquad
+\|f - p_n^*\|_2^2 = (f,f) - \sum_{k=0}^n a_k^2 (\varphi_k, \varphi_k).
+\]
+（而且想把逼近从 2 次升级到 3 次，原来算好的 $a_0,a_1,a_2$ 一个都不用改，只需补算一个 $a_3$！）
 
 \subsubsection{Legendre（勒让德）多项式：区间 \texorpdfstring{$[-1,1]$}{[-1,1]}，权函数 \texorpdfstring{$w(x)=1$}{w(x)=1}}
-\textbf{它们不是天上掉下来的，而是从 $\{1, x, x^2, \dots\}$ 做 Gram-Schmidt 正交化「掰直」得到的！}
-\begin{itemize}
-  \item 第 0 根直接取：$p_0(x) = 1$（算得 $(p_0,p_0) = \int_{-1}^1 1\,\mathrm{d}x = 2$）；
-  \item 第 1 根扣掉在 $p_0$ 上的投影：$p_1(x) = x - \dfrac{(x,p_0)}{(p_0,p_0)}p_0 = x - 0 = x$（因为奇函数在 $[-1,1]$ 积分为 $0$！此时 $(p_1,p_1)=\frac{2}{3}$）；
-  \item 第 2 根扣掉在 $p_0,p_1$ 上的投影：
+\textbf{它们不是凭空背出来的，而是把 $\{1, x, x^2, \dots\}$ 像「掰直斜坐标轴」一样做 Gram-Schmidt 正交化算出来的！}（回忆高中投影：要从向量 $\mathbf{u}$ 里扣掉它在 $\mathbf{v}$ 方向的分量，就做 $\mathbf{u} - \frac{\mathbf{u}\cdot\mathbf{v}}{\mathbf{v}\cdot\mathbf{v}}\mathbf{v}$。）
+\begin{enumerate}
+  \item \textbf{第 0 根}：直接取 $p_0(x) = 1$。算模平方：$(p_0,p_0) = \int_{-1}^1 1^2\,\mathrm{d}x = 2$。
+  \item \textbf{第 1 根}：把 $x$ 扣掉在 $p_0=1$ 上的投影：
   \[
-  p_2(x) = x^2 - \frac{(x^2,1)}{(1,1)}\cdot 1 - \frac{(x^2,x)}{(x,x)}\cdot x
-  = x^2 - \frac{2/3}{2} - 0 = x^2 - \frac{1}{3}.
+  p_1(x) = x - \frac{(x, 1)}{(1, 1)}\cdot 1 = x - \frac{0}{2} = x \quad (\text{奇函数在 }[-1,1]\text{ 积分为 }0).
   \]
-  习惯上把每个 $p_k$ 乘常数标准化，让\textbf{右端点值 $P_k(1)=1$}，就得到标准的 \textbf{Legendre 多项式}：
+  算模平方：$(p_1,p_1) = \int_{-1}^1 x^2\,\mathrm{d}x = \left[\frac{x^3}{3}\right]_{-1}^1 = \dfrac{2}{3}$。
+  \item \textbf{第 2 根}：把 $x^2$ 扣掉在 $p_0=1$ 和 $p_1=x$ 上的投影：
   \[
-  P_0(x)=1,\qquad P_1(x)=x,\qquad P_2(x)=\frac{1}{2}(3x^2-1),\qquad P_3(x)=\frac{1}{2}(5x^3-3x).
+  p_2(x) = x^2 - \frac{(x^2, 1)}{(1,1)}\cdot 1 - \frac{(x^2, x)}{(x,x)}\cdot x
+  = x^2 - \frac{2/3}{2}\cdot 1 - \frac{0}{2/3}\cdot x = x^2 - \frac{1}{3}.
   \]
-\end{itemize}
-后面更高次的不用再做正交化，直接套\textbf{三项递推公式}：
+  （其中 $(x^2,x)=\int_{-1}^1 x^3\,\mathrm{d}x=0$，因为 $x^3$ 是奇函数。）
+\end{enumerate}
+为了书写好看，数学界统一给每个 $p_k(x)$ 乘一个常数，使\textbf{右端点值满足 $P_k(1)=1$}（例如把 $x^2-\frac{1}{3}$ 乘以 $\frac{3}{2}$ 得到 $\frac{3x^2-1}{2}$），这就是标准的 \textbf{Legendre 多项式}：
+\[
+P_0(x)=1,\qquad P_1(x)=x,\qquad P_2(x)=\frac{1}{2}(3x^2-1),\qquad P_3(x)=\frac{1}{2}(5x^3-3x).
+\]
+更高次不用再做正交化，直接套\textbf{三项递推公式}：
 \[
 (k+1)P_{k+1}(x) = (2k+1)xP_k(x) - kP_{k-1}(x),\qquad \text{模平方 } (P_k, P_k) = \int_{-1}^1 P_k^2(x)\,\mathrm{d}x = \frac{2}{2k+1}.
 \]
 
 \begin{center}
 \begin{tikzpicture}[>=Stealth, x=3.1cm, y=1.55cm]
-  % Grid / box
   \draw[SlateGray!25, dashed] (-1,-1) grid[xstep=0.5, ystep=0.5] (1,1);
   \draw[->, SlateGray, thick] (-1.2, 0) -- (1.3, 0) node[right, font=\scriptsize] {$x$};
   \draw[->, SlateGray, thick] (0, -1.2) -- (0, 1.32) node[above, font=\scriptsize] {$P_k(x)$};
 
-  % P0 = 1
   \draw[SlateGray, thick, densely dashed, domain=-1:1] plot (\x, {1}) node[right, font=\scriptsize] {$P_0=1$};
-  % P1 = x
   \draw[NavyBlue, very thick, domain=-1:1] plot (\x, {\x}) node[right, font=\scriptsize] {$P_1=x$};
-  % P2 = 0.5*(3x^2-1)
   \draw[DeepGreen, very thick, domain=-1:1, samples=50] plot (\x, {0.5*(3*\x*\x - 1)}) node[right, yshift=5pt, font=\scriptsize] {$P_2$};
-  % P3 = 0.5*(5x^3-3x)
   \draw[WarnRed, very thick, domain=-1:1, samples=60] plot (\x, {0.5*(5*\x*\x*\x - 3*\x)}) node[right, yshift=-5pt, font=\scriptsize] {$P_3$};
 
-  % Mark zeros of P2 (+-1/sqrt(3) ≈ +-0.577)
   \fill[DeepGreen] (-0.577, 0) circle (2pt);
   \fill[DeepGreen] (0.577, 0) circle (2pt);
   \node[font=\tiny\sffamily, color=DeepGreen] at (0.58, -0.22) {$\pm\frac{1}{\sqrt{3}}$};
 
-  % Ticks
   \foreach \x in {-1, 1} {
     \draw[SlateGray] (\x, 0) -- (\x, -0.06) node[below, font=\scriptsize] {$\x$};
   }
@@ -288,37 +371,39 @@ H_3 = \begin{bmatrix}1 & 1/2 & 1/3\\ 1/2 & 1/3 & 1/4\\ 1/3 & 1/4 & 1/5\end{bmatr
     \draw[SlateGray] (0, \y) -- (-0.04, \y) node[left, font=\scriptsize] {$\y$};
   }
 \end{tikzpicture}\\[-2pt]
-{\footnotesize\color{SlateGray}\sffamily 图 7.4：Legendre 多项式 $P_0,P_1,P_2,P_3$（全部过点 $(1,1)$，偶数次偶对称、奇数次奇对称，且 $P_n$ 在 $(-1,1)$ 内恰有 $n$ 个互异零点）}
+{\footnotesize\color{SlateGray}\sffamily 图 7.4：Legendre 多项式 $P_0,P_1,P_2,P_3$（全部过点 $(1,1)$，偶数次偶对称、奇数次奇对称，$P_n$ 在 $(-1,1)$ 内恰有 $n$ 个零点）}
 \end{center}
 \begin{figguide}
-\textbf{一眼记住 3 条性质}：
-(1) \textbf{奇偶性}：$P_0,P_2$ 是偶函数，$P_1,P_3$ 是奇函数——如果被逼近函数 $f(x)$ 是偶函数，所有奇数项系数 $a_1,a_3,\dots$ 直接等于 $0$！
-(2) \textbf{端点归一}：所有曲线右端点都在 $(1,1)$。
-(3) \textbf{零点定理}：$P_2$ 的两个零点 $\pm\frac{1}{\sqrt{3}}$ 正是下一章 \textbf{2 点 Gauss-Legendre 求积节点}！
+\textbf{看图记住 3 条最实用的性质}：
+(1) \textbf{奇偶对称}：$P_0,P_2$ 是偶函数，$P_1,P_3$ 是奇函数——只要题目给的 $f(x)$ 是偶函数，所有奇数项系数 $a_1,a_3,\dots$ 直接等于 $0$；
+(2) \textbf{右端点归一}：所有曲线右端都落在 $(1,1)$；
+(3) \textbf{零点连着下一章}：$P_2(x)=0$ 的两个根 $\pm\frac{1}{\sqrt{3}}$ 正是第 8 章 \textbf{2 点 Gauss-Legendre 求积节点}。
 \end{figguide}
 
 \begin{example}[{例 7.2：用 Legendre 正交基求 $f(x)=|x|$ 在 $[-1,1]$ 上的二次最佳平方逼近}]
-本题展示正交基 + 奇偶性有多省力（\textbf{全程不用解方程组}！）：
+本题演示正交基有多省力：\textbf{全程不用解方程组，逐个算完 $a_0,a_1,a_2$ 直接拼答案}。
 \begin{center}\small
 \begin{tabular}{cccc}
 \toprule
 $k$ & 基函数 $P_k(x)$ & 分子 $(|x|, P_k) = \int_{-1}^1 |x|P_k(x)\,\mathrm{d}x$ & 系数 $a_k = \dfrac{(|x|,P_k)}{2/(2k+1)}$ \\
 \midrule
-$0$ & $1$ & $2\int_0^1 x\,\mathrm{d}x = 1$ & $\dfrac{1}{2} = \dfrac{1}{2}$ \\[5pt]
-$1$ & $x$ & 奇函数对称积分 $= 0$ & $0$ \\[5pt]
-$2$ & $\frac{1}{2}(3x^2-1)$ & $2\int_0^1 x\cdot\frac{3x^2-1}{2}\,\mathrm{d}x = \big[\frac{3}{4}x^4-\frac{1}{2}x^2\big]_0^1 = \frac{1}{4}$ & $\dfrac{1/4}{2/5} = \dfrac{5}{8}$ \\
+$0$ & $1$ & $2\int_0^1 x\,\mathrm{d}x = 2\bigl[\frac{x^2}{2}\bigr]_0^1 = 1$ & $\dfrac{1}{2} = \dfrac{1}{2}$ \\[5pt]
+$1$ & $x$ & 偶函数 $\times$ 奇函数 $=$ 奇函数，对称积分 $= 0$ & $0$ \\[5pt]
+$2$ & $\frac{1}{2}(3x^2-1)$ & $2\int_0^1 x\cdot\frac{3x^2-1}{2}\,\mathrm{d}x = \bigl[\frac{3}{4}x^4-\frac{1}{2}x^2\bigr]_0^1 = \frac{1}{4}$ & $\dfrac{1/4}{2/5} = \dfrac{5}{8}$ \\
 \bottomrule
 \end{tabular}
 \end{center}
-直接把 3 个系数拼起来并合并同类项：
+把 3 个系数拼成多项式并合并同类项：
 \[
-p_2^*(x) = \frac{1}{2}\cdot 1 + 0\cdot x + \frac{5}{8}\cdot\frac{1}{2}(3x^2-1)
+p_2^*(x) = a_0 P_0(x) + a_1 P_1(x) + a_2 P_2(x)
+= \frac{1}{2}\cdot 1 + 0 + \frac{5}{8}\cdot\frac{3x^2-1}{2}
 = \frac{1}{2} + \frac{15}{16}x^2 - \frac{5}{16}
 = \frac{3}{16} + \frac{15}{16}x^2.
 \]
-\textbf{均方误差}（直接套正交基勾股定理）：由 $(f,f)=\int_{-1}^1 x^2\,\mathrm{d}x = \frac{2}{3}$，得：
+\textbf{算均方误差}（直接套正交基勾股定理）：先算 $(f,f) = \int_{-1}^1 |x|^2\,\mathrm{d}x = \int_{-1}^1 x^2\,\mathrm{d}x = \frac{2}{3}$，则：
 \[
-\bigl\||x| - p_2^*\bigr\|_2^2 = \frac{2}{3} - \left(\frac{1}{2}\right)^2\!\cdot 2 - \left(\frac{5}{8}\right)^2\!\cdot\frac{2}{5}
+\bigl\||x| - p_2^*\bigr\|_2^2 = (f,f) - a_0^2(P_0,P_0) - a_2^2(P_2,P_2)
+= \frac{2}{3} - \left(\frac{1}{2}\right)^2\!\cdot 2 - \left(\frac{5}{8}\right)^2\!\cdot\frac{2}{5}
 = \frac{2}{3} - \frac{1}{2} - \frac{5}{32} = \frac{1}{96} \approx 0.0104,
 \]
 开根号得均方误差 $\approx 0.1021$。
@@ -328,11 +413,8 @@ p_2^*(x) = \frac{1}{2}\cdot 1 + 0\cdot x + \frac{5}{8}\cdot\frac{1}{2}(3x^2-1)
 \begin{tikzpicture}[>=Stealth, x=3.1cm, y=2.2cm]
   \draw[->, SlateGray, thick] (-1.2, 0) -- (1.3, 0) node[right, font=\scriptsize] {$x$};
   \draw[->, SlateGray, thick] (0, -0.18) -- (0, 1.25) node[above, font=\scriptsize] {$y$};
-  % Shaded error between |x| and 3/16 + 15/16 x^2
   \fill[SoftAmber, opacity=0.85] plot[domain=-1:1, samples=50] (\x, {abs(\x)}) -- plot[domain=1:-1, samples=50] (\x, {3/16 + 15/16*\x*\x}) -- cycle;
-  % y = |x|
   \draw[NavyBlue, very thick] (-1, 1) -- (0, 0) -- (1, 1) node[right, font=\scriptsize] {$y=|x|$};
-  % p2*(x) = 3/16 + 15/16 x^2
   \draw[DeepGreen, very thick, domain=-1:1, samples=60] plot (\x, {3/16 + 15/16*\x*\x}) node[right, yshift=6pt, font=\scriptsize\bfseries] {$p_2^*(x)=\frac{3}{16}+\frac{15}{16}x^2$};
   \fill[DeepGreen] (0, 0.1875) circle (1.8pt) node[above right, font=\tiny, color=DeepGreen] {$(0,\frac{3}{16})$};
   \foreach \x in {-1, 1} {
@@ -340,25 +422,39 @@ p_2^*(x) = \frac{1}{2}\cdot 1 + 0\cdot x + \frac{5}{8}\cdot\frac{1}{2}(3x^2-1)
   }
   \draw[SlateGray] (0, 1) -- (-0.04, 1) node[left, font=\scriptsize] {$1$};
 \end{tikzpicture}\\[-2pt]
-{\footnotesize\color{SlateGray}\sffamily 图 7.5：用光滑抛物线 $p_2^*(x)$ 逼近带尖点的 $|x|$（在尖点 $x=0$ 处微微抬高 $\frac{3}{16}$，整体紧贴折线，均方误差仅 $0.102$）}
+{\footnotesize\color{SlateGray}\sffamily 图 7.5：用光滑抛物线 $p_2^*(x)$ 逼近带尖点的 $|x|$（在尖点 $x=0$ 处抬高 $\frac{3}{16}$，整体紧贴折线）}
 \end{center}
 
-\textbf{遇到一般区间 $[a,b]$ 怎么办？} 做一次线性换元把 $[a,b]$ 映射到 $[-1,1]$：
+\textbf{如果题目给的区间不是 $[-1,1]$，而是一般区间 $[a,b]$ 怎么办？}
+用线性换元把区间伸缩平移到 $[-1,1]$（检查端点：代入 $t=-1$ 得 $x=a$，代入 $t=1$ 得 $x=b$）：
 \[
-x = \frac{b-a}{2}t + \frac{a+b}{2} \quad \Longleftrightarrow \quad t = \frac{2x - (a+b)}{b-a}\in[-1,1],
+x = \frac{b-a}{2}t + \frac{a+b}{2} \quad \Longleftrightarrow \quad t = \frac{2x - (a+b)}{b-a}\in[-1,1].
 \]
-然后对 $g(t) = f\!\left(\frac{b-a}{2}t + \frac{a+b}{2}\right)$ 用 Legendre 多项式 $P_k(t)$ 逼近，最后把 $t$ 换回 $x$ 即可。
+把 $f(x)$ 改写成关于 $t$ 的函数 $g(t)$，在 $[-1,1]$ 上用 $P_k(t)$ 算完逼近多项式，最后把 $t$ 换回 $x$ 即可。
 
 \subsubsection{Chebyshev（切比雪夫）多项式：专门压制震荡的「等波幅神器」}
-它定义非常简单——\textbf{其实就是余弦函数的换元}：
+先解释它的定义：对 $x\in[-1,1]$，定义
 \[
-T_n(x) = \cos(n\arccos x), \qquad x\in[-1,1], \qquad \text{权函数 } w(x) = \frac{1}{\sqrt{1-x^2}}.
+T_n(x) = \cos(n\arccos x), \qquad \text{对应权函数 } w(x) = \frac{1}{\sqrt{1-x^2}}.
 \]
-令 $\theta = \arccos x$（即 $x = \cos\theta$），用高中三角恒等式 $\cos(k+1)\theta + \cos(k-1)\theta = 2\cos\theta\cos k\theta$，立得递推公式 $T_{k+1}(x) = 2xT_k(x) - T_{k-1}(x)$，前 4 项一眼写出：
+\textbf{等等：它带着 $\cos$ 和 $\arccos$，为什么竟然是一个「多项式」？} 令 $\theta = \arccos x$（等价于 $x = \cos\theta$），用高中的倍角公式展开立刻就看懂了：
+\begin{itemize}
+  \item $n=0$：$T_0(x) = \cos(0) = 1$；
+  \item $n=1$：$T_1(x) = \cos\theta = x$；
+  \item $n=2$：$T_2(x) = \cos(2\theta) = 2\cos^2\theta - 1 = \mathbf{2x^2 - 1}$；
+  \item $n=3$：$T_3(x) = \cos(3\theta) = 4\cos^3\theta - 3\cos\theta = \mathbf{4x^3 - 3x}$。
+\end{itemize}
+再由高中和差化积恒等式 $\cos(k+1)\theta + \cos(k-1)\theta = 2\cos\theta\cos k\theta$，把 $\cos\theta$ 换成 $x$，立得\textbf{三项递推公式}：
 \[
-T_0(x) = 1,\qquad T_1(x) = x,\qquad T_2(x) = 2x^2 - 1,\qquad T_3(x) = 4x^3 - 3x,\qquad T_4(x) = 8x^4 - 8x^2 + 1.
+T_{k+1}(x) = 2xT_k(x) - T_{k-1}(x) \quad (\text{由此算得 } T_4(x) = 8x^4 - 8x^2 + 1).
 \]
-（规律：当 $k\ge 1$ 时，$T_k(x)$ 的最高次项系数是 $2^{k-1}$。）
+（注意一个关键规律：当 $n\ge 1$ 时，$T_n(x)$ 的最高次项 $x^n$ 前面的系数永远是 $2^{n-1}$。）
+
+\textbf{什么叫「首一多项式」与「极小零偏差」？}
+\begin{itemize}
+  \item \textbf{首一多项式}：就是最高次项系数等于 $1$ 的多项式（形如 $x^n + c_{n-1}x^{n-1}+\dots+c_0$）。把 $T_n(x)$ 除以它的首项系数 $2^{n-1}$，就得到\textbf{首一 Chebyshev 多项式}：$\tilde{T}_n(x) = \dfrac{T_n(x)}{2^{n-1}}$。
+  \item \textbf{最大绝对值（零偏差）}：记号 $\max_{x\in[-1,1]} |p_n(x)|$ 的意思是「$p_n(x)$ 的图像在 $[-1,1]$ 上离 $x$ 轴最远能偏出去多高」。因为 $|\cos(n\theta)| \le 1$，所以 $\tilde{T}_n(x)$ 在 $[-1,1]$ 上离 $x$ 轴最远只有 $\dfrac{1}{2^{n-1}} = 2^{1-n}$——\textbf{并且可以证明，所有首一 $n$ 次多项式里，没有任何一个能比 $\tilde{T}_n(x)$ 更贴近 $x$ 轴！}
+\end{itemize}
 
 \begin{center}
 \begin{tikzpicture}[>=Stealth, x=3.1cm, y=1.55cm]
@@ -366,20 +462,14 @@ T_0(x) = 1,\qquad T_1(x) = x,\qquad T_2(x) = 2x^2 - 1,\qquad T_3(x) = 4x^3 - 3x,
   \draw[->, SlateGray, thick] (-1.2, 0) -- (1.3, 0) node[right, font=\scriptsize] {$x$};
   \draw[->, SlateGray, thick] (0, -1.25) -- (0, 1.32) node[above, font=\scriptsize] {$T_k(x)$};
 
-  % Envelope y = +-1
   \draw[SlateGray!60, densely dotted] (-1,1) -- (1,1);
   \draw[SlateGray!60, densely dotted] (-1,-1) -- (1,-1);
 
-  % T1 = x
   \draw[SlateGray, thick, densely dashed, domain=-1:1] plot (\x, {\x}) node[right, font=\scriptsize] {$T_1$};
-  % T2 = 2x^2 - 1
   \draw[NavyBlue, very thick, domain=-1:1, samples=60] plot (\x, {2*\x*\x - 1}) node[right, yshift=6pt, font=\scriptsize] {$T_2$};
-  % T3 = 4x^3 - 3x
   \draw[DeepGreen, very thick, domain=-1:1, samples=70] plot (\x, {4*\x*\x*\x - 3*\x}) node[right, yshift=-5pt, font=\scriptsize] {$T_3$};
-  % T4 = 8x^4 - 8x^2 + 1
   \draw[WarnRed, very thick, domain=-1:1, samples=90] plot (\x, {8*\x*\x*\x*\x - 8*\x*\x + 1}) node[right, yshift=14pt, font=\scriptsize] {$T_4$};
 
-  % Mark T4 zeros: cos((2k+1)pi/8) ≈ ±0.924, ±0.383
   \foreach \z in {-0.924, -0.383, 0.383, 0.924} {
     \fill[WarnRed] (\z, 0) circle (2.1pt);
   }
@@ -392,24 +482,20 @@ T_0(x) = 1,\qquad T_1(x) = x,\qquad T_2(x) = 2x^2 - 1,\qquad T_3(x) = 4x^3 - 3x,
     \draw[SlateGray] (0, \y) -- (-0.04, \y) node[left, font=\scriptsize] {$\y$};
   }
 \end{tikzpicture}\\[-2pt]
-{\footnotesize\color{SlateGray}\sffamily 图 7.6：Chebyshev 多项式 $T_1$--$T_4$（全部被夹在 $[-1,1]$ 内等幅来回震荡，红点为 $T_4$ 的零点，明显「中间疏、两端密」）}
+{\footnotesize\color{SlateGray}\sffamily 图 7.6：Chebyshev 多项式 $T_1$--$T_4$（全部夹在 $[-1,1]$ 内等幅震荡；红点为 $T_4$ 零点，呈现「中间疏、两端密」）}
 \end{center}
 \begin{figguide}
-\textbf{为什么考题最爱考 Chebyshev？看图就懂 2 件事}：
-(1) \textbf{等波幅 = 最稳（极小零偏差）}：所有曲线都不冲出 $[-1,1]$，而且每个波峰/波谷都恰好摸到 $\pm 1$。把 $T_n(x)$ 除以首项系数 $2^{n-1}$ 得到首一多项式 $\tilde{T}_n(x)=\frac{T_n(x)}{2^{n-1}}$ 后，它的最大振幅只有 $\frac{1}{2^{n-1}} = 2^{1-n}$——\textbf{没有任何一个首一 $n$ 次多项式能比它更贴近 0！}
-(2) \textbf{零点两端密 = 专克 Runge 震荡}：等距节点插值总是在两端飞起来，而取 $T_{n+1}(x)$ 的零点 $x_k = \cos\frac{(2k+1)\pi}{2n+2}$ 正好把节点往两端加密，压住边缘震荡！
+\textbf{为什么考题爱考 Chebyshev 零点插值？}
+回顾第 6 章的插值余项 $|R_n(x)| \le \frac{M_{n+1}}{(n+1)!}\bigl|\prod_{k=0}^n(x-x_k)\bigr|$，其中 $M_{n+1}=\max_{[-1,1]}|f^{(n+1)}(x)|$，而节点多项式 $\omega_{n+1}(x)=\prod_{k=0}^n(x-x_k)$ 恰好是一个\textbf{首一 $(n+1)$ 次多项式}！让它等于 $\tilde{T}_{n+1}(x)$（即选 $T_{n+1}(x)$ 的零点 $x_k = \cos\frac{(2k+1)\pi}{2n+2}$ 做插值节点），就能把 $|\omega_{n+1}(x)|$ 压到理论最小值 $\frac{1}{2^n}$，从根上压住两端的 Runge 震荡！
 \end{figguide}
 
-\begin{formula}[Chebyshev 必背 3 条结论与正交多项式总表]
+\begin{formula}[Chebyshev 必背 3 条结论与常用正交多项式总表]
 \begin{enumerate}
-  \item \textbf{首一极小零偏差性质}：对任意首一 $n$ 次多项式 $p_n(x)$（$n\ge 1$），有
+  \item \textbf{首一极小零偏差性质}：对 $[-1,1]$ 上任意首一 $n$ 次多项式 $p_n(x)$（$n\ge 1$），有
   \[
   \max_{x\in[-1,1]} |p_n(x)| \ge \max_{x\in[-1,1]} \bigl|\tilde{T}_n(x)\bigr| = \frac{1}{2^{n-1}} = 2^{1-n},\qquad \tilde{T}_n(x) = \frac{T_n(x)}{2^{n-1}}.
   \]
-  \item \textbf{零点公式与插值余项界}：$T_{n+1}(x)$ 在 $(-1,1)$ 内有 $n+1$ 个零点 $x_k = \cos\!\dfrac{(2k+1)\pi}{2n+2}$（$k=0,1,\dots,n$）；用它们做插值节点时，余项满足：
-  \[
-  |R_n(x)| \le \frac{M_{n+1}}{2^n(n+1)!},\qquad M_{n+1} = \max_{x\in[-1,1]} |f^{(n+1)}(x)|.
-  \]
+  \item \textbf{零点与插值余项界}：$T_{n+1}(x)$ 的 $n+1$ 个零点为 $x_k = \cos\!\dfrac{(2k+1)\pi}{2n+2}$（$k=0,1,\dots,n$）；用它们做插值节点时，余项满足 $|R_n(x)| \le \dfrac{M_{n+1}}{2^n(n+1)!}$。
   \item \textbf{一般正交多项式三项递推与零点定理}：对任意正权 $w(x)>0$，首一正交多项式满足 $p_{k+1}=(x-\alpha_k)p_k - \beta_k p_{k-1}$（$\alpha_k=\frac{(xp_k,p_k)}{(p_k,p_k)},\; \beta_k=\frac{(p_k,p_k)}{(p_{k-1},p_{k-1})}>0$），且 $p_n(x)$ 在开区间 $(a,b)$ 内恰有 $n$ 个互异实单零点。
 \end{enumerate}
 
@@ -427,27 +513,37 @@ Hermite $H_k$ & $(-\infty,+\infty)$ & $e^{-x^2}$ & $H_{k+1}=2xH_k-2kH_{k-1}$；$
 \end{center}
 \end{formula}
 
-\begin{example}[例 7.3：Chebyshev 零点与极小零偏差界手算秒杀]
+\begin{example}[例 7.3：Chebyshev 极小零偏差与最佳插值节点手算]
 \begin{enumerate}
-  \item \textbf{求 $x^3$ 在 $[-1,1]$ 上的最佳二次一致逼近多项式 $p_2^*(x)$}（即让 $\max|x^3 - p_2(x)|$ 最小）：\\
-  直接把 $T_3(x)=4x^3-3x$ 的首项系数变成 $1$：$\tilde{T}_3(x) = \frac{1}{4}T_3(x) = x^3 - \frac{3}{4}x$。\\
-  因为 $x^3 - p_2(x)$ 本身是首一 3 次多项式，当它等于 $\tilde{T}_3(x)$ 时误差最小，立得：
+  \item \textbf{求 $x^3$ 在 $[-1,1]$ 上的最佳二次一致逼近多项式 $p_2^*(x)$}（即让 $\max_{[-1,1]}|x^3 - p_2(x)|$ 最小）：\\
+  误差函数 $e(x) = x^3 - p_2(x)$ 的最高次项是 $1\cdot x^3$（它是一个首一 3 次多项式）。\\
+  由首一极小零偏差性质，当 $e(x) = \tilde{T}_3(x) = \frac{1}{4}T_3(x) = x^3 - \frac{3}{4}x$ 时最大误差最小，立得：
   \[
   p_2^*(x) = x^3 - \tilde{T}_3(x) = \frac{3}{4}x,\qquad \text{最小最大误差} = \frac{1}{2^{3-1}} = \frac{1}{4}.
   \]
-  \item \textbf{在 $[0,2]$ 上用 $n=2$ 次插值逼近 $e^x$，取哪 3 个节点误差上界最小？}\\
-  先在 $[-1,1]$ 上取 $T_3(t)$ 的 3 个零点 $t_k = \cos\frac{(2k+1)\pi}{6}$（$k=0,1,2$），即 $\frac{\sqrt{3}}{2},\; 0,\; -\frac{\sqrt{3}}{2}$；再用换元 $x = t + 1$ 映回 $[0,2]$，得最佳 3 节点：$1-\frac{\sqrt{3}}{2},\; 1,\; 1+\frac{\sqrt{3}}{2}$。
+  \item \textbf{在 $[0,2]$ 上用 $n=2$ 次插值逼近 $e^x$，选哪 3 个节点误差上界最小？}\\
+  先在 $[-1,1]$ 上求 $T_3(t)$ 的 3 个零点 $t_k = \cos\frac{(2k+1)\pi}{6}$（$k=0,1,2$），即 $\frac{\sqrt{3}}{2},\; 0,\; -\frac{\sqrt{3}}{2}$；\\
+  再用区间换元 $x = \frac{2-0}{2}t + \frac{0+2}{2} = t + 1$ 映回 $[0,2]$，得最佳 3 节点：$1-\frac{\sqrt{3}}{2},\; 1,\; 1+\frac{\sqrt{3}}{2}$。
 \end{enumerate}
 \end{example}
 
 \subsection{离散散点的最小二乘直线与抛物线拟合（工作表法）}
 
-回到实验数据 $(x_i,y_i)$（$i=1,\dots,n$）。要找直线 $y = b + ax$ 让全部红色竖直残差 $r_i = y_i - (b+ax_i)$ 的平方和最小，对 $b,a$ 求偏导置 $0$ 得对称法方程：
+现在切换到第 2 大场景（图 7.1(c)）：题目给 $n$ 组实验散点 $(x_1,y_1),\dots,(x_n,y_n)$，要找直线 $\hat{y} = b + ax$（其中 $\hat{y}_i = b+ax_i$ 表示直线在 $x_i$ 处的预测高度），使全部残差 $r_i = y_i - \hat{y}_i$ 的平方和
+\[
+S(b, a) = \sum_{i=1}^n (y_i - b - ax_i)^2
+\]
+最小。和 7.2 节完全一样，把 $S(b,a)$ 分别对 $b$ 和 $a$ 求偏导并令为 $0$：
+\begin{align*}
+\frac{\partial S}{\partial b} &= -2\sum_{i=1}^n (y_i - b - ax_i) = 0 \implies nb + \left(\sum_{i=1}^n x_i\right)a = \sum_{i=1}^n y_i,\\
+\frac{\partial S}{\partial a} &= -2\sum_{i=1}^n x_i(y_i - b - ax_i) = 0 \implies \left(\sum_{i=1}^n x_i\right)b + \left(\sum_{i=1}^n x_i^2\right)a = \sum_{i=1}^n x_i y_i.
+\end{align*}
+写成 $2\times 2$ 对称矩阵法方程：
 \[
 \begin{bmatrix}n & \sum x_i\\ \sum x_i & \sum x_i^2\end{bmatrix}\begin{bmatrix}b\\ a\end{bmatrix}
 = \begin{bmatrix}\sum y_i\\ \sum x_i y_i\end{bmatrix}.
 \]
-\textbf{考场 2 秒防错自检}：第 1 条偏导等式 $\sum (y_i - b - ax_i) = 0$ 直接保证——\textbf{把全部残差 $r_i$ 加起来，结果必为 $0$}（图 7.7 中蓝线上方红线总长 $=$ 下方红线总长）。
+\textbf{考场 2 秒防错自检}：上面第 1 条偏导等式 $\sum (y_i - b - ax_i) = 0$ 直接保证——\textbf{把所有残差 $r_i$ 加起来，结果必为 $0$}（图 7.7 中蓝线上方红线总长 $=$ 下方红线总长）。
 
 \begin{center}
 \begin{tikzpicture}[>=Stealth, scale=0.86]
@@ -464,7 +560,7 @@ Hermite $H_k$ & $(-\infty,+\infty)$ & $e^{-x^2}$ & $H_{k+1}=2xH_k-2kH_{k-1}$；$
 \end{center}
 
 \begin{example}[例 7.4：8 组数据最小二乘直线拟合（累加工作表 + 残差自检）]
-拟合 8 个点 $(-1,10),(0,9),(1,7),(2,5),(3,4),(4,3),(5,0),(6,-1)$（$n=8$）。\textbf{考场直接列一张累加表，底部一行 $\sum$ 直读进法方程}：
+拟合 8 个点 $(-1,10),(0,9),(1,7),(2,5),(3,4),(4,3),(5,0),(6,-1)$（共 $n=8$ 组）。\textbf{考场直接列累加工作表，底部一行 $\sum$ 直读进法方程}：
 \begin{center}\footnotesize\setlength{\tabcolsep}{5pt}
 \begin{tabular}{rrrrr|rr}
 \toprule
@@ -493,7 +589,8 @@ $\sum$ & $\mathbf{20}$ & $\mathbf{37}$ & $\mathbf{92}$ & $\mathbf{25}$ & --- & $
 表右半区验算：$\sum r_i = 0\;\checkmark$，残差平方和 $S = \dfrac{49+100+1+144+25+484+289}{784} = \dfrac{39}{28} \approx 1.3929$。
 \end{example}
 
-\textbf{拓展：二次抛物线拟合 $y = a_0 + a_1 x + a_2 x^2$ 与一般矩阵形式}。把 $2\times 2$ 法方程右下扩一阶成 $3\times 3$ 对称阵（矩阵第 $(r,s)$ 格就是 $\sum x_i^{r+s}$）：
+\textbf{拓展：二次抛物线拟合 $y = a_0 + a_1 x + a_2 x^2$ 与一般矩阵形式}。
+把 $2\times 2$ 法方程右下扩一阶成 $3\times 3$ 对称阵（矩阵第 $(r,s)$ 格就是 $\sum x_i^{r+s}$，$r,s=0,1,2$）：
 \[
 \begin{bmatrix}
 n & \sum x_i & \sum x_i^2\\
@@ -504,11 +601,11 @@ n & \sum x_i & \sum x_i^2\\
 =
 \begin{bmatrix}\sum y_i\\ \sum x_i y_i\\ \sum x_i^2 y_i\end{bmatrix}.
 \]
-对一般基函数 $\{\varphi_0,\dots,\varphi_m\}$ 和正权重 $w_i>0$，记设计矩阵 $T_{ij}=\varphi_j(x_i)$、权矩阵 $W=\operatorname{diag}(w_1,\dots,w_n)$，法方程统一写成：
+一般地，对任意基函数 $\{\varphi_0,\dots,\varphi_m\}$ 和各点正权重 $w_i>0$：把每个基函数在各节点处的取值排成 $n\times(m+1)$ 的\textbf{设计矩阵} $T$（第 $i$ 行第 $j$ 列为 $\varphi_j(x_i)$），把权重排成对角矩阵 $W=\operatorname{diag}(w_1,\dots,w_n)$（仅主对角线为 $w_i$，其余为 $0$），$T^\T$ 表示 $T$ 的转置，则法方程统一写成：
 \[
-T^\T W T\,c = T^\T W y \qquad (\text{无权时 } T^\T T\,c = T^\T y).
+T^\T W T\,c = T^\T W y \qquad (\text{各点等权时 } W=I,\text{ 简化为 } T^\T T\,c = T^\T y).
 \]
-只要至少有 $m+1$ 个互异节点 $x_i$，$T$ 列满秩，$T^\T W T$ 对称正定，解存在唯一。
+只要至少有 $m+1$ 个互异节点 $x_i$，矩阵 $T$ 列满秩（各列线性无关），$T^\T W T$ 对称正定，最小二乘解 $c$ 存在且唯一。
 
 \begin{example}[例 7.5：对称节点二次抛物线拟合（奇次和抵消秒解）]
 拟合 5 个点 $(-2,5),(-1,2),(0,1),(1,2),(2,6)$（$n=5$）：
@@ -528,22 +625,25 @@ $\sum=\mathbf{0}$ & $\mathbf{16}$ & $\mathbf{10}$ & $\mathbf{0}$ & $\mathbf{34}$
 \end{tabular}
 \end{center}
 因 $\sum x_i = \sum x_i^3 = 0$，第 2 式直接独立解出 $10a_1 = 2 \implies a_1 = 0.2$；第 1、3 式组成 $2\times 2$：
-$\begin{cases}5a_0 + 10a_2 = 16,\\ 10a_0 + 34a_2 = 48\end{cases} \implies a_2 = \dfrac{8}{7}\approx 1.1429,\; a_0 = \dfrac{32}{35}\approx 0.9143$。
+\[
+\begin{cases}5a_0 + 10a_2 = 16,\\ 10a_0 + 34a_2 = 48\end{cases}
+\implies 14a_2 = 16 \implies a_2 = \frac{8}{7}\approx 1.1429,\quad a_0 = \frac{32}{35}\approx 0.9143.
+\]
 故拟合抛物线为 $y \approx 0.9143 + 0.2x + 1.1429x^2$。
 \end{example}
 
 \subsection{非线性曲线拟合（变量代换拉直，算完务必还原）}
 
-遇到指数、幂函数、倒数型曲线，直接求偏导会得到难解的非线性方程组。\textbf{标准套路：两边取 $\ln$ 或取倒数，把弯曲线「拉直」成 $Y = B + AX$}，用 7.4 的直线累加表解出 $B, A$，\textbf{最后别忘还原原参数}！
+遇到指数、幂函数、倒数型曲线，直接求偏导会得到难解的非线性方程组。\textbf{标准套路：两边取自然对数 $\ln$ 或取倒数，把弯曲线「拉直」成直线 $Y = B + AX$}，用 7.4 的累加表解出 $B, A$，\textbf{最后别忘还原原参数}！
 
 \begin{center}\small
 \begin{tabular}{cccc}
 \toprule
 \textbf{原曲线模型} & \textbf{拉直动作} & \textbf{线性化方程 $Y = B + AX$} & \textbf{算完还原} \\
 \midrule
-指数型 $y = ce^{ax}$ & 两边取 $\ln$（$y>0$） & $\ln y = \ln c + a x$ & $c = e^B,\; a = A$ \\
-幂函数 $y = cx^a$ & 两边取 $\ln$（$x,y>0$） & $\ln y = \ln c + a\ln x$ & $c = e^B,\; a = A$ \\
-倒数型 $y = \frac{1}{a+bx}$ & 两边取倒数（$y\neq 0$） & $\frac{1}{y} = a + bx$ & $a = B,\; b = A$ \\
+指数型 $y = ce^{ax}$ & 两边取 $\ln$（需 $y>0$） & $\ln y = \ln c + a x$ & $c = e^B,\; a = A$ \\
+幂函数 $y = cx^a$ & 两边取 $\ln$（需 $x,y>0$） & $\ln y = \ln c + a\ln x$ & $c = e^B,\; a = A$ \\
+倒数型 $y = \frac{1}{a+bx}$ & 两边取倒数（需 $y\neq 0$） & $\frac{1}{y} = a + bx$ & $a = B,\; b = A$ \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -599,9 +699,9 @@ $(2)-2\times(1)$ 得 $10a = 3.912023 \implies a = 0.391202$；代回第 1 式得
 
 \begin{membox}[第 7 章考场速查与背诵清单]
 \begin{itemize}
-  \item \textbf{连续最佳平方逼近}：列 Gram 法方程 $(p_n^*,\varphi_i)=(f,\varphi_i)$；算均方误差用\textbf{勾股定理快捷式} $\|f-p_n^*\|^2=(f,f)-\sum a_k(f,\varphi_k)$，别硬展开平方积分。
+  \item \textbf{连续最佳平方逼近}：列 Gram 法方程 $(p_n^*,\varphi_i)=(f,\varphi_i)$；算均方误差用\textbf{快捷公式} $\|f-p_n^*\|_2^2=(f,f)-\sum a_k(f,\varphi_k)$，别硬展开平方积分。
   \item \textbf{正交多项式（直接对角秒解）}：系数公式 $a_k = \dfrac{(f,\varphi_k)}{(\varphi_k,\varphi_k)}$。必背 Legendre $P_0=1,P_1=x,P_2=\frac{1}{2}(3x^2-1)$（模平方 $\frac{2}{2k+1}$），以及 Chebyshev $T_0=1,T_1=x,T_2=2x^2-1,T_3=4x^3-3x$（首一极小零偏差 $2^{1-n}$、零点 $\cos\frac{(2k+1)\pi}{2n+2}$、插值余项界 $\frac{M_{n+1}}{2^n(n+1)!}$）。
-  \item \textbf{离散最小二乘}：列累加工作表直接读出 $\sum x_i,\sum x_i^2,\sum y_i,\sum x_i y_i$ 填法方程；算完把全部残差加起来检查 $\sum r_i = 0$。
+  \item \textbf{离散最小二乘}：列累加工作表直读 $\sum x_i,\sum x_i^2,\sum y_i,\sum x_i y_i$ 填法方程；算完把全部残差加起来检查 $\sum r_i = 0$。
   \item \textbf{非线性拉直}：$ce^{ax}$、$cx^a$ 取 $\ln$，$1/(a+bx)$ 取倒数；\textbf{解出 $B$ 务必还原 $c=e^B$}！
 \end{itemize}
 \end{membox}
