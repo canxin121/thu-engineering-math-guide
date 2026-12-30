@@ -66,13 +66,15 @@
 \textbf{符号} & \textbf{名称} & \textbf{严格定义与说明} \\
 \midrule
 $f(x)$ & 被逼近函数 & 题目给定的原函数（如 $e^x,\; |x|$）。 \\
-$p_n(x),\; p_n^*(x)$ & $n$ 次逼近多项式 & 次数不超过 $n$ 的多项式；上标 $*$ 表示使误差达到最小的最优解。 \\
-$\varphi_0(x),\dots,\varphi_n(x)$ & 基函数（读作 phi） & 用于构造逼近函数的一组线性无关函数（例如幂基 $\{1,x,\dots,x^n\}$）。 \\
-$\operatorname{span}\{\varphi_0,\dots,\varphi_n\}$ & 线性张成空间 & 所有形如 $\sum_{k=0}^n a_k\varphi_k(x)$（$a_k\in\mathbb{R}$）的函数构成的集合，记为 $\Phi_n$。 \\
-$w(x) > 0$ & 权函数 & 区间 $[a,b]$ 上的非负可积函数，用于调整不同位置的误差权重；未指定时默认 $w(x)\equiv 1$。 \\
-$(u, v)$ & 函数内积 & 两个函数 $u,v$ 对应的实数：连续情形为 $\int_a^b w(x)u(x)v(x)\,\mathrm{d}x$，离散情形为 $\sum_{i=1}^n w_i u(x_i)v(x_i)$。（注意：此记号表示内积，而非平面坐标点。） \\
+$p_n(x),\; p_n^*(x)$ & $n$ 次逼近多项式 & 次数不超过 $n$ 的多项式；上标 $*$ 表示使误差达到最小的最优解（对应系数记为 $a_k^*$）。 \\
+$\varphi_0(x),\dots,\varphi_n(x)$ & 基函数（读作 phi） & 用于构造逼近函数的一组线性无关函数（即仅当 $c_0=\dots=c_n=0$ 时才有 $\sum c_k\varphi_k(x)\equiv 0$，例如幂基 $\{1,x,\dots,x^n\}$）。 \\
+$\operatorname{span}\{\varphi_0,\dots,\varphi_n\}$ & 线性张成空间 & 所有形如 $\sum_{k=0}^n a_k\varphi_k(x)$（系数 $a_k$ 为实数，$a_k\in\mathbb{R}$）的函数构成的集合，记为 $\Phi_n$。 \\
+$w(x) > 0$ & 权函数 & 区间 $[a,b]$ 上的正值可积函数，用于调整不同位置的误差权重；未指定时默认 $w(x)\equiv 1$。 \\
+$(u, v)$ & 函数内积 & 两个函数 $u,v$ 对应的实数：连续情形为 $\int_a^b w(x)u(x)v(x)\,\mathrm{d}x$，离散情形为 $\sum_{i=1}^n w_i u(x_i)v(x_i)$。（此记号表示内积，而非平面坐标点。） \\
 $\|u\|_2$ & $L^2$ 范数 & 定义为 $\|u\|_2 = \sqrt{(u,u)}$；因此 $\|f-p_n\|_2$ 即为均方误差。 \\
 $u \perp v$ & 函数正交 & 定义为 $(u,v) = 0$。 \\
+$I(a_0,\dots,a_n)$ & 连续平方误差函数 & 以待定系数 $a_0,\dots,a_n$ 为自变量的定积分：$I(a_0,\dots,a_n)=\int_a^b w(x)\bigl(f(x)-\sum_{k=0}^n a_k\varphi_k(x)\bigr)^2\,\mathrm{d}x$。 \\
+$S(a_0,\dots,a_m)$ & 离散残差平方和 & 以待定系数为自变量的有限和：$S=\sum_{i=1}^n \bigl(y_i - p_m(x_i)\bigr)^2$。 \\
 $\dfrac{\partial I}{\partial a_k}$ & 偏导数 & 对多元函数 $I(a_0,\dots,a_n)$，将其余系数视为常数，仅对变量 $a_k$ 求导。 \\
 $G$ & Gram 矩阵 & 元素为 $G_{ij} = (\varphi_i,\varphi_j)$（$i,j=0,\dots,n$）的 $(n+1)$ 阶对称方阵。 \\
 $\hat{y}_i,\; r_i$ & 预测值与残差 & 离散拟合中，$\hat{y}_i = p(x_i)$ 为拟合曲线在 $x_i$ 处的函数值，$r_i = y_i - \hat{y}_i$ 为第 $i$ 点的残差。 \\
@@ -101,14 +103,18 @@ $\hat{y}_i,\; r_i$ & 预测值与残差 & 离散拟合中，$\hat{y}_i = p(x_i)$
 \]
 因此函数 $1$ 与函数 $x$ 在 $[-1,1]$ 上正交。
 
-\subsubsection{定义 2：多元函数极小值的一阶必要条件（偏导数为 0）}
-在一元微积分中，可导函数 $g(a)$ 在极小值点 $a^*$ 处必满足导数 $g'(a^*)=0$。
+\subsubsection{定义 2：误差函数 \texorpdfstring{$I(a_0,\dots,a_n)$}{I(a0,...,an)} 与多元极小值条件（偏导数为 0）}
+在区间 $[a,b]$ 上用线性组合 $p_n(x) = \sum_{k=0}^n a_k\varphi_k(x)$ 逼近给定函数 $f(x)$ 时，定义\textbf{平方误差函数}：
+\[
+I(a_0, a_1, \dots, a_n) = \int_a^b w(x)\Bigl(f(x) - \sum_{k=0}^n a_k\varphi_k(x)\Bigr)^2\,\mathrm{d}x.
+\]
+由于定积分已将自变量 $x$ 积掉，每给定一组实数 $(a_0,\dots,a_n)$，积分结果就是一个确定的非负实数；因此 $I(a_0,\dots,a_n)$ 是以待定系数 $a_0,\dots,a_n$ 为自变量的多元二次函数。
 
-推广到含多个待定系数的非负二次误差函数 $I(a_0,\dots,a_n)$：在最小值点 $(a_0^*,\dots,a_n^*)$ 处，若固定其余所有系数不变，仅允许某一个系数 $a_k$ 变化，所得一元函数也必在该点取最小值。因此，\textbf{对每个系数的偏导数都必须为 $0$}：
+在一元微积分中，可导函数 $g(a)$ 在极小值点 $a^*$ 处必满足导数 $g'(a^*)=0$。同理，若 $I(a_0,\dots,a_n)$ 在 $(a_0^*,\dots,a_n^*)$ 处取得最小值，则固定其余所有系数不变、仅允许某一个系数 $a_k$ 变化时，所得一元函数也必在该点取最小值。因此，\textbf{对每个系数的偏导数都必须为 $0$}：
 \[
 \frac{\partial I}{\partial a_k} = 0 \qquad (k = 0, 1, \dots, n).
 \]
-（具体计算 $\frac{\partial I}{\partial a_k}$ 时，把除 $a_k$ 以外的其他系数以及积分变量 $x$ 全部当作常数，直接套用一元求导法则即可。）
+（计算 $\frac{\partial I}{\partial a_k}$ 时，将除 $a_k$ 以外的其余系数与积分变量 $x$ 均视为常数，直接按一元求导法则求导即可。）
 
 \begin{center}
 \begin{tikzpicture}[>=Stealth, scale=0.9]
@@ -290,7 +296,7 @@ $(e^x,e^x)$ & $\int_0^2 e^{2x}\,\mathrm{d}x = [\frac{1}{2}e^{2x}]_0^2$ & $(e^4-1
 \qquad
 \|f - p_n^*\|_2^2 = (f,f) - \sum_{k=0}^n a_k (f, \varphi_k).
 \]
-\textbf{存在唯一性定理}：$\varphi_0,\dots,\varphi_n$ 在 $[a,b]$ 上线性无关 $\iff$ Gram 矩阵 $G$ 对称正定（非奇异） $\iff$ 最佳平方逼近解 $p_n^*$ 存在且唯一。
+\textbf{存在唯一性定理}：$\varphi_0,\dots,\varphi_n$ 在 $[a,b]$ 上线性无关 $\iff$ Gram 矩阵 $G$ 对称正定（即 $G^\T=G$ 且对任意非零向量 $v$ 有 $v^\T G v>0$，从而行列式 $\det(G)>0$、矩阵可逆） $\iff$ 最佳平方逼近解 $p_n^*$ 存在且唯一。
 \end{formula}
 
 \begin{pitfall}[为什么不能一直用普通幂基 $\{1,x,x^2,\dots,x^n\}$？]
@@ -330,7 +336,7 @@ a_k = \frac{(f, \varphi_k)}{(\varphi_k, \varphi_k)} \quad (k=0,1,\dots,n),
 由此带来两项直接优势：(1) 不必解线性方程组；(2) 若将逼近次数从 $n$ 提高到 $n+1$，已算出的 $a_0,\dots,a_n$ 保持不变，只需补算 $a_{n+1}$。
 
 \subsubsection{Legendre 多项式：区间 \texorpdfstring{$[-1,1]$}{[-1,1]}，权函数 \texorpdfstring{$w(x)=1$}{w(x)=1}}
-\textbf{构造方法（Gram-Schmidt 正交化）}：对区间 $[-1,1]$ 上线性无关的幂基 $\{1, x, x^2, \dots\}$，依次减去其在已有正交基上的投影分量：
+\textbf{构造方法（Gram-Schmidt 正交化）}：对区间 $[-1,1]$ 上线性无关的幂基 $\{1, x, x^2, \dots\}$，依次减去其在已有正交基上的投影分量（因对任意函数 $u$ 与非零 $p_j$，令 $q = u - \frac{(u,p_j)}{(p_j,p_j)}p_j$，直接验证可得 $(q,p_j) = (u,p_j) - \frac{(u,p_j)}{(p_j,p_j)}(p_j,p_j) = 0$，即 $q\perp p_j$）：
 \begin{enumerate}
   \item 取 $p_0(x) = 1$，算得 $(p_0,p_0) = \int_{-1}^1 1\,\mathrm{d}x = 2$。
   \item 构造 $p_1(x)$：
@@ -437,7 +443,7 @@ x = \frac{b-a}{2}t + \frac{a+b}{2} \quad \Longleftrightarrow \quad t = \frac{2x 
 \[
 T_n(x) = \cos(n\arccos x), \qquad n = 0, 1, 2, \dots
 \]
-\textbf{验证其为多项式并推导递推公式}：令 $\theta = \arccos x \in [0,\pi]$，则 $x = \cos\theta$。由三角倍角公式直接展开：
+\textbf{验证其为多项式并推导递推公式}：令 $\theta = \arccos x \in [0,\pi]$（反余弦函数，等价于 $x = \cos\theta$）。由三角倍角公式直接展开：
 \begin{itemize}
   \item $T_0(x) = \cos 0 = 1$；
   \item $T_1(x) = \cos\theta = x$；
@@ -540,7 +546,7 @@ S(b, a) = \sum_{i=1}^n (y_i - b - ax_i)^2
 \frac{\partial S}{\partial b} &= -2\sum_{i=1}^n (y_i - b - ax_i) = 0 \implies nb + \left(\sum_{i=1}^n x_i\right)a = \sum_{i=1}^n y_i,\\
 \frac{\partial S}{\partial a} &= -2\sum_{i=1}^n x_i(y_i - b - ax_i) = 0 \implies \left(\sum_{i=1}^n x_i\right)b + \left(\sum_{i=1}^n x_i^2\right)a = \sum_{i=1}^n x_i y_i.
 \end{align*}
-写成 $2\times 2$ 对称法方程：
+写成 $2\times 2$ 对称法方程（下文简记 $\sum_{i=1}^n$ 为 $\sum$）：
 \[
 \begin{bmatrix}n & \sum x_i\\ \sum x_i & \sum x_i^2\end{bmatrix}\begin{bmatrix}b\\ a\end{bmatrix}
 = \begin{bmatrix}\sum y_i\\ \sum x_i y_i\end{bmatrix}.
@@ -611,7 +617,7 @@ n & \sum x_i & \sum x_i^2\\
 \end{itemize}
 则最小化 $\sum_{i=1}^n w_i\bigl(y_i - \sum_{j=0}^m c_j\varphi_j(x_i)\bigr)^2$ 的法方程统一写作：
 \[
-T^\T W T\,c = T^\T W y \qquad \bigl(\text{各点等权时 } W=I,\text{ 简化为 } T^\T T\,c = T^\T y\bigr).
+T^\T W T\,c = T^\T W y \qquad \bigl(\text{各点等权 } w_i=1\text{ 时 } W=I_n\text{（}n\text{ 阶单位矩阵），简化为 } T^\T T\,c = T^\T y\bigr).
 \]
 当基函数为 $\{1,x,\dots,x^m\}$ 时，只要数据中至少有 $m+1$ 个互不相同的 $x_i$，则 $T$ 列满秩（各列线性无关），$T^\T W T$ 对称正定，最小二乘解 $c$ 存在且唯一。
 
