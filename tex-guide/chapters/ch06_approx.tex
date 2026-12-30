@@ -92,7 +92,7 @@ $\hat{y}_i,\; r_i$ & 预测值与残差 & 离散拟合中，$\hat{y}_i = p(x_i)$
 由定积分的基本性质，函数内积满足三条运算律：
 \begin{enumerate}
   \item \textbf{对称性}：$(u,v) = (v,u)$；
-  \item \textbf{线性性}：对任意常数 $\alpha,\beta\in\mathbb{R}$，有 $(\alpha u + \beta g,\; v) = \alpha(u,v) + \beta(g,v)$；
+  \item \textbf{线性性}：对任意常数 $\alpha,\beta\in\mathbb{R}$，对第一个参数有 $(\alpha u + \beta g,\; v) = \alpha(u,v) + \beta(g,v)$；结合对称性，对第二个参数同样成立：$(u,\; \alpha v + \beta g) = \alpha(u,v) + \beta(u,g)$；
   \item \textbf{正定性}：$(u,u) = \int_a^b w(x)u(x)^2\,\mathrm{d}x \ge 0$，且等号成立当且仅当 $u(x)\equiv 0$。
 \end{enumerate}
 
@@ -202,19 +202,56 @@ I(a_0, a_1) = \int_a^b \bigl(f(x) - a_0 - a_1 x\bigr)^2\,\mathrm{d}x
 = \begin{bmatrix}(f,1)\\ (f,x)\end{bmatrix}.
 \]
 
-\subsubsection{第 2 步：均方误差化简公式的完整推导}
-上述两条偏导方程等价于 $(f-p_1^*, 1)=0$ 且 $(f-p_1^*, x)=0$。因为 $p_1^*(x) = a_0\cdot 1 + a_1\cdot x$，利用内积的线性性可得：
-\[
-(f - p_1^*,\; p_1^*) = a_0(f - p_1^*, 1) + a_1(f - p_1^*, x) = a_0\cdot 0 + a_1\cdot 0 = 0.
-\]
-即误差 $f-p_1^*$ 与最优逼近 $p_1^*$ 正交。据此展开误差平方：
-\begin{align*}
-\|f - p_1^*\|_2^2 &= (f - p_1^*,\; f - p_1^*)
-= (f - p_1^*,\; f) - \underbrace{(f - p_1^*,\; p_1^*)}_{=\,0} \\
-&= (f, f) - (p_1^*, f)
-= (f, f) - a_0(f, 1) - a_1(f, x).
-\end{align*}
-由于 $(f,1)$ 与 $(f,x)$ 在列法方程时已算出，此式只需补算一个 $(f,f)=\int_a^b f(x)^2\,\mathrm{d}x$，避免了直接展开 $(f-a_0-a_1x)^2$ 的繁琐积分。
+\subsubsection{第 2 步：均方误差化简公式的逐行推导（每步标明依据）}
+设已由法方程解出最优直线 $p_1^*(x) = a_0 + a_1 x$。下面严格分 6 步推导误差平方 $\|f - p_1^*\|_2^2$ 的化简公式，不省略任何一步：
+\begin{enumerate}
+  \item \textbf{从 7.3.1 的偏导方程读出两条正交等式}：回顾 7.3.1 第 2 步与第 4 步，在除以 $-2$ 之后直接有
+  \[
+  \int_a^b \bigl(f(x) - p_1^*(x)\bigr)\cdot 1\,\mathrm{d}x = 0,\qquad
+  \int_a^b \bigl(f(x) - p_1^*(x)\bigr)\cdot x\,\mathrm{d}x = 0.
+  \]
+  按函数内积定义 $(u,v)=\int_a^b u(x)v(x)\,\mathrm{d}x$，这两式即：
+  \[
+  (f - p_1^*,\; 1) = 0,\qquad (f - p_1^*,\; x) = 0.
+  \]
+  \item \textbf{证明误差与最优直线正交，即 $(f - p_1^*,\; p_1^*) = 0$}：把 $p_1^* = a_0\cdot 1 + a_1\cdot x$ 代入第二个参数，按 7.2.1 节第二参数的线性性拆开，再代入第 1 步的两个 $0$：
+  \[
+  (f - p_1^*,\; p_1^*)
+  = (f - p_1^*,\; a_0\cdot 1 + a_1\cdot x)
+  = a_0(f - p_1^*,\; 1) + a_1(f - p_1^*,\; x)
+  = a_0\cdot 0 + a_1\cdot 0 = 0.
+  \]
+  \item \textbf{写出待化简的误差平方}：按 7.2 节 $L^2$ 范数定义 $\|u\|_2 = \sqrt{(u,u)}$，两边平方得：
+  \[
+  \|f - p_1^*\|_2^2 = (f - p_1^*,\; f - p_1^*).
+  \]
+  \item \textbf{拆开第二个参数并消去 0 项}：对 $(f - p_1^*,\; f - p_1^*)$ 的第二个参数用线性性拆成两项，再代入第 2 步结果 $(f - p_1^*,\; p_1^*) = 0$：
+  \[
+  (f - p_1^*,\; f - p_1^*) = (f - p_1^*,\; f) - \underbrace{(f - p_1^*,\; p_1^*)}_{=\,0} = (f - p_1^*,\; f).
+  \]
+  \item \textbf{拆开第一个参数}：对剩余的 $(f - p_1^*,\; f)$ 的第一个参数用线性性拆成两项：
+  \[
+  (f - p_1^*,\; f) = (f,\; f) - (p_1^*,\; f).
+  \]
+  \item \textbf{将 $p_1^* = a_0\cdot 1 + a_1\cdot x$ 代入 $(p_1^*,\; f)$}：先对第一参数用线性性，再用对称性 $(1,f)=(f,1)$、$(x,f)=(f,x)$：
+  \[
+  (p_1^*,\; f) = (a_0\cdot 1 + a_1\cdot x,\; f) = a_0(1, f) + a_1(x, f) = a_0(f, 1) + a_1(f, x).
+  \]
+  代回第 5 步，即得最终化简公式：
+  \[
+  \|f - p_1^*\|_2^2 = (f, f) - a_0(f, 1) - a_1(f, x).
+  \]
+\end{enumerate}
+\textbf{计算意义}：右端的 $(f,1)$ 与 $(f,x)$ 在列法方程时已经算出，因此只需额外计算一个 $(f,f)=\int_a^b f(x)^2\,\mathrm{d}x$，即可直接求出误差平方，不必展开 $(f(x)-a_0-a_1 x)^2$ 再逐项积分。
+
+\begin{formula}[模板 A：连续函数最佳平方逼近（普通幂基）标准 4 步做题流程]
+\begin{enumerate}
+  \item \textbf{确定参数}：写明区间 $[a,b]$、权函数 $w(x)$（未指定取 $1$）及所求多项式次数 $n$（基函数 $\{1,x,\dots,x^n\}$）。
+  \item \textbf{列积分清单表}：集中算出矩阵元素 $(x^i,x^j)=\int_a^b w(x)x^{i+j}\,\mathrm{d}x$ 与右端项 $(f,x^i)=\int_a^b w(x)f(x)x^i\,\mathrm{d}x$；若题目要求均方误差，同表补算 $(f,f)=\int_a^b w(x)f(x)^2\,\mathrm{d}x$。
+  \item \textbf{填法方程求解}：将表中数值填入对称线性方程组 $Ga=b$，消元解出 $a_0,\dots,a_n$，写出 $p_n^*(x)=\sum_{k=0}^n a_k x^k$。
+  \item \textbf{计算均方误差（按题目要求）}：直接代入 $\|f-p_n^*\|_2^2 = (f,f) - \sum_{k=0}^n a_k(f,x^k)$，再开平方得 $\|f-p_n^*\|_2$。
+\end{enumerate}
+\end{formula}
 
 \begin{center}
 \begin{tikzpicture}[>=Stealth, x=2.6cm, y=0.45cm]
@@ -389,6 +426,15 @@ P_0(x)=1,\qquad P_1(x)=x,\qquad P_2(x)=\frac{1}{2}(3x^2-1),\qquad P_3(x)=\frac{1
 (3) \textbf{零点分布}：$P_2(x)=0$ 的两个根 $\pm\frac{1}{\sqrt{3}}$ 将直接作为第 8 章 2 点 Gauss-Legendre 求积的节点。
 \end{figguide}
 
+\begin{formula}[模板 B：Legendre 正交基最佳平方逼近标准 4 步做题流程]
+\begin{enumerate}
+  \item \textbf{区间标准化}：若给定区间为 $[-1,1]$，直接进入第 2 步；若为一般区间 $[a,b]$，先令 $x=\frac{b-a}{2}t+\frac{a+b}{2}$ 将原函数化为 $[-1,1]$ 上的 $g(t)$。
+  \item \textbf{列正交基与模平方}：写出 $P_0,\dots,P_n$ 及对应模平方 $(P_k,P_k)=\frac{2}{2k+1}$；先判断 $f(x)P_k(x)$ 的奇偶性，奇函数在 $[-1,1]$ 上的积分直接记为 $0$。
+  \item \textbf{逐项算系数并合并}：按 $a_k = \dfrac{(f,P_k)}{2/(2k+1)}$ 独立算出每个 $a_k$（无需解方程组），代入 $p_n^*(x)=\sum_{k=0}^n a_k P_k(x)$ 并合并同类项（若第 1 步做了换元，最后把 $t=\frac{2x-(a+b)}{b-a}$ 代回）。
+  \item \textbf{计算均方误差（按题目要求）}：算 $(f,f)$，代入 $\|f-p_n^*\|_2^2 = (f,f) - \sum_{k=0}^n a_k^2\cdot\frac{2}{2k+1}$，开平方即得均方误差。
+\end{enumerate}
+\end{formula}
+
 \begin{example}[{例 7.2：用 Legendre 正交基求 $f(x)=|x|$ 在 $[-1,1]$ 上的二次最佳平方逼近}]
 因基函数 $\{P_0,P_1,P_2\}$ 两两正交，按 $a_k = \dfrac{(|x|,P_k)}{(P_k,P_k)}$ 逐项计算即可：
 \begin{center}\small
@@ -519,6 +565,15 @@ Hermite $H_k$ & $(-\infty,+\infty)$ & $e^{-x^2}$ & $H_{k+1}=2xH_k-2kH_{k-1}$；$
 \end{center}
 \end{formula}
 
+\begin{formula}[模板 C：Chebyshev 两类高频考题标准做题流程]
+\begin{itemize}
+  \item \textbf{类型 C1（求 $x^n$ 在 $[-1,1]$ 上的最佳 $(n-1)$ 次一致逼近 $p_{n-1}^*(x)$）}：\\
+  第 1 步：由递推式写出 $T_n(x)$；\quad 第 2 步：除以首项系数 $2^{n-1}$ 得首一多项式 $\tilde{T}_n(x)$；\quad 第 3 步：直接写出 $p_{n-1}^*(x) = x^n - \tilde{T}_n(x)$，最大误差为 $\dfrac{1}{2^{n-1}}$。
+  \item \textbf{类型 C2（求 $[a,b]$ 上 $n$ 次插值的最佳 $n+1$ 个节点与余项上界）}：\\
+  第 1 步：按 $t_k = \cos\dfrac{(2k+1)\pi}{2n+2}$（$k=0,1,\dots,n$）写出 $[-1,1]$ 上的零点；\quad 第 2 步：若区间为 $[a,b]$，用 $x_k = \frac{b-a}{2}t_k + \frac{a+b}{2}$ 映射过去；\quad 第 3 步：$[-1,1]$ 上余项上界直接套 $|R_n(x)|\le \dfrac{M_{n+1}}{2^n(n+1)!}$。
+\end{itemize}
+\end{formula}
+
 \begin{example}[例 7.3：Chebyshev 极小零偏差与最佳插值节点计算]
 \begin{enumerate}
   \item \textbf{求 $x^3$ 在 $[-1,1]$ 上的最佳二次一致逼近多项式 $p_2^*(x)$}（即最小化 $\max_{[-1,1]}|x^3 - p_2(x)|$）：\\
@@ -566,6 +621,15 @@ S(b, a) = \sum_{i=1}^n (y_i - b - ax_i)^2
 \end{tikzpicture}\\[-2pt]
 {\footnotesize\color{SlateGray}\sffamily 图 7.7：离散最小二乘直线拟合（选取参数 $b,a$ 使全部竖直残差平方和 $\sum r_i^2$ 最小）}
 \end{center}
+
+\begin{formula}[模板 D：离散最小二乘拟合（直线 / 抛物线）标准 4 步做题流程]
+\begin{enumerate}
+  \item \textbf{确定模型次数}：直线模型 $y=b+ax$（$m=1$）；抛物线模型 $y=a_0+a_1 x+a_2 x^2$（$m=2$）。
+  \item \textbf{列累加工作表}：直线模型列出 $x_i,\; y_i,\; x_i^2,\; x_i y_i$ 四列并在底行求和（抛物线再补 $x_i^3,\; x_i^4,\; x_i^2 y_i$ 三列；若 $x_i$ 关于 $0$ 对称，奇次幂和自动为 $0$）。
+  \item \textbf{填法方程求解}：将底行 $\sum$ 数值直接填入 $2\times 2$（或 $3\times 3$）对称法方程组，消元解出系数。
+  \item \textbf{验算与算残差平方和}：逐点算预测值 $\hat{y}_i$ 与残差 $r_i=y_i-\hat{y}_i$，检查 $\sum r_i = 0$；若题目要求误差，计算 $S = \sum r_i^2$。
+\end{enumerate}
+\end{formula}
 
 \begin{example}[例 7.4：8 组数据最小二乘直线拟合（累加工作表与残差验算）]
 拟合 8 个数据点 $(-1,10),(0,9),(1,7),(2,5),(3,4),(4,3),(5,0),(6,-1)$（$n=8$）。先列表汇总 4 个核心求和量，底部 $\sum$ 行直接代入法方程：
@@ -711,11 +775,26 @@ $\sum=\mathbf{10}$ & --- & $\mathbf{6.198860}$ & $\mathbf{30}$ & $\mathbf{16.309
 还原原参数 $c = e^B = e^{0.457367} \approx 1.5799$，得最终拟合曲线 $y \approx 1.5799\,e^{0.3912x}$。
 \end{example}
 
-\begin{membox}[第 7 章核心公式与解题流程速查]
-\begin{itemize}
-  \item \textbf{连续最佳平方逼近（普通基）}：计算内积 $(u,v)=\int_a^b w(x)u(x)v(x)\,\mathrm{d}x$，列 Gram 法方程 $Ga=b$；均方误差用化简式 $\|f-p_n^*\|_2^2=(f,f)-\sum_{k=0}^n a_k(f,\varphi_k)$。
-  \item \textbf{连续最佳平方逼近（正交基）}：直接按 $a_k = \dfrac{(f,\varphi_k)}{(\varphi_k,\varphi_k)}$ 逐项求解，无需解方程组。重点掌握 Legendre $P_0=1,P_1=x,P_2=\frac{1}{2}(3x^2-1)$（模平方 $\frac{2}{2k+1}$），以及 Chebyshev $T_0=1,T_1=x,T_2=2x^2-1,T_3=4x^3-3x$（首一极小零偏差 $2^{1-n}$、零点 $\cos\frac{(2k+1)\pi}{2n+2}$、插值余项上界 $\frac{M_{n+1}}{2^n(n+1)!}$）。
-  \item \textbf{离散最小二乘拟合}：列累加工作表计算 $\sum x_i,\sum x_i^2,\sum y_i,\sum x_i y_i$ 填入法方程；求解后可用 $\sum r_i = 0$ 检验直线拟合结果。
-  \item \textbf{非线性曲线拟合}：按模型分别取 $\ln$ 或倒数化为线性方程 $Y=B+AX$，求得 $B,A$ 后务必执行参数还原（如 $c=e^B$）。
-\end{itemize}
+\begin{formula}[模板 E：非线性曲线拟合标准 3 步做题流程]
+\begin{enumerate}
+  \item \textbf{变量代换线性化}：对照 7.6 节变换表，对原方程两边取自然对数 $\ln$ 或取倒数，化为线性关系 $Y = B + AX$。
+  \item \textbf{套模板 D 求 $(B,A)$}：对变换后的数据 $(X_i, Y_i)$ 列累加工作表，解 $2\times 2$ 直线法方程求得 $B$ 与 $A$。
+  \item \textbf{反解还原原参数}：按还原公式求出原模型参数（指数型与幂函数型务必执行 $c = e^B$），写出最终拟合曲线。
+\end{enumerate}
+\end{formula}
+
+\begin{membox}[第 7 章题型识别与模板总表（审题 10 秒定位）]
+\begin{center}\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{p{2.9cm}p{1.6cm}p{5.4cm}p{3.4cm}}
+\toprule
+\textbf{题干特征} & \textbf{选用模板} & \textbf{核心公式} & \textbf{关键核查点} \\
+\midrule
+连续函数 $f(x)$、低次（如一次）逼近 & \textbf{模板 A} & $Ga=b$；$\|f-p_n^*\|_2^2=(f,f)-\sum a_k(f,x^k)$ & $G$ 对称；用化简式算误差 \\[4pt]
+连续函数 $f(x)$、高次或指定正交基 & \textbf{模板 B} & $a_k=\dfrac{(f,P_k)}{2/(2k+1)}$；误差扣 $\sum a_k^2\frac{2}{2k+1}$ & 非 $[-1,1]$ 先换元；用奇偶性省算 \\[4pt]
+一致逼近 $x^n$ 或选最佳插值节点 & \textbf{模板 C} & $\tilde{T}_n=\frac{T_n}{2^{n-1}}$；$t_k=\cos\frac{(2k+1)\pi}{2n+2}$ & 首项系数为 $2^{n-1}$；节点映回 $[a,b]$ \\[4pt]
+离散散点 $(x_i,y_i)$、直线或抛物线拟合 & \textbf{模板 D} & 累加表底行 $\sum$ 填入 $2\times 2$ 或 $3\times 3$ 法方程 & 直线拟合必验 $\sum r_i=0$ \\[4pt]
+离散散点、模型为 $ce^{ax}, cx^a, \frac{1}{a+bx}$ & \textbf{模板 E} & 先取 $\ln$ 或倒数化为 $Y=B+AX$ 再套模板 D & 解完必做还原（如 $c=e^B$） \\
+\bottomrule
+\end{tabular}
+\end{center}
 \end{membox}
