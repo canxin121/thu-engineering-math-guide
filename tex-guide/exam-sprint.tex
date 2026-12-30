@@ -2480,37 +2480,40 @@ R_n(x) = f(x) - P_n(x) = \frac{f^{(n+1)}(\xi)}{(n+1)!}\prod_{k=0}^{n}(x-x_k)
   $y_0',\; y_n'$ & I 型夹持边界中题目给定的左、右端点一阶导数值 $S'(x_0),\; S'(x_n)$ \\
 \end{symtable}
 
-\begin{procbox}[三次样条标准 4 步流程（三弯矩法，仿均差表的表格化手算）]
+\begin{procbox}[三次样条标准 4 步流程（三弯矩法，左右分区表格化手算）]
 \hwtag{作业5 第14题}\;\slidecite{课件 6.3 p.10--29}\par\smallskip
 \begin{enumerate}
-  \item \textbf{列「三弯矩数据表」（像均差表一样逐列填数）}：把 $n+1$ 个节点按行排开，从左到右算出步长 $h_i$、割线斜率 $\delta_i$ 与内节点右端项 $6(\delta_i-\delta_{i-1})$：
-  \begin{center}\small
-  \begin{tabular}{cccccc}
+  \item \textbf{列「三弯矩手算表」（左半区算数据，右半区直接出方程系数）}：记 $h_i=x_{i+1}-x_i$、$\delta_i=\frac{y_{i+1}-y_i}{h_i}$、$d_i=6(\delta_i-\delta_{i-1})$，按行填完下表：
+  \begin{center}\footnotesize\setlength{\tabcolsep}{3.5pt}
+  \begin{tabular}{ccccc|cccc}
   \toprule
-  $i$ & $x_i$ & $y_i$ & $h_i=x_{i+1}-x_i$ & $\delta_i=\frac{y_{i+1}-y_i}{h_i}$ & $6(\delta_i-\delta_{i-1})$ \\
+  \multicolumn{5}{c|}{\textbf{左半区：区间数据}（供第 3、4 步）} & \multicolumn{4}{c}{\textbf{右半区：方程系数}（供第 2 步直读）} \\
+  \cmidrule(lr){1-5}\cmidrule(lr){6-9}
+  $i$ & $x_i$ & $y_i$ & $h_i$ & $\delta_i$ & $h_{i-1}$ & $2(h_{i-1}+h_i)$ & $h_i$ & $d_i$ \\
+  & & & & & {\scriptsize 配 $M_{i-1}$} & {\scriptsize 配 $M_i$} & {\scriptsize 配 $M_{i+1}$} & {\scriptsize 右端项} \\
   \midrule
-  $0$ & $x_0$ & $y_0$ & $h_0$ & $\delta_0$ & --- \\
-  $i$ & $x_i$ & $y_i$ & $h_i$ & $\delta_i$ & $6(\delta_i-\delta_{i-1})$ \\
-  $n$ & $x_n$ & $y_n$ & --- & --- & --- \\
+  $0$ & $x_0$ & $y_0$ & $h_0$ & $\delta_0$ & --- & --- & --- & --- \\
+  $i$ & $x_i$ & $y_i$ & $h_i$ & $\delta_i$ & $h_{i-1}$ & $2(h_{i-1}+h_i)$ & $h_i$ & $6(\delta_i-\delta_{i-1})$ \\
+  $n$ & $x_n$ & $y_n$ & --- & --- & --- & --- & --- & --- \\
   \bottomrule
   \end{tabular}
   \end{center}
-  （内节点行 $i=1,\dots,n-1$ 用\textbf{本行 $\delta_i$ 减上一行 $\delta_{i-1}$} 再乘 $6$，两端点行留空。）
-  \item \textbf{读表列内节点方程（$i=1,\dots,n-1$）}：直接从表里读相邻两行的 $h_{i-1},h_i$ 和末列数字，写出：
+  （右半区仅内节点行 $i=1,\dots,n-1$ 填数：第 $1,3$ 列抄上一行 $h_{i-1}$ 与本行 $h_i$，第 $2$ 列填二者之和的 $2$ 倍，末列填 $6(\delta_i-\delta_{i-1})$。）
+  \item \textbf{直读右半区，写出 $n-1$ 个内节点方程（$i=1,\dots,n-1$）}：把右半区第 $i$ 行的 4 个数直接配上 $(M_{i-1},M_i,M_{i+1})$ 与等号，立得：
   \begin{itemize}
-    \item \textbf{不等距通用式（推荐去分母版）}：$h_{i-1}M_{i-1} + 2(h_{i-1}+h_i)M_i + h_i M_{i+1} = 6(\delta_i - \delta_{i-1})$（两边同除以 $h_{i-1}+h_i$ 即得 $\mu_i M_{i-1}+2M_i+\lambda_i M_{i+1}=6f[x_{i-1},x_i,x_{i+1}]$）；
-    \item \textbf{等步长 $h$ 特例（$h_i\equiv h$）}：两边同除以 $h$ 立得 $M_{i-1}+4M_i+M_{i+1}=\dfrac{6}{h}(\delta_i-\delta_{i-1})=\dfrac{6}{h^2}(y_{i+1}-2y_i+y_{i-1})$。
+    \item \textbf{不等距通用式（去分母版）}：$h_{i-1}M_{i-1} + 2(h_{i-1}+h_i)M_i + h_i M_{i+1} = d_i$（两边同除以 $h_{i-1}+h_i$ 即得 $\mu_i M_{i-1}+2M_i+\lambda_i M_{i+1}=6f[x_{i-1},x_i,x_{i+1}]$）；
+    \item \textbf{等步长 $h$ 特例（$h_i\equiv h$）}：右半区 4 个数即 $(h,\,4h,\,h \mid d_i)$，两边同除以 $h$ 得 $M_{i-1}+4M_i+M_{i+1}=\dfrac{d_i}{h}=\dfrac{6}{h^2}(y_{i+1}-2y_i+y_{i-1})$。
   \end{itemize}
-  \item \textbf{补 2 个端点边界条件，解出全部 $M_0,M_1,\dots,M_n$}：
+  \item \textbf{取左半区首尾行补 2 个端点边界，联立解出 $M_0,M_1,\dots,M_n$}：
   \begin{itemize}
-    \item \textbf{II 型边界}：直接给定 $M_0=f''(x_0),\; M_n=f''(x_n)$（特例 $M_0=M_n=0$ 为自然边界，代入内节点方程即可降阶求解）；
-    \item \textbf{I 型夹持边界（已知 $y_0', y_n'$）}：用表中 $\delta_0, \delta_{n-1}$ 补两端方程
+    \item \textbf{II 型边界}：直接给定 $M_0=f''(x_0),\; M_n=f''(x_n)$（自然边界 $M_0=M_n=0$，代入第 2 步方程即可降阶求解）；
+    \item \textbf{I 型夹持边界（已知 $y_0', y_n'$）}：从左半区\textbf{第 $0$ 行}读 $(h_0,\delta_0)$、\textbf{第 $n-1$ 行}读 $(h_{n-1},\delta_{n-1})$，补两端方程
     \[
     2M_0 + M_1 = \frac{6}{h_0}\bigl(\delta_0 - y_0'\bigr),\qquad
     M_{n-1} + 2M_n = \frac{6}{h_{n-1}}\bigl(y_n' - \delta_{n-1}\bigr).
     \]
   \end{itemize}
-  \item \textbf{代入分段公式写每一段 $S_i(x)$（$x\in[x_i, x_{i+1}]$）}（以下两种写法\textbf{完全等价}，按需选用）：
+  \item \textbf{取左半区 $(x_i,y_i,h_i,\delta_i)$ 与已求 $(M_i,M_{i+1})$，代入分段公式写 $S_i(x)$（$x\in[x_i, x_{i+1}]$）}（两种写法\textbf{完全等价}，按需选用）：
   \begin{itemize}
     \item \textbf{写法 A（两点对称式，适合等距或直接检验 $S_i(x_i)=y_i,\; S_i''(x_i)=M_i$，见例 6.12、6.13）}：
     \[
@@ -2543,24 +2546,26 @@ R_n(x) = f(x) - P_n(x) = \frac{f^{(n+1)}(\xi)}{(n+1)!}\prod_{k=0}^{n}(x-x_k)
 \end{examprob}
 \textbf{严格按流程手算}：
 \begin{enumerate}
-  \item \textbf{第 1 步（列三弯矩数据表）}：
-  \begin{center}\small
-  \begin{tabular}{cccccc}
+  \item \textbf{第 1 步（列三弯矩手算表）}：
+  \begin{center}\footnotesize\setlength{\tabcolsep}{4pt}
+  \begin{tabular}{ccccc|cccc}
   \toprule
-  $i$ & $x_i$ & $y_i$ & $h_i=x_{i+1}-x_i$ & $\delta_i=\frac{y_{i+1}-y_i}{h_i}$ & $6(\delta_i-\delta_{i-1})$ \\
+  \multicolumn{5}{c|}{\textbf{左半区：区间数据}（供第 3、4 步）} & \multicolumn{4}{c}{\textbf{右半区：方程系数}（供第 2 步直读）} \\
+  \cmidrule(lr){1-5}\cmidrule(lr){6-9}
+  $i$ & $x_i$ & $y_i$ & $h_i$ & $\delta_i$ & $h_{i-1}$ {\scriptsize($M_{i-1}$)} & $2(h_{i-1}+h_i)$ {\scriptsize($M_i$)} & $h_i$ {\scriptsize($M_{i+1}$)} & $d_i=6(\delta_i-\delta_{i-1})$ \\
   \midrule
-  $0$ & $0$ & $0$ & $1$ & $\frac{1-0}{1}=1$ & --- \\
-  $1$ & $1$ & $1$ & $1$ & $\frac{0-1}{1}=-1$ & $6(-1-1)=-12$ \\
-  $2$ & $2$ & $0$ & --- & --- & --- \\
+  $0$ & $0$ & $0$ & $1$ & $\frac{1-0}{1}=1$ & --- & --- & --- & --- \\
+  $1$ & $1$ & $1$ & $1$ & $\frac{0-1}{1}=-1$ & $1$ & $4$ & $1$ & $6(-1-1)=-12$ \\
+  $2$ & $2$ & $0$ & --- & --- & --- & --- & --- & --- \\
   \bottomrule
   \end{tabular}
   \end{center}
-  \item \textbf{第 2--3 步（读表列方程 + 代自然边界 $M_0=M_2=0$ 求解）}：等步长 $h=1$，唯一内节点 $i=1$ 方程为
+  \item \textbf{第 2--3 步（直读右半区第 $i=1$ 行 + 代自然边界 $M_0=M_2=0$ 求解）}：右半区 $i=1$ 行的 4 个数 $(1,4,1 \mid -12)$ 直接写出内节点方程：
   \[
-  M_0 + 4M_1 + M_2 = -12 \xrightarrow{M_0=M_2=0} 4M_1 = -12 \implies M_1 = -3,
+  1\cdot M_0 + 4M_1 + 1\cdot M_2 = -12 \xrightarrow{M_0=M_2=0} 4M_1 = -12 \implies M_1 = -3,
   \]
   故 $(M_0,M_1,M_2)=(0,-3,0)$。
-  \item \textbf{第 4 步（用写法 A 代入分段公式，合并写出 $S(x)$）}：由 $h=1$、$(y_0,y_1,y_2)=(0,1,0)$、$(M_0,M_1,M_2)=(0,-3,0)$，代入两点对称式并化简：
+  \item \textbf{第 4 步（取左半区 $(x_i,y_i,h_i)$ 与 $(M_0,M_1,M_2)=(0,-3,0)$，按写法 A 写出 $S(x)$）}：两段步长均为 $h_0=h_1=1$，代入两点对称式并化简：
   \[
   S(x)=
   \begin{cases}
@@ -2582,20 +2587,20 @@ R_n(x) = f(x) - P_n(x) = \frac{f^{(n+1)}(\xi)}{(n+1)!}\prod_{k=0}^{n}(x-x_k)
 \end{examprob}
 \textbf{严格按流程手算}：
 \begin{enumerate}
-  \item \textbf{第 1 步（列三弯矩数据表）}：节点与例 6.12 相同，故 $h_0=h_1=1,\; \delta_0=1,\; \delta_1=-1$，内节点 $i=1$ 右端项 $6(\delta_1-\delta_0)=-12$。
-  \item \textbf{第 2--3 步（读表列内节点方程 + 补 2 个 I 型夹持边界方程，已知 $y_0'=1,\; y_2'=-1$）}：
+  \item \textbf{第 1 步（复用例 6.12 手算表）}：节点与例 6.12 完全相同，直接读其表：左半区第 $0$ 行 $(h_0,\delta_0)=(1,1)$、第 $1$ 行 $(h_1,\delta_1)=(1,-1)$；右半区第 $1$ 行系数 $(1,4,1 \mid -12)$。
+  \item \textbf{第 2--3 步（直读右半区内节点方程 + 取左半区首尾行补 I 型边界，已知 $y_0'=1,\; y_2'=-1$）}：
   \[
   \begin{cases}
-    2M_0 + M_1 = \dfrac{6}{1}(\delta_0 - y_0') = 6(1 - 1) = 0, & \text{（左端点 I 型边界）}\\[4pt]
-    M_0 + 4M_1 + M_2 = -12, & \text{（内节点 $i=1$）}\\[4pt]
-    M_1 + 2M_2 = \dfrac{6}{1}(y_2' - \delta_1) = 6\bigl(-1 - (-1)\bigr) = 0. & \text{（右端点 I 型边界）}
+    2M_0 + M_1 = \dfrac{6}{h_0}(\delta_0 - y_0') = 6(1 - 1) = 0, & \text{（左半区第 $0$ 行 + 左端点）}\\[4pt]
+    1\cdot M_0 + 4M_1 + 1\cdot M_2 = -12, & \text{（直读右半区第 $1$ 行）}\\[4pt]
+    M_1 + 2M_2 = \dfrac{6}{h_1}(y_2' - \delta_1) = 6\bigl(-1 - (-1)\bigr) = 0. & \text{（左半区第 $1$ 行 + 右端点）}
   \end{cases}
   \]
   由首尾两式得 $M_0 = -\frac{1}{2}M_1,\; M_2 = -\frac{1}{2}M_1$，代入第 2 式：
   \[
   -\frac{1}{2}M_1 + 4M_1 - \frac{1}{2}M_1 = 3M_1 = -12 \implies M_1 = -4,\quad M_0 = 2,\quad M_2 = 2.
   \]
-  \item \textbf{第 4 步（用写法 A 代入分段公式，合并写出 $S(x)$）}：由 $h=1$、$(y_0,y_1,y_2)=(0,1,0)$、$(M_0,M_1,M_2)=(2,-4,2)$，代入两点对称式并化简：
+  \item \textbf{第 4 步（取左半区 $(x_i,y_i,h_i)$ 与 $(M_0,M_1,M_2)=(2,-4,2)$，按写法 A 写出 $S(x)$）}：两段步长均为 $h_0=h_1=1$，代入两点对称式并化简：
   \[
   S(x)=
   \begin{cases}
@@ -2613,30 +2618,32 @@ R_n(x) = f(x) - P_n(x) = \frac{f^{(n+1)}(\xi)}{(n+1)!}\prod_{k=0}^{n}(x-x_k)
 \end{examprob}
 \textbf{严格按流程手算}：
 \begin{enumerate}
-  \item \textbf{第 1 步（列三弯矩数据表）}：4 个节点切成 $n=3$ 段，未知数为 $M_0,M_1,M_2,M_3$：
-  \begin{center}\small
-  \begin{tabular}{cccccc}
+  \item \textbf{第 1 步（列三弯矩手算表）}：4 个节点切成 $n=3$ 段，未知数为 $M_0,M_1,M_2,M_3$：
+  \begin{center}\footnotesize\setlength{\tabcolsep}{3.5pt}
+  \begin{tabular}{ccccc|cccc}
   \toprule
-  $i$ & $x_i$ & $y_i$ & $h_i=x_{i+1}-x_i$ & $\delta_i=\frac{y_{i+1}-y_i}{h_i}$ & $6(\delta_i-\delta_{i-1})$ \\
+  \multicolumn{5}{c|}{\textbf{左半区：区间数据}（供第 3、4 步）} & \multicolumn{4}{c}{\textbf{右半区：方程系数}（供第 2 步直读）} \\
+  \cmidrule(lr){1-5}\cmidrule(lr){6-9}
+  $i$ & $x_i$ & $y_i$ & $h_i$ & $\delta_i$ & $h_{i-1}$ {\scriptsize($M_{i-1}$)} & $2(h_{i-1}+h_i)$ {\scriptsize($M_i$)} & $h_i$ {\scriptsize($M_{i+1}$)} & $d_i=6(\delta_i-\delta_{i-1})$ \\
   \midrule
-  $0$ & $-3$ & $2$ & $1$ & $\frac{0-2}{1}=-2$ & --- \\
-  $1$ & $-2$ & $0$ & $3$ & $\frac{3-0}{3}=1$ & $6\bigl(1-(-2)\bigr)=18$ \\
-  $2$ & $1$ & $3$ & $3$ & $\frac{1-3}{3}=-\frac{2}{3}$ & $6\bigl(-\frac{2}{3}-1\bigr)=-10$ \\
-  $3$ & $4$ & $1$ & --- & --- & --- \\
+  $0$ & $-3$ & $2$ & $1$ & $\frac{0-2}{1}=-2$ & --- & --- & --- & --- \\
+  $1$ & $-2$ & $0$ & $3$ & $\frac{3-0}{3}=1$ & $1$ & $8$ & $3$ & $6\bigl(1-(-2)\bigr)=18$ \\
+  $2$ & $1$ & $3$ & $3$ & $\frac{1-3}{3}=-\frac{2}{3}$ & $3$ & $12$ & $3$ & $6\bigl(-\frac{2}{3}-1\bigr)=-10$ \\
+  $3$ & $4$ & $1$ & --- & --- & --- & --- & --- & --- \\
   \bottomrule
   \end{tabular}
   \end{center}
-  \item \textbf{第 2--3 步（读表列内节点方程 + 代自然边界 $M_0=M_3=0$ 求解）}：
+  \item \textbf{第 2--3 步（直读右半区第 $i=1,2$ 行 + 代自然边界 $M_0=M_3=0$ 求解）}：
   \[
   \begin{cases}
-    1\cdot M_0 + 2(1+3)M_1 + 3M_2 = 18,\\
-    3M_1 + 2(3+3)M_2 + 3M_3 = -10
+    1\cdot M_0 + 8M_1 + 3M_2 = 18,\\
+    3M_1 + 12M_2 + 3M_3 = -10
   \end{cases}
   \xrightarrow{M_0=M_3=0}
   \begin{bmatrix}8&3\\3&12\end{bmatrix}\begin{bmatrix}M_1\\M_2\end{bmatrix}=\begin{bmatrix}18\\-10\end{bmatrix}
   \implies M_1 = \frac{82}{29} = \frac{246}{87},\quad M_2 = -\frac{134}{87}.
   \]
-  \item \textbf{第 4 步（按写法 B 填分段系数表，直接读出 $S_i(x)$）}：令 $t=x-x_i$，逐段算 $S_i(x)=a_i+b_it+c_it^2+d_it^3$ 的 4 个系数：
+  \item \textbf{第 4 步（取左半区 $(x_i,y_i,h_i,\delta_i)$ 与已求 $M_i$，按写法 B 填分段系数表）}：令 $t=x-x_i$，逐段算 $S_i(x)=a_i+b_it+c_it^2+d_it^3$ 的 4 个系数：
   \begin{center}\footnotesize\setlength{\tabcolsep}{4pt}
   \begin{tabular}{cccccc}
   \toprule
