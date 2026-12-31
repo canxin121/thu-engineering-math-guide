@@ -1,6 +1,6 @@
-\section{误差基础与线性方程组直接法}
+\section{误差基础与线性方程组直接法\partexamtag{部分不考：浮点数}}
 
-\subsection{误差、有效数字与数值稳定性（为什么有的算法会算崩？）}
+\subsection{误差、有效数字与数值稳定性\partexamtag{考误差与有效数字 / 不考浮点数}}
 \textbf{1. 绝对误差与相对误差}：设真值为 $x^*$，近似值为 $x$，定义
 \[
 \text{绝对误差 } e = |x - x^*|,\qquad \text{相对误差 } e_r = \frac{|x - x^*|}{|x^*|}\quad (x^*\neq 0).
@@ -15,7 +15,7 @@
 
 \textbf{误差的四大来源}：(1) \textbf{模型误差}（实际问题抽象为数学模型时的简化误差）；(2) \textbf{观测误差}（原始测量数据本身的误差）；(3) \textbf{截断误差（方法误差）}（用有限项代替无穷过程，如泰勒展开截断）；(4) \textbf{舍入误差}（计算机有限字长表示和运算带来的误差）。
 
-\begin{formula}[IEEE 754 浮点数格式与机器精度（考点速记）]
+\begin{formula}[IEEE 754 浮点数格式与机器精度（\outexam{} 期末不要求浮点数）]
 浮点数规范形式为 $(-1)^s \times (1.f)_2 \times 2^{E - \text{bias}}$（$s$ 为符号位，$E$ 为阶码，$f$ 为尾数）：
 \begin{center}
 \small

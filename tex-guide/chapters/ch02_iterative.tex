@@ -1,4 +1,4 @@
-\section{线性方程组迭代法}
+\section{线性方程组迭代法\partexamtag{部分不考：最速下降/CG}}
 
 第 2 章的直接法（Gauss、LU）一步算出精确解，但工程中遇到几万阶、大部分元素是 $0$ 的大型稀疏矩阵时，直接法太慢且占内存。\textbf{迭代法}先随便猜一个初值 $x^{(0)}$，按固定公式反复更新 $x^{(0)}\to x^{(1)}\to x^{(2)}\to\dots$，让它一步步逼近真解；当相邻两轮变化小于精度要求（如 $\|x^{(k+1)}-x^{(k)}\|_\infty < 10^{-4}$）时停止迭代。
 
@@ -538,7 +538,7 @@ f_\omega = \omega(D - \omega L)^{-1}b.
 \end{itemize}
 \end{membox}
 
-\subsection{共轭梯度法（Conjugate Gradient，简称 CG）：对称正定阵 \texorpdfstring{$n$}{n} 步精确解}
+\subsection{共轭梯度法（Conjugate Gradient，简称 CG）：对称正定阵 \texorpdfstring{$n$}{n} 步精确解\noexamtag}
 当系数阵 $A$ 是 \textbf{$n\times n$ 对称正定方阵} 时，共轭梯度法（CG）在无舍入误差下至多 $n$ 步必得精确解。本节完全自包含：先备齐所有前置数学工具，再按严格先后顺序，从零一步步推完整个算法，不跳过任何等号，也不用翻前面章节。
 
 \textbf{第 0 步：先备齐 5 条前置工具（下面推导只用这 5 条）}
@@ -807,7 +807,7 @@ p^{(k+1)} = r^{(k+1)} + \beta_k p^{(k)}.
 残差归零，3 步精准得到 $x^*=(3,2,1)^\T$（代回验算 $Ax^*=(6-2,-3+4-1,-2+2)^\T=(4,0,0)^\T$ $\checkmark$）！
 \end{example}
 
-\begin{formula}[最速下降法与 CG 的 $A$-范数收敛界及有限精度提示]
+\begin{formula}[最速下降法与 CG 的 $A$-范数收敛界（\outexam{} 期末不作要求）]
 对 $n\times n$ 对称正定阵 $A$，定义能量范数（$A$-范数）$\|e\|_A = \sqrt{e^\T A e}$，记谱条件数 $\gamma = \operatorname{cond}_2(A) = \dfrac{\lambda_{\max}(A)}{\lambda_{\min}(A)}$：
 \begin{itemize}
   \item \textbf{最速下降法}（沿负梯度方向 $p^{(k)} = r^{(k)}$ 做精确线搜索 $\alpha_k = \dfrac{(r^{(k)})^\T r^{(k)}}{(r^{(k)})^\T A r^{(k)}}$）：

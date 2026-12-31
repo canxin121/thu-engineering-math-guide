@@ -1,4 +1,4 @@
-\section{特征值计算与正交变换}
+\section{特征值计算与正交变换\partexamtag{部分不考：QR 算法}}
 
 解高阶特征方程 $\det(\lambda I - A) = 0$ 在 $n \ge 5$ 时没有求根公式，必须用数值方法。本章按\textbf{「先画圆圈范围（Gershgorin） $\to$ 两种正交消零工具（Householder / Givens） $\to$ QR 分解与 QR 迭代算全部特征值 $\to$ 幂法/反幂法算最大与最小特征值」}的顺序推进；每节都\textbf{先用数形结合的几何图 + 具体数字例题讲清怎么动手解题}，再补上背后的数学原理，彻底告别死背纯字母公式。
 
@@ -594,7 +594,7 @@ r_{kk} = \|u_k\|_2,\quad q_k = \frac{u_k}{r_{kk}}.
 \end{itemize}
 \end{membox}
 
-\subsection{QR 迭代法：分解再倒乘，一口气算出全部特征值}
+\subsection{QR 迭代法：分解再倒乘，一口气算出全部特征值\noexamtag}
 
 \textbf{1. 解题套路（就 2 步循环）}\\
 令 $A_0 = A$，反复做两件事：(1) 做 QR 分解 $A_k = Q_k R_k$；(2) \textbf{把 $Q_k, R_k$ 颠倒顺序乘回来}，令 $A_{k+1} = R_k Q_k$。每做一轮，矩阵左下角就迅速变小趋于 $0$，全部实特征值直接浮现在\textbf{主对角线}上（若有共轭复特征值，对角线上会留下一个 $2\times 2$ 小块，算该小块特征值即可）。

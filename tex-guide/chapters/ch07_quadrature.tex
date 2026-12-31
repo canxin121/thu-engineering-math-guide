@@ -1,4 +1,4 @@
-\section{数值积分与 Gauss（高斯）求积}
+\section{数值积分与 Gauss（高斯）求积\partexamtag{部分不考：自适应/蒙特卡罗}}
 
 \subsection{代数精度与待定系数法（普通型 + 含导数型全覆盖）}
 实际工程中许多定积分 $\int_a^b f(x)\,\mathrm{d}x$ 找不到初等原函数（如 $\int_0^1 e^{-x^2}\,\mathrm{d}x$），或者被积函数只给出若干离散测量点 $(x_k, f(x_k))$。数值积分的基本思路是：用有限个节点上的函数值（或导数值）的线性组合
@@ -75,7 +75,7 @@ k = \frac{I(x^{m+1}) - Q(x^{m+1})}{(m+1)!}.
 \end{itemize}
 \end{membox}
 
-\subsection{复合梯形 vs 复合 Simpson（辛普森）（公式推导、误差界与反推份数）}
+\subsection{复合梯形 vs 复合 Simpson（辛普森）\partexamtag{考复合求积 / 不考自适应}}
 直接在大区间 $[a,b]$ 上做高次等距插值再积分，即一般闭型 \textbf{Newton-Cotes 公式}：将 $[a,b]$ 等分为 $n$ 段（$h=(b-a)/n$，$x_k=a+kh$），
 \[
 I(f) \approx (b-a)\sum_{k=0}^n C_k^{(n)} f(x_k),\qquad
@@ -229,7 +229,7 @@ R(x^4) = \frac{2}{5}h^5 - \frac{2}{3}h^5 = -\frac{4}{15}h^5 = 4!\,k = 24k \impli
   R_M = I(f) - M_N = +\frac{b-a}{24}h^2 f''(\eta) \quad (\eta\in(a,b)).
   \]
   优点：无需计算端点函数值（适合端点奇异或无定义的情形）；误差系数 $\frac{1}{24}$ 恰好是复合梯形（$-\frac{1}{12}$）的\textbf{一半且符号相反}，故同样是 $O(h^2)$ 阶精度。
-  \item \textbf{自适应 Simpson 算法（$|S_2 - S_1|\le 15\varepsilon$ 判停准则）}：当被积函数在某些局部剧烈变化而在另一些地方很平缓时，全局均匀加密很浪费。自适应 Simpson 在误差大的子区间局部二分：
+  \item \outexam{}\;\textbf{自适应 Simpson 算法（$|S_2 - S_1|\le 15\varepsilon$ 判停准则，期末不作要求）}：当被积函数在某些局部剧烈变化而在另一些地方很平缓时，全局均匀加密很浪费。自适应 Simpson 在误差大的子区间局部二分：
   \begin{enumerate}
     \item 对当前区间 $[a,b]$（中点 $c=(a+b)/2$，容许误差 $\varepsilon$），分别算整段 Simpson 值 $S_1 = S(a,b)$ 与两半段之和 $S_2 = S(a,c)+S(c,b)$；
     \item 由 Simpson 余项为 $O(H^4)$ 可知：步长减半误差缩小为原来的 $\frac{1}{2^4}=\frac{1}{16}$，即
@@ -587,7 +587,7 @@ D_1(h) = \frac{4D(h/2) - D(h)}{3} = D\!\left(\frac{h}{2}\right) + \frac{D(h/2) -
 \end{itemize}
 \end{membox}
 
-\subsection{蒙特卡罗积分（Monte Carlo，简称 MC）：概率推导与高维优势}
+\subsection{蒙特卡罗积分（Monte Carlo，简称 MC）：概率推导与高维优势\noexamtag}
 \textbf{第 0 步：把定积分写成随机变量的数学期望}
 设随机变量 $X \sim U(a,b)$ 服从区间 $[a,b]$ 上的均匀分布，其概率密度为 $p(x) = \dfrac{1}{b-a}$。那么函数 $f(X)$ 的数学期望恰好是定积分除以区间长度：
 \[

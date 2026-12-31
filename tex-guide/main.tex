@@ -106,9 +106,17 @@
 \newcommand{\norm}[1]{\left\lVert #1 \right\rVert}
 \definecolor{ExtPurple}{RGB}{109, 40, 217}
 \definecolor{ExtBg}{RGB}{245, 243, 255}
-\definecolor{OptAmber}{RGB}{180, 83, 9}
+\definecolor{OPTAMBER}{RGB}{180, 83, 9}
 \newcommand{\exttag}{\textbf{\color{ExtPurple}[课本拓展・课件未讲]}}
-\newcommand{\opttag}{\textbf{\color{OptAmber}[课件选讲 *]}}
+\newcommand{\opttag}{\textbf{\color{OPTAMBER}[课件选讲 *]}}
+\definecolor{EXAMGREEN}{RGB}{21, 128, 61}
+\definecolor{NOEXAMRED}{RGB}{185, 28, 28}
+\definecolor{NOEXAMBG}{RGB}{254, 242, 242}
+\newcommand{\examtag}{\texorpdfstring{\,{\color{EXAMGREEN}\bfseries[全章考]}}{ [全章考]}}
+\newcommand{\partexamtag}[1]{\texorpdfstring{\,{\color{OPTAMBER}\bfseries[#1]}}{ [#1]}}
+\newcommand{\noexamtag}{\texorpdfstring{\,{\color{NOEXAMRED}\bfseries[期末不考]}}{ [期末不考]}}
+\newcommand{\inexam}{\textbf{\color{EXAMGREEN}[考]}}
+\newcommand{\outexam}{\textbf{\color{NOEXAMRED}[期末不考]}}
 
 
 \begin{document}
@@ -124,7 +132,33 @@
 
 \textbf{使用说明}：本讲义按“一句话规则 $\to$ 零跳步手算例题（覆盖正反各种情形）”编写，不讲抽象定理。只需会大一基础行列式与简单求导，从第 0 章顺次看即可。教程第 1~8 章对应教材/课件第 2~9 章（含第 1 章引论融入第 1 章开头），部分图号沿用教材章号便于对照课件。
 
-\begin{tcolorbox}[breakable, colback=ExtBg, colframe=ExtPurple!80!black, boxrule=0.6pt, leftrule=3pt, arc=2pt, left=8pt, right=8pt, top=5pt, bottom=5pt, fonttitle=\bfseries\sffamily\small, title={考试范围标注说明（以课堂课件为考试大纲，课本仅作辅助）}]
+\begin{tcolorbox}[breakable, colback=NOEXAMBG, colframe=NOEXAMRED!75!black, boxrule=0.7pt, leftrule=3.5pt, arc=2pt, left=7pt, right=7pt, top=5pt, bottom=5pt, fonttitle=\bfseries\sffamily\small, title={2026 秋期末考试安排与范围总表（严格对照期末复习课 PPT「其它说明」，同步标入目录）}]
+\small
+\textbf{考场规则}：不允许带计算器（题目均适合手算）；需携带学生证；分两个考场（按网络学堂通知就座，勿串场）。\textbf{默认规则}：目录中标\examtag{}或未标\noexamtag{}的正文小节\textbf{均为考试范围}；以下 6 项明确\textbf{不作要求}（其余已讲内容均考）：
+\begin{center}
+\footnotesize
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{@{}clll@{}}
+\toprule
+\textbf{课件章} & \textbf{期末不考（明确免考）} & \textbf{同章照常考（不要误跳！）} & \textbf{本教程对应位置} \\
+\midrule
+第 1 章 & 浮点数（IEEE 754） & 误差来源、有效数字、数值稳定性 & 2.1 部分不考 \\
+第 2 章 & \inexam{} 无免考项 & 全部直接法（Gauss、LU、Cholesky、追赶法、范数/条件数） & 2.2--2.6 全考 \\
+第 3 章 & 最速下降法、CG 方法 & Jacobi、GS、SOR、收敛判据、最优 $\omega_b$ & 3.4 整节不考 \\
+第 4 章 & 非线性方程组 & \textbf{单个非线性方程}（二分、不动点、Newton、割线、加速） & 4.1--4.5 全考 \\
+第 5 章 & 特征值 QR 算法（QR 迭代） & 圆盘、Householder/Givens、QR 分解、约化、Jacobi、幂法/反幂法 & 5.4 整节不考 \\
+第 6 章 & \inexam{} 无免考项 & Lagrange、Newton 均差、Hermite、分段低次、三次样条 & 第 6 章全考 \\
+第 7 章 & \inexam{} 无免考项 & 内积与正交多项式、Chebyshev、最佳平方逼近、最小二乘 & 第 7 章全考 \\
+第 8 章 & 自适应积分、蒙特卡罗方法 & 代数精度、复合求积、Romberg、Gauss 求积、数值微分 & 8.2 部分、8.6 整节不考 \\
+第 9 章 & 隐式 RK；多步法相容/收敛/稳定性 & 显/隐 Euler、梯形、显式 RK、单步稳定域、LMM 构造与定阶、PECE & 9.2/9.4 部分不考 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\vspace{-4pt}
+{\footnotesize\textbf{目录图例}：\examtag{}＝整章均考；\partexamtag{部分不考：...}＝本章含不考项；\noexamtag{}＝整节跳过；\partexamtag{考X / 不考Y}＝节内部分考、部分不考。}
+\end{tcolorbox}
+
+\begin{tcolorbox}[breakable, colback=ExtBg, colframe=ExtPurple!80!black, boxrule=0.6pt, leftrule=3pt, arc=2pt, left=8pt, right=8pt, top=5pt, bottom=5pt, fonttitle=\bfseries\sffamily\small, title={补充标注说明（课件选讲与课本拓展）}]
 \begin{itemize}
   \item \textbf{无特殊标注（默认）}：\textbf{课堂课件正文讲授内容（核心考试范围）}，复习、背诵与手算练习以此为主。
   \item \opttag{}：课件中明确加星号 \texttt{*} 的选讲章节（如课件 4.3 §6* 函数极小化与阻尼牛顿法、§7* 非线性方程组与 Broyden 法），了解思路即可。

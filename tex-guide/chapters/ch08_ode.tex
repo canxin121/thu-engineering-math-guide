@@ -1,4 +1,4 @@
-\section{常微分方程（ODE）初值问题数值解法}
+\section{常微分方程（ODE）初值问题数值解法\partexamtag{部分不考：隐式 RK / 多步法理论}}
 
 \subsection{四种核心单步法（Euler 欧拉 / 梯形 / RK4 龙格-库塔）：积分视角推导与对比}
 我们要求解常微分方程初值问题：
@@ -205,7 +205,7 @@ $x_n$ & 精确解 & 显式 Euler & 改进 Euler & 梯形方法 & 经典 RK4 \\
 \end{itemize}
 \end{membox}
 
-\subsection{一般 Runge-Kutta 理论：Butcher 表、阶障与单步法收敛性}
+\subsection{一般 Runge-Kutta 理论：Butcher 表、阶障与单步法收敛性\partexamtag{考显式 RK / 不考隐式 RK}}
 
 \textbf{第 0 步：一般 $R$ 级显式 RK 与 Butcher 表}
 将单步内计算的 $R$ 个斜率写成一般形式：
@@ -268,7 +268,7 @@ y_{n+1} = y_n + \dfrac{h}{6}(K_1 + 4K_2 + K_3).
 \end{center}
 记忆规律：$R=1\text{--}4 \to R$；$R=5\text{--}7 \to R-1$；$R=8\text{--}9 \to R-2$。
 
-\textbf{第 3 步：隐式 RK 与对角隐式 RK（DIRK）}
+\outexam{}\;\textbf{第 3 步：隐式 RK 与对角隐式 RK（DIRK，期末不作要求）}
 若 Butcher 表中的耦合矩阵 $B=(b_{ij})$ 不再是严格下三角（包含对角元或上三角元），即得到\textbf{隐式 RK}；若 $B$ 为下三角阵且对角元不全为 $0$，则称为\textbf{对角隐式 RK（DIRK）}（可逐级求解隐式方程，计算量远低于全隐式 RK）。隐式 RK 可突破阶障限制，$R$ 级最高可达 $\mathbf{2R}$ 阶（Gauss-Legendre RK 族），且天然具备优良稳定性：
 \begin{itemize}
   \item \textbf{1 级 2 阶隐式中点法}（$a_1=\frac{1}{2},\; b_{11}=\frac{1}{2},\; c_1=1$）：
@@ -417,7 +417,7 @@ y_{n+1} = R(z)\,y_n \implies y_n = [R(z)]^n y_0,
 \end{itemize}
 \end{membox}
 
-\subsection{线性多步法（LMM）与预估-校正（PECE / PMECME）}
+\subsection{线性多步法（LMM）与预估-校正（PECE / PMECME）\partexamtag{考构造与定阶 / 不考相容/收敛/稳定性}}
 单步法每推进 1 步只用到 $y_n$，却要多次计算右端函数 $f$（如 RK4 每步算 4 次 $f$）。\textbf{线性多步法（LMM）}充分利用前 $k$ 个历史节点 $y_n,\dots,y_{n+k-1}$ 及其斜率信息，每步只需极少的函数求值就能达到很高阶数（起步前 $k-1$ 个值需先用同阶单步法如 RK4 算出）。
 
 \textbf{第 0 步：通用 $k$ 步格式、显/隐式判定与隐式迭代收敛条件}
@@ -515,7 +515,7 @@ y(x_{n+4}) - y_{n+4} \;\approx\; \mathbf{-\frac{19}{270}}\big(y_{n+4} - y_{n+4}^
   \item \textbf{E（更新斜率）}：计算 $f_{n+4} = f(x_{n+4}, \tilde{y}_{n+4})$ 供下一步使用。
 \end{enumerate}
 
-\exttag~\textbf{第 5 步：零稳定性（根条件）与 Dahlquist 收敛等价定理}（课件 9.4 仅讲 LMM 概念、Adams、待定系数、Milne/Hamming 与 PECE，未讲零稳定性与 Dahlquist 定理，以下仅作课本理论辅助）
+\outexam{}~\exttag~\textbf{第 5 步：零稳定性（根条件）与 Dahlquist 收敛等价定理}（课件 9.4 仅讲 LMM 概念、Adams、待定系数、Milne/Hamming 与 PECE，未讲零稳定性与 Dahlquist 定理，以下仅作课本理论辅助）
 对线性 $k$ 步法定义\textbf{第一特征多项式} $\rho(\lambda) = \sum_{j=0}^k \alpha_j \lambda^j$。
 \begin{itemize}
   \item \textbf{零稳定性（根条件）}：称线性 $k$ 步法满足\textbf{根条件}（零稳定），当且仅当 $\rho(\lambda)=0$ 的所有根都位于闭单位圆内（$|\lambda_i|\le 1$），且所有位于单位圆周上（$|\lambda_i|=1$）的根均为\textbf{单根}。

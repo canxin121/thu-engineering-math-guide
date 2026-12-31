@@ -76,6 +76,14 @@
 \newcommand{\norm}[1]{\left\lVert #1 \right\rVert}
 \definecolor{HwRed}{RGB}{180, 35, 24}
 \newcommand{\csmap}[2]{\par\vspace{-2pt}{\scriptsize\color{SlateGray}\textbf{\color{HwRed}[#1]}\;#2}\par\vspace{1pt}}
+\definecolor{EXAMGREEN}{RGB}{21, 128, 61}
+\definecolor{PARTAMBER}{RGB}{180, 83, 9}
+\definecolor{NOEXAMRED}{RGB}{185, 28, 28}
+\newcommand{\examtag}{\texorpdfstring{\,{\color{EXAMGREEN}\bfseries[全章考]}}{ [全章考]}}
+\newcommand{\partexamtag}[1]{\texorpdfstring{\,{\color{PARTAMBER}\bfseries[#1]}}{ [#1]}}
+\newcommand{\noexamtag}{\texorpdfstring{\,{\color{NOEXAMRED}\bfseries[期末不考]}}{ [期末不考]}}
+\newcommand{\inexam}{\textbf{\color{EXAMGREEN}[考]}}
+\newcommand{\outexam}{\textbf{\color{NOEXAMRED}[期末不考]}}
 
 
 \begin{document}
@@ -88,11 +96,11 @@
 \vspace{2pt}
 \hrule height 0.8pt
 \vspace{3pt}
-{\footnotesize\noindent\textbf{考试范围与溯源说明}：本速查表严格对齐\textbf{课堂课件正文与全部 8 次书面作业}，每章首行标注高频书面作业题号与精确课件 PDF 页码（与《应试速通版》一一对应），已剔除课件未讲拓展与带 \texttt{*} 选讲内容。}
+{\footnotesize\noindent\textbf{2026 秋期末考试范围与溯源说明（对照复习课 PPT「其它说明」）}：不带计算器、带学生证、分两考场。标\examtag{}或未标\outexam{}的内容均在考试范围；\textbf{6 项明确不考}（已在下文逐条标出）：第 1 章浮点数；第 3 章最速下降/CG；第 4 章非线性方程组（一元方程照常考）；第 5 章特征值 QR 算法（QR 分解照常考）；第 8 章自适应积分与蒙特卡罗；第 9 章隐式 RK 与多步法相容/收敛/稳定性。}
 \vspace{3pt}
 
 % ============================================================
-\section{第 0 章：手算必备前置工具}
+\section{第 0 章：手算必备前置工具\partexamtag{前置工具}}
 
 \begin{stepbox}[线代与微积分：手算高频速查]
 \begin{itemize}
@@ -128,7 +136,7 @@
 \end{stepbox}
 
 % ============================================================
-\section{第 1 章：误差与线性方程组直接法}
+\section{第 1 章：误差与线性方程组直接法\examtag（本册不含浮点数）}
 \csmap{作业1：第2、3、6、10、11、13(2)、19题}{有效数字 课件 1 p.22--27；列主元 课件 2.1 p.33--36、2.2 p.1--4（第2题）；Doolittle 课件 2.2 p.5--16（第3题）；Cholesky/正定 课件 2.2 p.24--32（第6、19题）；追赶法 课件 2.2 p.17--23（第10题）；范数与条件数 课件 2.3 p.8--24、2.4 p.11--30（第11、13(2)题）}
 
 \begin{stepbox}[4 种直接法：考场怎么动手算]
@@ -180,7 +188,7 @@ $2$-范数 & $\sqrt{\sum x_i^2}$ & $\sqrt{\rho(A^\T A)}$ & 算 $A^\T A$ 最大�
 \end{stepbox}
 
 % ============================================================
-\section{第 2 章：线性方程组迭代法}
+\section{第 2 章：线性方程组迭代法\partexamtag{部分不考：最速下降/CG}}
 \csmap{作业2：第2(1)、3(1)、4、6、8、12(1)题}{J/GS 课件 3.1 p.3--16（第2(1)题）；收敛判据 课件 3.1 p.24、3.2 p.6--7、p.23--28（第3(1)、4、6题）；渐近收敛率与最优 $\omega_b$ 课件 3.2 p.16、p.32（第4、8题）；CG 课件 3.3 p.24--36（第12(1)题）}
 
 \begin{stepbox}[矩阵三分块 $A=D-L-U$、手算迭代与求 $B_J, B_G$（绝不手求 $(D-L)^{-1}$！）]
@@ -232,7 +240,7 @@ $2$-范数 & $\sqrt{\sum x_i^2}$ & $\sqrt{\rho(A^\T A)}$ & 算 $A^\T A$ 最大�
     \]
     （\textbf{注意}：$\rho(B_G)=\rho(B_J)^2$ 仅对三对角等特定矩阵成立，一般矩阵必须用上面 3 步法单独求 $B_G$。）
   \end{itemize}
-  \item \textbf{共轭梯度法（CG，$A$ 对称正定，至多 $n$ 步精确解）}：拆成\textbf{「起手 3 初值 + 3 行加减 + 2 个分数」}记（不硬背纯字母）：
+  \item \outexam{}\;\textbf{共轭梯度法（CG，与最速下降法均期末不作要求）}：拆成\textbf{「起手 3 初值 + 3 行加减 + 2 个分数」}记（不硬背纯字母）：
   \begin{itemize}
     \item \textbf{起手 3 个初始值}：$x^{(0)}$ 由题给定（未指定则取零向量 $0$）；算初始残差 $r^{(0)} = b - Ax^{(0)}$（取 $x^{(0)}=0$ 时直接 $r^{(0)}=b$，若 $r^{(0)}=0$ 直接停止）；初始搜索方向直接抄作 $p^{(0)} = r^{(0)}$（第 $0$ 步无历史方向，无需做 $A$-共轭修正）。
     \item \textbf{3 行向量更新（固定顺序 $x \to r \to p$）}：
@@ -253,7 +261,7 @@ $2$-范数 & $\sqrt{\sum x_i^2}$ & $\sqrt{\rho(A^\T A)}$ & 算 $A^\T A$ 最大�
 \end{stepbox}
 
 % ============================================================
-\section{第 3 章：非线性方程求根}
+\section{第 3 章：非线性方程求根\partexamtag{仅考一元方程 / 不考方程组}}
 \csmap{作业3：第4、6、8(1)、9、11(1)(2)题}{二分法 课件 4.1 p.15--24；不动点迭代 课件 4.1 p.25--38、4.2 p.2--19（第4、6题）；Newton 与重根修正 课件 4.2 p.20--36、4.3 p.2--14（第8(1)、11(1)(2)题）；割线法 课件 4.3 p.15--20（第9题）}
 
 \begin{stepbox}[5 种求根法：手算步骤、终止条件与收敛阶]
@@ -275,7 +283,7 @@ $2$-范数 & $\sqrt{\sum x_i^2}$ & $\sqrt{\rho(A^\T A)}$ & 算 $A^\T A$ 最大�
 \end{stepbox}
 
 % ============================================================
-\section{第 4 章：特征值计算与正交变换}
+\section{第 4 章：特征值计算与正交变换\partexamtag{部分不考：QR 算法}}
 \csmap{作业4：第3(1)(2)、5(1)、6、7题}{盖氏圆盘与幂法/反幂法 课件 5.1 p.2--22（第7题）；Householder/Givens 与 Hessenberg 课件 5.2 p.1--38（第3(1)(2)、5(1)题）；QR 分解与 QR 迭代 课件 5.3 p.1--20（第6题含 Gram-Schmidt QR）}
 
 \begin{stepbox}[数形结合解题套路 + 手算微示例：圆盘、反射/旋转、QR 与幂法]
@@ -286,7 +294,7 @@ $2$-范数 & $\sqrt{\sum x_i^2}$ & $\sqrt{\rho(A^\T A)}$ & 算 $A^\T A$ 最大�
   {\color{NavyBlue}\textbf{例}}：$b=(3,4)^\T \Rightarrow \|b\|_2=5$，取 $y=(-5,0)^\T$，$u=(8,4)^\T$，$u^\T u=80 \Rightarrow P=I-\frac{1}{40}uu^\T=\begin{bmatrix}-0.6&-0.8\\-0.8&0.6\end{bmatrix}$（验 $Pb=(-5,0)^\T$）。
   \item \textbf{Givens（二维平面顺转 $\theta$，一次只消 1 个数）}：消 $(a,b)^\T$ 中的 $b$，算 $r=\sqrt{a^2+b^2},\; c=a/r,\; s=b/r$，在对应两行两列填 $\begin{bmatrix}c&s\\-s&c\end{bmatrix}$（验第二行 $-sa+cb=0$）。\textbf{化上 Hessenberg 防错}：必须\textbf{左右同乘 $GAG^\T$} 才保特征值且不破坏已消的 $0$！\\
   {\color{NavyBlue}\textbf{例}}：消 $(3,4)^\T$ 的 $4 \Rightarrow r=5, c=\frac{3}{5}, s=\frac{4}{5}$，$\begin{bmatrix}0.6&0.8\\-0.8&0.6\end{bmatrix}\begin{bmatrix}3\\4\end{bmatrix}=\begin{bmatrix}5\\0\end{bmatrix}$。
-  \item \textbf{QR 分解（Householder/Givens/Gram-Schmidt，作业4 第6题）与 QR 迭代（分解再倒乘，下三角逐渐归零）}：$A_k=Q_kR_k \to A_{k+1}=R_kQ_k$（保特征值，每轮查 $\operatorname{tr}(A_k)$ 不变）。\\
+  \item \inexam{}\;\textbf{QR 分解（Householder/Givens，作业4 第6题）} 与 \outexam{}\;\textbf{QR 迭代（特征值 QR 算法期末不作要求）}：$A_k=Q_kR_k \to A_{k+1}=R_kQ_k$（保特征值，每轮查 $\operatorname{tr}(A_k)$ 不变）。\\
   {\color{NavyBlue}\textbf{例}}：$A_0=\begin{bmatrix}3&1\\1&0\end{bmatrix}$ 做 1 轮得 $A_1=\begin{bmatrix}3.3&-0.1\\-0.1&-0.3\end{bmatrix}$，对角线立刻逼近真值 $(3.303,-0.303)$。
   \item \textbf{幂法家族（几何：反复乘 $A$ 把向量拉向主特征方向）}：
   \begin{itemize}
@@ -299,7 +307,7 @@ $2$-范数 & $\sqrt{\sum x_i^2}$ & $\sqrt{\rho(A^\T A)}$ & 算 $A^\T A$ 最大�
 \end{stepbox}
 
 % ============================================================
-\section{第 5 章：插值法与三次样条}
+\section{第 5 章：插值法与三次样条\examtag}
 \csmap{作业5：第3、7、9、10、14题}{Lagrange 与误差 课件 6.1 p.2--29（第3、7题）；Newton 均差与 Hermite 课件 6.2 p.1--25（第9、10题）；分段插值与三次样条 课件 6.3 p.1--29（第14题）；Chebyshev 节点详见第 6 章（课件 7.1 p.19--24）}
 
 \begin{stepbox}[4 类插值手算套路与误差界]
@@ -328,7 +336,7 @@ $2$-范数 & $\sqrt{\sum x_i^2}$ & $\sqrt{\rho(A^\T A)}$ & 算 $A^\T A$ 最大�
 \end{stepbox}
 
 % ============================================================
-\section{第 6 章：函数逼近与最小二乘法}
+\section{第 6 章：函数逼近与最小二乘法\examtag}
 \csmap{作业6：第6、9、10题}{正交多项式 课件 7.1 p.1--24；连续最佳平方逼近 课件 7.2 p.2--9（第6题）；离散最小二乘与指数线性化 课件 7.2 p.10--24（第9、10题）}
 
 \begin{stepbox}[4 类拟合手算套路与正交多项式速查]
@@ -357,7 +365,7 @@ Chebyshev（切比雪夫）$T_k(x)$ & $\dfrac{1}{\sqrt{1-x^2}}$ & $T_0=1,\; T_1=
 \end{stepbox}
 
 % ============================================================
-\section{第 7 章：数值积分与 Gauss（高斯）求积}
+\section{第 7 章：数值积分与 Gauss（高斯）求积\partexamtag{部分不考：自适应/蒙特卡罗}}
 \csmap{作业7：第3(1)、4、6、9、10(2)题}{代数精度与余项 课件 8.1 p.16--19（第3(1)、4题）；复合求积 课件 8.2 p.3--10（第6题）；Romberg/自适应 课件 8.2 p.11--28；带权 Gauss 与 GL 换元 课件 8.3 p.17--18、8.4 p.7--11（第9、10(2)题）；数值微分 课件 8.4 p.21--22；蒙特卡罗 课件 8.5 p.12--28}
 
 \begin{stepbox}[考场 4 类积分题怎么下手]
@@ -368,7 +376,7 @@ Chebyshev（切比雪夫）$T_k(x)$ & $\dfrac{1}{\sqrt{1-x^2}}$ & $T_0=1,\; T_1=
     \item \textbf{复合梯形}：$T_n = \dfrac{h}{2}\bigl[f(x_0)+2\sum_{k=1}^{n-1}f(x_k)+f(x_n)\bigr]$（权 $1,2,\dots,2,1$）；误差界 $\le \dfrac{b-a}{12}h^2 M_2$（$M_2=\max|f''|$）。
     \item \textbf{复合中点}：$M_n = h\sum_{k=0}^{n-1}f(x_{k+1/2})$（开型无需端点）；误差界 $\le \dfrac{b-a}{24}h^2 M_2$（系数为梯形一半）。
     \item \textbf{复合 Simpson}：$S_n = \dfrac{h}{3}\bigl[f(x_0)+4f(x_1)+2f(x_2)+\dots+4f(x_{n-1})+f(x_n)\bigr]$；误差界 $\le \dfrac{b-a}{180}h^4 M_4$（按 $m$ 段宽 $H=2h$ 写则分母为 $2880$，等价）。
-    \item \textbf{自适应 Simpson}：对比单段 $S_1$ 与对半两段之和 $S_2$，误差 $\approx \frac{1}{15}|S_2-S_1|$；若 $\mathbf{|S_2-S_1|\le 15\varepsilon}$ 则接受（常加修正 $S_2+\frac{S_2-S_1}{15}$），否则左右各取容差 $\varepsilon/2$ 递归。
+    \item \outexam{}\;\textbf{自适应 Simpson（期末不作要求）}：对比单段 $S_1$ 与对半两段之和 $S_2$，误差 $\approx \frac{1}{15}|S_2-S_1|$；若 $\mathbf{|S_2-S_1|\le 15\varepsilon}$ 则接受（常加修正 $S_2+\frac{S_2-S_1}{15}$），否则左右各取容差 $\varepsilon/2$ 递归。
   \end{itemize}
   \item \textbf{Romberg（龙贝格）外推（逐列填表）}：步长减半加密 $T_{2n} = \dfrac{1}{2}T_n + \dfrac{h}{2}\sum_{k=1}^n f(x_{k-1/2})$；向右依次套权重外推：
   \[
@@ -386,12 +394,12 @@ Chebyshev（切比雪夫）$T_k(x)$ & $\dfrac{1}{\sqrt{1-x^2}}$ & $T_0=1,\; T_1=
     \item \textbf{核心定理}：$n+1$ 点最高精度 $2n+1 \iff$ 节点为 $n+1$ 次正交多项式零点；权重恒正（$A_k>0$，数值稳定；闭型 Newton-Cotes 在 $n\ge 8$ 时现负权不稳定）；余项 $R_n(f)=\dfrac{f^{(2n+2)}(\xi)}{(2n+2)!}\int_a^b w(x)\prod_{k=0}^n(x-x_k)^2\,\mathrm{d}x$。
   \end{itemize}
   \item \textbf{数值微分与最优步长}：中心差商 $f'(x)\approx\dfrac{f(x+h)-f(x-h)}{2h}$（截断 $O(h^2)$，含舍入 $\varepsilon$ 总误差界 $\dfrac{M}{6}h^2+\dfrac{\varepsilon}{h}$，$M=\max|f'''|$）；\textbf{最优步长} $\mathbf{h^*=\left(\dfrac{3\varepsilon}{M}\right)^{1/3}}$（太小会放大舍入误差！）；二阶导 $f''(x)\approx\dfrac{f(x+h)-2f(x)+f(x-h)}{h^2}$；Richardson 外推 $D^*=\dfrac{4D(h/2)-D(h)}{3}$ 达 $O(h^4)$。
-  \item \textbf{蒙特卡罗积分与伪随机数}：\textbf{均值法} $\dfrac{b-a}{N}\sum_{i=1}^N f(x_i)$；\textbf{投点法（Hit-or-Miss）} 在包络矩形内撒 $N$ 点，面积 $\approx \text{矩形面积}\times\frac{N_{\text{内}}}{N}$（误差均 $O(1/\sqrt{N})$，与维数无关）。\textbf{LCG}：$X_{n+1}=(aX_n+c)\bmod m,\; U_n=X_n/m$（最小标准 $a=16807,c=0,m=2^{31}-1$）；\textbf{Box-Muller}：$Z_1=\sqrt{-2\ln U_1}\cos(2\pi U_2),\; Z_2=\sqrt{-2\ln U_1}\sin(2\pi U_2)\sim N(0,1)$。
+  \item \outexam{}\;\textbf{蒙特卡罗积分与伪随机数（期末不作要求）}：\textbf{均值法} $\dfrac{b-a}{N}\sum_{i=1}^N f(x_i)$；\textbf{投点法（Hit-or-Miss）} 在包络矩形内撒 $N$ 点，面积 $\approx \text{矩形面积}\times\frac{N_{\text{内}}}{N}$（误差均 $O(1/\sqrt{N})$，与维数无关）。\textbf{LCG}：$X_{n+1}=(aX_n+c)\bmod m,\; U_n=X_n/m$（最小标准 $a=16807,c=0,m=2^{31}-1$）；\textbf{Box-Muller}：$Z_1=\sqrt{-2\ln U_1}\cos(2\pi U_2),\; Z_2=\sqrt{-2\ln U_1}\sin(2\pi U_2)\sim N(0,1)$。
 \end{enumerate}
 \end{stepbox}
 
 % ============================================================
-\section{第 8 章：常微分方程数值解法}
+\section{第 8 章：常微分方程数值解法\partexamtag{部分不考：隐式 RK / 多步法理论}}
 \csmap{作业8：第5、8、9、12题}{Euler/梯形不动点收敛 课件 9.1 p.8--11（第5题）；RK 阶推导与阶障 课件 9.2 p.4--28（第8、9题）；绝对稳定性 课件 9.3 p.28、9.4 p.5（第9题）；LMM/Hamming 定阶与 PECE 课件 9.4 p.13--35（第12题）}
 
 \begin{stepbox}[单步法手算、隐式收敛、$P(R)$ 阶障与绝对稳定性速查]
@@ -399,7 +407,7 @@ Chebyshev（切比雪夫）$T_k(x)$ & $\dfrac{1}{\sqrt{1-x^2}}$ & $T_0=1,\; T_1=
 \begin{itemize}
   \item \textbf{显式 Euler（1 阶）}：$y_{n+1} = y_n + h f(x_n, y_n)$。
   \item \textbf{改进 Euler（2 阶，预估-校正）}：先 $\tilde{y}_{n+1} = y_n + hf(x_n,y_n)$，再 $y_{n+1} = y_n + \dfrac{h}{2}\bigl[f(x_n,y_n)+f(x_{n+1},\tilde{y}_{n+1})\bigr]$。
-  \item \textbf{隐式 Euler（1 阶）/ 梯形（2 阶）/ 隐式中点（2 阶）}：梯形 $y_{n+1} = y_n + \frac{h}{2}[f_n+f_{n+1}]$；隐式中点 $y_{n+1}=y_n+hf\!\left(x_n+\frac{h}{2},\frac{y_n+y_{n+1}}{2}\right)$。\textbf{不动点收敛条件}：隐式 Euler 需 $hL<1$；梯形/隐式中点需 $\frac{1}{2}hL<1$（一般隐式 LMM 需 $h|\beta_k|L<1$）。
+  \item \inexam{}\;\textbf{隐式 Euler（1 阶）/ 梯形（2 阶）} 与 \outexam{}\;\textbf{隐式中点 RK（隐式 RK 期末不作要求）}：梯形 $y_{n+1} = y_n + \frac{h}{2}[f_n+f_{n+1}]$；隐式中点 $y_{n+1}=y_n+hf\!\left(x_n+\frac{h}{2},\frac{y_n+y_{n+1}}{2}\right)$。\textbf{不动点收敛条件}：隐式 Euler 需 $hL<1$；梯形/隐式中点需 $\frac{1}{2}hL<1$（一般隐式 LMM 需 $h|\beta_k|L<1$）。
   \item \textbf{经典四阶 Runge-Kutta（RK4）}：$k_1 = f(x_n, y_n),\; k_2 = f(x_n+\frac{h}{2},\,y_n+\frac{h}{2}k_1),\; k_3 = f(x_n+\frac{h}{2},\,y_n+\frac{h}{2}k_2),\; k_4 = f(x_n+h,\,y_n+h k_3)$，$y_{n+1} = y_n + \frac{h}{6}(k_1 + 2k_2 + 2k_3 + k_4)$。
   \item \textbf{显式 RK 阶障 $P(R)$（$R$ 级最高达 $P$ 阶）}：$R=1\text{--}4\Rightarrow P=R$；$R=5\text{--}7\Rightarrow P=R-1$；$R=8\text{--}9\Rightarrow P=R-2$（1 级 2 阶隐式中点、2 级 4 阶 Gauss-RK 可突破显式阶障）。
 \end{itemize}

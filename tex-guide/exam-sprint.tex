@@ -108,6 +108,16 @@
 \newcommand{\hwtag}[1]{\texorpdfstring{\tcbox[on line, boxsep=1pt, left=3pt, right=3pt, top=1pt, bottom=1pt, colback=HwBg, colframe=HwBorder, boxrule=0.5pt, arc=2pt, fontupper=\scriptsize\sffamily\bfseries\color{HwRed}]{作业已考：#1}}{[作业已考：#1]}}
 \newcommand{\slidetag}[1]{\texorpdfstring{\tcbox[on line, boxsep=1pt, left=3pt, right=3pt, top=1pt, bottom=1pt, colback=SlideBg, colframe=SlideBorder, boxrule=0.5pt, arc=2pt, fontupper=\scriptsize\sffamily\bfseries\color{SlideBlue}]{课件未进作业：#1}}{[课件未进作业：#1]}}
 \newcommand{\slidecite}[1]{\texorpdfstring{\tcbox[on line, boxsep=1pt, left=3pt, right=3pt, top=1pt, bottom=1pt, colback=CiteBg, colframe=CiteSlate!40, boxrule=0.4pt, arc=2pt, fontupper=\scriptsize\sffamily\color{CiteSlate}]{#1}}{[#1]}}
+% --- 2026 秋期末考试范围（考 / 不考）醒目标注（同步写入目录与书签） ---
+\definecolor{EXAMGREEN}{RGB}{21, 128, 61}
+\definecolor{PARTAMBER}{RGB}{180, 83, 9}
+\definecolor{NOEXAMRED}{RGB}{185, 28, 28}
+\definecolor{NOEXAMBG}{RGB}{254, 242, 242}
+\newcommand{\examtag}{\texorpdfstring{\,{\color{EXAMGREEN}\bfseries[全章考]}}{ [全章考]}}
+\newcommand{\partexamtag}[1]{\texorpdfstring{\,{\color{PARTAMBER}\bfseries[#1]}}{ [#1]}}
+\newcommand{\noexamtag}{\texorpdfstring{\,{\color{NOEXAMRED}\bfseries[期末不考]}}{ [期末不考]}}
+\newcommand{\inexam}{\textbf{\color{EXAMGREEN}[考]}}
+\newcommand{\outexam}{\textbf{\color{NOEXAMRED}[期末不考]}}
 
 
 \begin{document}
@@ -126,7 +136,31 @@
   \item \hwtag{作业X 第Y题}\;\slidecite{课件 X.Y p.A--B}：\textbf{作业必刷优先级}——表示该知识点或题型在 8 次书面作业中直接考过，并同时给出对应的精确课件 PDF 编号与页码。
   \item \slidetag{课件 X.Y p.A--B}：\textbf{课件正文防漏优先级}——表示该知识点或题型在课堂课件正文中明确讲授、但 8 次书面作业未出题，考前需重点防漏。
 \end{itemize}
-\textbf{考试范围说明}：本册严格对齐\textbf{课堂课件正文考试范围与 8 次书面作业}，已剔除全部课件带星号 \texttt{*} 选讲内容（如非线性方程组等选讲内容）及课本拓展/课程范围外内容（如函数误差传播、$F$-范数、人工神经网络补充说明、III 型周期样条、高阶 ODE 降阶、刚性方程、LMM 零稳定性），确保 0 幻觉页码、0 混入不考内容。
+\begin{tcolorbox}[breakable, colback=NOEXAMBG, colframe=NOEXAMRED!75!black, boxrule=0.7pt, leftrule=3.5pt, arc=2pt, left=7pt, right=7pt, top=5pt, bottom=5pt, fonttitle=\bfseries\sffamily\small, title={2026 秋期末考试安排与范围总表（严格对照期末复习课 PPT「其它说明」）}]
+\small
+\textbf{考场规则}：不允许带计算器（题目均适合手算）；需携带学生证；分两个考场（按网络学堂通知就座，勿串场）。\textbf{默认规则}：目录中标\examtag{}或未标\noexamtag{}的全部章节/小节\textbf{均为考试范围}；下表 6 项明确\textbf{不作要求}（已在目录及正文逐项标出，避免混淆）：
+\begin{center}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}clll@{}}
+\toprule
+\textbf{章} & \textbf{期末不考（明确免考）} & \textbf{同章照常考（不要误跳！）} & \textbf{本册对应小节} \\
+\midrule
+第 1 章 & 浮点数（IEEE 754） & 误差来源、有效数字、防相消、递推稳定性 & 1.1 部分不考 \\
+第 2 章 & \inexam{} 无免考项 & 全部直接法（Gauss、LU、Cholesky、追赶法、范数与条件数） & 2.1--2.6 全考 \\
+第 3 章 & 最速下降法、CG 方法 & Jacobi、GS、SOR、收敛判据、误差估计、最佳 $\omega_b$ & 3.5 整节不考 \\
+第 4 章 & 非线性方程组 & \textbf{单个非线性方程}（二分、不动点、Newton、割线、Aitken/Steffensen） & 4.1--4.4 全考 \\
+第 5 章 & 特征值 QR 算法（QR 迭代） & 圆盘、幂法/反幂法、Householder/Givens、QR 分解、Hessenberg 约化、Jacobi & 5.4 后半不考 \\
+第 6 章 & \inexam{} 无免考项 & Lagrange、Newton 均差、Hermite、分段低次、三次样条 & 6.1--6.5 全考 \\
+第 7 章 & \inexam{} 无免考项 & 内积与正交多项式、Chebyshev、最佳平方逼近、最小二乘 & 7.1--7.4 全考 \\
+第 8 章 & 自适应积分、蒙特卡罗方法 & Newton-Cotes、复合求积、Romberg、Gauss 求积、数值微分 & 8.3 后半、8.6 整节不考 \\
+第 9 章 & 隐式 RK；多步法相容/收敛/稳定性 & 显/隐 Euler、梯形、显式 RK、单步误差与稳定域、LMM 构造与定阶、PECE & 9.2/9.5 部分不考 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\vspace{-4pt}
+{\footnotesize\textbf{目录图例}：\examtag{}＝整章均考；\partexamtag{部分不考：...}＝本章含不考项；\noexamtag{}＝整节跳过；\partexamtag{考X / 不考Y}＝节内部分考、部分不考，正文已逐条标注。}
+\end{tcolorbox}
 
 \tableofcontents
 \vspace{4pt}
@@ -163,7 +197,7 @@ $f^{(k)}(x)$ & 函数 $f$ 的 $k$ 阶导数 & 第 4、6、7、8 章 & 标量函�
 \end{procbox}
 
 % ==================== 模块 1 ====================
-\section{误差分析与数值稳定性}
+\section{误差分析与数值稳定性\partexamtag{部分不考：浮点数}}
 
 \textbf{全章知识脉络（4 大模块一眼看清，严格对应课件 1-引论）}：本章只解决「误差从哪来、怎么度量、怎么避免在运算中被放大」三个核心问题，按课件逻辑分为 4 节：
 \begin{center}
@@ -172,7 +206,7 @@ $f^{(k)}(x)$ & 函数 $f$ 的 $k$ 阶导数 & 第 4、6、7、8 章 & 标量函�
 \toprule
 \textbf{小节与目标} & \textbf{解决什么问题} & \textbf{核心方法} & \textbf{考场高频点} & \textbf{课件页码与作业覆盖} \\
 \midrule
-\textbf{1.1 误差与浮点表示} & 区分误差来源、掌握进制转换与机器精度 & 除 2 取余/乘 2 取整、IEEE 754 格式 & 截断 vs 舍入、$\varepsilon_{\mathrm{machine}}=2^{-52}$ & \slidetag{课件 1 p.12--21} \\
+\textbf{1.1 误差与浮点表示}\newline\partexamtag{不考浮点数} & 区分误差来源（\inexam{}）；浮点表示（\outexam{}） & 截断/舍入辨析；IEEE 754（\outexam{}） & 截断 vs 舍入（\inexam{}） & \slidetag{课件 1 p.12--21} \\
 \textbf{1.2 误差限与有效数字} & 定量刻画近似值精度并双向换算 & 绝对/相对误差限、$0.5\times 10^{m-n}$ 判定 & 正向定 $n$、逆向反推 $n$、相对误差限 & \slidetag{课件 1 p.22--27} \\
 \textbf{1.3 防误差与秦九韶} & 防止有效数字流失、减少乘法次数 & 有理化、三角变形、秦九韶嵌套 & 大数相减、大数吃小数、多项式求值 & \slidetag{课件 1 p.28} \\
 \textbf{1.4 递推数值稳定性} & 判定递推误差是衰减还是指数爆炸 & 顺推 vs 倒推误差放大因子分析 & $|c|>1$ 顺推发散、改写倒推收敛 & \slidetag{课件 1 p.29--35} \\
@@ -180,7 +214,7 @@ $f^{(k)}(x)$ & 函数 $f$ 的 $k$ 阶导数 & 第 4、6、7、8 章 & 标量函�
 \end{tabular}
 \end{center}
 
-\subsection{题型 1.1：误差来源、进制转换与 IEEE 754 浮点表示}
+\subsection{题型 1.1：误差来源、进制转换与 IEEE 754 浮点表示\partexamtag{考误差来源 / 不考浮点数}}
 \noindent\slidetag{课件 1 §3 p.12--18；§4 p.19--21}\par
 
 \begin{symtable}
@@ -192,9 +226,9 @@ $\varepsilon_{\mathrm{machine}}$ & 机器精度（双精度 IEEE 754 下为 $2^{
 \begin{procbox}[概念辨析与 IEEE 754 速查]
 \slidetag{课件 1 p.12--21}\par\smallskip
 \begin{enumerate}
-  \item \textbf{四类误差来源}：\textbf{模型误差}（数学建模忽略次要因素）、\textbf{观测误差}（测量工具精度有限）、\textbf{截断误差}（方法误差：用有限项替代无穷过程，如 Taylor 展开截断）、\textbf{舍入误差}（计算机字长有限引起的表示与运算误差）。\textbf{常考辨析}：数值分析主要研究\textbf{截断误差}与\textbf{舍入误差}。
+  \item \inexam{}\;\textbf{四类误差来源}：\textbf{模型误差}（数学建模忽略次要因素）、\textbf{观测误差}（测量工具精度有限）、\textbf{截断误差}（方法误差：用有限项替代无穷过程，如 Taylor 展开截断）、\textbf{舍入误差}（计算机字长有限引起的表示与运算误差）。\textbf{常考辨析}：数值分析主要研究\textbf{截断误差}与\textbf{舍入误差}。
   \item \textbf{十进制转二进制}：整数部分\textbf{除 2 取余、逆序排列}；小数部分\textbf{乘 2 取整、顺序排列}。
-  \item \textbf{IEEE 754 双精度（64 位）}：1 位符号位 + 11 位阶码（偏置 1023）+ 52 位尾数（隐含前导 1）。规格化数阶码范围 $1\sim 2046$（对应指数 $-1022\sim 1023$）；特殊值：阶码全 0 为 0 或非规格化数（最小正数 $2^{-1074}$），阶码全 1 且尾数全 0 为 $\pm\infty$，阶码全 1 且尾数非 0 为 \texttt{NaN}；机器精度 $\varepsilon_{\mathrm{machine}}=2^{-52}\approx 2.220446\times 10^{-16}$。
+  \item \outexam{}\;\textbf{IEEE 754 双精度（64 位，期末不要求浮点数）}：1 位符号位 + 11 位阶码（偏置 1023）+ 52 位尾数（隐含前导 1）。规格化数阶码范围 $1\sim 2046$（对应指数 $-1022\sim 1023$）；特殊值：阶码全 0 为 0 或非规格化数（最小正数 $2^{-1074}$），阶码全 1 且尾数全 0 为 $\pm\infty$，阶码全 1 且尾数非 0 为 \texttt{NaN}；机器精度 $\varepsilon_{\mathrm{machine}}=2^{-52}\approx 2.220446\times 10^{-16}$。
 \end{enumerate}
 \end{procbox}
 
@@ -357,7 +391,7 @@ $\varepsilon_{\mathrm{machine}}$ & 机器精度（双精度 IEEE 754 下为 $2^{
 \end{examprob}
 
 % ==================== 模块 2 ====================
-\section{线性方程组直接法}
+\section{线性方程组直接法\examtag}
 
 \textbf{全章知识脉络（6 大模块一眼看清，严格对应课件 2.1--2.4）}：本章解决 $Ax=b$ 的直接求解、特殊矩阵加速与误差敏感度分析，分为 6 节（注：课件 \texttt{2.5-Matlab简介} p.1--6 为 \texttt{2.4} 末尾重复，p.7--33 为纯 MATLAB 语法入门，无新必考数值概念）：
 \begin{center}
@@ -702,7 +736,7 @@ $\|A\|_\infty = 1999$，$\|A^{-1}\|_\infty = 1999$，于是 $\operatorname{cond}
 \end{checktrap}
 
 % ==================== 模块 3 ====================
-\section{线性方程组迭代法}
+\section{线性方程组迭代法\partexamtag{部分不考：最速下降/CG}}
 
 \textbf{全章知识脉络（5 大模块一眼看清，严格对应课件 3.1--3.3）}：本章解决大型稀疏线性方程组 $Ax=b$ 的迭代求解与收敛性分析，分为 5 节：
 \begin{center}
@@ -906,7 +940,7 @@ R(B_J) = -\ln(0.25) = \ln 4 \approx 1.3863,\qquad R(B_G) = -\ln\!\left(\frac{1}{
 \end{enumerate}
 \end{examprob}
 
-\subsection{题型 3.5：最速下降法与共轭梯度法（CG 两步精确解）}
+\subsection{题型 3.5：最速下降法与共轭梯度法（CG 两步精确解）\noexamtag}
 \noindent\hwtag{作业2 第12题(1)}\;\slidecite{课件 3.3 §4 p.17--36}\par
 
 \begin{procbox}[对称正定阵 $Ax=b$ 变分迭代模板]
@@ -975,7 +1009,7 @@ R(B_J) = -\ln(0.25) = \ln 4 \approx 1.3863,\qquad R(B_G) = -\ln\!\left(\frac{1}{
 \end{checktrap}
 
 % ==================== 模块 4 ====================
-\section{非线性方程（组）数值解法}
+\section{非线性方程数值解法\partexamtag{仅考一元方程 / 不考方程组}}
 
 \textbf{全章知识脉络（4 大模块一眼看清，严格对应课件 4.1--4.3 正文）}：本章解决非线性方程 $f(x)=0$ 的数值求根问题，按核心求根逻辑分为 4 节（已剔除非线性方程组等选讲内容）：
 \begin{center}
@@ -1318,7 +1352,7 @@ x_1 = x_0 - \frac{(y_0-x_0)^2}{z_0-2y_0+x_0} = 1.5 - \frac{(-0.142791)^2}{0.1164
 \end{checktrap}
 
 % ==================== 模块 5 ====================
-\section{特征值计算与正交变换}
+\section{特征值计算与正交变换\partexamtag{部分不考：QR 算法}}
 
 \textbf{全章知识脉络（按「要解决什么问题」分 5 步记忆）}：本章所有方法都围绕矩阵特征值展开，按由浅入深分为 5 个模块——先粗定范围、再求单个特征值、再学正交分解工具、最后组合求全部特征值：
 \begin{center}
@@ -1330,7 +1364,7 @@ x_1 = x_0 - \frac{(y_0-x_0)^2}{z_0-2y_0+x_0} = 1.5 - \frac{(-0.142791)^2}{0.1164
 \textbf{5.1 定范围} & 不算精确值，圈出特征值区间、判实根 & Gershgorin 圆盘定理 & 行圆盘并集 $\cap$ 列圆盘并集 & \slidetag{课件 5.1 p.2--8} \\
 \textbf{5.2 求单个} & 只求最大、最小、或离 $p$ 最近的特征值 & 幂法、反幂法、带位移反幂法、Rayleigh 商 & 反复做矩阵乘向量（或解方程组） & \hwtag{作业4 第7题}\newline\slidecite{课件 5.1 p.9--22；课件 5.2 p.1--11} \\
 \textbf{5.3 正交与 QR} & 把 $A$ 拆成正交阵 $\times$ 上三角阵（$A=QR$） & Householder、Givens、Gram-Schmidt & \textbf{只左乘} $QA=R$（不保特征值），3 种方法结果等价 & \hwtag{作业4 第3题(1)(2)、第6题}\newline\slidecite{课件 5.2 p.12--24} \\
-\textbf{5.4 求全部} & 一次性求矩阵的全部特征值 & 第 1 步约化（Hessenberg/三对角）+ 第 2 步 QR 迭代 & \textbf{左右同乘} $QAQ^\T$ 严格保特征值；QR 迭代兼容 3 种 QR 分解 & \hwtag{作业4 第5题(1)}\newline\slidecite{课件 5.2 p.25--38；课件 5.3 p.1--14} \\
+\textbf{5.4 约化与 QR 迭代}\newline\partexamtag{不考 QR 算法} & 约化（\inexam{}）；QR 迭代（\outexam{}） & \inexam{} Hessenberg/三对角约化；\outexam{} QR 迭代 & \textbf{左右同乘} $QAQ^\T$ 严格保特征值（\inexam{}） & \hwtag{作业4 第5题(1)}\newline\slidecite{课件 5.2 p.25--38；课件 5.3 p.1--14} \\
 \textbf{5.5 对称 Jacobi} & 专求实对称阵全部特征值 & 每次用 Givens 旋转消去最大非对角元 $a_{pq}$ & 正交相似 $G^\T A G$ 使非对角元平方和严格递减 & \slidetag{课件 5.3 p.15--20} \\
 \bottomrule
 \end{tabular}
@@ -1681,13 +1715,13 @@ $P=I-\frac{2}{80}\begin{bmatrix}64&32\\32&16\end{bmatrix}=\begin{bmatrix}-0.6&-0
   \]
 \end{enumerate}
 
-\subsection{题型 5.4：求全部特征值（先左右同乘约化 + 再 QR 迭代）}
+\subsection{题型 5.4：求全部特征值（先左右同乘约化 + 再 QR 迭代）\partexamtag{考约化 / 不考 QR 算法}}
 \noindent\hwtag{作业4 第5题(1)}\;\slidecite{课件 5.2 p.25--38；课件 5.3 p.1--14}\par
 
 \textbf{为什么求全部特征值要分「两步走」}：直接对一般 $n\times n$ 矩阵做 QR 迭代，每轮要 $O(n^3)$；标准流程先用\textbf{正交相似变换（左右同乘）}把 $A$ 化简，再做 QR 迭代：
 \begin{enumerate}
-  \item \textbf{第一步（约化，保特征值）}：用 $H = Q A Q^\T$ 把一般阵化成\textbf{上 Hessenberg 阵}（对称阵同步化成\textbf{对称三对角阵} $T$）；
-  \item \textbf{第二步（QR 迭代，求全部特征值）}：反复执行 $A^{(k)} = Q^{(k)}R^{(k)} \to A^{(k+1)} = R^{(k)}Q^{(k)}$，对角元逐步收敛到全部特征值。
+  \item \inexam{}\;\textbf{第一步（约化，保特征值）}：用 $H = Q A Q^\T$ 把一般阵化成\textbf{上 Hessenberg 阵}（对称阵同步化成\textbf{对称三对角阵} $T$）；
+  \item \outexam{}\;\textbf{第二步（QR 迭代算法，期末不作要求）}：反复执行 $A^{(k)} = Q^{(k)}R^{(k)} \to A^{(k+1)} = R^{(k)}Q^{(k)}$，对角元逐步收敛到全部特征值。
 \end{enumerate}
 
 \begin{procbox}[第一步：只左乘 vs 左右同乘辨别 + 多次连乘顺序口诀]
@@ -1754,7 +1788,7 @@ H_1 = (P_1 C)P_1^\T = \begin{bmatrix}2&-5&0\\-5&1&0\\0&0&1\end{bmatrix}\qquad (\
   \]
 \end{itemize}
 
-\begin{procbox}[第二步：QR 迭代 2 行循环、可用分解与收敛条件]
+\begin{procbox}[第二步（\outexam{} 期末不作要求）：QR 迭代 2 行循环、可用分解与收敛条件]
 \slidetag{课件 5.2 p.25--28, 33--38；课件 5.3 p.1--4, 9--14}\par\smallskip
 \begin{symtable}
   $A^{(k)}$ & QR 迭代第 $k$ 轮得到的矩阵（初始 $A^{(0)}=A$） \\
@@ -1771,7 +1805,7 @@ H_1 = (P_1 C)P_1^\T = \begin{bmatrix}2&-5&0\\-5&1&0\\0&0&1\end{bmatrix}\qquad (\
 \end{itemize}
 \end{procbox}
 
-\begin{examprob}[例 5.11（课件 5.2 p.25--27）：QR 迭代实对称阵（模互异 $\to$ 对角阵）]
+\begin{examprob}[例 5.11（\outexam{} 期末不考 · 课件 5.2 p.25--27）：QR 迭代实对称阵（模互异 $\to$ 对角阵）]
 \slidetag{课件 5.2 定理 5.10--5.11 p.25--27；课件 5.3 p.1--3}\par\smallskip
 对 $A^{(0)}=\begin{bmatrix}3&1\\1&0\end{bmatrix}$ 做 1 轮 QR 迭代，求出 $Q^{(0)}, R^{(0)}$ 与 $A^{(1)}$。
 \end{examprob}
@@ -1798,7 +1832,7 @@ H_1 = (P_1 C)P_1^\T = \begin{bmatrix}2&-5&0\\-5&1&0\\0&0&1\end{bmatrix}\qquad (\
   验算迹：$\operatorname{tr}(A^{(1)}) = 3.3 + (-0.3) = 3 = 3+0 = \operatorname{tr}(A^{(0)})$ $\checkmark$（非对角元已由 $1$ 缩小至 $0.1$）。
 \end{itemize}
 
-\begin{examprob}[例 5.12（课件 5.2 p.27, 33--34）：Givens QR 迭代非对称实阵（$\to$ 上三角阵）]
+\begin{examprob}[例 5.12（\outexam{} 期末不考 · 课件 5.2 p.27, 33--34）：Givens QR 迭代非对称实阵（$\to$ 上三角阵）]
 \slidetag{课件 5.2 p.27, 33--34；课件 5.3 p.3, 9--10}\par\smallskip
 对非对称阵 $A^{(0)}=\begin{bmatrix}4&1\\3&2\end{bmatrix}$ 用 \textbf{Givens 旋转}做 1 轮 QR 迭代，求出 $Q^{(0)}, R^{(0)}, A^{(1)}$，并说明最终收敛形态。
 \end{examprob}
@@ -1902,7 +1936,7 @@ H_1 = (P_1 C)P_1^\T = \begin{bmatrix}2&-5&0\\-5&1&0\\0&0&1\end{bmatrix}\qquad (\
 \end{checktrap}
 
 % ==================== 模块 6 ====================
-\section{插值法}
+\section{插值法\examtag}
 
 \textbf{全章知识脉络（5 大模块一眼看清，严格对应课件 6.1--6.3）}：本章只解决「严格穿过给定离散点」的插值构造与误差估计，按插值条件与分段方式分为 5 节：
 \begin{center}
@@ -2679,7 +2713,7 @@ R_n(x) = f(x) - P_n(x) = \frac{f^{(n+1)}(\xi)}{(n+1)!}\prod_{k=0}^{n}(x-x_k)
 
 
 % ==================== 模块 7 ====================
-\section{函数逼近（正交多项式、最佳平方逼近与最小二乘）}
+\section{函数逼近（正交多项式、最佳平方逼近与最小二乘）\examtag}
 
 \begin{center}\small
 \begin{tabular}{@{}p{2.6cm}p{2.7cm}p{3.4cm}p{3.3cm}p{3.4cm}@{}}
@@ -3084,7 +3118,7 @@ $S^*(x),\;\delta$ & 最佳平方逼近函数（或最小二乘拟合曲线）及
 \end{checktrap}
 
 % ==================== 模块 8 ====================
-\section{数值积分与数值微分}
+\section{数值积分与数值微分\partexamtag{部分不考：自适应/蒙特卡罗}}
 
 \begin{center}\small
 \begin{tabular}{@{}p{2.6cm}p{2.5cm}p{3.4cm}p{3.1cm}p{3.8cm}@{}}
@@ -3092,10 +3126,10 @@ $S^*(x),\;\delta$ & 最佳平方逼近函数（或最小二乘拟合曲线）及
 \textbf{题型（课件节次）} & \textbf{什么时候用} & \textbf{核心公式 / 过程} & \textbf{高频考法与注意} & \textbf{课件页码与作业覆盖} \\\midrule
 \textbf{8.1 Newton-Cotes 与精度} & 低阶求积、待定系数、判代数精度 & 梯形/Simpson/Cotes；验 $1,x,\dots,x^m$ & 含导数节点与 $k$；$n\ge 8$ 负权不稳定 & \hwtag{作业7 第3题(1)、第4题}\;\slidecite{课件 8.1 p.3--25} \\\midrule
 \textbf{8.2 复合求积与步长} & 给定误差上限 $\varepsilon$ 反推 $n$ 与 $h$ & $T_n,\;M_n,\;S_n$ 与误差界 $O(h^2)/O(h^4)$ & $n$ 必向上取整；$S_n$ 共 $2n+1$ 点 & \hwtag{作业7 第6题}\;\slidecite{课件 8.2 p.2--13、p.26--28} \\\midrule
-\textbf{8.3 Romberg 与自适应} & 步长减半外推提阶；局部剧烈振荡 & $T_{j,k}=\frac{4^k T_{j,k-1}-T_{j-1,k-1}}{4^k-1}$；$|S_1-S_2|\le 15\varepsilon$ & 手算 $T$ 表；二分容差 $\varepsilon/2$ & \slidetag{课件 8.2 p.14--25} \\\midrule
+\textbf{8.3 Romberg 与自适应}\newline\partexamtag{不考自适应} & Romberg 外推（\inexam{}）；自适应（\outexam{}） & \inexam{} $T_{j,k}=\frac{4^k T_{j,k-1}-T_{j-1,k-1}}{4^k-1}$；\outexam{} $|S_1-S_2|\le 15\varepsilon$ & 手算 $T$ 表（\inexam{}） & \slidetag{课件 8.2 p.14--25} \\\midrule
 \textbf{8.4 Gauss 与二重积分} & 少节点达最高代数精度 $2n+1$ & 正交多项式零点；$[a,b]\to[-1,1]$ & GL 2/3 点；带权构造；GC/GLag/GH & \hwtag{作业7 第9题、第10题(2)}\;\slidecite{课件 8.3 p.1--24；课件 8.4 p.2--18} \\\midrule
 \textbf{8.5 数值微分}\newline（8.4 (I)--(III)） & 离散点求导、差商推导与最优步长 & 前/后/中心/三点；$h^*=\sqrt[3]{3\varepsilon/M}$ & Taylor 消元；Richardson 外推 & \slidetag{课件 8.4 p.19--29} \\\midrule
-\textbf{8.6 蒙特卡罗与抽样} & 高维或复杂区域积分估计与抽样 & 均值法/投点法；LCG；$X=F^{-1}(U)$ & $O(N^{-1/2})$；指数与 Box-Muller & \slidetag{课件 8.5 p.2--28} \\
+\textbf{8.6 蒙特卡罗与抽样}\newline\noexamtag & 期末明确不作要求（整节可跳过） & 均值法/投点法；LCG；$X=F^{-1}(U)$ & \outexam{} 整节免考 & \slidetag{课件 8.5 p.2--28} \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -3234,7 +3268,7 @@ $4$ & $1.00$ & $2.718282$ & $1$ & $1$ & --- & --- \\
 \end{itemize}
 
 % -------------------- 8.3 --------------------
-\subsection{题型 8.3：Romberg 外推与自适应 Simpson 积分}
+\subsection{题型 8.3：Romberg 外推与自适应 Simpson 积分\partexamtag{考 Romberg / 不考自适应}}
 \noindent\slidetag{课件 8.2 p.14--25}\par
 
 \begin{procbox}[只记过程式，考场现推结果]
@@ -3254,7 +3288,7 @@ $4$ & $1.00$ & $2.718282$ & $1$ & $1$ & --- & --- \\
     \]
     系数速记：$k=1$ 除以 $3$（等价复合 Simpson）；$k=2$ 除以 $15$（Cotes 阶）；$k=3$ 除以 $63$。当 $|T_{j,j}-T_{j-1,j-1}|<\varepsilon$ 时停止。
   \end{itemize}
-  \item \textbf{自适应 Simpson 后验估计}：对当前区间 $[a,b]$（中点 $c=\frac{a+b}{2}$，容许误差 $\varepsilon$），计算整段 Simpson 值 $S_1=S(a,b)$ 与两半段之和 $S_2=S(a,c)+S(c,b)$。后验误差估计为
+  \item \outexam{}\;\textbf{自适应 Simpson 后验估计（期末不作要求）}：对当前区间 $[a,b]$（中点 $c=\frac{a+b}{2}$，容许误差 $\varepsilon$），计算整段 Simpson 值 $S_1=S(a,b)$ 与两半段之和 $S_2=S(a,c)+S(c,b)$。后验误差估计为
   \[
   \left|\int_a^b f(x)\,\mathrm{d}x - S_2\right|\approx \frac{1}{15}|S_1-S_2|.
   \]
@@ -3286,7 +3320,7 @@ $j$ & $n=2^j$ & $T_{j,0}$（梯形） & $T_{j,1}$（$\div 3$） & $T_{j,2}$（$\
 \end{center}
 （注：课件例 8.7 原表把 $T_{3,1}=1.7182842$ 误印为 $1.7182824$，此处已按精确计算修正。）
 
-\begin{examprob}[例 8.6（课件 8.2 p.21--25 · 自适应 Simpson 后验估计）：判定 $\int_0^1 e^{-x^2}\,\mathrm{d}x$ 在 $\varepsilon=10^{-3}$ 下是否接受]
+\begin{examprob}[例 8.6（\outexam{} 自适应积分不作要求 · 课件 8.2 p.21--25）：判定 $\int_0^1 e^{-x^2}\,\mathrm{d}x$ 在 $\varepsilon=10^{-3}$ 下是否接受]
 \slidetag{课件 8.2 p.21--25}\par\smallskip
 用自适应 Simpson 法计算 $I=\int_0^1 e^{-x^2}\,\mathrm{d}x$，给定总容许误差 $\varepsilon=10^{-3}$。完成首层区间 $[0,1]$ 的判定。
 \end{examprob}
@@ -3470,7 +3504,7 @@ Richardson 外推 $G_1(0.1)$ & $\bigl(4G_0(0.05)-G_0(0.1)\bigr)/3$ & $\mathbf{0.
 \end{itemize}
 
 % -------------------- 8.6 --------------------
-\subsection{题型 8.6：蒙特卡罗积分、伪随机数生成与逆变换抽样}
+\subsection{题型 8.6：蒙特卡罗积分、伪随机数生成与逆变换抽样\noexamtag}
 \noindent\slidetag{课件 8.5 p.2--28}\par
 
 \begin{procbox}[只记过程式，考场现推结果]
@@ -3534,17 +3568,17 @@ $4$ & $43$ & $11$ & $0.6875$ & $0.472656$ \\
 \end{checktrap}
 
 % ==================== 模块 9 ====================
-\section{常微分方程数值方法}
+\section{常微分方程数值方法\partexamtag{部分不考：隐式 RK / 多步法理论}}
 
 \begin{center}\small
 \begin{tabular}{@{}p{2.6cm}p{2.4cm}p{3.5cm}p{3.1cm}p{3.8cm}@{}}
 \toprule
 \textbf{题型（课件节次）} & \textbf{什么时候用} & \textbf{核心公式 / 过程} & \textbf{高频考法与注意} & \textbf{课件页码与作业覆盖} \\\midrule
 \textbf{9.1 简单单步法} & 手算 1 步；隐式法迭代收敛条件 & 显/隐 Euler、梯形；$hL<1,\;\frac{hL}{2}<1$ & 线性移项反解；非线性求 $L$ & \hwtag{作业8 第5题}\;\slidecite{课件 9.1 p.5--15} \\\midrule
-\textbf{9.2 Runge-Kutta} & 避免高阶导数，构造高精度单步法 & 2 阶参数；RK4；Butcher 与隐式 RK & 中点/Heun；RK4；阶障 $P(R)$ & \hwtag{作业8 第8题}\;\slidecite{课件 9.2 p.8--29} \\\midrule
+\textbf{9.2 Runge-Kutta}\newline\partexamtag{不考隐式 RK} & 构造高精度显式单步法（\inexam{}） & \inexam{} 2 阶参数、RK4、显式阶障；\outexam{} 隐式 RK & 中点/Heun、RK4（\inexam{}） & \hwtag{作业8 第8题}\;\slidecite{课件 9.2 p.8--29} \\\midrule
 \textbf{9.3 截断误差与定阶}\newline（9.1、9.2、9.3） & 判定阶数 $p$、主误差项与收敛性 & 一元/二元 Taylor；$T_{n+1}=O(h^{p+1})$ & 梯形/中点 2 阶；相容$\Rightarrow$收敛 & \hwtag{作业8 第8题}\;\slidecite{课件 9.1 p.16--25；课件 9.2 p.2--7；课件 9.3 p.3--18} \\\midrule
 \textbf{9.4 绝对稳定域} & 判断步长 $h$ 取多大会发散 & 代 $y'=\lambda y$ 推 $E(z)$，解 $|E(z)|<1$ & 实/复 $\lambda$ 步长；隐式中点 A-稳定 & \hwtag{作业8 第9题}\;\slidecite{课件 9.3 p.19--28；课件 9.4 p.2--5} \\\midrule
-\textbf{9.5 线性多步法} & 多步历史值提阶；推导 Adams & 插值推 AB/AM；$C_0=\dots=C_p=0$ & AB2/AM2 推导；Hamming 定阶 & \hwtag{作业8 第12题}\;\slidecite{课件 9.4 p.7--28、p.35} \\\midrule
+\textbf{9.5 线性多步法}\newline\partexamtag{不考相容/收敛/稳定} & 多步历史值提阶；推导 Adams（\inexam{}） & \inexam{} AB/AM 构造、$C_q$ 定阶；\outexam{} 相容/收敛/稳定性 & AB2/AM2、Hamming 定阶（\inexam{}） & \hwtag{作业8 第12题}\;\slidecite{课件 9.4 p.7--28、p.35} \\\midrule
 \textbf{9.6 预估-校正} & 免迭代显式预估 + 隐式校正 & PECE；PMECME 6 步修正流程 & 后验误差；ABM $251/270,\;-19/270$ & \slidetag{课件 9.4 p.29--39} \\
 \bottomrule
 \end{tabular}
@@ -3623,7 +3657,7 @@ $x_n$ & $0.0$ & $0.1$ & $0.2$ & $0.3$ & $0.4$ & $0.5$ \\\midrule
 \end{itemize}
 
 % -------------------- 9.2 --------------------
-\subsection{题型 9.2：Runge-Kutta 方法（2 阶构造、经典 RK4、阶障与隐式 RK）}
+\subsection{题型 9.2：Runge-Kutta 方法（2 阶构造、经典 RK4、阶障与隐式 RK）\partexamtag{考显式 RK / 不考隐式 RK}}
 \noindent\hwtag{作业8 第8题}\;\slidecite{课件 9.2 p.8--29}\par
 
 \begin{procbox}[只记过程式，考场现推结果]
@@ -3655,7 +3689,7 @@ $x_n$ & $0.0$ & $0.1$ & $0.2$ & $0.3$ & $0.4$ & $0.5$ \\\midrule
     \le R-2, & R\ge 11.
   \end{cases}
   \]
-  \item \textbf{1 级 2 阶隐式中点 RK}：$K_1=f\!\left(x_n+\frac{h}{2},\;y_n+\frac{h}{2}K_1\right),\;y_{n+1}=y_n+hK_1$，等价于 $y_{n+1}=y_n+hf\!\left(x_n+\frac{h}{2},\frac{y_n+y_{n+1}}{2}\right)$。
+  \item \outexam{}\;\textbf{1 级 2 阶隐式中点 RK（隐式 RK 期末不作要求）}：$K_1=f\!\left(x_n+\frac{h}{2},\;y_n+\frac{h}{2}K_1\right),\;y_{n+1}=y_n+hK_1$，等价于 $y_{n+1}=y_n+hf\!\left(x_n+\frac{h}{2},\frac{y_n+y_{n+1}}{2}\right)$。
 \end{enumerate}
 \end{procbox}
 
@@ -3796,7 +3830,7 @@ T_{n+1}=\left[\frac{1}{6}y'''(x_n)-\frac{1}{8}(f_{xx}+2ff_{xy}+f^2f_{yy})\right]
 （通式：对 $\lambda=\alpha+i\beta\;(\alpha<0)$，显式 Euler 要求 $0<h<\frac{-2\alpha}{\alpha^2+\beta^2}=\frac{-2\operatorname{Re}\lambda}{|\lambda|^2}$.)
 
 
-\begin{examprob}[例 9.9b（作业8 第9题 · 隐式中点法绝对稳定区间与 A-稳定性推导）]
+\begin{examprob}[例 9.9b（作业8 第9题 · \partexamtag{隐式 RK 不考，稳定域求法照常考} 隐式中点法绝对稳定区间与 A-稳定性推导）]
 \hwtag{作业8 第9题}\;\slidecite{课件 9.2 p.28；课件 9.3 p.28；课件 9.4 p.5}\par\smallskip
 求隐式中点方法 $y_{n+1}=y_n+hf\!\left(x_n+\frac{h}{2},\,\frac{1}{2}(y_n+y_{n+1})\right)$ 的绝对稳定性区域与实轴绝对稳定性区间。
 \end{examprob}
@@ -3814,7 +3848,7 @@ T_{n+1}=\left[\frac{1}{6}y'''(x_n)-\frac{1}{8}(f_{xx}+2ff_{xy}+f^2f_{yy})\right]
 \end{itemize}
 
 % -------------------- 9.5 --------------------
-\subsection{题型 9.5：线性多步法（LMM）、Adams 方法与定阶}
+\subsection{题型 9.5：线性多步法（LMM）、Adams 方法与定阶\partexamtag{考构造与定阶 / 不考相容/收敛/稳定性}}
 \noindent\hwtag{作业8 第12题}\;\slidecite{课件 9.4 p.7--28、p.35}\par
 
 \begin{procbox}[只记过程式，考场现推结果]

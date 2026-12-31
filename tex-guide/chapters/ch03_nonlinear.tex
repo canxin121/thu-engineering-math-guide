@@ -1,4 +1,4 @@
-\section{非线性方程求根}
+\section{非线性方程求根\partexamtag{仅考一元方程 / 不考方程组}}
 
 求方程 $f(x)=0$ 的近似实根，始终按两步走：\textbf{先隔离根}（找一个只含单根的小区间 $[a,b]$），\textbf{再迭代逼近}（按固定公式把误差压缩到精度 $\varepsilon$ 以内）。本章每一小节都直接把\textbf{分步状态图嵌进推导步骤里}，边看图边推公式，绝不跳步，也不写「易得」「由某某得」省略中间代数。
 
@@ -839,7 +839,7 @@ Steffensen & Aitken 外推 & $2$ 阶 & 免求导，把 $1$ 阶不动点提到 $2
 \end{tabular}
 \end{center}
 
-\begin{formula}[课件选讲 *：阻尼 Newton 法与非线性方程组简介（课件 4.3 §6*、§7*）]
+\begin{formula}[\outexam{} 课件选讲 *：阻尼 Newton 法与非线性方程组简介（期末不考非线性方程组）]
 \noindent\opttag~以下两项在课件 4.3 中均标有星号 \texttt{*}（选讲内容），非核心必考项，考前以了解框架为主。
 \begin{itemize}
   \item \textbf{阻尼 Newton 法（下山法）}：当标准 Newton 步长过大导致 $|f(x_{k+1})| \ge |f(x_k)|$ 时，引入阻尼因子 $\lambda \in (0, 1]$：
