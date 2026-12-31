@@ -485,28 +485,62 @@ x = \frac{b-a}{2}t + \frac{a+b}{2} \quad \Longleftrightarrow \quad t = \frac{2x 
 对复合函数 $g(t)=f\!\left(\frac{b-a}{2}t+\frac{a+b}{2}\right)$ 在 $[-1,1]$ 上求 Legendre 逼近多项式，最后将 $t$ 换回 $x$ 即可。
 
 \subsubsection{Chebyshev 多项式：区间 \texorpdfstring{$[-1,1]$}{[-1,1]}，权函数 \texorpdfstring{$w(x)=1/\sqrt{1-x^2}$}{w(x)=1/sqrt(1-x^2)}}
+
+前面 7.4.2 节的 Legendre 多项式解决的是「平均平方误差最小」问题。但在另外两类高频考题中，我们关心的不是平均误差，而是\textbf{整个区间上的最大绝对误差 $\max_{x\in[-1,1]}|e(x)|$ 最小}：
+\begin{enumerate}
+  \item \textbf{多项式降次（一致逼近）}：用低次多项式 $q(x)$ 近似高次项 $x^n$，使最大偏差 $\max_{[-1,1]}|x^n - q(x)|$ 最小；
+  \item \textbf{插值选点}：在第 6 章 Lagrange 插值中，如何选择 $n+1$ 个节点 $x_0,\dots,x_n$，使插值余项上界中的 $|\prod_{k=0}^n(x-x_k)|$ 达到最小。
+\end{enumerate}
+Chebyshev 多项式正是为这两类问题构造的工具。下面按\textbf{定义 $\to$ 为什么是多项式 $\to$ 为什么带权正交 $\to$ 零点怎么算 $\to$ 极小零偏差定理 $\to$ 如何套模板解题}的顺序逐一讲清。
+
+\textbf{第 1 步：定义与展开（为什么带 $\cos$ 却是一个多项式？）}\\
 对 $x\in[-1,1]$，定义第 $n$ 阶 \textbf{Chebyshev 多项式}为：
 \[
 T_n(x) = \cos(n\arccos x), \qquad n = 0, 1, 2, \dots
 \]
-\textbf{验证其为多项式并推导递推公式}：令 $\theta = \arccos x \in [0,\pi]$（反余弦函数，等价于 $x = \cos\theta$）。由三角倍角公式直接展开：
+为看清它是关于 $x$ 的多项式，作变量替换 $\theta = \arccos x \in [0,\pi]$（反余弦函数，等价于 $x = \cos\theta$），用三角倍角公式直接写出前 4 项：
 \begin{itemize}
-  \item $T_0(x) = \cos 0 = 1$；
-  \item $T_1(x) = \cos\theta = x$；
-  \item $T_2(x) = \cos 2\theta = 2\cos^2\theta - 1 = 2x^2 - 1$；
-  \item $T_3(x) = \cos 3\theta = 4\cos^3\theta - 3\cos\theta = 4x^3 - 3x$。
+  \item $n=0$：$T_0(x) = \cos 0 = 1$；
+  \item $n=1$：$T_1(x) = \cos\theta = x$；
+  \item $n=2$：$T_2(x) = \cos 2\theta = 2\cos^2\theta - 1 = 2x^2 - 1$；
+  \item $n=3$：$T_3(x) = \cos 3\theta = 4\cos^3\theta - 3\cos\theta = 4x^3 - 3x$。
 \end{itemize}
-由和差化积恒等式 $\cos(k+1)\theta + \cos(k-1)\theta = 2\cos\theta\cos k\theta$，将 $\cos\theta$ 换为 $x$，即得三项递推公式：
+对一般 $k\ge 1$，利用三角恒等式 $\cos(k+1)\theta + \cos(k-1)\theta = 2\cos\theta\cos k\theta$，将 $\cos\theta$ 换回 $x$，即得\textbf{三项递推公式}：
 \[
-T_{k+1}(x) = 2xT_k(x) - T_{k-1}(x) \quad (k\ge 1), \qquad \text{例如 } T_4(x) = 8x^4 - 8x^2 + 1.
+T_{k+1}(x) = 2xT_k(x) - T_{k-1}(x) \quad (k\ge 1).
 \]
-由递推关系归纳可知：对任意 $n\ge 1$，$T_n(x)$ 是 $n$ 次多项式，且其最高次项 $x^n$ 的系数为 $2^{n-1}$。
+例如代入 $k=3$：$T_4(x) = 2x(4x^3-3x) - (2x^2-1) = 8x^4 - 8x^2 + 1$。\\
+由递推式每次乘 $2x$ 可直接归纳出两条基本性质：
+\begin{enumerate}
+  \item $T_n(x)$ 是 $n$ 次多项式，且当 $n\ge 1$ 时\textbf{最高次项 $x^n$ 的系数恒为 $2^{n-1}$}；
+  \item 因 $T_n(x)=\cos(n\theta)$，故对一切 $x\in[-1,1]$ 恒有 $|T_n(x)|\le 1$，且在 $\theta_j=\frac{j\pi}{n}$（即 $x_j'=\cos\frac{j\pi}{n},\; j=0,1,\dots,n$）这 $n+1$ 个点处交替取到 $+1$ 和 $-1$。
+\end{enumerate}
 
-\textbf{首一多项式与极小零偏差性质}：
-\begin{itemize}
-  \item 最高次项系数为 $1$ 的多项式称为\textbf{首一多项式}。将 $T_n(x)$ 除以 $2^{n-1}$，得到首一 Chebyshev 多项式 $\tilde{T}_n(x) = \dfrac{T_n(x)}{2^{n-1}}$。
-  \item 记号 $\max_{x\in[-1,1]} |p_n(x)|$ 表示函数 $|p_n(x)|$ 在 $[-1,1]$ 上的最大值（即与零函数的最大偏差）。因 $|\cos(n\theta)|\le 1$，有 $\max_{x\in[-1,1]}|\tilde{T}_n(x)| = \dfrac{1}{2^{n-1}} = 2^{1-n}$，且该值在所有首一 $n$ 次多项式中达到最小。
-\end{itemize}
+\textbf{第 2 步：为什么权函数恰好是 $w(x)=\dfrac{1}{\sqrt{1-x^2}}$？（3 行积分验证正交性）}\\
+作换元 $x = \cos\theta$（$\theta\in[0,\pi]$），则 $\mathrm{d}x = -\sin\theta\,\mathrm{d}\theta$，且 $\sqrt{1-x^2} = \sin\theta \ge 0$。于是因子 $\sin\theta$ 在分子分母中直接约掉：
+\[
+\frac{\mathrm{d}x}{\sqrt{1-x^2}} = \frac{-\sin\theta\,\mathrm{d}\theta}{\sin\theta} = -\mathrm{d}\theta.
+\]
+代入内积定义（注意 $x=-1\leftrightarrow\theta=\pi$，$x=1\leftrightarrow\theta=0$，上下限互换消去负号）：
+\[
+(T_m, T_n) = \int_{-1}^{1} \frac{T_m(x)T_n(x)}{\sqrt{1-x^2}}\,\mathrm{d}x
+= \int_{0}^{\pi} \cos(m\theta)\cos(n\theta)\,\mathrm{d}\theta
+= \begin{cases}
+  0, & m \neq n,\\
+  \pi, & m = n = 0,\\
+  \dfrac{\pi}{2}, & m = n \ge 1.
+\end{cases}
+\]
+这就是 $w(x)=\frac{1}{\sqrt{1-x^2}}$ 的全部由来：它使 $T_m(x)$ 与 $T_n(x)$ 在 $[-1,1]$ 上两两正交，且同时给出了模平方 $(T_0,T_0)=\pi$ 与 $(T_k,T_k)=\frac{\pi}{2}$（$k\ge 1$）。
+
+\textbf{第 3 步：零点公式怎么推出来的？（2 行三角方程）}\\
+要求 $T_{n+1}(x)=0$ 在 $[-1,1]$ 上的全部零点，即解 $\cos\bigl((n+1)\theta\bigr)=0$（$\theta\in[0,\pi]$）。余弦函数在 $\frac{\pi}{2}$ 的奇数倍处为 $0$，因此：
+\[
+(n+1)\theta_k = \frac{(2k+1)\pi}{2}
+\implies \theta_k = \frac{(2k+1)\pi}{2n+2}
+\implies x_k = \cos\frac{(2k+1)\pi}{2n+2} \quad (k = 0, 1, \dots, n).
+\]
+这 $n+1$ 个零点全部落在开区间 $(-1,1)$ 内且互不相同。
 
 \begin{center}
 \begin{tikzpicture}[>=Stealth, x=3.1cm, y=1.55cm]
@@ -536,20 +570,49 @@ T_{k+1}(x) = 2xT_k(x) - T_{k-1}(x) \quad (k\ge 1), \qquad \text{例如 } T_4(x) 
 \end{tikzpicture}\\[-2pt]
 {\footnotesize\color{SlateGray}\sffamily 图 7.6：Chebyshev 多项式 $T_1$--$T_4$ 图像（在 $[-1,1]$ 内等幅振荡于 $[-1,1]$ 之间；红点为 $T_4$ 的 4 个零点，呈中间疏、两端密分布）}
 \end{center}
-\begin{figguide}
-\textbf{与第 6 章插值余项的联系}：
-Lagrange 插值余项满足 $|R_n(x)| \le \frac{M_{n+1}}{(n+1)!}\bigl|\omega_{n+1}(x)\bigr|$，其中 $M_{n+1}=\max_{[-1,1]}|f^{(n+1)}(x)|$，节点多项式 $\omega_{n+1}(x)=\prod_{k=0}^n (x-x_k)$ 是首一 $(n+1)$ 次多项式。由极小零偏差性质，取 $\omega_{n+1}(x)=\tilde{T}_{n+1}(x)$——即选取 $T_{n+1}(x)$ 的零点 $x_k=\cos\frac{(2k+1)\pi}{2n+2}$ 作为插值节点——可使 $|\omega_{n+1}(x)|$ 的最大值降至理论下界 $\frac{1}{2^n}$，有效抑制区间端部的 Runge 振荡。
-\end{figguide}
 
-\begin{formula}[Chebyshev 核心结论与四类正交多项式汇总表]
+\textbf{第 4 步：首一多项式与极小零偏差定理（解决两类考题的核心桥梁）}
 \begin{enumerate}
-  \item \textbf{首一极小零偏差定理}：对 $[-1,1]$ 上任意首一 $n$ 次多项式 $p_n(x)$（$n\ge 1$），有
+  \item \textbf{什么是首一多项式}：把多项式按 $x$ 的次数从高到低排列，\textbf{最高次项系数等于 $1$} 的多项式称为首一多项式（例如 $x^3-\frac{3}{4}x$ 是首一 3 次多项式，而 $4x^3-3x$ 首项系数为 $4\neq 1$，不是首一多项式）。
+  \item \textbf{首一 Chebyshev 多项式 $\tilde{T}_n(x)$}：因 $T_n(x)$ 首项系数为 $2^{n-1}$，整体除以 $2^{n-1}$ 即得首一 $n$ 次多项式：
   \[
-  \max_{x\in[-1,1]} |p_n(x)| \ge \max_{x\in[-1,1]} \bigl|\tilde{T}_n(x)\bigr| = \frac{1}{2^{n-1}} = 2^{1-n},\qquad \tilde{T}_n(x) = \frac{T_n(x)}{2^{n-1}}.
+  \tilde{T}_n(x) = \frac{T_n(x)}{2^{n-1}} \qquad (n\ge 1),
   \]
-  \item \textbf{Chebyshev 零点与插值余项上界}：$T_{n+1}(x)$ 的零点为 $x_k = \cos\!\dfrac{(2k+1)\pi}{2n+2}$（$k=0,1,\dots,n$）；以此为插值节点时，余项满足 $|R_n(x)| \le \dfrac{M_{n+1}}{2^n(n+1)!}$。
-  \item \textbf{一般正交多项式三项递推与零点定理}：对 $[a,b]$ 上任意正权 $w(x)>0$，首一正交多项式满足 $p_{k+1}=(x-\alpha_k)p_k - \beta_k p_{k-1}$（$\alpha_k=\frac{(xp_k,p_k)}{(p_k,p_k)},\; \beta_k=\frac{(p_k,p_k)}{(p_{k-1},p_{k-1})}>0$），且 $p_n(x)$ 在开区间 $(a,b)$ 内恰有 $n$ 个互异实单零点。
+  例如 $\tilde{T}_3(x) = \frac{1}{4}(4x^3-3x) = x^3 - \frac{3}{4}x$。由于 $|T_n(x)|\le 1$，故 $\max_{x\in[-1,1]}|\tilde{T}_n(x)| = \dfrac{1}{2^{n-1}} = 2^{1-n}$。
+  \item \textbf{极小零偏差定理}：在 $[-1,1]$ 上所有首一 $n$ 次多项式 $p_n(x) = x^n + c_{n-1}x^{n-1} + \dots + c_0$ 中，$\tilde{T}_n(x)$ 的最大绝对值达到唯一最小：
+  \[
+  \max_{x\in[-1,1]} |p_n(x)| \ge \max_{x\in[-1,1]} \bigl|\tilde{T}_n(x)\bigr| = \frac{1}{2^{n-1}} = 2^{1-n}.
+  \]
+  \textbf{3 行反证法理解}：假设存在首一 $n$ 次多项式 $q_n(x)$ 使 $\max_{[-1,1]}|q_n(x)| < 2^{1-n}$。考虑差函数 $r(x)=\tilde{T}_n(x)-q_n(x)$：因两者的 $x^n$ 项相减抵消，$r(x)$ 的次数不超过 $n-1$；但 $\tilde{T}_n(x)$ 在 $n+1$ 个点 $x_j'=\cos\frac{j\pi}{n}$ 处交替取 $\pm 2^{1-n}$，而 $|q_n(x_j')|<2^{1-n}$，故 $r(x_j')$ 在这 $n+1$ 个点处正负交替。由零点存在定理，$r(x)$ 至少有 $n$ 个零点，与「非零 $(n-1)$ 次多项式至多有 $n-1$ 个零点」矛盾。
 \end{enumerate}
+
+\textbf{第 5 步：定理如何直接转化为两类考题的解法？}
+\begin{itemize}
+  \item \textbf{联系考题类型 C1（用低次多项式一致逼近 $x^n$）}：\\
+  要找次数 $\le n-1$ 的多项式 $q(x)$，使最大误差 $\max_{[-1,1]}|x^n - q(x)|$ 最小。记误差函数 $e(x) = x^n - q(x)$。因 $q(x)$ 的次数不超过 $n-1$，$e(x)$ 的最高次项必为 $1\cdot x^n$，即 \textbf{$e(x)$ 是一个首一 $n$ 次多项式}。由极小零偏差定理，当且仅当 $e(x) = \tilde{T}_n(x)$ 时 $\max|e(x)|$ 最小；移项立即解出：
+  \[
+  q^*(x) = x^n - \tilde{T}_n(x), \qquad \min_{q}\max_{x\in[-1,1]}|x^n - q(x)| = \frac{1}{2^{n-1}}.
+  \]
+  \item \textbf{联系考题类型 C2（选最佳插值节点与估计余项上界）}：\\
+  回顾第 6 章 Lagrange 插值余项：$|R_n(x)| \le \dfrac{M_{n+1}}{(n+1)!}\bigl|\omega_{n+1}(x)\bigr|$，其中 $M_{n+1}=\max_{[-1,1]}|f^{(n+1)}(x)|$，节点多项式 $\omega_{n+1}(x)=\prod_{k=0}^n (x-x_k)$ 展开后最高次项为 $1\cdot x^{n+1}$，即 \textbf{$\omega_{n+1}(x)$ 是首一 $(n+1)$ 次多项式}。由极小零偏差定理，要使 $\max_{[-1,1]}|\omega_{n+1}(x)|$ 最小，必须取 $\omega_{n+1}(x) = \tilde{T}_{n+1}(x)$。两个首一多项式相等当且仅当它们的零点相同，因此：
+  \begin{enumerate}
+    \item $[-1,1]$ 上最佳 $n+1$ 个插值节点为 $T_{n+1}(x)$ 的零点 $x_k = \cos\dfrac{(2k+1)\pi}{2n+2}$（$k=0,1,\dots,n$）；
+    \item 此时 $|\omega_{n+1}(x)| \le \dfrac{1}{2^n}$，代入余项公式立得 $|R_n(x)| \le \dfrac{M_{n+1}}{2^n(n+1)!}$；
+    \item 若插值区间为一般区间 $[a,b]$，先求 $[-1,1]$ 上零点 $t_k=\cos\frac{(2k+1)\pi}{2n+2}$，再按 $x_k=\frac{b-a}{2}t_k+\frac{a+b}{2}$ 映射回 $[a,b]$；此时 $\omega_{n+1}(x)=\left(\frac{b-a}{2}\right)^{n+1}\tilde{T}_{n+1}(t)$，故余项上界为 $|R_n(x)|\le \dfrac{M_{n+1}}{2^n(n+1)!}\left(\dfrac{b-a}{2}\right)^{n+1}$。
+  \end{enumerate}
+\end{itemize}
+
+\begin{formula}[模板 C：Chebyshev 两类高频考题标准做题流程与四类正交多项式汇总表]
+\begin{itemize}
+  \item \textbf{类型 C1（求 $x^n$ 在 $[-1,1]$ 上的最佳 $(n-1)$ 次一致逼近 $p_{n-1}^*(x)$）}：\\
+  第 1 步：由递推式 $T_{k+1}=2xT_k-T_{k-1}$ 写出 $T_n(x)$；\\
+  第 2 步：整体除以首项系数 $2^{n-1}$ 得到首一多项式 $\tilde{T}_n(x)$；\\
+  第 3 步：直接写出 $p_{n-1}^*(x) = x^n - \tilde{T}_n(x)$，最小最大误差为 $\dfrac{1}{2^{n-1}}$。
+  \item \textbf{类型 C2（求 $[a,b]$ 上 $n$ 次插值的最佳 $n+1$ 个节点及余项上界）}：\\
+  第 1 步：按 $t_k = \cos\dfrac{(2k+1)\pi}{2n+2}$（$k=0,1,\dots,n$）写出 $[-1,1]$ 上的零点；\\
+  第 2 步：若区间为 $[a,b]\neq[-1,1]$，用 $x_k = \frac{b-a}{2}t_k + \frac{a+b}{2}$ 映回 $[a,b]$；\\
+  第 3 步：求 $M_{n+1}=\max_{[a,b]}|f^{(n+1)}(x)|$，代入 $|R_n(x)|\le \dfrac{M_{n+1}}{2^n(n+1)!}\left(\dfrac{b-a}{2}\right)^{n+1}$。
+\end{itemize}
 
 \begin{center}\scriptsize\setlength{\tabcolsep}{3pt}
 \begin{tabular}{p{2.0cm}p{1.6cm}p{1.6cm}p{5.5cm}p{2.5cm}}
@@ -565,25 +628,31 @@ Hermite $H_k$ & $(-\infty,+\infty)$ & $e^{-x^2}$ & $H_{k+1}=2xH_k-2kH_{k-1}$；$
 \end{center}
 \end{formula}
 
-\begin{formula}[模板 C：Chebyshev 两类高频考题标准做题流程]
-\begin{itemize}
-  \item \textbf{类型 C1（求 $x^n$ 在 $[-1,1]$ 上的最佳 $(n-1)$ 次一致逼近 $p_{n-1}^*(x)$）}：\\
-  第 1 步：由递推式写出 $T_n(x)$；\quad 第 2 步：除以首项系数 $2^{n-1}$ 得首一多项式 $\tilde{T}_n(x)$；\quad 第 3 步：直接写出 $p_{n-1}^*(x) = x^n - \tilde{T}_n(x)$，最大误差为 $\dfrac{1}{2^{n-1}}$。
-  \item \textbf{类型 C2（求 $[a,b]$ 上 $n$ 次插值的最佳 $n+1$ 个节点与余项上界）}：\\
-  第 1 步：按 $t_k = \cos\dfrac{(2k+1)\pi}{2n+2}$（$k=0,1,\dots,n$）写出 $[-1,1]$ 上的零点；\quad 第 2 步：若区间为 $[a,b]$，用 $x_k = \frac{b-a}{2}t_k + \frac{a+b}{2}$ 映射过去；\quad 第 3 步：$[-1,1]$ 上余项上界直接套 $|R_n(x)|\le \dfrac{M_{n+1}}{2^n(n+1)!}$。
-\end{itemize}
-\end{formula}
-
-\begin{example}[例 7.3：Chebyshev 极小零偏差与最佳插值节点计算]
+\begin{example}[例 7.3：严格套用模板 C 求解两类 Chebyshev 高频考题]
 \begin{enumerate}
-  \item \textbf{求 $x^3$ 在 $[-1,1]$ 上的最佳二次一致逼近多项式 $p_2^*(x)$}（即最小化 $\max_{[-1,1]}|x^3 - p_2(x)|$）：\\
-  误差 $e(x) = x^3 - p_2(x)$ 的最高次项系数为 $1$，是首一 3 次多项式。由极小零偏差定理，当 $e(x) = \tilde{T}_3(x) = \frac{1}{4}T_3(x) = x^3 - \frac{3}{4}x$ 时最大误差达到最小，解得：
-  \[
-  p_2^*(x) = x^3 - \tilde{T}_3(x) = \frac{3}{4}x,\qquad \max_{x\in[-1,1]}|x^3 - p_2^*(x)| = \frac{1}{2^{3-1}} = \frac{1}{4}.
-  \]
-  \item \textbf{在 $[0,2]$ 上用 $n=2$ 次插值逼近 $e^x$，确定使余项上界最小的 3 个插值节点}：\\
-  先求 $T_3(t)$ 在 $[-1,1]$ 上的 3 个零点 $t_k = \cos\frac{(2k+1)\pi}{6}$（$k=0,1,2$），即 $\frac{\sqrt{3}}{2},\; 0,\; -\frac{\sqrt{3}}{2}$；\\
-  再通过线性变换 $x = \frac{2-0}{2}t + \frac{0+2}{2} = t + 1$ 映射回 $[0,2]$，得最佳节点为 $1-\frac{\sqrt{3}}{2},\; 1,\; 1+\frac{\sqrt{3}}{2}$。
+  \item \textbf{（套模板 C1）求 $x^3$ 在 $[-1,1]$ 上的最佳二次一致逼近多项式 $p_2^*(x)$ 及最小最大误差}：
+  \begin{itemize}
+    \item 第 1 步（写 $T_3$）：由 $T_2(x)=2x^2-1$ 及递推式得 $T_3(x)=2x(2x^2-1)-x = 4x^3 - 3x$；
+    \item 第 2 步（化首一）：除以首项系数 $2^{3-1}=4$，得 $\tilde{T}_3(x) = \dfrac{1}{4}(4x^3-3x) = x^3 - \dfrac{3}{4}x$；
+    \item 第 3 步（写答案）：$p_2^*(x) = x^3 - \tilde{T}_3(x) = \dfrac{3}{4}x$，最小最大误差为 $\dfrac{1}{2^{3-1}} = \dfrac{1}{4}$。
+  \end{itemize}
+  \item \textbf{（套模板 C2）在 $[0,2]$ 上用 $n=2$ 次插值逼近 $f(x)=e^x$，确定使余项上界最小的 3 个插值节点，并估计最大误差}：
+  \begin{itemize}
+    \item 第 1 步（算 $[-1,1]$ 上零点）：这里 $n=2$，故 $2n+2=6$，代入 $t_k=\cos\frac{(2k+1)\pi}{6}$（$k=0,1,2$）：
+    \[
+    t_0 = \cos\frac{\pi}{6} = \frac{\sqrt{3}}{2},\qquad
+    t_1 = \cos\frac{3\pi}{6} = 0,\qquad
+    t_2 = \cos\frac{5\pi}{6} = -\frac{\sqrt{3}}{2}.
+    \]
+    \item 第 2 步（映回 $[0,2]$）：区间参数 $\frac{b-a}{2}=\frac{2-0}{2}=1$，$\frac{a+b}{2}=1$，故 $x_k = t_k + 1$，得 3 个最佳节点：
+    \[
+    x_0 = 1 + \frac{\sqrt{3}}{2},\qquad x_1 = 1,\qquad x_2 = 1 - \frac{\sqrt{3}}{2}.
+    \]
+    \item 第 3 步（估余项上界）：$f^{(3)}(x)=e^x$ 在 $[0,2]$ 上最大值为 $M_3 = e^2$，且 $\frac{b-a}{2}=1$，代入公式：
+    \[
+    |R_2(x)| \le \frac{M_3}{2^2\cdot 3!}\cdot 1^3 = \frac{e^2}{24} \approx 0.3079.
+    \]
+  \end{itemize}
 \end{enumerate}
 \end{example}
 
