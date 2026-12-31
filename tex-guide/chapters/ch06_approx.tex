@@ -579,12 +579,71 @@ T_{k+1}(x) = 2xT_k(x) - T_{k-1}(x) \quad (k\ge 1).
   \tilde{T}_n(x) = \frac{T_n(x)}{2^{n-1}} \qquad (n\ge 1),
   \]
   例如 $\tilde{T}_3(x) = \frac{1}{4}(4x^3-3x) = x^3 - \frac{3}{4}x$。由于 $|T_n(x)|\le 1$，故 $\max_{x\in[-1,1]}|\tilde{T}_n(x)| = \dfrac{1}{2^{n-1}} = 2^{1-n}$。
-  \item \textbf{极小零偏差定理}：在 $[-1,1]$ 上所有首一 $n$ 次多项式 $p_n(x) = x^n + c_{n-1}x^{n-1} + \dots + c_0$ 中，$\tilde{T}_n(x)$ 的最大绝对值达到唯一最小：
-  \[
-  \max_{x\in[-1,1]} |p_n(x)| \ge \max_{x\in[-1,1]} \bigl|\tilde{T}_n(x)\bigr| = \frac{1}{2^{n-1}} = 2^{1-n}.
-  \]
-  \textbf{3 行反证法理解}：假设存在首一 $n$ 次多项式 $q_n(x)$ 使 $\max_{[-1,1]}|q_n(x)| < 2^{1-n}$。考虑差函数 $r(x)=\tilde{T}_n(x)-q_n(x)$：因两者的 $x^n$ 项相减抵消，$r(x)$ 的次数不超过 $n-1$；但 $\tilde{T}_n(x)$ 在 $n+1$ 个点 $x_j'=\cos\frac{j\pi}{n}$ 处交替取 $\pm 2^{1-n}$，而 $|q_n(x_j')|<2^{1-n}$，故 $r(x_j')$ 在这 $n+1$ 个点处正负交替。由零点存在定理，$r(x)$ 至少有 $n$ 个零点，与「非零 $(n-1)$ 次多项式至多有 $n-1$ 个零点」矛盾。
+  \item \textbf{极小零偏差定理（先看 $n=2$ 具体例子，再看一般证明）}：\\
+  \textbf{定理要回答的问题}：固定最高次项为 $1\cdot x^n$，允许任意调整后面的低次项系数 $c_{n-1},\dots,c_0$，即考虑所有形如 $p_n(x)=x^n+c_{n-1}x^{n-1}+\dots+c_0$ 的首一 $n$ 次多项式。怎样选这些系数，才能让 $|p_n(x)|$ 在 $[-1,1]$ 上的最大值 $\max_{x\in[-1,1]}|p_n(x)|$ 尽可能小？
+
+  \textbf{先用 $n=2$（二次首一多项式 $p_2(x)=x^2+c_1 x+c_0$）直接比较}：
+  \begin{center}\small
+  \begin{tabular}{cccc}
+  \toprule
+  具体首一二次多项式 & 在 $x=-1,0,1$ 处的取值 & 最大值 $\max_{[-1,1]}|p_2(x)|$ & 结论 \\
+  \midrule
+  $p_2(x) = x^2$ & $1,\; 0,\; 1$ & $1$ & 偏大 \\
+  $p_2(x) = x^2 - 1$ & $0,\; -1,\; 0$ & $1$ & 偏大 \\
+  $\tilde{T}_2(x) = x^2 - \frac{1}{2}$ & $+\frac{1}{2},\; -\frac{1}{2},\; +\frac{1}{2}$ & $\mathbf{\frac{1}{2}} = 2^{1-2}$ & \textbf{达到最小} \\
+  \bottomrule
+  \end{tabular}
+  \end{center}
+  为什么不可能找到任何首一二次多项式 $q_2(x)=x^2+c_1 x+c_0$，使它在 $[-1,1]$ 上处处满足 $|q_2(x)| < \frac{1}{2}$（即函数值严格落在 $-\frac{1}{2}$ 与 $+\frac{1}{2}$ 之间）？我们逐行检验：
+  \begin{itemize}
+    \item 假设存在这样的 $q_2(x)$，作差 $r(x) = \tilde{T}_2(x) - q_2(x) = (x^2-\frac{1}{2}) - (x^2+c_1 x+c_0) = -c_1 x - (\frac{1}{2}+c_0)$。两者的 $x^2$ 项相减抵消，因此 $r(x)$ 是一条\textbf{一次函数（直线）}，非零直线最多与 $x$ 轴相交 \textbf{1 次}（至多有 1 个零点）。
+    \item 分别代入 $x=-1,\; 0,\; 1$ 三个点，检查 $r(x)$ 的正负号：
+    \begin{itemize}
+      \item $x=-1$：$\tilde{T}_2(-1)=+\frac{1}{2}$，而 $q_2(-1)<+\frac{1}{2}$，故 $r(-1)=\tilde{T}_2(-1)-q_2(-1) > 0$（正）；
+      \item $x=0$：$\tilde{T}_2(0)=-\frac{1}{2}$，而 $q_2(0)>-\frac{1}{2}$，故 $r(0)=\tilde{T}_2(0)-q_2(0) < 0$（负）；
+      \item $x=1$：$\tilde{T}_2(1)=+\frac{1}{2}$，而 $q_2(1)<+\frac{1}{2}$，故 $r(1)=\tilde{T}_2(1)-q_2(1) > 0$（正）。
+    \end{itemize}
+    \item 在 $(-1,0)$ 上 $r(x)$ 由正变负，由零点存在定理至少有 1 个零点；在 $(0,1)$ 上 $r(x)$ 由负变正，至少还有 1 个零点。于是 $r(x)$ \textbf{至少有 2 个互异零点}，与「非零一次函数至多有 1 个零点」矛盾！故不存在这样的 $q_2(x)$。
+  \end{itemize}
 \end{enumerate}
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth, x=3.2cm, y=2.1cm]
+  % Horizontal band y = +- 0.5
+  \fill[SoftGreen, opacity=0.85] (-1,-0.5) rectangle (1,0.5);
+  \draw[DeepGreen, densely dashed] (-1,0.5) -- (1,0.5) node[right, font=\scriptsize] {$y=+\frac{1}{2}$};
+  \draw[DeepGreen, densely dashed] (-1,-0.5) -- (1,-0.5) node[right, font=\scriptsize] {$y=-\frac{1}{2}$};
+
+  \draw[->, SlateGray, thick] (-1.2, 0) -- (1.25, 0) node[right, font=\scriptsize] {$x$};
+  \draw[->, SlateGray, thick] (0, -0.75) -- (0, 1.2) node[above, font=\scriptsize] {$y$};
+
+  % x^2 (dashed gray)
+  \draw[SlateGray, thick, densely dotted, domain=-1:1, samples=50] plot (\x, {\x*\x}) node[above left, font=\scriptsize] {$x^2$（最大 $1$）};
+  % T2_tilde = x^2 - 0.5 (blue)
+  \draw[NavyBlue, very thick, domain=-1:1, samples=50] plot (\x, {\x*\x - 0.5}) node[above, yshift=3pt, font=\scriptsize\bfseries] {$\tilde{T}_2(x)=x^2-\frac{1}{2}$};
+  % Hypothetical curve strictly inside (-0.5, 0.5)
+  \draw[WarnRed, very thick, dashed, domain=-1:1, samples=50] plot (\x, {0.32*\x*\x - 0.14}) node[right, yshift=-2pt, font=\scriptsize] {假设更小的 $q_2(x)$};
+
+  % Mark sign comparisons at x = -1, 0, 1
+  \fill[NavyBlue] (-1, 0.5) circle (2pt);
+  \fill[NavyBlue] (0, -0.5) circle (2pt);
+  \fill[NavyBlue] (1, 0.5) circle (2pt);
+  \node[font=\tiny\sffamily\bfseries, color=WarnRed] at (-0.92, 0.34) {$r>0$};
+  \node[font=\tiny\sffamily\bfseries, color=WarnRed] at (0.16, -0.34) {$r<0$};
+  \node[font=\tiny\sffamily\bfseries, color=WarnRed] at (0.92, 0.34) {$r>0$};
+
+  \foreach \x in {-1, 1} {
+    \draw[SlateGray] (\x, 0) -- (\x, -0.04) node[below, font=\scriptsize] {$\x$};
+  }
+\end{tikzpicture}\\[-2pt]
+{\footnotesize\color{SlateGray}\sffamily 图 7.7：$n=2$ 时极小零偏差定理示意图（任何严格落在 $(-\frac{1}{2},+\frac{1}{2})$ 内的虚线 $q_2(x)$ 都会在 $x=-1,0,1$ 处与 $\tilde{T}_2(x)$ 形成 $+,-,+ $ 交替差值，产生至少 2 个交点，从而导致矛盾）}
+\end{center}
+
+\textbf{推广到一般次数 $n$（完全相同的 4 步推导）}：对任意正整数 $n$，在 $[-1,1]$ 上所有首一 $n$ 次多项式 $p_n(x)=x^n+c_{n-1}x^{n-1}+\dots+c_0$ 中，$\tilde{T}_n(x)=\dfrac{T_n(x)}{2^{n-1}}$ 的最大绝对值达到唯一最小：
+\[
+\max_{x\in[-1,1]} |p_n(x)| \ge \max_{x\in[-1,1]} \bigl|\tilde{T}_n(x)\bigr| = \frac{1}{2^{n-1}} = 2^{1-n}.
+\]
+证明只需把上述 $n=2$ 的过程推广为 4 步：(1) 假设存在首一 $n$ 次多项式 $q_n(x)$ 满足 $\max_{[-1,1]}|q_n(x)| < 2^{1-n}$；(2) 作差 $r(x)=\tilde{T}_n(x)-q_n(x)$，因两者的 $x^n$ 项相减抵消，$r(x)$ 的次数不超过 $n-1$（非零时至多有 $n-1$ 个零点）；(3) 由第 1 步性质，$\tilde{T}_n(x)$ 在 $n+1$ 个点 $x_j'=\cos\frac{j\pi}{n}$（$j=0,1,\dots,n$）处正负交替取 $+2^{1-n}$ 和 $-2^{1-n}$，而 $|q_n(x_j')|<2^{1-n}$，因此 $r(x_j')$ 在这 $n+1$ 个点处严格正负交替；(4) 相邻两点间必有至少 1 个零点，故 $r(x)$ 至少有 $n$ 个互异零点，与「次数 $\le n-1$ 的非零多项式至多有 $n-1$ 个零点」矛盾。
 
 \textbf{第 5 步：定理如何直接转化为两类考题的解法？}
 \begin{itemize}
@@ -688,7 +747,7 @@ S(b, a) = \sum_{i=1}^n (y_i - b - ax_i)^2
   }
   \node[font=\scriptsize\sffamily, color=WarnRed] at (3.6, 0.95) {竖直线段 = 残差 $r_i = y_i - \hat{y}_i$（$\sum r_i = 0$，平方和最小）};
 \end{tikzpicture}\\[-2pt]
-{\footnotesize\color{SlateGray}\sffamily 图 7.7：离散最小二乘直线拟合（选取参数 $b,a$ 使全部竖直残差平方和 $\sum r_i^2$ 最小）}
+{\footnotesize\color{SlateGray}\sffamily 图 7.8：离散最小二乘直线拟合（选取参数 $b,a$ 使全部竖直残差平方和 $\sum r_i^2$ 最小）}
 \end{center}
 
 \begin{formula}[模板 D：离散最小二乘拟合（直线 / 抛物线）标准 4 步做题流程]
@@ -819,7 +878,7 @@ $\sum=\mathbf{0}$ & $\mathbf{16}$ & $\mathbf{10}$ & $\mathbf{0}$ & $\mathbf{34}$
     \node[font=\scriptsize\sffamily\bfseries, color=DeepGreen] at (2.2, -0.75) {(b) 变换后：直线拟合，再还原 $c=e^B$};
   \end{scope}
 \end{tikzpicture}\\[-2pt]
-{\footnotesize\color{SlateGray}\sffamily 图 7.8：指数曲线线性化拟合流程（对 $y$ 取自然对数后转为直线拟合，最后由 $c=e^B$ 还原系数）}
+{\footnotesize\color{SlateGray}\sffamily 图 7.9：指数曲线线性化拟合流程（对 $y$ 取自然对数后转为直线拟合，最后由 $c=e^B$ 还原系数）}
 \end{center}
 
 \begin{example}[例 7.6：指数曲线 $y = ce^{ax}$ 完整拟合]
