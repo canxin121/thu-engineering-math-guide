@@ -2696,8 +2696,8 @@ R_n(x) = f(x) - P_n(x) = \frac{f^{(n+1)}(\xi)}{(n+1)!}\prod_{k=0}^{n}(x-x_k)
 \begin{symtable}
 $\rho(x)$ & 区间 $[a,b]$ 上的权函数：$\rho(x)\ge 0$ 且在任意子区间上不恒为 $0$。 \\
 $(f,g),\;\norm{f}_2$ & 连续内积 $\int_a^b \rho(x)f(x)g(x)\,\mathrm{d}x$（离散为 $\sum_{i=0}^m \rho_i f(x_i)g(x_i)$）及 2-范数 $\sqrt{(f,f)}$。 \\
-$P_n(x),\;T_n(x)$ & Legendre 多项式（$[-1,1],\;\rho\equiv 1$）与 Chebyshev 多项式（$[-1,1],\;\rho=(1-x^2)^{-1/2}$）。 \\
-$L_n(x),\;H_n(x)$ & Laguerre 多项式（$[0,\infty),\;\rho=e^{-x}$）与 Hermite 多项式（$(-\infty,\infty),\;\rho=e^{-x^2}$）。 \\
+$P_n(x),\;T_n(x)$ & Legendre（勒让德）多项式（$[-1,1],\;\rho\equiv 1$）与 Chebyshev（切比雪夫）多项式（$[-1,1],\;\rho=(1-x^2)^{-1/2}$）。 \\
+$L_n(x),\;H_n(x)$ & Laguerre（拉盖尔）多项式（$[0,\infty),\;\rho=e^{-x}$）与 Hermite（埃尔米特）多项式（$(-\infty,\infty),\;\rho=e^{-x^2}$）。 \\
 $S^*(x),\;\delta$ & 最佳平方逼近函数（或最小二乘拟合曲线）及残差 $\delta = f - S^*$。 \\
 \end{symtable}
 
@@ -2719,10 +2719,10 @@ $S^*(x),\;\delta$ & 最佳平方逼近函数（或最小二乘拟合曲线）及
   \begin{tabular}{@{}p{2.2cm}p{1.9cm}p{1.9cm}p{5.0cm}p{3.9cm}@{}}
   \toprule
   \textbf{名称} & \textbf{区间} & \textbf{权函数 $\rho(x)$} & \textbf{前 3 项与递推公式} & \textbf{平方范数 $\norm{\varphi_n}_2^2$} \\\midrule
-  Legendre $P_n$ & $[-1,1]$ & $1$ & $P_0=1,\;P_1=x,\;P_2=\frac{3x^2-1}{2}$;\newline $(n+1)P_{n+1}=(2n+1)xP_n-nP_{n-1}$ & $\dfrac{2}{2n+1}$ \\\midrule
-  Chebyshev $T_n$ & $[-1,1]$ & $\dfrac{1}{\sqrt{1-x^2}}$ & $T_0=1,\;T_1=x,\;T_2=2x^2-1$;\newline $T_{n+1}=2xT_n-T_{n-1}$ & $\pi\,(n=0)$;\newline $\dfrac{\pi}{2}\,(n\ge 1)$ \\\midrule
-  Laguerre $L_n$ & $[0,\infty)$ & $e^{-x}$ & $L_0=1,\;L_1=1-x,\;L_2=\frac{x^2-4x+2}{2}$;\newline $(n+1)L_{n+1}=(2n+1-x)L_n-nL_{n-1}$ & $(n!)^2$ \\\midrule
-  Hermite $H_n$ & $(-\infty,\infty)$ & $e^{-x^2}$ & $H_0=1,\;H_1=2x,\;H_2=4x^2-2$;\newline $H_{n+1}=2xH_n-2nH_{n-1}$ & $2^n n!\sqrt{\pi}$ \\
+  Legendre $P_n$\newline（勒让德） & $[-1,1]$ & $1$ & $P_0=1,\;P_1=x,\;P_2=\frac{3x^2-1}{2}$;\newline $(n+1)P_{n+1}=(2n+1)xP_n-nP_{n-1}$ & $\dfrac{2}{2n+1}$ \\\midrule
+  Chebyshev $T_n$\newline（切比雪夫） & $[-1,1]$ & $\dfrac{1}{\sqrt{1-x^2}}$ & $T_0=1,\;T_1=x,\;T_2=2x^2-1$;\newline $T_{n+1}=2xT_n-T_{n-1}$ & $\pi\,(n=0)$;\newline $\dfrac{\pi}{2}\,(n\ge 1)$ \\\midrule
+  Laguerre $L_n$\newline（拉盖尔） & $[0,\infty)$ & $e^{-x}$ & $L_0=1,\;L_1=1-x,\;L_2=\frac{x^2-4x+2}{2}$;\newline $(n+1)L_{n+1}=(2n+1-x)L_n-nL_{n-1}$ & $(n!)^2$ \\\midrule
+  Hermite $H_n$\newline（埃尔米特） & $(-\infty,\infty)$ & $e^{-x^2}$ & $H_0=1,\;H_1=2x,\;H_2=4x^2-2$;\newline $H_{n+1}=2xH_n-2nH_{n-1}$ & $2^n n!\sqrt{\pi}$ \\
   \bottomrule
   \end{tabular}
   \end{center}

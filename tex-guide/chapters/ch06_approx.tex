@@ -372,7 +372,7 @@ a_k = \frac{(f, \varphi_k)}{(\varphi_k, \varphi_k)} \quad (k=0,1,\dots,n),
 \]
 由此带来两项直接优势：(1) 不必解线性方程组；(2) 若将逼近次数从 $n$ 提高到 $n+1$，已算出的 $a_0,\dots,a_n$ 保持不变，只需补算 $a_{n+1}$。
 
-\subsubsection{Legendre 多项式：区间 \texorpdfstring{$[-1,1]$}{[-1,1]}，权函数 \texorpdfstring{$w(x)=1$}{w(x)=1}}
+\subsubsection{Legendre（勒让德）多项式：区间 \texorpdfstring{$[-1,1]$}{[-1,1]}，权函数 \texorpdfstring{$w(x)=1$}{w(x)=1}}
 \textbf{构造方法（Gram-Schmidt 正交化）}：对区间 $[-1,1]$ 上线性无关的幂基 $\{1, x, x^2, \dots\}$，依次减去其在已有正交基上的投影分量（因对任意函数 $u$ 与非零 $p_j$，令 $q = u - \frac{(u,p_j)}{(p_j,p_j)}p_j$，直接验证可得 $(q,p_j) = (u,p_j) - \frac{(u,p_j)}{(p_j,p_j)}(p_j,p_j) = 0$，即 $q\perp p_j$）：
 \begin{enumerate}
   \item 取 $p_0(x) = 1$，算得 $(p_0,p_0) = \int_{-1}^1 1\,\mathrm{d}x = 2$。
@@ -484,7 +484,7 @@ x = \frac{b-a}{2}t + \frac{a+b}{2} \quad \Longleftrightarrow \quad t = \frac{2x 
 \]
 对复合函数 $g(t)=f\!\left(\frac{b-a}{2}t+\frac{a+b}{2}\right)$ 在 $[-1,1]$ 上求 Legendre 逼近多项式，最后将 $t$ 换回 $x$ 即可。
 
-\subsubsection{Chebyshev 多项式：区间 \texorpdfstring{$[-1,1]$}{[-1,1]}，权函数 \texorpdfstring{$w(x)=1/\sqrt{1-x^2}$}{w(x)=1/sqrt(1-x^2)}}
+\subsubsection{Chebyshev（切比雪夫）多项式：区间 \texorpdfstring{$[-1,1]$}{[-1,1]}，权函数 \texorpdfstring{$w(x)=1/\sqrt{1-x^2}$}{w(x)=1/sqrt(1-x^2)}}
 
 前面 7.4.2 节的 Legendre 多项式解决的是「平均平方误差最小」问题。但在另外两类高频考题中，我们关心的不是平均误差，而是\textbf{整个区间上的最大绝对误差 $\max_{x\in[-1,1]}|e(x)|$ 最小}：
 \begin{enumerate}
@@ -674,14 +674,14 @@ T_{k+1}(x) = 2xT_k(x) - T_{k-1}(x) \quad (k\ge 1).
 \end{itemize}
 
 \begin{center}\scriptsize\setlength{\tabcolsep}{3pt}
-\begin{tabular}{p{2.0cm}p{1.6cm}p{1.6cm}p{5.5cm}p{2.5cm}}
+\begin{tabular}{p{2.4cm}p{1.5cm}p{1.5cm}p{5.3cm}p{2.5cm}}
 \toprule
-\textbf{名称} & \textbf{区间} & \textbf{权函数 $w(x)$} & \textbf{递推公式与前 3 项} & \textbf{模平方 $(\varphi_k,\varphi_k)$} \\
+\textbf{名称（中英文）} & \textbf{区间} & \textbf{权函数 $w(x)$} & \textbf{递推公式与前 3 项} & \textbf{模平方 $(\varphi_k,\varphi_k)$} \\
 \midrule
-Legendre $P_k$ & $[-1,1]$ & $1$ & $(k+1)P_{k+1}=(2k+1)xP_k-kP_{k-1}$；$1,\;x,\;\frac{3x^2-1}{2}$ & $\dfrac{2}{2k+1}$ \\[4pt]
-Chebyshev $T_k$ & $[-1,1]$ & $\dfrac{1}{\sqrt{1-x^2}}$ & $T_{k+1}=2xT_k-T_{k-1}$；$1,\;x,\;2x^2-1$ & $\pi$ ($0$)；$\dfrac{\pi}{2}$ ($k\ge 1$) \\[4pt]
-Laguerre $L_k$ & $[0,+\infty)$ & $e^{-x}$ & $(k+1)L_{k+1}=(2k+1-x)L_k-kL_{k-1}$；$1,\;1-x$ & $1$ 或 $(k!)^2$ \\[4pt]
-Hermite $H_k$ & $(-\infty,+\infty)$ & $e^{-x^2}$ & $H_{k+1}=2xH_k-2kH_{k-1}$；$1,\;2x$ & $\sqrt{\pi}\,2^k k!$ \\
+Legendre $P_k$\newline（勒让德） & $[-1,1]$ & $1$ & $(k+1)P_{k+1}=(2k+1)xP_k-kP_{k-1}$；$1,\;x,\;\frac{3x^2-1}{2}$ & $\dfrac{2}{2k+1}$ \\[4pt]
+Chebyshev $T_k$\newline（切比雪夫） & $[-1,1]$ & $\dfrac{1}{\sqrt{1-x^2}}$ & $T_{k+1}=2xT_k-T_{k-1}$；$1,\;x,\;2x^2-1$ & $\pi$ ($0$)；$\dfrac{\pi}{2}$ ($k\ge 1$) \\[4pt]
+Laguerre $L_k$\newline（拉盖尔） & $[0,+\infty)$ & $e^{-x}$ & $(k+1)L_{k+1}=(2k+1-x)L_k-kL_{k-1}$；$1,\;1-x$ & $1$ 或 $(k!)^2$ \\[4pt]
+Hermite $H_k$\newline（埃尔米特） & $(-\infty,+\infty)$ & $e^{-x^2}$ & $H_{k+1}=2xH_k-2kH_{k-1}$；$1,\;2x$ & $\sqrt{\pi}\,2^k k!$ \\
 \bottomrule
 \end{tabular}
 \end{center}
