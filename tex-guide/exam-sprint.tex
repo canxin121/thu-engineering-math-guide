@@ -2793,28 +2793,57 @@ $S^*(x),\;\delta$ & 最佳平方逼近函数（或最小二乘拟合曲线）及
 \subsection{题型 7.3：连续函数最佳平方逼近（法方程、正交基展开与均方误差）}
 \noindent\hwtag{作业6 第6题}\;\slidecite{课件 7.2 p.2--9}\par
 
-\begin{procbox}[只记过程式，考场现推结果]
+\begin{procbox}[只记矩阵法方程：按「非正交基 / 正交基」两种情况套用]
 \hwtag{作业6 第6题}\;\slidecite{课件 7.2 p.2--9}\par\smallskip
-\begin{enumerate}
-  \item \textbf{一般基法方程}：在 $\Phi=\operatorname{span}\{\varphi_0,\dots,\varphi_n\}$ 中求 $S^*(x)=\sum_{j=0}^n c_j\varphi_j(x)$ 使 $\norm{f-S^*}_2^2=\int_a^b\rho(x)[f(x)-S^*(x)]^2\,\mathrm{d}x$ 最小，等价于解正定法方程：
+\textbf{统一目标}：在区间 $[a,b]$、权函数 $\rho(x)$ 下（内积 $(u,v)=\int_a^b\rho(x)u(x)v(x)\,\mathrm{d}x$），用线性无关基 $\{\varphi_0,\dots,\varphi_n\}$ 求 $S^*(x)=c_0\varphi_0(x)+\dots+c_n\varphi_n(x)$，使平方误差 $\norm{f-S^*}_2^2=\int_a^b\rho(x)[f(x)-S^*(x)]^2\,\mathrm{d}x$ 最小。
+\begin{enumerate}[leftmargin=1.4em, itemsep=2pt, topsep=2pt]
+  \item \textbf{情况 A：非正交基（如普通幂基 $\{1,x,\dots,x^n\}$）——列满矩阵法方程 $Gc=d$ 消元求解}：
   \[
-  \sum_{j=0}^n (\varphi_k,\varphi_j)c_j = (f,\varphi_k),\qquad k=0,1,\dots,n.
+  \underbrace{\begin{bmatrix}
+    (\varphi_0,\varphi_0) & (\varphi_0,\varphi_1) & \cdots & (\varphi_0,\varphi_n) \\
+    (\varphi_1,\varphi_0) & (\varphi_1,\varphi_1) & \cdots & (\varphi_1,\varphi_n) \\
+    \vdots & \vdots & \ddots & \vdots \\
+    (\varphi_n,\varphi_0) & (\varphi_n,\varphi_1) & \cdots & (\varphi_n,\varphi_n)
+  \end{bmatrix}}_{G\text{（对称正定 Gram 矩阵）}}
+  \underbrace{\begin{bmatrix} c_0 \\ c_1 \\ \vdots \\ c_n \end{bmatrix}}_{c}
+  =
+  \underbrace{\begin{bmatrix} (f,\varphi_0) \\ (f,\varphi_1) \\ \vdots \\ (f,\varphi_n) \end{bmatrix}}_{d}.
   \]
-  \textbf{注意}：在 $[0,1]$ 上取单项式基 $\{1,x,\dots,x^n\}$ 时，Gram 矩阵为 $H_{ij}=\frac{1}{i+j-1}$（Hilbert 矩阵），高阶时严重病态，实际优先用正交基。
-  \item \textbf{正交基直接展开}：若 $\{\varphi_0,\dots,\varphi_n\}$ 带权正交，法方程矩阵对角化，无需解方程组：
+  \begin{itemize}[leftmargin=1.4em, itemsep=1pt, topsep=1pt]
+    \item \textbf{求解步骤}：(1) 算矩阵 $G$ 的各内积与右端向量 $d$；(2) 消元解线性方程组 $Gc=d$ 得 $c_0,\dots,c_n$；(3) 代入通用均方误差公式：
+    \[
+    \norm{\delta}_2^2 = \norm{f-S^*}_2^2 = \norm{f}_2^2 - c^\T d = (f,f) - \sum_{k=0}^n c_k(f,\varphi_k).
+    \]
+    \item \textbf{注}：在 $[0,1]$ 上取幂基 $\{1,x,\dots,x^n\}$ 时，$G$ 为 Hilbert 矩阵 $H_{ij}=\frac{1}{i+j-1}$，高阶时严重病态，实际优先选用情况 B。
+  \end{itemize}
+
+  \item \textbf{情况 B：正交基（如 Legendre $P_k$、Chebyshev $T_k$ 等）——Gram 矩阵退化为对角阵，免解方程}：
+  因 $i\neq j$ 时 $(\varphi_i,\varphi_j)=0$，上述矩阵法方程自动对角化：
   \[
-  c_k = \frac{(f,\varphi_k)}{(\varphi_k,\varphi_k)},\qquad S^*(x)=\sum_{k=0}^n c_k\varphi_k(x).
+  \begin{bmatrix}
+    (\varphi_0,\varphi_0) & 0 & \cdots & 0 \\
+    0 & (\varphi_1,\varphi_1) & \cdots & 0 \\
+    \vdots & \vdots & \ddots & \vdots \\
+    0 & 0 & \cdots & (\varphi_n,\varphi_n)
+  \end{bmatrix}
+  \begin{bmatrix} c_0 \\ c_1 \\ \vdots \\ c_n \end{bmatrix}
+  =
+  \begin{bmatrix} (f,\varphi_0) \\ (f,\varphi_1) \\ \vdots \\ (f,\varphi_n) \end{bmatrix}
+  \implies c_k = \frac{(f,\varphi_k)}{(\varphi_k,\varphi_k)}\quad(k=0,1,\dots,n).
   \]
-  \item \textbf{最佳平方逼近均方误差公式（Bessel / 勾股公式）}：
-  \[
-  \norm{\delta}_2^2=\norm{f-S^*}_2^2=\norm{f}_2^2-\sum_{k=0}^n c_k(f,\varphi_k)
-  \stackrel{\text{正交基}}{=}\norm{f}_2^2-\sum_{k=0}^n c_k^2\norm{\varphi_k}_2^2.
-  \]
-  \item \textbf{一般区间 $[a,b]$ 换元}：用 $[-1,1]$ 上的 Legendre / Chebyshev 基逼近 $[a,b]$ 上函数时，先令 $x=\frac{b-a}{2}t+\frac{a+b}{2}$（$\mathrm{d}x=\frac{b-a}{2}\mathrm{d}t$），在 $t\in[-1,1]$ 上展开后再代回 $t=\frac{2x-(a+b)}{b-a}$。
+  \begin{itemize}[leftmargin=1.4em, itemsep=1pt, topsep=1pt]
+    \item \textbf{求解步骤}：(1) 逐项直接算系数 $c_k=\dfrac{(f,\varphi_k)}{(\varphi_k,\varphi_k)}$（互不耦合，无需解方程组）；(2) 写出 $S^*(x)=\sum_{k=0}^n c_k\varphi_k(x)$；(3) 均方误差公式简化为：
+    \[
+    \norm{\delta}_2^2 = \norm{f-S^*}_2^2 = \norm{f}_2^2 - \sum_{k=0}^n c_k^2(\varphi_k,\varphi_k).
+    \]
+  \end{itemize}
+
+  \item \textbf{一般区间 $[a,b]$ 换元（配合 $[-1,1]$ 标准正交基）}：
+  令 $x=\frac{b-a}{2}t+\frac{a+b}{2}$ 将原函数化为 $[-1,1]$ 上的 $g(t)=f\!\left(\frac{b-a}{2}t+\frac{a+b}{2}\right)$，按情况 B 求出 $t\in[-1,1]$ 上的展开式后代回 $t=\frac{2x-(a+b)}{b-a}$；计算 $[a,b]$ 上均方误差时同步乘换元因子 $\mathrm{d}x=\frac{b-a}{2}\mathrm{d}t$，即 $\norm{\delta}_{[a,b]}^2=\frac{b-a}{2}\norm{\delta}_{[-1,1]}^2$。
 \end{enumerate}
 \end{procbox}
 
-\begin{examprob}[{例 7.4（课件 7.2 p.3--8 · 单项式基法方程 / Hilbert 矩阵）：求 $f(x)=x^2$ 在 $[0,1]$ 上的最佳平方一次逼近}]
+\begin{examprob}[{例 7.4（情况 A 非正交基 · 课件 7.2 p.3--8）：用单项式基求 $f(x)=x^2$ 在 $[0,1]$ 上的最佳平方一次逼近}]
 \slidetag{课件 7.2 p.3--8}\par\smallskip
 在区间 $[0,1]$、权 $\rho(x)\equiv 1$ 上，用单项式基 $\{1,x\}$ 求 $f(x)=x^2$ 的最佳平方一次逼近 $S^*(x)=a_0+a_1 x$ 及均方误差 $\norm{\delta}_2^2$、$\norm{\delta}_2$。
 \end{examprob}
@@ -2835,7 +2864,7 @@ $S^*(x),\;\delta$ & 最佳平方逼近函数（或最小二乘拟合曲线）及
   （注：与例 7.1 对比可知 $x^2-S^*(x)=x^2-x+\frac{1}{6}=\varphi_2(x)$，恰为 $[0,1]$ 上首一二次正交多项式。）
 \end{itemize}
 
-\begin{examprob}[{例 7.5（课件 7.2 p.7、p.9 · Legendre 正交基直接展开）：求 $f(x)=e^x$ 在 $[-1,1]$ 上的最佳平方一次逼近与均方误差}]
+\begin{examprob}[{例 7.5（情况 B 正交基 · 课件 7.2 p.7、p.9）：用 Legendre 基求 $f(x)=e^x$ 在 $[-1,1]$ 上的最佳平方一次逼近与均方误差}]
 \hwtag{作业6 第6题}\;\slidecite{课件 7.2 p.7、p.9}\par\smallskip
 用 Legendre 多项式 $P_0(x)=1,\;P_1(x)=x$ 求 $f(x)=e^x$ 在 $[-1,1]$（$\rho\equiv 1$）上的最佳平方一次逼近 $S^*(x)$ 及均方误差 $\norm{\delta}_2$。
 \end{examprob}
@@ -2860,7 +2889,7 @@ $S^*(x),\;\delta$ & 最佳平方逼近函数（或最小二乘拟合曲线）及
   \]
 \end{itemize}
 
-\begin{examprob}[{例 7.6（课件 7.2 p.3--9 · 一般区间 $[a,b]$ 换元）：用 Legendre 基求 $f(x)=x^2$ 在 $[0,2]$ 上的最佳平方一次逼近}]
+\begin{examprob}[{例 7.6（情况 B + 区间换元 · 课件 7.2 p.3--9）：用 Legendre 基求 $f(x)=x^2$ 在 $[0,2]$ 上的最佳平方一次逼近}]
 \hwtag{作业6 第6题}\;\slidecite{课件 7.2 p.3--9}\par\smallskip
 在区间 $[0,2]$（$\rho\equiv 1$）上，通过线性换元到 $[-1,1]$，求 $f(x)=x^2$ 的最佳平方一次逼近 $S^*(x)$ 与均方误差 $\norm{\delta}_2^2$。
 \end{examprob}
