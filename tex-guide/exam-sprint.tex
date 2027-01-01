@@ -2868,26 +2868,43 @@ $S^*(x),\;\delta$ & 最佳平方逼近函数（或最小二乘拟合曲线）及
 \hwtag{作业6 第6题}\;\slidecite{课件 7.2 p.7、p.9}\par\smallskip
 用 Legendre 多项式 $P_0(x)=1,\;P_1(x)=x$ 求 $f(x)=e^x$ 在 $[-1,1]$（$\rho\equiv 1$）上的最佳平方一次逼近 $S^*(x)$ 及均方误差 $\norm{\delta}_2$。
 \end{examprob}
-\textbf{严格按流程手算}：
-\begin{itemize}
-  \item \textbf{第 1 步（正交系数）}：分母直接代入 7.1 节已背的 Legendre 平方范数 $\frac{2}{2k+1}$，得 $\norm{P_0}_2^2=2,\;\norm{P_1}_2^2=\frac{2}{3}$（无需积分）；只需算分子：
+\textbf{严格按情况 B（正交基）3 步流程手算}：
+\begin{enumerate}
+  \item \textbf{第 1 步（列对角矩阵法方程并直接算系数 $c_0,c_1$）}：
+  直接套用情况 B 对角矩阵模板：
   \[
-  (e^x,P_0)=\int_{-1}^1 e^x\,\mathrm{d}x=e-e^{-1}=2\sinh 1,\qquad
-  (e^x,P_1)=\int_{-1}^1 xe^x\,\mathrm{d}x=\bigl[(x-1)e^x\bigr]_{-1}^1=2e^{-1}.
+  \begin{bmatrix}(P_0,P_0) & 0\\ 0 & (P_1,P_1)\end{bmatrix}
+  \begin{bmatrix}c_0\\ c_1\end{bmatrix}
+  =\begin{bmatrix}(e^x,P_0)\\ (e^x,P_1)\end{bmatrix}.
   \]
-  因此
+  \begin{itemize}[leftmargin=1.4em, itemsep=1pt, topsep=1pt]
+    \item \textbf{左端对角元（分母，直接代入 7.1 节已背公式 $\frac{2}{2k+1}$，无需积分）}：$(P_0,P_0)=2$，$(P_1,P_1)=\frac{2}{3}$；
+    \item \textbf{右端向量（分子，手算积分）}：
+    \[
+    (e^x,P_0)=\int_{-1}^1 e^x\,\mathrm{d}x=e-e^{-1}=2\sinh 1,\qquad
+    (e^x,P_1)=\int_{-1}^1 xe^x\,\mathrm{d}x=\bigl[(x-1)e^x\bigr]_{-1}^1=2e^{-1}.
+    \]
+    \item \textbf{代入对角矩阵直接得系数}：
+    \[
+    \begin{bmatrix}2 & 0\\ 0 & \frac{2}{3}\end{bmatrix}
+    \begin{bmatrix}c_0\\ c_1\end{bmatrix}
+    =\begin{bmatrix}2\sinh 1\\ 2e^{-1}\end{bmatrix}
+    \implies
+    c_0=\frac{2\sinh 1}{2}=\mathbf{\sinh 1\approx 1.175201},\qquad
+    c_1=\frac{2e^{-1}}{2/3}=\mathbf{3e^{-1}\approx 1.103638}.
+    \]
+  \end{itemize}
+  \item \textbf{第 2 步（写出最佳平方逼近多项式 $S^*(x)$）}：
   \[
-  c_0=\frac{2\sinh 1}{2}=\mathbf{\sinh 1\approx 1.175201},\qquad
-  c_1=\frac{2e^{-1}}{2/3}=\mathbf{3e^{-1}\approx 1.103638}.
+  S^*(x) = c_0 P_0(x) + c_1 P_1(x) = \mathbf{\sinh 1 + 3e^{-1}x \approx 1.175201 + 1.103638x}.
   \]
-  故 $S^*(x)=\mathbf{\sinh 1 + 3e^{-1}x\approx 1.175201 + 1.103638x}$。
-  \item \textbf{第 2 步（均方误差）}：$\norm{f}_2^2=\int_{-1}^1 e^{2x}\,\mathrm{d}x=\frac{e^2-e^{-2}}{2}=\sinh 2\approx 3.626860$，
+  \item \textbf{第 3 步（套情况 B 均方误差公式）}：先算 $\norm{f}_2^2=\int_{-1}^1 e^{2x}\,\mathrm{d}x=\frac{e^2-e^{-2}}{2}=\sinh 2\approx 3.626860$，复用已背分母 $(P_0,P_0)=2,\;(P_1,P_1)=\frac{2}{3}$ 代入 $\norm{\delta}_2^2=\norm{f}_2^2-c_0^2(P_0,P_0)-c_1^2(P_1,P_1)$：
   \[
   \norm{\delta}_2^2=\norm{f}_2^2-2c_0^2-\frac{2}{3}c_1^2
   \approx 3.626860 - 2.762196 - 0.812012 = \mathbf{0.052653},\qquad
   \norm{\delta}_2\approx \mathbf{0.229462}.
   \]
-\end{itemize}
+\end{enumerate}
 
 \begin{examprob}[{例 7.6（情况 B + 区间换元 · 课件 7.2 p.3--9）：用 Legendre 基求 $f(x)=x^2$ 在 $[0,2]$ 上的最佳平方一次逼近}]
 \hwtag{作业6 第6题}\;\slidecite{课件 7.2 p.3--9}\par\smallskip
