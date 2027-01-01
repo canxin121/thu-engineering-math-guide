@@ -2954,41 +2954,59 @@ $S^*(x),\;\delta$ & 最佳平方逼近函数（或最小二乘拟合曲线）及
 \subsection{题型 7.4：离散数据最小二乘拟合（多项式、指数线性化、一般基函数与加权）}
 \noindent\hwtag{作业6 第9题、第10题}\;\slidecite{课件 7.2 p.10--28}\par
 
-\begin{procbox}[只记过程式，考场现推结果]
+\begin{procbox}[模板式解题流程（按模型线性与否分两类）]
 \hwtag{作业6 第9题、第10题}\;\slidecite{课件 7.2 p.10--20、p.23、p.25--26}\par\smallskip
+给定 $m+1$ 个数据点 $(x_i,y_i)$ 与线性无关基函数 $\varphi_0,\dots,\varphi_n$（需 $m\ge n$ 且节点互异，以保证法方程矩阵满秩可逆），记离散加权内积 $(u,v)=\sum_{i=0}^m \rho_i u(x_i)v(x_i)$（无权取 $\rho_i\equiv 1$），目标是最小化 $\mathrm{SSE}=\sum_{i=0}^m \rho_i\big(y_i-S(x_i)\big)^2$。
 \begin{enumerate}
-  \item \textbf{统一矩阵法方程}：给定 $m+1$ 个数据点 $(x_i,y_i)$ 与线性无关基函数 $\varphi_0,\dots,\varphi_n$（需 $m\ge n$ 且节点互异，以保证法方程矩阵满秩可逆），写设计矩阵 $A_{ij}=\varphi_j(x_i)$ 与观测向量 $y=(y_0,\dots,y_m)^\T$。最小化 $\sum_{i=0}^m \rho_i\big(y_i-S(x_i)\big)^2$ 的法方程为：
+  \item \textbf{情况 A：线性模型 / 一般基函数（多项式、$a_0/x+a_1\sqrt{x}$、加权）——矩阵法方程 3 步模板}：
+  记设计矩阵 $A_{ij}=\varphi_j(x_i)$、权阵 $W=\operatorname{diag}(\rho_0,\dots,\rho_m)$（无权取 $W=I$），法方程 $(A^\T W A)c=A^\T W y$ 的展开矩阵形式为：
   \[
-  (A^\T W A)c = A^\T W y,\qquad W=\operatorname{diag}(\rho_0,\dots,\rho_m)\quad (\text{无权取 }W=I).
+  \begin{bmatrix}
+    (\varphi_0,\varphi_0) & (\varphi_0,\varphi_1) & \cdots & (\varphi_0,\varphi_n) \\
+    (\varphi_1,\varphi_0) & (\varphi_1,\varphi_1) & \cdots & (\varphi_1,\varphi_n) \\
+    \vdots & \vdots & \ddots & \vdots \\
+    (\varphi_n,\varphi_0) & (\varphi_n,\varphi_1) & \cdots & (\varphi_n,\varphi_n)
+  \end{bmatrix}
+  \begin{bmatrix} c_0 \\ c_1 \\ \vdots \\ c_n \end{bmatrix}
+  =
+  \begin{bmatrix} (\varphi_0,y) \\ (\varphi_1,y) \\ \vdots \\ (\varphi_n,y) \end{bmatrix}.
   \]
-  多项式直线拟合（$\varphi_0=1,\;\varphi_1=x$）特例：
+  直线拟合特例（$\varphi_0=1,\;\varphi_1=x$）：
   \[
-  \begin{bmatrix}m+1 & \sum x_i\\ \sum x_i & \sum x_i^2\end{bmatrix}
-  \begin{bmatrix}a_0\\ a_1\end{bmatrix}
-  =\begin{bmatrix}\sum y_i\\ \sum x_i y_i\end{bmatrix}.
+  \begin{bmatrix} m+1 & \sum x_i \\ \sum x_i & \sum x_i^2 \end{bmatrix}
+  \begin{bmatrix} a_0 \\ a_1 \end{bmatrix}
+  =
+  \begin{bmatrix} \sum y_i \\ \sum x_i y_i \end{bmatrix}.
   \]
-  \item \textbf{常见非线性模型变量代换线性化（算完必须还原！）}：
+  \begin{itemize}[leftmargin=1.4em, itemsep=1pt, topsep=1pt]
+    \item \textbf{求解步骤}：(1) 列求和表，逐点计算各基函数乘积并汇总 $\sum$ 行；(2) 读 $\sum$ 行填入矩阵法方程并消元求系数 $c$；(3) 写出 $S^*(x)$，若要求误差则回填拟合值与残差算 $\mathrm{SSE}=\sum_{i=0}^m \rho_i(y_i-S^*(x_i))^2$。
+  \end{itemize}
+
+  \item \textbf{情况 B：非线性模型变量代换线性化（指数/幂/对数/倒数）——4 步模板}：
   \begin{center}\small
-  \begin{tabular}{@{}llll@{}}
+  \begin{tabular}{@{}p{2.3cm}p{1.8cm}p{6.1cm}p{3.4cm}@{}}
   \toprule
-  \textbf{原模型} & \textbf{两边变换} & \textbf{线性化直线（求 $c_0,c_1$）} & \textbf{参数还原} \\\midrule
+  \textbf{原模型} & \textbf{两边变换} & \textbf{线性化直线 $Y=c_0+c_1 X$} & \textbf{参数还原} \\\midrule
   指数 $y = ae^{bx}$ & 取 $\ln$ & $\ln y = \ln a + bx$（对 $(x_i,\ln y_i)$ 拟合） & $a=e^{c_0},\;b=c_1$ \\
   幂函数 $y = ax^b$ & 取 $\ln$ & $\ln y = \ln a + b\ln x$（对 $(\ln x_i,\ln y_i)$ 拟合） & $a=e^{c_0},\;b=c_1$ \\
-  对数 $y = a + b\ln x$ & 令 $u=\ln x$ & $y = a + bu$（对 $(\ln x_i,y_i)$ 拟合） & $a=c_0,\;b=c_1$ \\
+  对数 $y = a + b\ln x$ & 令 $X=\ln x$ & $y = a + bX$（对 $(\ln x_i,y_i)$ 拟合） & $a=c_0,\;b=c_1$ \\
   倒数 $y = \frac{1}{a+bx}$ & 取倒数 & $1/y = a + bx$（对 $(x_i,1/y_i)$ 拟合） & $a=c_0,\;b=c_1$ \\
   \bottomrule
   \end{tabular}
   \end{center}
+  \begin{itemize}[leftmargin=1.4em, itemsep=1pt, topsep=1pt]
+    \item \textbf{求解步骤}：(1) 对原模型作两边变换，化为直线 $Y=c_0+c_1 X$；(2) 对变换后的数据 $(X_i,Y_i)$ 列直线求和表；(3) 读 $\sum$ 行解 $2\times 2$ 矩阵法方程得 $c_0,c_1$；(4) \textbf{还原原模型参数}（如 $a=e^{c_0}$）并写出 $S^*(x)$。
+  \end{itemize}
 \end{enumerate}
 \end{procbox}
 
-\begin{examprob}[例 7.7（课件 7.2 例 7.1 p.21--22 · 直线拟合）：求最小二乘直线与平方偏差]
+\begin{examprob}[例 7.7（情况 A 直线拟合 · 课件 7.2 例 7.1 p.21--22）：求最小二乘直线与平方偏差]
 \hwtag{作业6 第9题}\;\slidecite{课件 7.2 例 7.1 p.21--22}\par\smallskip
 给定 4 个数据点 $(2,1.1),\;(4,2.8),\;(6,4.9),\;(8,7.2)$，求最小二乘拟合直线 $P_1^*(x)=a_0+a_1x$ 及残差平方和 $\mathrm{SSE}=\sum_{i=0}^3\big(y_i-P_1^*(x_i)\big)^2$。
 \end{examprob}
-\textbf{严格按流程手算}：
+\textbf{严格按情况 A（直线特例）3 步模板手算}：
 \begin{enumerate}
-  \item \textbf{第 1 步（列最小二乘求和表，$m+1=4$）}：先算前 5 列求 $\sum$ 解出 $P_1^*$，再回填末两列算残差：
+  \item \textbf{第 1 步（列求和表，$m+1=4$）}：先算前 5 列求 $\sum$ 行，解出 $P_1^*$ 后再回填末两列：
   \begin{center}\small
   \begin{tabular}{ccccccc}
   \toprule
@@ -3003,27 +3021,29 @@ $S^*(x),\;\delta$ & 最佳平方逼近函数（或最小二乘拟合曲线）及
   \bottomrule
   \end{tabular}
   \end{center}
-  \item \textbf{第 2 步（读 $\sum$ 行解法方程）}：
+  \item \textbf{第 2 步（读 $\sum$ 行写矩阵法方程并消元求解）}：
   \[
-  \begin{cases}4a_0+20a_1=16.0\\ 20a_0+120a_1=100.4\end{cases}
-  \xrightarrow{\text{第2式}-5\times\text{第1式}}
+  \begin{bmatrix}4 & 20\\ 20 & 120\end{bmatrix}
+  \begin{bmatrix}a_0\\ a_1\end{bmatrix}
+  =\begin{bmatrix}16.0\\ 100.4\end{bmatrix}
+  \xrightarrow{R_2-5R_1}
   20a_1=20.4\implies a_1=\mathbf{1.02},\quad a_0=\frac{16-20.4}{4}=\mathbf{-1.1}.
   \]
-  故 $P_1^*(x)=\mathbf{-1.1+1.02x}$。
-  \item \textbf{第 3 步（由末列算残差平方和）}：
+  \item \textbf{第 3 步（写出 $P_1^*(x)$ 并算残差平方和 $\mathrm{SSE}$）}：
+  $P_1^*(x)=\mathbf{-1.1+1.02x}$，由末列残差得
   \[
   \mathrm{SSE}=0.16^2+(-0.18)^2+(-0.12)^2+0.14^2=\mathbf{0.0920},\qquad
   \delta=\sqrt{0.0920}\approx \mathbf{0.3033}.
   \]
 \end{enumerate}
 
-\begin{examprob}[例 7.8（课件 7.2 p.11--16 · 二次多项式拟合）：4 个点求最小二乘抛物线]
+\begin{examprob}[例 7.8（情况 A 二次多项式拟合 · 课件 7.2 p.11--16）：4 个点求最小二乘抛物线]
 \slidetag{课件 7.2 p.11--16}\par\smallskip
 给定 4 个点 $(-1,2),\;(0,1),\;(1,2),\;(2,4)$，求最小二乘二次曲线 $P_2^*(x)=a_0+a_1x+a_2x^2$ 及 $\mathrm{SSE}$。
 \end{examprob}
-\textbf{严格按流程手算}：
+\textbf{严格按情况 A（二次多项式基 $\{1,x,x^2\}$）3 步模板手算}：
 \begin{enumerate}
-  \item \textbf{第 1 步（列二次拟合求和表，$m+1=4$）}：逐行算出 $x_i$ 的 $1\sim 4$ 次幂与乘积并汇总 $\sum$：
+  \item \textbf{第 1 步（列求和表，$m+1=4$）}：逐行算出 $x_i$ 的 $1\sim 4$ 次幂与乘积并汇总 $\sum$ 行：
   \begin{center}\small
   \begin{tabular}{cccccccc}
   \toprule
@@ -3038,22 +3058,22 @@ $S^*(x),\;\delta$ & 最佳平方逼近函数（或最小二乘拟合曲线）及
   \bottomrule
   \end{tabular}
   \end{center}
-  \item \textbf{第 2 步（读 $\sum$ 行组法方程并消元求解）}：
+  \item \textbf{第 2 步（读 $\sum$ 行写 $3\times 3$ 矩阵法方程并消元求解）}：
   \[
   \begin{bmatrix}4&2&6\\2&6&8\\6&8&18\end{bmatrix}\begin{bmatrix}a_0\\a_1\\a_2\end{bmatrix}=\begin{bmatrix}9\\8\\20\end{bmatrix}
-  \implies a_0=\mathbf{\frac{23}{20}=1.15},\quad a_1=\mathbf{-\frac{1}{20}=-0.05},\quad a_2=\mathbf{\frac{3}{4}=0.75},
+  \implies a_0=\mathbf{\frac{23}{20}=1.15},\quad a_1=\mathbf{-\frac{1}{20}=-0.05},\quad a_2=\mathbf{\frac{3}{4}=0.75}.
   \]
-  故 $P_2^*(x)=\dfrac{23}{20}-\dfrac{1}{20}x+\dfrac{3}{4}x^2$。
-  \item \textbf{第 3 步（验算残差）}：拟合值为 $(1.95,\;1.15,\;1.85,\;4.05)$，残差为 $(0.05,\;-0.15,\;0.15,\;-0.05)$，故 $\mathrm{SSE}=2(0.05^2+0.15^2)=\mathbf{0.05=\frac{1}{20}}$。
+  \item \textbf{第 3 步（写出 $P_2^*(x)$ 并算 $\mathrm{SSE}$）}：$P_2^*(x)=\mathbf{\dfrac{23}{20}-\dfrac{1}{20}x+\dfrac{3}{4}x^2}$；各点拟合值为 $(1.95,\;1.15,\;1.85,\;4.05)$，残差为 $(0.05,\;-0.15,\;0.15,\;-0.05)$，故 $\mathrm{SSE}=2(0.05^2+0.15^2)=\mathbf{0.05=\frac{1}{20}}$。
 \end{enumerate}
 
-\begin{examprob}[例 7.9（课件 7.2 例 7.2 p.23--24 · 指数模型线性化拟合）：拟合 $S(x)=ae^{bx}$]
+\begin{examprob}[例 7.9（情况 B 指数线性化 · 课件 7.2 例 7.2 p.23--24）：拟合 $S(x)=ae^{bx}$]
 \hwtag{作业6 第10题}\;\slidecite{课件 7.2 例 7.2 p.23--24}\par\smallskip
 给定数据表：$(1.0,5.1),\;(1.25,5.79),\;(1.5,6.53),\;(1.75,7.45),\;(2.0,8.45)$，用指数模型 $S(x)=ae^{bx}$ 作最小二乘拟合（对 $\ln y$ 线性化）。
 \end{examprob}
-\textbf{严格按流程手算}：两边取对数化为直线 $Y=\ln S(x)=\ln a + bx = c_0 + c_1 x$。
+\textbf{严格按情况 B（非线性线性化）4 步模板手算}：
 \begin{enumerate}
-  \item \textbf{第 1 步（列对数线性化求和表，$m+1=5$）}：
+  \item \textbf{第 1 步（两边变换化为直线）}：对 $S(x)=ae^{bx}$ 两边取自然对数，令 $Y=\ln y,\;c_0=\ln a,\;c_1=b$，得直线模型 $Y=c_0+c_1 x$。
+  \item \textbf{第 2 步（对 $(x_i,Y_i)$ 列直线求和表，$m+1=5$）}：
   \begin{center}\small
   \begin{tabular}{cccccc}
   \toprule
@@ -3069,21 +3089,23 @@ $S^*(x),\;\delta$ & 最佳平方逼近函数（或最小二乘拟合曲线）及
   \bottomrule
   \end{tabular}
   \end{center}
-  \item \textbf{第 2 步（读 $\sum$ 行解法方程并还原参数）}：
+  \item \textbf{第 3 步（读 $\sum$ 行解 $2\times 2$ 矩阵法方程）}：
   \[
-  \begin{cases}5c_0+7.5c_1=9.4042\\ 7.5c_0+11.875c_1=14.4217\end{cases}
-  \implies c_0=\ln a\approx 1.1237,\quad c_1=b\approx 0.5048,
+  \begin{bmatrix}5 & 7.5\\ 7.5 & 11.875\end{bmatrix}
+  \begin{bmatrix}c_0\\ c_1\end{bmatrix}
+  =\begin{bmatrix}9.4042\\ 14.4217\end{bmatrix}
+  \implies c_0=\ln a\approx \mathbf{1.1237},\quad c_1=b\approx \mathbf{0.5048}.
   \]
-  取指数还原 $a=e^{1.1237}\approx 3.0761$，故 $S^*(x)\approx \mathbf{3.0761\,e^{0.5048x}}$。（注：课件原页因 $\ln y_i$ 保留三位小数四舍五入，算得 $\ln a\approx 1.122,\;b\approx 0.5056,\;a\approx 3.071$，此处以精确计算值为准。）
+  \item \textbf{第 4 步（还原原模型参数并写出 $S^*(x)$）}：取指数还原 $a=e^{c_0}=e^{1.1237}\approx \mathbf{3.0761}$，故 $S^*(x)\approx \mathbf{3.0761\,e^{0.5048x}}$。（注：课件原页因 $\ln y_i$ 保留三位小数四舍五入，算得 $\ln a\approx 1.122,\;b\approx 0.5056,\;a\approx 3.071$，此处以精确计算值为准。）
 \end{enumerate}
 
-\begin{examprob}[例 7.10（课件 7.2 例 7.3 p.25--28 · 一般非多项式基函数拟合）：拟合 $S(x)=a_0/x+a_1\sqrt{x}$]
+\begin{examprob}[例 7.10（情况 A 一般基函数 · 课件 7.2 例 7.3 p.25--28）：拟合 $S(x)=a_0/x+a_1\sqrt{x}$]
 \slidetag{课件 7.2 例 7.3 p.25--28}\par\smallskip
 给定 4 个数据点 $(0.10,21.0),\;(0.20,11.00),\;(0.40,7.00),\;(0.50,6.00)$，试用函数 $S(x)=\dfrac{a_0}{x}+a_1\sqrt{x}$ 作最小二乘拟合，确定 $a_0,a_1$。
 \end{examprob}
-\textbf{严格按流程手算}：基函数为 $\varphi_0(x)=\frac{1}{x}$、$\varphi_1(x)=\sqrt{x}$。
+\textbf{严格按情况 A（一般基函数 $\varphi_0(x)=\frac{1}{x},\;\varphi_1(x)=\sqrt{x}$）3 步模板手算}：
 \begin{enumerate}
-  \item \textbf{第 1 步（列一般基函数内积求和表）}：逐点算出 $\varphi_0,\varphi_1$ 及各乘积并汇总 $\sum$：
+  \item \textbf{第 1 步（列一般基函数内积求和表）}：逐点算出 $\varphi_0,\varphi_1$ 及各乘积并汇总 $\sum$ 行：
   \begin{center}\footnotesize\setlength{\tabcolsep}{4pt}
   \begin{tabular}{ccccccccc}
   \toprule
@@ -3098,13 +3120,13 @@ $S^*(x),\;\delta$ & 最佳平方逼近函数（或最小二乘拟合曲线）及
   \bottomrule
   \end{tabular}
   \end{center}
-  \item \textbf{第 2 步（读 $\sum$ 行解法方程）}：
+  \item \textbf{第 2 步（读 $\sum$ 行写矩阵法方程并消元求解）}：
   \[
   \begin{bmatrix}135.25 & 8.3937\\ 8.3937 & 1.2\end{bmatrix}\begin{bmatrix}a_0\\ a_1\end{bmatrix}
   =\begin{bmatrix}294.5\\ 20.2300\end{bmatrix}
   \implies a_0\approx \mathbf{1.9990},\quad a_1\approx \mathbf{2.8761}.
   \]
-  故 $S^*(x)\approx \mathbf{\dfrac{1.9990}{x}+2.8761\sqrt{x}}$。（注：课件因 $\sqrt{x_i}$ 取 3 位小数得 $(\varphi_0,\varphi_1)=8.389,\;(\varphi_1,y)=20.219$，结果约为 $a_0=2.0,\;a_1=2.872$。）
+  \item \textbf{第 3 步（写出 $S^*(x)$）}：$S^*(x)\approx \mathbf{\dfrac{1.9990}{x}+2.8761\sqrt{x}}$。（注：课件因 $\sqrt{x_i}$ 取 3 位小数得 $(\varphi_0,\varphi_1)=8.389,\;(\varphi_1,y)=20.219$，结果约为 $a_0=2.0,\;a_1=2.872$。）
 \end{enumerate}
 
 
@@ -3145,37 +3167,44 @@ $M_r$ & 导数上界 $M_r=\max_{x\in[a,b]}|f^{(r)}(x)|$（如 $M_2=\max|f''|,\;M
 \subsection{题型 8.1：插值型求积、Newton-Cotes 公式、代数精度与稳定性}
 \noindent\hwtag{作业7 第3题(1)、第4题}\;\slidecite{课件 8.1 p.3--25}\par
 
-\begin{procbox}[只记过程式，考场现推结果]
+\begin{procbox}[模板式解题流程（按“直接套公式”与“待定系数定精度”分两类）]
 \hwtag{作业7 第3题(1)、第4题}\;\slidecite{课件 8.1 p.3--18、p.20--25}\par\smallskip
 \begin{enumerate}
-  \item \textbf{插值型求积与代数精度}：用节点 $x_0,\dots,x_n$ 上的 Lagrange 基函数积分得 $A_k=\int_a^b l_k(x)\,\mathrm{d}x$。若公式对 $1,x,\dots,x^m$ 均精确成立且对 $x^{m+1}$ 不成立，则称具有 \textbf{$m$ 次代数精度}（注意：插值型 $n+1$ 个节点至少有 $n$ 次代数精度）。
-  \item \textbf{Newton-Cotes 公式与余项}：将 $[a,b]$ 等分为 $n$ 份，$h=(b-a)/n$：
-  \begin{itemize}
-    \item \textbf{梯形公式（$n=1$，1 次精度）}：$I_1(f)=\frac{b-a}{2}[f(a)+f(b)]$，$E_1(f)=-\frac{(b-a)^3}{12}f''(\eta)$。
-    \item \textbf{Simpson 公式（$n=2$，3 次精度）}：$I_2(f)=\frac{b-a}{6}\big[f(a)+4f(\frac{a+b}{2})+f(b)\big]$，$E_2(f)=-\frac{(b-a)^5}{2880}f^{(4)}(\eta)$。
-    \item \textbf{Newton-Cotes 奇偶规律}：$n$ 为\textbf{奇数}时余项 $O(h^{n+2})$、代数精度 $n$；$n$ 为\textbf{偶数}时因对称抵消，余项 $O(h^{n+3})$、代数精度 $n+1$。
+  \item \textbf{情况 A：直接套用低阶 Newton-Cotes 公式（梯形 / Simpson）——2 步模板}：
+  \begin{itemize}[leftmargin=1.4em, itemsep=1pt, topsep=1pt]
+    \item \textbf{已背公式}：梯形（$n=1$，1 次精度）$I_1(f)=\frac{b-a}{2}[f(a)+f(b)]$，$E_1(f)=-\frac{(b-a)^3}{12}f''(\eta)$；Simpson（$n=2$，3 次精度）$I_2(f)=\frac{b-a}{6}\big[f(a)+4f(\frac{a+b}{2})+f(b)\big]$，$E_2(f)=-\frac{(b-a)^5}{2880}f^{(4)}(\eta)$。
+    \item \textbf{必记规律}：Newton-Cotes 中 $n$ 为奇数时精度 $n$（余项 $O(h^{n+2})$），$n$ 为偶数时精度 $n+1$（余项 $O(h^{n+3})$）；$n\le 7$ 时全正权\textbf{数值稳定}，$n\ge 8$ 出现负权\textbf{数值不稳定}。
+    \item \textbf{求解步骤}：(1) 计算区间端点（及中点）处的函数值；(2) 直接代入 $I_1$ 或 $I_2$ 公式算近似值（若给定真值则计算 $|I_n-I|$）。
   \end{itemize}
-  \item \textbf{数值稳定性}：当 $n\le 7$ 时全部 $C_k^{(n)}>0$，扰动误差 $\le (b-a)\varepsilon$，\textbf{数值稳定}；当 $n\ge 8$ 时出现负的 Cotes 系数，舍入误差会被放大，\textbf{数值不稳定}，实际中一般不用。
+
+  \item \textbf{情况 B：待定系数法求参数、判最高代数精度与余项常数 $k$——3 步模板}：
+  \begin{itemize}[leftmargin=1.4em, itemsep=1pt, topsep=1pt]
+    \item \textbf{求解步骤}：(1) 统计待定未知数（权重或节点）总个数 $r$，令求积公式对 $f(x)=1,x,\dots,x^{r-1}$ 精确成立，列出 $r$ 个方程；(2) 消元解出全部待定系数与节点；(3) 依次检验更高次幂 $f(x)=x^r,x^{r+1},\dots$ 直到精确值 $\neq$ 公式值（记首次不成立的幂次为 $x^{m+1}$），判定最高代数精度为 $m$ 次；若要求余项 $R(f)=kf^{(m+1)}(\xi)$ 中的常数 $k$，将 $f(x)=x^{m+1}$ 代入 $R(x^{m+1})=(m+1)!k$ 解出 $k$。
+  \end{itemize}
 \end{enumerate}
 \end{procbox}
 
-\begin{examprob}[例 8.1（课件 8.1 例 8.1 p.12 · 梯形与 Simpson 公式）：计算 $\int_0^1 \frac{1}{1+x}\,\mathrm{d}x$ 并比较误差]
+\begin{examprob}[例 8.1（情况 A 梯形与 Simpson · 课件 8.1 例 8.1 p.12）：计算 $\int_0^1 \frac{1}{1+x}\,\mathrm{d}x$ 并比较误差]
 \slidetag{课件 8.1 例 8.1 p.12}\par\smallskip
 用梯形公式 $I_1(f)$ 和 Simpson 公式 $I_2(f)$ 分别近似计算 $I=\int_0^1 \frac{1}{1+x}\,\mathrm{d}x$（真值 $\ln 2\approx 0.69314718$），并求实际误差。
 \end{examprob}
-\textbf{严格按流程手算}：被积函数 $f(x)=\frac{1}{1+x}$，$f(0)=1,\;f(0.5)=\frac{2}{3}\approx 0.66666667,\;f(1)=0.5$。
-\begin{itemize}
-  \item \textbf{梯形公式}：$I_1(f)=\frac{1-0}{2}(1+0.5)=\mathbf{0.75000000}$，实际误差 $|I_1-I|\approx \mathbf{0.056853}$。
-  \item \textbf{Simpson 公式}：$I_2(f)=\frac{1-0}{6}\left(1+4\cdot\frac{2}{3}+\frac{1}{2}\right)=\frac{25}{36}\approx \mathbf{0.69444444}$，实际误差 $|I_2-I|\approx \mathbf{0.001297}$。
-\end{itemize}
+\textbf{严格按情况 A 2 步模板手算}：
+\begin{enumerate}
+  \item \textbf{第 1 步（算端点与中点函数值）}：对 $f(x)=\frac{1}{1+x}$，有 $f(0)=1$，$f(0.5)=\frac{2}{3}\approx 0.66666667$，$f(1)=0.5$。
+  \item \textbf{第 2 步（代入公式算近似值与实际误差）}：
+  \begin{itemize}[leftmargin=1.4em, itemsep=1pt, topsep=1pt]
+    \item \textbf{梯形公式}：$I_1(f)=\frac{1-0}{2}(1+0.5)=\mathbf{0.75000000}$，实际误差 $|I_1-I|\approx \mathbf{0.056853}$；
+    \item \textbf{Simpson 公式}：$I_2(f)=\frac{1-0}{6}\left(1+4\cdot\frac{2}{3}+\frac{1}{2}\right)=\frac{25}{36}\approx \mathbf{0.69444444}$，实际误差 $|I_2-I|\approx \mathbf{0.001297}$。
+  \end{itemize}
+\end{enumerate}
 
-\begin{examprob}[例 8.2（课件 8.1 例 8.3 p.19 · 待定系数法与代数精度判定）：确定最高代数精度求积参数]
+\begin{examprob}[例 8.2（情况 B 待定系数定精度 · 课件 8.1 例 8.3 p.19）：确定最高代数精度求积参数]
 \hwtag{作业7 第3题(1)}\;\slidecite{课件 8.1 例 8.3 p.16--19}\par\smallskip
 确定求积公式 $\int_{-h}^h f(x)\,\mathrm{d}x\approx A f(-h)+B f(x_1)$ 中的求积系数 $A,B$ 及节点 $x_1$，使其代数精度尽可能高，并判定最高代数精度。
 \end{examprob}
-\textbf{严格按流程手算}：共 3 个未知数，依次代入 $f(x)=1,\;x,\;x^2$：
-\begin{itemize}
-  \item \textbf{列方程组}：
+\textbf{严格按情况 B 3 步模板手算}：
+\begin{enumerate}
+  \item \textbf{第 1 步（统计未知数 $r=3$，代 $f=1,x,x^2$ 列方程组）}：
   \[
   \begin{cases}
   f(x)=1: & A+B=2h,\\
@@ -3183,31 +3212,35 @@ $M_r$ & 导数上界 $M_r=\max_{x\in[a,b]}|f^{(r)}(x)|$（如 $M_2=\max|f''|,\;M
   f(x)=x^2: & Ah^2+Bx_1^2=\frac{2}{3}h^3.
   \end{cases}
   \]
-  \item \textbf{消元求解}：由第 2 式得 $A=\frac{x_1}{h}B$，代入第 1 式得 $B\left(1+\frac{x_1}{h}\right)=2h$；代入第 3 式并与第 2 式乘 $h$ 相加得 $Bx_1(x_1+h)=\frac{2}{3}h^3$。两式相除得 $x_1=\mathbf{\frac{h}{3}}$，进而 $B=\mathbf{\frac{3}{2}h}$， $A=\mathbf{\frac{h}{2}}$。
-  \item \textbf{检验更高次 $f(x)=x^3$}：精确值 $\int_{-h}^h x^3\,\mathrm{d}x=0$；公式值 $\frac{h}{2}(-h)^3+\frac{3h}{2}\left(\frac{h}{3}\right)^3=-\frac{4}{9}h^4\neq 0$。故该公式最高代数精度为 \textbf{$2$ 次}。
-\end{itemize}
+  \item \textbf{第 2 步（消元求解 $A,B,x_1$）}：由第 2 式得 $A=\frac{x_1}{h}B$，代入第 1 式得 $B\left(1+\frac{x_1}{h}\right)=2h$；第 3 式与第 2 式乘 $h$ 相加得 $Bx_1(x_1+h)=\frac{2}{3}h^3$。两式相除得 $x_1=\mathbf{\frac{h}{3}}$，回代得 $B=\mathbf{\frac{3}{2}h}$，$A=\mathbf{\frac{h}{2}}$。
+  \item \textbf{第 3 步（检验 $f(x)=x^3$ 判最高代数精度）}：精确值 $\int_{-h}^h x^3\,\mathrm{d}x=0$；公式值 $\frac{h}{2}(-h)^3+\frac{3h}{2}\left(\frac{h}{3}\right)^3=-\frac{4}{9}h^4\neq 0$。故该公式最高代数精度为 \textbf{$2$ 次}。
+\end{enumerate}
 
-
-\begin{examprob}[例 8.2b（作业7 第4题 · 含导数节点求积与余项常数 $k$）：确定 $C_0,C_1,B_0$ 及 $k$]
+\begin{examprob}[例 8.2b（情况 B 含导数节点求积与余项常数 $k$ · 作业7 第4题）：确定 $C_0,C_1,B_0$ 及 $k$]
 \hwtag{作业7 第4题}\;\slidecite{课件 8.1 p.16--18}\par\smallskip
 已知求积公式 $\int_0^1 f(x)\,\mathrm{d}x \approx C_0 f(0)+C_1 f(1)+B_0 f'(0)$ 的余项形式为 $R(f)=k f'''(\xi)\;(\xi\in(0,1))$，求使代数精度尽可能高的系数 $C_0,C_1,B_0$ 及常数 $k$。
 \end{examprob}
-\textbf{严格按流程手算}：共 3 个待定系数，令公式对 $f(x)=1,x,x^2$ 精确成立：
-\begin{itemize}
-  \item \textbf{列方程组}：$f=1\Rightarrow C_0+C_1=1$；$f=x\Rightarrow C_1+B_0=\frac{1}{2}$；$f=x^2\Rightarrow C_1=\frac{1}{3}$。
-  \item \textbf{回代求解}：得 $C_1=\mathbf{\frac{1}{3}}$，$C_0=1-\frac{1}{3}=\mathbf{\frac{2}{3}}$，$B_0=\frac{1}{2}-\frac{1}{3}=\mathbf{\frac{1}{6}}$。
-  \item \textbf{检验 $f(x)=x^3$ 并求 $k$}：精确值 $\int_0^1 x^3\,\mathrm{d}x=\frac{1}{4}$，公式值 $\frac{2}{3}(0)+\frac{1}{3}(1)+\frac{1}{6}(0)=\frac{1}{3}$，故
+\textbf{严格按情况 B 3 步模板手算}：
+\begin{enumerate}
+  \item \textbf{第 1 步（统计未知数 $r=3$，代 $f=1,x,x^2$ 列方程组）}：
+  \[
+  \begin{bmatrix}1 & 1 & 0\\ 0 & 1 & 1\\ 0 & 1 & 0\end{bmatrix}
+  \begin{bmatrix}C_0\\ C_1\\ B_0\end{bmatrix}
+  =\begin{bmatrix}1\\ \frac{1}{2}\\ \frac{1}{3}\end{bmatrix}.
+  \]
+  \item \textbf{第 2 步（回代求解）}：由第 3 行得 $C_1=\mathbf{\frac{1}{3}}$；代入第 1 行得 $C_0=1-\frac{1}{3}=\mathbf{\frac{2}{3}}$；代入第 2 行得 $B_0=\frac{1}{2}-\frac{1}{3}=\mathbf{\frac{1}{6}}$。
+  \item \textbf{第 3 步（检验 $f(x)=x^3$ 并求 $k$）}：精确值 $\int_0^1 x^3\,\mathrm{d}x=\frac{1}{4}$，公式值 $\frac{2}{3}(0)+\frac{1}{3}(1)+\frac{1}{6}(0)=\frac{1}{3}$，故
   \[
   R(x^3)=\frac{1}{4}-\frac{1}{3}=-\frac{1}{12}\neq 0\implies \text{最高代数精度为 }2\text{ 次}.
   \]
-  因 $f'''(x)=6$，代入 $R(x^3)=6k$ 得 $k=\mathbf{-\frac{1}{72}}$。
-\end{itemize}
+  由 $f'''(x)=3!=6$ 代入 $R(x^3)=6k$ 得 $k=\mathbf{-\frac{1}{72}}$。
+\end{enumerate}
 
 % -------------------- 8.2 --------------------
 \subsection{题型 8.2：复合求积公式（梯形、中点、Simpson）与步长确定}
 \noindent\hwtag{作业7 第6题}\;\slidecite{课件 8.2 p.2--13、p.26--28}\par
 
-\begin{procbox}[只记过程式，考场现推结果]
+\begin{procbox}[模板式解题流程（按“给定 $n$ 求值”与“给定精度反推 $n$”分两类）]
 \hwtag{作业7 第6题}\;\slidecite{课件 8.2 p.3--8、p.26--28}\par\smallskip
 将 $[a,b]$ 等分为 $n$ 个子区间，$h=\frac{b-a}{n}$，$x_k=a+kh$，$x_{k+1/2}=a+(k+\frac{1}{2})h$：
 \begin{center}\small
@@ -3220,87 +3253,98 @@ $M_r$ & 导数上界 $M_r=\max_{x\in[a,b]}|f^{(r)}(x)|$（如 $M_2=\max|f''|,\;M
 \bottomrule
 \end{tabular}
 \end{center}
-\textbf{注意}：用复合误差界反推最少子区间数 $n$ 时，解出下界后必须\textbf{向上取整} $\lceil \cdot \rceil$；上述 $S_n$ 中的 $h$ 为\textbf{大子区间宽}（共 $2n+1$ 个求值节点）。若把半步长 $h/2$ 记作小步长，则系数为 $\frac{b-a}{180}(h/2)^4 M_4$，两者完全等价。
+\begin{enumerate}
+  \item \textbf{情况 A：给定等分数 $n$ 求积分近似值——2 步模板}：
+  (1) 算步长 $h=\frac{b-a}{n}$，列节点函数值与求积权重表；(2) 按权重乘加并乘对应前置因子（$T_n$ 乘 $\frac{h}{2}$，$M_n$ 乘 $h$，$S_n$ 乘大段 $\frac{h}{6}$ 或小段 $\frac{h_{\text{小}}}{3}$）。
+  \item \textbf{情况 B：给定误差上限 $\varepsilon$ 反推最少等分数 $n$——3 步模板}：
+  (1) 计算导数上界 $M_2=\max_{[a,b]}|f''(x)|$（梯形/中点）或 $M_4=\max_{[a,b]}|f^{(4)}(x)|$（Simpson）；(2) 代入上表误差界不等式 $|E_n|\le \varepsilon$ 解出 $n$ 的实数下界；(3) 对下界\textbf{向上取整} $\lceil\cdot\rceil$ 得最少等分数 $n$（注意 $S_n$ 的 $n$ 为大子区间数，共 $2n+1$ 个求值节点；若记小步长 $h_{\text{小}}=h/2$，误差界等价于 $\frac{b-a}{180}h_{\text{小}}^4 M_4$）。
+\end{enumerate}
 \end{procbox}
 
-\begin{examprob}[例 8.3（课件 8.2 p.3--8、p.26--28 · 同题对比）：用 $n=4$ 的复合梯形、复合中点与复合 Simpson 计算 $\int_0^1 e^x\,\mathrm{d}x$]
+\begin{examprob}[例 8.3（情况 A 给定 $n$ 求值 · 课件 8.2 p.3--8、p.26--28）：用 $n=4$ 的复合梯形、复合中点与复合 Simpson 计算 $\int_0^1 e^x\,\mathrm{d}x$]
 \slidetag{课件 8.2 p.3--8、p.26--28}\par\smallskip
 取子区间数 $n=4$（$h=0.25$），计算 $I=\int_0^1 e^x\,\mathrm{d}x$（真值 $e-1\approx 1.71828183$）的 $T_4,\;M_4$ 与 $S_2$（即 $2$ 个大段、$4$ 个半段，$h_{\text{小}}=0.25$）并比较误差。
 \end{examprob}
-\textbf{严格按流程手算}：先列「节点函数值与求积权重表」，再按权重乘加一步出 $T_4, S_2, M_4$：
-\begin{center}\small
-\begin{tabular}{ccccc|cc}
-\toprule
-$k$ & 节点 $x_k$ & $e^{x_k}$ & $T_4$ 权重 & $S_2$ 权重 & 中点 $\bar{x}_k$ & $e^{\bar{x}_k}$ \\
-\midrule
-$0$ & $0.00$ & $1.000000$ & $1$ & $1$ & $0.125$ & $1.133148$ \\
-$1$ & $0.25$ & $1.284025$ & $2$ & $4$ & $0.375$ & $1.454991$ \\
-$2$ & $0.50$ & $1.648721$ & $2$ & $2$ & $0.625$ & $1.868246$ \\
-$3$ & $0.75$ & $2.117000$ & $2$ & $4$ & $0.875$ & $2.398875$ \\
-$4$ & $1.00$ & $2.718282$ & $1$ & $1$ & --- & --- \\
-\bottomrule
-\end{tabular}
-\end{center}
-读表加权求和（真值 $e-1\approx 1.71828183$）：
-\begin{itemize}
-  \item \textbf{复合梯形}：$T_4=\frac{0.25}{2}\sum w_k^{(T)} e^{x_k}\approx \mathbf{1.72722190}$（误差 $8.94\times 10^{-3}$）；
-  \item \textbf{复合中点}：$M_4=0.25\sum e^{\bar{x}_k}\approx \mathbf{1.71381528}$（误差 $4.47\times 10^{-3}$，约为 $T_4$ 的一半）；
-  \item \textbf{复合 Simpson}：$S_2=\frac{0.25}{3}\sum w_k^{(S)} e^{x_k}\approx \mathbf{1.71831884}$（误差 $3.70\times 10^{-5}$）。
-\end{itemize}
+\textbf{严格按情况 A 2 步模板手算}：
+\begin{enumerate}
+  \item \textbf{第 1 步（算步长并列节点函数值与权重表）}：$h=0.25$（$S_2$ 小步长 $h_{\text{小}}=0.25$），列出全部节点值与权重：
+  \begin{center}\small
+  \begin{tabular}{ccccc|cc}
+  \toprule
+  $k$ & 节点 $x_k$ & $e^{x_k}$ & $T_4$ 权重 & $S_2$ 权重 & 中点 $\bar{x}_k$ & $e^{\bar{x}_k}$ \\
+  \midrule
+  $0$ & $0.00$ & $1.000000$ & $1$ & $1$ & $0.125$ & $1.133148$ \\
+  $1$ & $0.25$ & $1.284025$ & $2$ & $4$ & $0.375$ & $1.454991$ \\
+  $2$ & $0.50$ & $1.648721$ & $2$ & $2$ & $0.625$ & $1.868246$ \\
+  $3$ & $0.75$ & $2.117000$ & $2$ & $4$ & $0.875$ & $2.398875$ \\
+  $4$ & $1.00$ & $2.718282$ & $1$ & $1$ & --- & --- \\
+  \bottomrule
+  \end{tabular}
+  \end{center}
+  \item \textbf{第 2 步（按权重乘加并乘前置因子）}（真值 $e-1\approx 1.71828183$）：
+  \begin{itemize}[leftmargin=1.4em, itemsep=1pt, topsep=1pt]
+    \item \textbf{复合梯形}：$T_4=\frac{0.25}{2}\sum w_k^{(T)} e^{x_k}\approx \mathbf{1.72722190}$（误差 $8.94\times 10^{-3}$）；
+    \item \textbf{复合中点}：$M_4=0.25\sum e^{\bar{x}_k}\approx \mathbf{1.71381528}$（误差 $4.47\times 10^{-3}$，约为 $T_4$ 的一半）；
+    \item \textbf{复合 Simpson}：$S_2=\frac{0.25}{3}\sum w_k^{(S)} e^{x_k}\approx \mathbf{1.71831884}$（误差 $3.70\times 10^{-5}$）。
+  \end{itemize}
+\end{enumerate}
 
-\begin{examprob}[例 8.4（课件 8.2 例 8.5 p.9--10 · 由精度反推最少等分数 $n$）：计算 $\int_0^1 e^{-x}\,\mathrm{d}x$，要求误差 $\le \frac{1}{2}\times 10^{-4}$]
+\begin{examprob}[例 8.4（情况 B 反推最少等分数 $n$ · 课件 8.2 例 8.5 p.9--10）：计算 $\int_0^1 e^{-x}\,\mathrm{d}x$，要求误差 $\le \frac{1}{2}\times 10^{-4}$]
 \hwtag{作业7 第6题}\;\slidecite{课件 8.2 例 8.5 p.9--10}\par\smallskip
 若用复合梯形公式和复合 Simpson 公式求 $I=\int_0^1 e^{-x}\,\mathrm{d}x$，要保证截断误差 $\le \frac{1}{2}\times 10^{-4}$，分别至少需要将 $[0,1]$ 等分为多少份？
 \end{examprob}
-\textbf{严格按流程手算}：区间长 $b-a=1$；$f(x)=e^{-x}$ 的导数 $f''(x)=e^{-x},\;f^{(4)}(x)=e^{-x}$，在 $[0,1]$ 上最大值均为 $M_2=M_4=e^0=1$。
-\begin{itemize}
-  \item \textbf{复合梯形}：
-  \[
-  |E_n(f)|\le \frac{1^3}{12n^2}\cdot 1\le \frac{1}{2}\times 10^{-4}\implies n^2\ge \frac{20000}{12}\approx 1666.67\implies n\ge 40.8248.
-  \]
-  向上取整得最少需 \textbf{$n=41$ 份}（步长 $h=\frac{1}{41}$）。
-  \item \textbf{复合 Simpson}：
-  \[
-  |E_n(f)|\le \frac{1^5}{2880n^4}\cdot 1\le \frac{1}{2}\times 10^{-4}\implies n^4\ge \frac{20000}{2880}\approx 6.9444\implies n\ge 1.6233.
-  \]
-  向上取整得最少需 \textbf{$n=2$ 个子区间}（$h=\frac{1}{2}$，共 $2\times 2+1=5$ 个求值节点）。
-\end{itemize}
+\textbf{严格按情况 B 3 步模板手算}：
+\begin{enumerate}
+  \item \textbf{第 1 步（求导数上界 $M_2,M_4$）}：区间长 $b-a=1$；对 $f(x)=e^{-x}$，有 $f''(x)=e^{-x},\;f^{(4)}(x)=e^{-x}$，在 $[0,1]$ 上均单调递减，故 $M_2=M_4=e^0=\mathbf{1}$。
+  \item \textbf{第 2 步（代入误差界不等式解 $n$ 下界）}：
+  \begin{itemize}[leftmargin=1.4em, itemsep=1pt, topsep=1pt]
+    \item \textbf{复合梯形}：$\dfrac{1^3}{12n^2}\cdot 1\le \dfrac{1}{2}\times 10^{-4}\implies n^2\ge \dfrac{20000}{12}\approx 1666.67\implies n\ge 40.8248$；
+    \item \textbf{复合 Simpson}：$\dfrac{1^5}{2880n^4}\cdot 1\le \dfrac{1}{2}\times 10^{-4}\implies n^4\ge \dfrac{20000}{2880}\approx 6.9444\implies n\ge 1.6233$。
+  \end{itemize}
+  \item \textbf{第 3 步（向上取整得最少等分数）}：复合梯形最少取 \textbf{$n=41$ 份}（步长 $h=\frac{1}{41}$）；复合 Simpson 最少取 \textbf{$n=2$ 个大子区间}（$h=\frac{1}{2}$，共 $2\times 2+1=5$ 个求值节点）。
+\end{enumerate}
 
 % -------------------- 8.3 --------------------
 \subsection{题型 8.3：Romberg 外推积分}
 \noindent\slidetag{课件 8.2 p.14--20}\par
 
-\begin{procbox}[只记过程式，考场现推结果]
+\begin{procbox}[模板式解题流程（Romberg 填表 3 步模板）]
 \slidetag{课件 8.2 p.14--25}\par\smallskip
 \begin{enumerate}
-  \item \textbf{Romberg 求积}：
-  \begin{itemize}
-    \item \textbf{第 0 列（步长减半递推复化梯形）}：令 $T_{j,0}=T_{2^j}$，旧点 100\% 复用，只补算新中点：
-    \[
-    T_{0,0}=\frac{b-a}{2}[f(a)+f(b)],\qquad
-    T_{j,0}=\frac{1}{2}T_{j-1,0}+h_j\sum_{k=1}^{2^{j-1}}f\!\big(a+(2k-1)h_j\big),\quad h_j=\frac{b-a}{2^j}.
-    \]
-    \item \textbf{Richardson 外推逐列消误差}（$k=1,2,\dots,j$）：
-    \[
-    T_{j,k}=\frac{4^k T_{j,k-1}-T_{j-1,k-1}}{4^k-1}
-    =T_{j,k-1}+\frac{T_{j,k-1}-T_{j-1,k-1}}{4^k-1}.
-    \]
-    系数速记：$k=1$ 除以 $3$（等价复合 Simpson）；$k=2$ 除以 $15$（Cotes 阶）；$k=3$ 除以 $63$。当 $|T_{j,j}-T_{j-1,j-1}|<\varepsilon$ 时停止。
-  \end{itemize}
+  \item \textbf{第 1 步（初始化第 0 行 $T_{0,0}$）}：用单段梯形算 $T_{0,0}=\dfrac{b-a}{2}[f(a)+f(b)]$。
+  \item \textbf{第 2 步（递推第 0 列 $T_{j,0}$）}：每加一行步长减半（$h_j=\frac{b-a}{2^j}$），旧点 100\% 复用，只补算新中点：
+  \[
+  T_{j,0}=\frac{1}{2}T_{j-1,0}+h_j\sum_{k=1}^{2^{j-1}}f\!\big(a+(2k-1)h_j\big).
+  \]
+  \item \textbf{第 3 步（逐列外推填 $T_{j,k}$ 并判停）}：对 $k=1,2,\dots,j$ 依次外推消去低阶误差：
+  \[
+  T_{j,k}=\frac{4^k T_{j,k-1}-T_{j-1,k-1}}{4^k-1}
+  =T_{j,k-1}+\frac{T_{j,k-1}-T_{j-1,k-1}}{4^k-1}.
+  \]
+  分母速记：$k=1$ 除以 $\mathbf{3}$（Simpson 阶）；$k=2$ 除以 $\mathbf{15}$（Cotes 阶）；$k=3$ 除以 $\mathbf{63}$。当 $|T_{j,j}-T_{j-1,j-1}|<\varepsilon$ 或达到指定行时停止。
 \end{enumerate}
 \end{procbox}
 
-\begin{examprob}[例 8.5（课件 8.2 例 8.7 p.20 · Romberg 完整手算表）：计算 $\int_0^1 e^x\,\mathrm{d}x$]
+\begin{examprob}[例 8.5（Romberg 填表 · 课件 8.2 例 8.7 p.20）：计算 $\int_0^1 e^x\,\mathrm{d}x$]
 \slidetag{课件 8.2 例 8.7 p.20}\par\smallskip
 用 Romberg 积分法计算 $I=\int_0^1 e^x\,\mathrm{d}x$（真值 $e-1\approx 1.71828183$），列出 $j=0,1,2,3$ 的完整外推表。
 \end{examprob}
-\textbf{严格按流程手算}：
-\begin{itemize}
-  \item $j=0$（$n=1$）：$T_{0,0}=\frac{1}{2}(e^0+e^1)=\mathbf{1.8591409}$。
-  \item $j=1$（$n=2$，补中点 $e^{0.5}$）：$T_{1,0}=\frac{1}{2}T_{0,0}+0.5e^{0.5}=\mathbf{1.7539311}$；外推（$\div 3$）：$T_{1,1}=T_{1,0}+\frac{T_{1,0}-T_{0,0}}{3}=\mathbf{1.7188612}$。
-  \item $j=2$（$n=4$，补 $e^{0.25},e^{0.75}$）：$T_{2,0}=\mathbf{1.7272219}$；$T_{2,1}=\mathbf{1.7183188}$；$T_{2,2}=T_{2,1}+\frac{T_{2,1}-T_{1,1}}{15}=\mathbf{1.7182827}$。
-  \item $j=3$（$n=8$）：$T_{3,0}=\mathbf{1.7205186}$；$T_{3,1}=\mathbf{1.7182842}$；$T_{3,2}=\mathbf{1.7182818}$；$T_{3,3}=T_{3,2}+\frac{T_{3,2}-T_{2,2}}{63}=\mathbf{1.7182818}$。
-\end{itemize}
+\textbf{严格按 Romberg 3 步模板手算}：
+\begin{enumerate}
+  \item \textbf{第 1 步（初始化 $T_{0,0}$）}：$j=0$（$n=1$），$T_{0,0}=\frac{1}{2}(e^0+e^1)=\mathbf{1.8591409}$。
+  \item \textbf{第 2 步（逐行补中点算第 0 列 $T_{j,0}$）}：
+  \begin{itemize}[leftmargin=1.4em, itemsep=1pt, topsep=1pt]
+    \item $j=1$（$h_1=0.5$，补 $e^{0.5}$）：$T_{1,0}=\frac{1}{2}T_{0,0}+0.5e^{0.5}=\mathbf{1.7539311}$；
+    \item $j=2$（$h_2=0.25$，补 $e^{0.25},e^{0.75}$）：$T_{2,0}=\frac{1}{2}T_{1,0}+0.25(e^{0.25}+e^{0.75})=\mathbf{1.7272219}$；
+    \item $j=3$（$h_3=0.125$，补 4 个奇数八分点）：$T_{3,0}=\mathbf{1.7205186}$。
+  \end{itemize}
+  \item \textbf{第 3 步（逐列外推填表并汇总）}：
+  \begin{itemize}[leftmargin=1.4em, itemsep=1pt, topsep=1pt]
+    \item $k=1$（$\div 3$）：$T_{1,1}=T_{1,0}+\frac{T_{1,0}-T_{0,0}}{3}=\mathbf{1.7188612}$，$T_{2,1}=\mathbf{1.7183188}$，$T_{3,1}=\mathbf{1.7182842}$；
+    \item $k=2$（$\div 15$）：$T_{2,2}=T_{2,1}+\frac{T_{2,1}-T_{1,1}}{15}=\mathbf{1.7182827}$，$T_{3,2}=\mathbf{1.7182818}$；
+    \item $k=3$（$\div 63$）：$T_{3,3}=T_{3,2}+\frac{T_{3,2}-T_{2,2}}{63}=\mathbf{1.7182818}$。
+  \end{itemize}
+\end{enumerate}
 \begin{center}\small
 \begin{tabular}{@{}cccccc@{}}
 \toprule
@@ -3318,108 +3362,129 @@ $j$ & $n=2^j$ & $T_{j,0}$（梯形） & $T_{j,1}$（$\div 3$） & $T_{j,2}$（$\
 \subsection{题型 8.4：Gauss 型求积公式与二重积分}
 \noindent\hwtag{作业7 第9题、第10题(2)}\;\slidecite{课件 8.3 p.1--24；课件 8.4 p.2--18}\par
 
-\begin{procbox}[只记过程式，考场现推结果]
+\begin{procbox}[模板式解题流程（按“套标准表”“带权自构造”“二重梯形”分三类）]
 \hwtag{作业7 第9题、第10题(2)}\;\slidecite{课件 8.3 p.12--24；课件 8.4 p.2--7、p.12--15}\par\smallskip
+\textbf{核心定理}：带权求积 $\int_a^b \rho(x)f(x)\,\mathrm{d}x\approx\sum_{k=0}^n A_k f(x_k)$ 达到最高代数精度 \textbf{$2n+1$ 次} $\iff$ 节点 $x_0,\dots,x_n$ 是 $[a,b]$ 上以 $\rho(x)$ 为权的 $n+1$ 次正交多项式 $\varphi_{n+1}(x)$ 的零点；所有 Gauss 权系数恒满足 $A_k>0$（必然数值稳定）。
+\begin{center}\small
+\begin{tabular}{@{}p{2.6cm}p{1.8cm}p{1.6cm}p{4.3cm}p{4.6cm}@{}}
+\toprule
+\textbf{标准公式（需背）} & \textbf{区间} & \textbf{权 $\rho(x)$} & \textbf{节点 $x_k$（$n+1$ 个）} & \textbf{权系数 $A_k$} \\\midrule
+Gauss-Legendre & $[-1,1]$ & $1$ & $P_{n+1}(x_k)=0$：\newline 2点 $\pm\frac{\sqrt{3}}{3}$；3点 $0,\;\pm\sqrt{\frac{3}{5}}$ & 2点：$1,1$;\newline 3点：$\frac{5}{9},\frac{8}{9},\frac{5}{9}$ \\\midrule
+Gauss-Chebyshev & $[-1,1]$ & $\frac{1}{\sqrt{1-x^2}}$ & $x_k=\cos\frac{2k+1}{2(n+1)}\pi$ & $A_k=\dfrac{\pi}{n+1}$（等权） \\\midrule
+Gauss-Laguerre & $[0,\infty)$ & $e^{-x}$ & $L_{n+1}(x_k)=0$ & $A_k=\dfrac{[(n+1)!]^2}{x_k[L'_{n+1}(x_k)]^2}=\dfrac{[(n+1)!]^2}{x_k[L_{n+2}(x_k)]^2}$ \\\midrule
+Gauss-Hermite & $(-\infty,\infty)$ & $e^{-x^2}$ & $H_{n+1}(x_k)=0$（2点 $\pm\frac{\sqrt{2}}{2}$） & $A_k=\dfrac{2^{n+2}(n+1)!\sqrt{\pi}}{[H_{n+2}(x_k)]^2}$（2点 $\frac{\sqrt{\pi}}{2}$） \\
+\bottomrule
+\end{tabular}
+\end{center}
 \begin{enumerate}
-  \item \textbf{Gauss 求积核心定理}：带权求积 $\int_a^b \rho(x)f(x)\,\mathrm{d}x\approx\sum_{k=0}^n A_k f(x_k)$ 达到最高代数精度 \textbf{$2n+1$ 次} $\iff$ 节点 $x_0,\dots,x_n$ 是 $[a,b]$ 上以 $\rho(x)$ 为权的 $n+1$ 次正交多项式 $\varphi_{n+1}(x)$ 的零点。所有 Gauss 权系数恒满足 $A_k>0$（\textbf{必然数值稳定}）。
-  \item \textbf{一般构造 3 步法}：(1) 设首一正交多项式 $\varphi_{n+1}(x)$，由 $(\varphi_{n+1},x^j)_\rho=0\;(j=0,\dots,n)$ 解出系数；(2) 解 $\varphi_{n+1}(x)=0$ 得节点 $x_k$；(3) 代 $f(x)=1,x,\dots,x^n$ 解线性方程组得权重 $A_k$。
-  \item \textbf{四大标准 Gauss 型公式速查（课件 8.4）}：
-  \begin{center}\small
-  \begin{tabular}{@{}p{2.6cm}p{1.8cm}p{1.6cm}p{4.3cm}p{4.6cm}@{}}
-  \toprule
-  \textbf{公式名称} & \textbf{区间} & \textbf{权 $\rho(x)$} & \textbf{节点 $x_k$（$n+1$ 个）} & \textbf{权系数 $A_k$} \\\midrule
-  Gauss-Legendre & $[-1,1]$ & $1$ & $P_{n+1}(x_k)=0$：\newline 2点 $\pm\frac{\sqrt{3}}{3}$；3点 $0,\;\pm\sqrt{\frac{3}{5}}$ & 2点：$1,1$;\newline 3点：$\frac{5}{9},\frac{8}{9},\frac{5}{9}$ \\\midrule
-  Gauss-Chebyshev & $[-1,1]$ & $\frac{1}{\sqrt{1-x^2}}$ & $x_k=\cos\frac{2k+1}{2(n+1)}\pi$ & $A_k=\dfrac{\pi}{n+1}$（等权） \\\midrule
-  Gauss-Laguerre & $[0,\infty)$ & $e^{-x}$ & $L_{n+1}(x_k)=0$ & $A_k=\dfrac{[(n+1)!]^2}{x_k[L'_{n+1}(x_k)]^2}=\dfrac{[(n+1)!]^2}{x_k[L_{n+2}(x_k)]^2}$ \\\midrule
-  Gauss-Hermite & $(-\infty,\infty)$ & $e^{-x^2}$ & $H_{n+1}(x_k)=0$（2点 $\pm\frac{\sqrt{2}}{2}$） & $A_k=\dfrac{2^{n+2}(n+1)!\sqrt{\pi}}{[H_{n+2}(x_k)]^2}$（2点 $\frac{\sqrt{\pi}}{2}$） \\
-  \bottomrule
-  \end{tabular}
-  \end{center}
-  \item \textbf{Gauss-Legendre 一般区间换元}：$\int_a^b f(x)\,\mathrm{d}x\approx\frac{b-a}{2}\sum_{k=0}^n A_k f\!\left(\frac{b-a}{2}t_k+\frac{a+b}{2}\right)$。
+  \item \textbf{情况 A：套用标准 Gauss 公式（含一般区间 $[a,b]$ 换元）——3 步模板}：
+  (1) 识别权函数与区间；若为一般区间 $[a,b]$ 无权积分，作换元 $x=\frac{b-a}{2}t+\frac{a+b}{2}$、$\mathrm{d}x=\frac{b-a}{2}\mathrm{d}t$；(2) 直接代入上表已背节点与权重；(3) 加权求和（一般区间务必在外面\textbf{乘一次} $\frac{b-a}{2}$）。
+  \item \textbf{情况 B：非标准权函数 $\rho(x)$ 自构造 Gauss 求积公式——3 步模板}：
+  (1) 设首一正交多项式 $\varphi_{n+1}(x)$，由 $(\varphi_{n+1},x^j)_\rho=0\;(j=0,\dots,n)$ 解系数；(2) 解 $\varphi_{n+1}(x)=0$ 得全部节点 $x_0,\dots,x_n$；(3) 代 $f(x)=1,x,\dots,x^n$ 解线性方程组得权重 $A_0,\dots,A_n$。
+  \item \textbf{情况 C：矩形区域二重积分复合梯形——2 步模板}：
+  (1) 算步长 $h_x,h_y$ 并划分 $N\times M$ 个子矩形；(2) 对每个子矩形算四角均值 $\frac{h_x h_y}{4}(f_{00}+f_{10}+f_{01}+f_{11})$ 后求和。
 \end{enumerate}
 \end{procbox}
 
-\begin{examprob}[例 8.7（课件 8.4 例 8.11 p.4--5、例 8.12 p.6 · 2 点 Gauss-Legendre 推导与计算）：计算 $\int_{-1}^1 \frac{1}{x+2}\,\mathrm{d}x$]
+\begin{examprob}[例 8.7（情况 B 推导 + 情况 A 计算 · 课件 8.4 例 8.11--8.12 p.4--6）：2 点 Gauss-Legendre 计算 $\int_{-1}^1 \frac{1}{x+2}\,\mathrm{d}x$]
 \slidetag{课件 8.4 例 8.11 p.4--5；课件 8.4 例 8.12 p.6}\par\smallskip
 推导 2 点 Gauss-Legendre 公式，并用其计算 $\int_{-1}^1 \frac{1}{x+2}\,\mathrm{d}x$（真值 $\ln 3\approx 1.0986123$）。
 \end{examprob}
-\textbf{严格按流程手算}：
-\begin{itemize}
-  \item \textbf{推导节点与权}：2 节点取 $P_2(x)=\frac{1}{2}(3x^2-1)$ 的零点 $x_0=-\frac{\sqrt{3}}{3},\;x_1=\frac{\sqrt{3}}{3}$。代 $f=1,x$ 得 $A_0+A_1=2,\;A_0x_0+A_1x_1=0\implies A_0=A_1=1$（代数精度 $3$ 次）。
-  \item \textbf{代入计算}：
+\textbf{严格按情况 B（推导）+ 情况 A（计算）3 步手算}：
+\begin{enumerate}
+  \item \textbf{第 1 步（求正交多项式零点得节点）}：权 $\rho\equiv 1$、$[-1,1]$ 的 2 次正交多项式为 $P_2(x)=\frac{1}{2}(3x^2-1)$，解 $P_2(x)=0$ 得节点 $x_0=\mathbf{-\frac{\sqrt{3}}{3}},\;x_1=\mathbf{\frac{\sqrt{3}}{3}}$。
+  \item \textbf{第 2 步（代 $f=1,x$ 解权重）}：
+  \[
+  \begin{bmatrix}1 & 1\\ -\frac{\sqrt{3}}{3} & \frac{\sqrt{3}}{3}\end{bmatrix}
+  \begin{bmatrix}A_0\\ A_1\end{bmatrix}
+  =\begin{bmatrix}2\\ 0\end{bmatrix}
+  \implies A_0=A_1=\mathbf{1}\quad\text{（代数精度 $3$ 次）}.
+  \]
+  \item \textbf{第 3 步（代入被积函数加权求和）}：
   \[
   \int_{-1}^1\frac{1}{x+2}\,\mathrm{d}x\approx \frac{1}{2-\frac{\sqrt{3}}{3}}+\frac{1}{2+\frac{\sqrt{3}}{3}}=\frac{4}{4-\frac{1}{3}}=\frac{12}{11}\approx \mathbf{1.0909091},
   \]
   实际误差约 $\mathbf{0.0077032}$（远优于同为 2 节点梯形公式的 $1.33333$）。
-\end{itemize}
+\end{enumerate}
 
-\begin{examprob}[例 8.8（课件 8.4 例 8.13 p.8--9 · 一般区间换元 + 2/3 点 Gauss-Legendre）：计算 $\int_1^{1.5} e^{-x^2}\,\mathrm{d}x$]
+\begin{examprob}[例 8.8（情况 A 一般区间换元 + 2/3 点 GL · 课件 8.4 例 8.13--8.14 p.8--11）：计算 $\int_1^{1.5} e^{-x^2}\,\mathrm{d}x$]
 \hwtag{作业7 第10题(2)}\;\slidecite{课件 8.4 例 8.13 p.8--9；课件 8.4 例 8.14 p.10--11}\par\smallskip
 用线性换元将 $[1,1.5]$ 变为 $[-1,1]$，分别用 2 点与 3 点 Gauss-Legendre 公式计算 $I=\int_1^{1.5} e^{-x^2}\,\mathrm{d}x$（真值 $\approx 0.1093643$）。
 \end{examprob}
-\textbf{严格按流程手算}：
-\begin{itemize}
-  \item \textbf{换元}：$x=\frac{1.5-1}{2}t+\frac{1.5+1}{2}=\frac{5+t}{4}$，$\mathrm{d}x=\frac{1}{4}\mathrm{d}t$，故 $I=\frac{1}{4}\int_{-1}^1 e^{-(5+t)^2/16}\,\mathrm{d}t$。
-  \item \textbf{2 点公式}（$t=\pm\frac{\sqrt{3}}{3}\approx\pm 0.5773503,\;A_0=A_1=1$）：
-  \[
-  G_2=\frac{1}{4}\left[e^{-(5-0.5773503)^2/16}+e^{-(5+0.5773503)^2/16}\right]\approx \mathbf{0.1094003}.
-  \]
-  \item \textbf{3 点公式}（$t_0=-\sqrt{3/5}\approx -0.7745967,\;t_1=0,\;t_2=\sqrt{3/5}$；权 $\frac{5}{9},\frac{8}{9},\frac{5}{9}$）：
-  \[
-  G_3=\frac{1}{4}\left[\frac{5}{9}e^{-(5-0.7745967)^2/16}+\frac{8}{9}e^{-25/16}+\frac{5}{9}e^{-(5+0.7745967)^2/16}\right]\approx \mathbf{0.1093642}.
-  \]
+\textbf{严格按情况 A 3 步模板手算}：
+\begin{enumerate}
+  \item \textbf{第 1 步（一般区间线性换元）}：令 $x=\frac{1.5-1}{2}t+\frac{1.5+1}{2}=\frac{5+t}{4}$，则 $\mathrm{d}x=\frac{1}{4}\mathrm{d}t$（外因子 $\frac{b-a}{2}=\frac{1}{4}$），原积分化为 $I=\frac{1}{4}\int_{-1}^1 e^{-(5+t)^2/16}\,\mathrm{d}t$。
+  \item \textbf{第 2 步（直接查表得节点与权重）}：2 点 GL 为 $t=\pm\frac{\sqrt{3}}{3}\approx\pm 0.5773503$、$A_0=A_1=1$；3 点 GL 为 $t_0=-\sqrt{\frac{3}{5}}\approx -0.7745967,\;t_1=0,\;t_2=\sqrt{\frac{3}{5}}$、权 $\frac{5}{9},\frac{8}{9},\frac{5}{9}$。
+  \item \textbf{第 3 步（加权求和并乘外因子 $\frac{1}{4}$）}：
+  \begin{align*}
+  G_2&=\frac{1}{4}\left[e^{-(5-0.5773503)^2/16}+e^{-(5+0.5773503)^2/16}\right]\approx \mathbf{0.1094003},\\
+  G_3&=\frac{1}{4}\left[\frac{5}{9}e^{-(5-0.7745967)^2/16}+\frac{8}{9}e^{-25/16}+\frac{5}{9}e^{-(5+0.7745967)^2/16}\right]\approx \mathbf{0.1093642}.
+  \end{align*}
   （注：课件原页把 $0.1093642/0.1093643$ 误印为 $1.093642/1.093643$，此处已修正。）
-\end{itemize}
+\end{enumerate}
 
-\begin{examprob}[{例 8.9（课件 8.3 例 8.10 p.17--18 · 带权 Gauss 求积构造）：权函数 $\rho(x)=x^2,\;[-1,1]$ 的 2 点公式}]
+\begin{examprob}[{例 8.9（情况 B 带权 Gauss 自构造 · 课件 8.3 例 8.10 p.17--18）：权函数 $\rho(x)=x^2,\;[-1,1]$ 的 2 点公式}]
 \hwtag{作业7 第9题}\;\slidecite{课件 8.3 例 8.10 p.17--18}\par\smallskip
 确定求积公式 $\int_{-1}^1 x^2 f(x)\,\mathrm{d}x\approx A_0 f(x_0)+A_1 f(x_1)$ 的节点与系数，使代数精度尽可能高（3 次）。
 \end{examprob}
-\textbf{严格按流程手算}：
-\begin{itemize}
-  \item \textbf{求二次正交多项式 $\varphi_2(x)=x^2+ax+b$}：
+\textbf{严格按情况 B 3 步模板手算}：
+\begin{enumerate}
+  \item \textbf{第 1 步（由正交条件求首一二次正交多项式 $\varphi_2(x)=x^2+ax+b$）}：
   \[
-  \int_{-1}^1 x^2(x^2+ax+b)\,\mathrm{d}x=\frac{2}{5}+\frac{2}{3}b=0\implies b=-\frac{3}{5},
+  (\varphi_2,1)_\rho=\int_{-1}^1 x^2(x^2+ax+b)\,\mathrm{d}x=\frac{2}{5}+\frac{2}{3}b=0\implies b=-\frac{3}{5},
   \]
   \[
-  \int_{-1}^1 x^3(x^2+ax+b)\,\mathrm{d}x=\frac{2}{5}a=0\implies a=0.
+  (\varphi_2,x)_\rho=\int_{-1}^1 x^3(x^2+ax+b)\,\mathrm{d}x=\frac{2}{5}a=0\implies a=0.
   \]
-  故 $\varphi_2(x)=x^2-\frac{3}{5}$，零点为 $x_0=\mathbf{-\sqrt{\frac{3}{5}}},\;x_1=\mathbf{\sqrt{\frac{3}{5}}}$。
-  \item \textbf{求权重 $A_0,A_1$}：代 $f=1$ 得 $A_0+A_1=\int_{-1}^1 x^2\,\mathrm{d}x=\frac{2}{3}$；代 $f=x$ 得 $A_0 x_0+A_1 x_1=0\implies A_0=A_1=\mathbf{\frac{1}{3}}$。
-\end{itemize}
+  故 $\varphi_2(x)=x^2-\frac{3}{5}$。
+  \item \textbf{第 2 步（求零点得 Gauss 节点）}：解 $x^2-\frac{3}{5}=0$ 得 $x_0=\mathbf{-\sqrt{\frac{3}{5}}},\;x_1=\mathbf{\sqrt{\frac{3}{5}}}$。
+  \item \textbf{第 3 步（代 $f=1,x$ 解线性方程组得权重）}：
+  \[
+  \begin{bmatrix}1 & 1\\ -\sqrt{\frac{3}{5}} & \sqrt{\frac{3}{5}}\end{bmatrix}
+  \begin{bmatrix}A_0\\ A_1\end{bmatrix}
+  =\begin{bmatrix}\int_{-1}^1 x^2\,\mathrm{d}x\\ \int_{-1}^1 x^3\,\mathrm{d}x\end{bmatrix}
+  =\begin{bmatrix}\frac{2}{3}\\ 0\end{bmatrix}
+  \implies A_0=A_1=\mathbf{\frac{1}{3}}.
+  \]
+\end{enumerate}
 
-\begin{examprob}[例 8.10（课件 8.4 例 8.15 p.13、例 8.16 p.16 · Gauss-Chebyshev 与 Gauss-Hermite）]
+\begin{examprob}[例 8.10（情况 A 标准 GC / GH · 课件 8.4 例 8.15--8.16 p.13、p.16）：Gauss-Chebyshev 与 Gauss-Hermite]
 \slidetag{课件 8.4 例 8.15 p.13；课件 8.4 例 8.16 p.16}\par\smallskip
 (1) 用 $n=2$（3 点）Gauss-Chebyshev 公式计算 $\int_{-1}^1 \frac{x^4}{\sqrt{1-x^2}}\,\mathrm{d}x$；(2) 用 2 点 Gauss-Hermite 公式计算 $\int_{-\infty}^\infty e^{-x^2}x^2\,\mathrm{d}x$。
 \end{examprob}
-\textbf{严格按流程手算}：
-\begin{itemize}
-  \item \textbf{(1) Gauss-Chebyshev 3 点（代数精度 5 次，本题精确成立）}：节点 $x_k=\cos\frac{(2k+1)\pi}{6}$ 得 $\frac{\sqrt{3}}{2},\;0,\;-\frac{\sqrt{3}}{2}$，等权 $A_k=\frac{\pi}{3}$：
+\textbf{严格按情况 A 3 步模板手算}：
+\begin{enumerate}
+  \item \textbf{第 1 步（识别权函数与标准区间）}：(1) 权 $\rho(x)=\frac{1}{\sqrt{1-x^2}}$、$[-1,1]$，被积光滑项 $f(x)=x^4$（3 点 GC 精度 5 次，精确成立）；(2) 权 $\rho(x)=e^{-x^2}$、$(-\infty,\infty)$，被积光滑项 $f(x)=x^2$（2 点 GH 精度 3 次，精确成立）。
+  \item \textbf{第 2 步（直接查表得节点与权重）}：(1) 3 点 GC 节点 $x_k=\cos\frac{(2k+1)\pi}{6}$ 为 $\frac{\sqrt{3}}{2},\;0,\;-\frac{\sqrt{3}}{2}$，等权 $A_k=\frac{\pi}{3}$；(2) 2 点 GH 节点 $H_2(x)=4x^2-2$ 的零点为 $\pm\frac{\sqrt{2}}{2}$，权 $A_0=A_1=\frac{\sqrt{\pi}}{2}$。
+  \item \textbf{第 3 步（加权求和）}：
   \[
-  \int_{-1}^1\frac{x^4}{\sqrt{1-x^2}}\,\mathrm{d}x=\frac{\pi}{3}\left[\left(\frac{\sqrt{3}}{2}\right)^4+0+\left(-\frac{\sqrt{3}}{2}\right)^4\right]=\frac{\pi}{3}\cdot\frac{18}{16}=\mathbf{\frac{3\pi}{8}\approx 1.1780972}.
+  \text{(1)}\;\frac{\pi}{3}\left[\left(\frac{\sqrt{3}}{2}\right)^4+0+\left(-\frac{\sqrt{3}}{2}\right)^4\right]=\frac{\pi}{3}\cdot\frac{18}{16}=\mathbf{\frac{3\pi}{8}\approx 1.1780972},
   \]
-  \item \textbf{(2) Gauss-Hermite 2 点（代数精度 3 次，本题精确成立）}：$H_2(x)=4x^2-2$ 的零点为 $\pm\frac{\sqrt{2}}{2}$，权系数 $A_0=A_1=\frac{\sqrt{\pi}}{2}$：
   \[
-  \int_{-\infty}^\infty e^{-x^2}x^2\,\mathrm{d}x=\frac{\sqrt{\pi}}{2}\left[\left(-\frac{\sqrt{2}}{2}\right)^2+\left(\frac{\sqrt{2}}{2}\right)^2\right]=\mathbf{\frac{\sqrt{\pi}}{2}\approx 0.8862269}.
+  \text{(2)}\;\frac{\sqrt{\pi}}{2}\left[\left(-\frac{\sqrt{2}}{2}\right)^2+\left(\frac{\sqrt{2}}{2}\right)^2\right]=\mathbf{\frac{\sqrt{\pi}}{2}\approx 0.8862269}.
   \]
-\end{itemize}
+\end{enumerate}
 
-\begin{examprob}[例 8.11（课件 8.4 p.17--18 · 二重积分复合梯形）：计算 $\int_0^1\int_0^2 (x+y)\,\mathrm{d}y\,\mathrm{d}x$]
+\begin{examprob}[例 8.11（情况 C 二重积分复合梯形 · 课件 8.4 p.17--18）：计算 $\int_0^1\int_0^2 (x+y)\,\mathrm{d}y\,\mathrm{d}x$]
 \slidetag{课件 8.4 p.17--18}\par\smallskip
 将 $[0,1]\times[0,2]$ 沿 $x,y$ 方向各等分为 $N=2,\;M=2$ 份（$h_x=0.5,\;h_y=1$），用复合梯形公式计算二重积分（精确值 $3$）。
 \end{examprob}
-\textbf{严格按流程手算}：在每个子矩形上用四角均值 $\frac{h_x h_y}{4}\big[f(x_i,y_j)+f(x_{i+1},y_j)+f(x_i,y_{j+1})+f(x_{i+1},y_{j+1})\big]$ 求和。4 个子矩形面积均为 $0.5\times 1=0.5$，由于 $f(x,y)=x+y$ 为双线性函数，4 个子矩形积分精确值为 $0.375+0.875+0.625+1.125=\mathbf{3.000000}$（精确）。
+\textbf{严格按情况 C 2 步模板手算}：
+\begin{enumerate}
+  \item \textbf{第 1 步（划分子矩形网格）}：$h_x=0.5,\;h_y=1$，将区域划分为 4 个面积均为 $h_x h_y=0.5$ 的子矩形：$[0,0.5]\times[0,1]$、$[0,0.5]\times[1,2]$、$[0.5,1]\times[0,1]$、$[0.5,1]\times[1,2]$。
+  \item \textbf{第 2 步（逐块算四角均值并求和）}：每块按 $\frac{0.5}{4}(f_{00}+f_{10}+f_{01}+f_{11})$ 计算，依次得 $0.375,\;0.875,\;0.625,\;1.125$，求和得 $0.375+0.875+0.625+1.125=\mathbf{3.000000}$（因 $x+y$ 为双线性函数，结果精确）。
+\end{enumerate}
 
 % -------------------- 8.5 --------------------
 \subsection{题型 8.5：数值微分（差商、Taylor 推导、最优步长与外推）}
 \noindent\slidetag{课件 8.4 p.19--29}\par
 
-\begin{procbox}[只记过程式，考场现推结果]
+\begin{procbox}[模板式解题流程（按“套差商外推”“Taylor 推公式”“最优步长”分三类）]
 \slidetag{课件 8.4 p.19--29}\par\smallskip
 \begin{center}\small
 \begin{tabular}{@{}p{2.9cm}p{6.5cm}p{2.1cm}p{3.4cm}@{}}
 \toprule
-\textbf{公式名称} & \textbf{近似式} & \textbf{精度阶} & \textbf{主截断误差} \\\midrule
+\textbf{已背公式} & \textbf{近似式} & \textbf{精度阶} & \textbf{主截断误差} \\\midrule
 前向差商（2点） & $f'(x_0)\approx\dfrac{f(x_0+h)-f(x_0)}{h}$ & $O(h)$ & $-\dfrac{h}{2}f''(\xi)$ \\\midrule
 后向差商（2点） & $f'(x_0)\approx\dfrac{f(x_0)-f(x_0-h)}{h}$ & $O(h)$ & $+\dfrac{h}{2}f''(\xi)$ \\\midrule
 中心差商（3点中点） & $f'(x_0)\approx\dfrac{f(x_0+h)-f(x_0-h)}{2h}$ & $O(h^2)$ & $-\dfrac{h^2}{6}f'''(\xi)$ \\\midrule
@@ -3428,55 +3493,76 @@ $j$ & $n=2^j$ & $T_{j,0}$（梯形） & $T_{j,1}$（$\div 3$） & $T_{j,2}$（$\
 \bottomrule
 \end{tabular}
 \end{center}
-\textbf{舍入误差与最优步长（课件 8.4）}：若函数值存在舍入误差 $|\tilde f-f|\le\varepsilon$，则中心差商总误差上界 $e(h)=\frac{Mh^2}{6}+\frac{\varepsilon}{h}$（$M=\max|f'''|$）。令 $e'(h)=0$ 得最优步长：
-\[
-h^* = \sqrt[3]{\frac{3\varepsilon}{M}}.
-\]
-\textbf{Richardson 外推提阶}：记 $G_0(h)=\frac{f(c+h)-f(c-h)}{2h}$，误差仅含偶次幂 $h^2,h^4,\dots$，故 $G_k(h)=\frac{4^k G_{k-1}(h/2)-G_{k-1}(h)}{4^k-1}$。
+\begin{enumerate}
+  \item \textbf{情况 A：套用差商与 Richardson 外推——2 步模板}：
+  (1) 代入上表公式算出 $G_0(h)$（若外推再算 $G_0(h/2)$）；(2) 中心差商误差仅含偶次幂，套 $G_k(h)=\dfrac{4^k G_{k-1}(h/2)-G_{k-1}(h)}{4^k-1}$（$k=1$ 除以 $3$）提阶。
+  \item \textbf{情况 B：Taylor 展开推导差商公式及主误差——3 步模板}：
+  (1) 将各节点 $f(c+jh)$ 在 $c$ 处 Taylor 展开到所需阶；(2) 按 $f(c),f'(c),f''(c),\dots$ 系数配平列线性方程组，解出待定系数；(3) 将系数回代到首个未消去的高阶导数项，整理得主截断误差。
+  \item \textbf{情况 C：含舍入误差最优步长——2 步模板}：
+  (1) 写出总误差上界 $e(h)=\frac{Mh^2}{6}+\frac{\varepsilon}{h}$（$M=\max|f'''|$，$|\tilde f-f|\le\varepsilon$）；(2) 令 $e'(h)=0$ 得 $h^*=\sqrt[3]{\dfrac{3\varepsilon}{M}}$ 并回代算 $e(h^*)$。
+\end{enumerate}
 \end{procbox}
 
-\begin{examprob}[例 8.12（课件 8.4 p.20--22、p.28--29 · 数值微分对比 + Richardson 外推）：估计 $f(x)=e^x$ 在 $x=0$ 的导数]
+\begin{examprob}[例 8.12（情况 A 差商对比 + Richardson 外推 · 课件 8.4 p.20--22、p.28--29）：估计 $f(x)=e^x$ 在 $x=0$ 的导数]
 \slidetag{课件 8.4 p.20--22、p.28--29}\par\smallskip
 取步长 $h=0.1$，分别用前向、后向、中心差商、二阶中心差商估计 $f'(0)=f''(0)=1$，再用 $h=0.1$ 与 $h/2=0.05$ 对中心差商做一次 Richardson 外推。
 \end{examprob}
-\textbf{严格按流程手算}（真值 $f'(0)=f''(0)=1$）：
-\begin{center}\small
-\begin{tabular}{lccc}
-\toprule
-方法 & 算式（$h=0.1$） & 估计值 & 绝对误差 \\
-\midrule
-前向差商 $D_f$ & $(e^{0.1}-1)/0.1$ & $\mathbf{1.051709}$ & $5.17\times 10^{-2}$ \\
-后向差商 $D_b$ & $(1-e^{-0.1})/0.1$ & $\mathbf{0.951626}$ & $4.84\times 10^{-2}$ \\
-中心差商 $G_0(0.1)$ & $(e^{0.1}-e^{-0.1})/0.2$ & $\mathbf{1.001668}$ & $1.67\times 10^{-3}$ \\
-中心差商 $G_0(0.05)$ & $(e^{0.05}-e^{-0.05})/0.1$ & $\mathbf{1.000417}$ & $4.17\times 10^{-4}$ \\
-Richardson 外推 $G_1(0.1)$ & $\bigl(4G_0(0.05)-G_0(0.1)\bigr)/3$ & $\mathbf{0.99999979}$ & $2.1\times 10^{-7}$ \\
-二阶中心差商 $D_2$ & $(e^{0.1}-2+e^{-0.1})/0.01$ & $\mathbf{1.000834}$ & $8.34\times 10^{-4}$ \\
-\bottomrule
-\end{tabular}
-\end{center}
+\textbf{严格按情况 A 2 步模板手算}（真值 $f'(0)=f''(0)=1$）：
+\begin{enumerate}
+  \item \textbf{第 1 步（代入差商公式算出各基值 $G_0$）}：
+  \begin{center}\small
+  \begin{tabular}{lccc}
+  \toprule
+  方法 & 算式（$h=0.1$ 或 $0.05$） & 估计值 & 绝对误差 \\
+  \midrule
+  前向差商 $D_f$ & $(e^{0.1}-1)/0.1$ & $\mathbf{1.051709}$ & $5.17\times 10^{-2}$ \\
+  后向差商 $D_b$ & $(1-e^{-0.1})/0.1$ & $\mathbf{0.951626}$ & $4.84\times 10^{-2}$ \\
+  中心差商 $G_0(0.1)$ & $(e^{0.1}-e^{-0.1})/0.2$ & $\mathbf{1.001668}$ & $1.67\times 10^{-3}$ \\
+  中心差商 $G_0(0.05)$ & $(e^{0.05}-e^{-0.05})/0.1$ & $\mathbf{1.000417}$ & $4.17\times 10^{-4}$ \\
+  二阶中心差商 $D_2$ & $(e^{0.1}-2+e^{-0.1})/0.01$ & $\mathbf{1.000834}$ & $8.34\times 10^{-4}$ \\
+  \bottomrule
+  \end{tabular}
+  \end{center}
+  \item \textbf{第 2 步（Richardson 外推提阶）}：
+  \[
+  G_1(0.1)=\frac{4G_0(0.05)-G_0(0.1)}{3}=\mathbf{0.99999979}\quad\text{（绝对误差降为 $2.1\times 10^{-7}$）}.
+  \]
+\end{enumerate}
 
-\begin{examprob}[例 8.13（课件 8.4 p.21--22、p.25--26 · Taylor 推导三点单侧公式 + 最优步长）]
+\begin{examprob}[例 8.13（情况 B Taylor 推导 + 情况 C 最优步长 · 课件 8.4 p.21--22、p.25--26）]
 \slidetag{课件 8.4 p.21--22、p.25--26}\par\smallskip
 (1) 用 Taylor 展开推导三点左端公式 $f'(c)\approx\alpha f(c)+\beta f(c+h)+\gamma f(c+2h)$ 及主误差项；(2) 若中心差商计算中 $|\tilde f-f|\le\varepsilon=10^{-6}$ 且 $M=\max|f'''|=1$，求最优步长 $h^*$ 及最小总误差上界。
 \end{examprob}
-\textbf{严格按流程手算}：
+\textbf{严格按情况 B（3 步）与情况 C（2 步）模板手算}：
 \begin{itemize}
-  \item \textbf{(1) Taylor 展开配平}：
-  \[
-  f(c+h)=f(c)+hf'(c)+\frac{h^2}{2}f''(c)+\frac{h^3}{6}f'''(c)+\cdots,\quad
-  f(c+2h)=f(c)+2hf'(c)+2h^2f''(c)+\frac{4h^3}{3}f'''(c)+\cdots
-  \]
-  要求 $f(c)$ 系数为 $0$、$hf'(c)$ 为 $1$、$h^2f''(c)$ 为 $0$：
-  \[
-  \begin{cases}\alpha+\beta+\gamma=0\\ h(\beta+2\gamma)=1\\ \frac{1}{2}\beta+2\gamma=0\end{cases}
-  \implies \alpha=-\frac{3}{2h},\quad \beta=\frac{2}{h},\quad \gamma=-\frac{1}{2h}.
-  \]
-  代回 $h^3 f'''(c)$ 项：$\left(\frac{2}{h}\cdot\frac{1}{6}-\frac{1}{2h}\cdot\frac{4}{3}\right)h^3 f'''(c)=-\frac{h^2}{3}f'''(c)$，故 $f'(c)=\frac{-3f(c)+4f(c+h)-f(c+2h)}{2h}+\mathbf{\frac{h^2}{3}f'''(\xi)}$。
-  \item \textbf{(2) 最优步长}：
-  \[
-  h^*=\sqrt[3]{\frac{3\times 10^{-6}}{1}}\approx \mathbf{0.014422},\qquad
-  e(h^*)=\frac{1\cdot (h^*)^2}{6}+\frac{10^{-6}}{h^*}\approx \mathbf{1.04\times 10^{-4}}.
-  \]
+  \item \textbf{(1) 按情况 B 3 步推公式}：
+  \begin{enumerate}
+    \item \textbf{第 1 步（Taylor 展开到 $h^3$ 项）}：
+    \begin{align*}
+    f(c+h)&=f(c)+hf'(c)+\frac{h^2}{2}f''(c)+\frac{h^3}{6}f'''(c)+\cdots,\\
+    f(c+2h)&=f(c)+2hf'(c)+2h^2f''(c)+\frac{4h^3}{3}f'''(c)+\cdots
+    \end{align*}
+    \item \textbf{第 2 步（按导数系数配平列方程组并求解）}：令 $f(c)$ 系数为 $0$、$f'(c)$ 为 $1$、$f''(c)$ 为 $0$：
+    \[
+    \begin{bmatrix}1 & 1 & 1\\ 0 & h & 2h\\ 0 & \frac{1}{2} & 2\end{bmatrix}
+    \begin{bmatrix}\alpha\\ \beta\\ \gamma\end{bmatrix}
+    =\begin{bmatrix}0\\ 1\\ 0\end{bmatrix}
+    \implies \alpha=\mathbf{-\frac{3}{2h}},\quad \beta=\mathbf{\frac{2}{h}},\quad \gamma=\mathbf{-\frac{1}{2h}}.
+    \]
+    \item \textbf{第 3 步（回代 $h^3 f'''(c)$ 项得主误差）}：$\left(\frac{2}{h}\cdot\frac{1}{6}-\frac{1}{2h}\cdot\frac{4}{3}\right)h^3 f'''(c)=-\frac{h^2}{3}f'''(c)$，移项得
+    \[
+    f'(c)=\frac{-3f(c)+4f(c+h)-f(c+2h)}{2h}+\mathbf{\frac{h^2}{3}f'''(\xi)}.
+    \]
+  \end{enumerate}
+  \item \textbf{(2) 按情况 C 2 步求最优步长}：
+  \begin{enumerate}
+    \item \textbf{第 1 步（写总误差上界）}：$e(h)=\frac{1\cdot h^2}{6}+\frac{10^{-6}}{h}$。
+    \item \textbf{第 2 步（套公式求 $h^*$ 与 $e(h^*)$）}：
+    \[
+    h^*=\sqrt[3]{\frac{3\times 10^{-6}}{1}}\approx \mathbf{0.014422},\qquad
+    e(h^*)=\frac{1\cdot (h^*)^2}{6}+\frac{10^{-6}}{h^*}\approx \mathbf{1.04\times 10^{-4}}.
+    \]
+  \end{enumerate}
 \end{itemize}
 
 \begin{checktrap}[第 8 章考场避坑清单]
@@ -3517,134 +3603,151 @@ $C_0,\dots,C_q$ & 线性 $k$ 步法 Taylor 展开定阶系数（满足 $C_0=\dot
 \subsection{题型 9.1：简单单步法与隐式迭代步长}
 \noindent\hwtag{作业8 第5题}\;\slidecite{课件 9.1 p.5--15}\par
 
-\begin{procbox}[只记过程式，考场现推结果]
+\begin{procbox}[模板式解题流程（按“单步推进手算”与“隐式迭代收敛步长”分两类）]
 \hwtag{作业8 第5题}\;\slidecite{课件 9.1 p.5--11、p.14}\par\smallskip
-\begin{enumerate}
-  \item \textbf{四大简单单步法}：
-  \begin{itemize}
-    \item \textbf{显式 Euler}：$y_{n+1}=y_n+hf(x_n,y_n)$（显式，1 阶）。
-    \item \textbf{隐式 Euler}：$y_{n+1}=y_n+hf(x_{n+1},y_{n+1})$（隐式，1 阶；不动点迭代收敛条件 \textbf{$hL<1$}）。
-    \item \textbf{梯形方法}：$y_{n+1}=y_n+\frac{h}{2}\big[f(x_n,y_n)+f(x_{n+1},y_{n+1})\big]$（隐式，2 阶；不动点迭代收敛条件 \textbf{$\frac{1}{2}hL<1$}）。
-    \item \textbf{改进 Euler（预估-校正）}：$\tilde y_{n+1}=y_n+hf(x_n,y_n)$，$y_{n+1}=y_n+\frac{h}{2}\big[f(x_n,y_n)+f(x_{n+1},\tilde y_{n+1})\big]$（显式，2 阶）。
-  \end{itemize}
-  \item \textbf{隐式方程处理}：若 $f(x,y)$ 关于 $y$ 线性，直接移项反解 $y_{n+1}$；若非线性，以显式 Euler 作为初值 $y_{n+1}^{(0)}$ 做不动点迭代直至 $|y_{n+1}^{(s+1)}-y_{n+1}^{(s)}|\le\varepsilon$。
-\end{enumerate}
-\end{procbox}
-
-\begin{examprob}[例 9.1（课件 9.1 例 9.1 p.12--13 · 显式 Euler 与梯形方法）：求解 $y'=-y+x+1,\;y(0)=1,\;h=0.1$]
-\slidetag{课件 9.1 例 9.1 p.12--13}\par\smallskip
-取步长 $h=0.1$，用显式 Euler 和梯形方法从 $x=0$ 计算到 $x=0.5$（精确解 $y(x)=e^{-x}+x$）。
-\end{examprob}
-\textbf{严格按流程手算}：
-\begin{itemize}
-  \item \textbf{显式 Euler}：$y_{n+1}=y_n+0.1(-y_n+x_n+1)=0.9y_n+0.1x_n+0.1$。
-  \item \textbf{梯形方法（线性直接移项）}：$y_{n+1}=y_n+0.05(-y_n+x_n+1-y_{n+1}+x_{n+1}+1)$，合并得
-  \[
-  1.05y_{n+1}=0.95y_n+0.1x_n+0.105\implies y_{n+1}=\frac{0.95y_n+0.1x_n+0.105}{1.05}.
-  \]
-\end{itemize}
 \begin{center}\small
-\begin{tabular}{@{}lcccccc@{}}
+\begin{tabular}{@{}p{2.6cm}p{6.6cm}p{1.6cm}p{3.6cm}@{}}
 \toprule
-$x_n$ & $0.0$ & $0.1$ & $0.2$ & $0.3$ & $0.4$ & $0.5$ \\\midrule
-显式 Euler $y_n$ & 1.000000 & 1.000000 & 1.010000 & 1.029000 & 1.056100 & 1.090490 \\
-梯形方法 $y_n$ & 1.000000 & 1.004762 & 1.018594 & 1.040633 & 1.070096 & 1.106278 \\
-精确解 $e^{-x}+x$ & 1.000000 & 1.004837 & 1.018731 & 1.040818 & 1.070320 & 1.106531 \\
+\textbf{单步法（需背）} & \textbf{递推格式} & \textbf{阶数} & \textbf{隐式迭代收敛条件} \\\midrule
+显式 Euler & $y_{n+1}=y_n+hf(x_n,y_n)$ & 1 阶 & 显式（免迭代） \\\midrule
+隐式 Euler & $y_{n+1}=y_n+hf(x_{n+1},y_{n+1})$ & 1 阶 & \textbf{$hL<1$} \\\midrule
+梯形方法 & $y_{n+1}=y_n+\frac{h}{2}\big[f(x_n,y_n)+f(x_{n+1},y_{n+1})\big]$ & 2 阶 & \textbf{$\frac{1}{2}hL<1$} \\\midrule
+改进 Euler & $\tilde y_{n+1}=y_n+hf_n,\;y_{n+1}=y_n+\frac{h}{2}(f_n+f(x_{n+1},\tilde y_{n+1}))$ & 2 阶 & 显式（预估-校正） \\
 \bottomrule
 \end{tabular}
 \end{center}
+\begin{enumerate}
+  \item \textbf{情况 A：单步法手算推进——3 步模板}：
+  (1) 代入具体 $f(x,y)$ 化简递推式（隐式且关于 $y$ 线性时直接移项反解 $y_{n+1}$；非线性时以显式 Euler 作初值 $y_{n+1}^{(0)}$ 迭代至 $|y_{n+1}^{(s+1)}-y_{n+1}^{(s)}|\le\varepsilon$）；(2) 从 $(x_0,y_0)$ 逐格推进（改进 Euler 先算预估 $\tilde y_{n+1}$ 再算校正 $y_{n+1}$）；(3) 汇总数值结果表。
+  \item \textbf{情况 B：隐式不动点迭代收敛步长——2 步模板}：
+  (1) 求 $f(x,y)$ 关于 $y$ 的 Lipschitz 常数 $L=\max\left|\frac{\partial f}{\partial y}\right|$；(2) 代入上表收敛不等式（隐式 Euler $hL<1$；梯形法 $\frac{1}{2}hL<1$）解出 $h>0$ 的范围。
+\end{enumerate}
+\end{procbox}
 
-\begin{examprob}[例 9.2（课件 9.1 p.7--8、p.14--15 · 隐式 Euler 与改进 Euler）：对 $y'=-y+x+1,\;y(0)=1,\;h=0.1$ 手算 1 步]
+\begin{examprob}[例 9.1（情况 A 显式 Euler 与梯形方法 · 课件 9.1 例 9.1 p.12--13）：求解 $y'=-y+x+1,\;y(0)=1,\;h=0.1$]
+\slidetag{课件 9.1 例 9.1 p.12--13}\par\smallskip
+取步长 $h=0.1$，用显式 Euler 和梯形方法从 $x=0$ 计算到 $x=0.5$（精确解 $y(x)=e^{-x}+x$）。
+\end{examprob}
+\textbf{严格按情况 A 3 步模板手算}：
+\begin{enumerate}
+  \item \textbf{第 1 步（代入 $f(x,y)=-y+x+1$ 化简递推式）}：
+  \begin{itemize}[leftmargin=1.4em, itemsep=1pt, topsep=1pt]
+    \item \textbf{显式 Euler}：$y_{n+1}=y_n+0.1(-y_n+x_n+1)=0.9y_n+0.1x_n+0.1$；
+    \item \textbf{梯形方法（关于 $y$ 线性，直接移项反解）}：$y_{n+1}=y_n+0.05(-y_n+x_n+1-y_{n+1}+x_{n+1}+1)$，合并得
+    \[
+    1.05y_{n+1}=0.95y_n+0.1x_n+0.105\implies y_{n+1}=\frac{0.95y_n+0.1x_n+0.105}{1.05}.
+    \]
+  \end{itemize}
+  \item \textbf{第 2 步（从 $x_0=0,y_0=1$ 逐格推进）}：如 $n=0$ 时，显式 Euler $y_1=0.9(1)+0+0.1=1.000000$；梯形法 $y_1=\frac{0.95(1)+0+0.105}{1.05}\approx 1.004762$；依次递推至 $x_5=0.5$。
+  \item \textbf{第 3 步（汇总结果表并与精确解对比）}：
+  \begin{center}\small
+  \begin{tabular}{@{}lcccccc@{}}
+  \toprule
+  $x_n$ & $0.0$ & $0.1$ & $0.2$ & $0.3$ & $0.4$ & $0.5$ \\\midrule
+  显式 Euler $y_n$ & 1.000000 & 1.000000 & 1.010000 & 1.029000 & 1.056100 & 1.090490 \\
+  梯形方法 $y_n$ & 1.000000 & 1.004762 & 1.018594 & 1.040633 & 1.070096 & 1.106278 \\
+  精确解 $e^{-x}+x$ & 1.000000 & 1.004837 & 1.018731 & 1.040818 & 1.070320 & 1.106531 \\
+  \bottomrule
+  \end{tabular}
+  \end{center}
+\end{enumerate}
+
+\begin{examprob}[例 9.2（情况 A 隐式 Euler 与改进 Euler · 课件 9.1 p.7--8、p.14--15）：对 $y'=-y+x+1,\;y(0)=1,\;h=0.1$ 手算 1 步]
 \slidetag{课件 9.1 p.7--8、p.14--15}\par\smallskip
 用隐式 Euler（移项反解）和改进 Euler（预估-校正）分别计算 $y_1\approx y(0.1)$（真值 $1.004837$）。
 \end{examprob}
-\textbf{严格按流程手算}：
-\begin{itemize}
-  \item \textbf{隐式 Euler}：$y_1=1+0.1(-y_1+0.1+1)\implies 1.1y_1=1.11\implies y_1=\frac{1.11}{1.1}\approx \mathbf{1.009091}$。
-  \item \textbf{改进 Euler}：预估 $\tilde y_1=1+0.1(-1+0+1)=\mathbf{1.000000}$；校正
-  \[
-  y_1=1+0.05\big[(-1+0+1)+(-1.000000+0.1+1)\big]=1+0.05(0+0.1)=\mathbf{1.005000}.
-  \]
-\end{itemize}
+\textbf{严格按情况 A 3 步模板手算}：
+\begin{enumerate}
+  \item \textbf{第 1 步（写出具体递推式）}：隐式 Euler 为 $y_1=y_0+0.1(-y_1+x_1+1)$；改进 Euler 为预估 $\tilde y_1=y_0+0.1f(x_0,y_0)$、校正 $y_1=y_0+0.05\big[f(x_0,y_0)+f(x_1,\tilde y_1)\big]$。
+  \item \textbf{第 2 步（代入 $x_0=0,y_0=1,x_1=0.1$ 计算）}：
+  \begin{itemize}[leftmargin=1.4em, itemsep=1pt, topsep=1pt]
+    \item \textbf{隐式 Euler（移项反解）}：$y_1=1+0.1(-y_1+0.1+1)\implies 1.1y_1=1.11\implies y_1=\frac{1.11}{1.1}\approx \mathbf{1.009091}$；
+    \item \textbf{改进 Euler（预估-校正）}：预估 $\tilde y_1=1+0.1(-1+0+1)=\mathbf{1.000000}$；校正
+    \[
+    y_1=1+0.05\big[(-1+0+1)+(-1.000000+0.1+1)\big]=1+0.05(0+0.1)=\mathbf{1.005000}.
+    \]
+  \end{itemize}
+  \item \textbf{第 3 步（核对结果）}：改进 Euler（2 阶）误差 $1.63\times 10^{-4}$ 显著小于隐式 Euler（1 阶）误差 $4.25\times 10^{-3}$。
+\end{enumerate}
 
-\begin{examprob}[例 9.3（课件 9.1 p.8--11 · 隐式迭代收敛步长）：梯形法与隐式 Euler 不动点迭代的步长条件]
+\begin{examprob}[例 9.3（情况 B 隐式迭代收敛步长 · 课件 9.1 p.8--11）：梯形法与隐式 Euler 不动点迭代的步长条件]
 \hwtag{作业8 第5题}\;\slidecite{课件 9.1 p.8--11}\par\smallskip
 求解初值问题 $y'=\sin y+x,\;y(0)=1$，分别求使隐式 Euler 与梯形方法的不动点迭代必然收敛的步长 $h$ 范围。
 \end{examprob}
-\textbf{严格按流程手算}：计算关于 $y$ 的 Lipschitz 常数：$\left|\frac{\partial f}{\partial y}\right|=|\cos y|\le 1$，故取 $L=1$。
-\begin{itemize}
-  \item \textbf{隐式 Euler}：$hL<1\implies \mathbf{0<h<1}$。
-  \item \textbf{梯形方法}：$\frac{1}{2}hL<1\implies \mathbf{0<h<2}$。
-\end{itemize}
+\textbf{严格按情况 B 2 步模板手算}：
+\begin{enumerate}
+  \item \textbf{第 1 步（求 Lipschitz 常数 $L$）}：$\left|\dfrac{\partial f}{\partial y}\right|=|\cos y|\le 1$，故取 $L=\mathbf{1}$。
+  \item \textbf{第 2 步（代入收敛不等式解 $h$ 范围）}：
+  \begin{itemize}[leftmargin=1.4em, itemsep=1pt, topsep=1pt]
+    \item \textbf{隐式 Euler}：$hL<1\implies \mathbf{0<h<1}$；
+    \item \textbf{梯形方法}：$\frac{1}{2}hL<1\implies \mathbf{0<h<2}$。
+  \end{itemize}
+\end{enumerate}
 
 % -------------------- 9.2 --------------------
 \subsection{题型 9.2：显式 Runge-Kutta 方法（2 阶构造、经典 RK4 与阶障）}
 \noindent\hwtag{作业8 第8题}\;\slidecite{课件 9.2 p.8--26}\par
 
-\begin{procbox}[只记过程式，考场现推结果]
+\begin{procbox}[模板式解题流程（按“2 阶 RK 参数构造”与“经典 RK4 手算”分两类）]
 \hwtag{作业8 第8题}\;\slidecite{课件 9.2 p.11--18、p.22、p.26--29}\par\smallskip
+一般 $R$ 级显式 RK 格式：$y_{n+1}=y_n+h\sum_{r=1}^R C_r K_r$，$K_r=f\!\left(x_n+a_r h,\;y_n+h\sum_{s=1}^{r-1}b_{rs}K_s\right)$（$a_1=0$）。\textbf{显式阶障（需背）}：$R=1,2,3,4$ 时最高阶 $P(R)=R$；$R=5,6,7$ 时 $P(R)=R-1$；$R=8,9$ 时 $P(R)=R-2$；$R\ge 11$ 时 $P(R)\le R-2$。
 \begin{enumerate}
-  \item \textbf{一般 $R$ 级显式 RK 格式}：
-  \[
-  y_{n+1}=y_n+h\sum_{r=1}^R C_r K_r,\qquad K_r=f\!\left(x_n+a_r h,\;y_n+h\sum_{s=1}^{r-1}b_{rs}K_s\right),\quad a_1=0.
-  \]
-  \item \textbf{2 级 2 阶 RK 系数条件}（4 未知数 3 方程，1 自由参数 $a_2$）：
-  \[
-  C_1+C_2=1,\quad C_2 a_2=\frac{1}{2},\quad C_2 b_{21}=\frac{1}{2}\implies C_2=\frac{1}{2a_2},\;C_1=1-\frac{1}{2a_2},\;b_{21}=a_2.
-  \]
-  \item \textbf{经典 4 级 4 阶 RK（RK4）}：
+  \item \textbf{情况 A：2 级 2 阶显式 RK 参数构造——2 步模板}：
+  条件方程组为 $C_1+C_2=1,\;C_2 a_2=\frac{1}{2},\;C_2 b_{21}=\frac{1}{2}$（1 个自由参数 $a_2$）。
+  \begin{itemize}[leftmargin=1.4em, itemsep=1pt, topsep=1pt]
+    \item \textbf{求解步骤}：(1) 将给定 $a_2$ 代入显式解 $C_2=\frac{1}{2a_2},\;C_1=1-C_2,\;b_{21}=a_2$ 算出全部系数；(2) 回代 $y_{n+1}=y_n+h(C_1 K_1+C_2 K_2)$ 写出具体递推格式。
+  \end{itemize}
+
+  \item \textbf{情况 B：经典 4 级 4 阶 RK（RK4）手算推进——2 步模板}：
   \[
   \begin{cases}
     K_1=f(x_n,y_n), & K_2=f\!\left(x_n+\tfrac{h}{2},\;y_n+\tfrac{h}{2}K_1\right),\\[4pt]
     K_3=f\!\left(x_n+\tfrac{h}{2},\;y_n+\tfrac{h}{2}K_2\right), & K_4=f(x_n+h,\;y_n+hK_3),
   \end{cases}
-  \qquad y_{n+1}=y_n+\frac{h}{6}(K_1+2K_2+2K_3+K_4).
+  \quad y_{n+1}=y_n+\frac{h}{6}(K_1+2K_2+2K_3+K_4).
   \]
-  \item \textbf{显式 RK 阶障（课件 9.2 p.26）}：
-  \[
-  P(R)
-  \begin{cases}
-    = R, & R=1,2,3,4,\\
-    = R-1, & R=5,6,7,\\
-    = R-2, & R=8,9,\\
-    \le R-2, & R\ge 11.
-  \end{cases}
-  \]
+  \begin{itemize}[leftmargin=1.4em, itemsep=1pt, topsep=1pt]
+    \item \textbf{求解步骤}：(1) 按 $K_1\to K_2\to K_3\to K_4$ 顺序填四级斜率表（权重 $1,2,2,1$）；(2) 按权重乘加并乘 $\frac{h}{6}$ 得 $y_{n+1}$。
+  \end{itemize}
 \end{enumerate}
 \end{procbox}
 
-\begin{examprob}[例 9.4（课件 9.2 p.15--18 · 2 阶显式 RK 推导）：写出中点公式、改进 Euler 与 Heun 三种格式]
+\begin{examprob}[例 9.4（情况 A 2 阶显式 RK 推导 · 课件 9.2 p.15--18）：写出中点公式、改进 Euler 与 Heun 三种格式]
 \hwtag{作业8 第8题}\;\slidecite{课件 9.2 p.15--18}\par\smallskip
 由 2 级 2 阶 RK 条件 $C_1+C_2=1,\;C_2a_2=C_2b_{21}=\frac{1}{2}$，分别取 $a_2=\frac{1}{2},\;1,\;\frac{2}{3}$ 导出三种常用 2 阶方法。
 \end{examprob}
-\textbf{严格按流程手算}：先由 $C_2=\frac{1}{2a_2},\;C_1=1-C_2,\;b_{21}=a_2$ 列表定参，再合并写出三种格式：
-\begin{center}\small
-\begin{tabular}{lcccc}
-\toprule
-方法名称 & $a_2$ & $C_1$ & $C_2$ & $b_{21}$ \\
-\midrule
-显式中点法 & $\frac{1}{2}$ & $0$ & $1$ & $\frac{1}{2}$ \\[3pt]
-改进 Euler 法 & $1$ & $\frac{1}{2}$ & $\frac{1}{2}$ & $1$ \\[3pt]
-Heun 公式 & $\frac{2}{3}$ & $\frac{1}{4}$ & $\frac{3}{4}$ & $\frac{2}{3}$ \\
-\bottomrule
-\end{tabular}
-\end{center}
-\[
-y_{n+1} =
-\begin{cases}
-  y_n + h f\!\left(x_n+\frac{h}{2},\;y_n+\frac{h}{2}f(x_n,y_n)\right), & \text{（显式中点法）}\\[6pt]
-  y_n + \frac{h}{2}\bigl[f(x_n,y_n)+f(x_n+h,\;y_n+hf(x_n,y_n))\bigr], & \text{（改进 Euler 法）}\\[6pt]
-  y_n + \frac{h}{4}f(x_n,y_n)+\frac{3h}{4}f\!\left(x_n+\frac{2h}{3},\;y_n+\frac{2h}{3}f(x_n,y_n)\right). & \text{（Heun 公式）}
-\end{cases}
-\]
+\textbf{严格按情况 A 2 步模板手算}：
+\begin{enumerate}
+  \item \textbf{第 1 步（代入 $a_2$ 算 $C_2,C_1,b_{21}$）}：由 $C_2=\frac{1}{2a_2},\;C_1=1-C_2,\;b_{21}=a_2$ 列表定参：
+  \begin{center}\small
+  \begin{tabular}{lcccc}
+  \toprule
+  方法名称 & $a_2$ & $C_1$ & $C_2$ & $b_{21}$ \\
+  \midrule
+  显式中点法 & $\frac{1}{2}$ & $0$ & $1$ & $\frac{1}{2}$ \\[3pt]
+  改进 Euler 法 & $1$ & $\frac{1}{2}$ & $\frac{1}{2}$ & $1$ \\[3pt]
+  Heun 公式 & $\frac{2}{3}$ & $\frac{1}{4}$ & $\frac{3}{4}$ & $\frac{2}{3}$ \\
+  \bottomrule
+  \end{tabular}
+  \end{center}
+  \item \textbf{第 2 步（回代写出三种具体格式）}：
+  \[
+  y_{n+1} =
+  \begin{cases}
+    y_n + h f\!\left(x_n+\frac{h}{2},\;y_n+\frac{h}{2}f(x_n,y_n)\right), & \text{（显式中点法）}\\[6pt]
+    y_n + \frac{h}{2}\bigl[f(x_n,y_n)+f(x_n+h,\;y_n+hf(x_n,y_n))\bigr], & \text{（改进 Euler 法）}\\[6pt]
+    y_n + \frac{h}{4}f(x_n,y_n)+\frac{3h}{4}f\!\left(x_n+\frac{2h}{3},\;y_n+\frac{2h}{3}f(x_n,y_n)\right). & \text{（Heun 公式）}
+  \end{cases}
+  \]
+\end{enumerate}
 
-\begin{examprob}[例 9.5（课件 9.2 p.22--25 · 经典 RK4）：对 $y'=-y+x+1,\;y(0)=1,\;h=0.1$ 手算 1 步]
+\begin{examprob}[例 9.5（情况 B 经典 RK4 · 课件 9.2 p.22--25）：对 $y'=-y+x+1,\;y(0)=1,\;h=0.1$ 手算 1 步]
 \slidetag{课件 9.2 p.22--25、p.28}\par\smallskip
 用经典 RK4 计算 $y_1\approx y(0.1)$（精确值 $e^{-0.1}+0.1\approx 1.00483742$）。
 \end{examprob}
-\textbf{严格按流程手算}：
-\begin{itemize}
-  \item \textbf{经典 RK4（四级斜率手算表）}：
+\textbf{严格按情况 B 2 步模板手算}：
+\begin{enumerate}
+  \item \textbf{第 1 步（逐行填经典 RK4 四级斜率表）}：
   \begin{center}\small
   \begin{tabular}{ccccc}
   \toprule
@@ -3657,66 +3760,79 @@ y_{n+1} =
   \bottomrule
   \end{tabular}
   \end{center}
-  加权汇总：$y_1=1+\frac{0.1}{6}(0+2\cdot 0.05+2\cdot 0.0475+0.09525)=\mathbf{1.00483750}$（误差仅 $8\times 10^{-8}$！）。
-\end{itemize}
+  \item \textbf{第 2 步（按权重 $1,2,2,1$ 汇总算 $y_1$）}：
+  \[
+  y_1=1+\frac{0.1}{6}(0+2\cdot 0.05+2\cdot 0.0475+0.09525)=\mathbf{1.00483750}\quad\text{（误差仅 $8\times 10^{-8}$）}.
+  \]
+\end{enumerate}
 
 % -------------------- 9.3 --------------------
 \subsection{题型 9.3：局部截断误差、二元 Taylor 定阶、相容性与收敛性}
 \noindent\hwtag{作业8 第8题}\;\slidecite{课件 9.1 p.16--25；课件 9.2 p.2--7；课件 9.3 p.3--18}\par
 
-\begin{procbox}[只记过程式，考场现推结果]
+\begin{procbox}[模板式解题流程（按“一元 Taylor 定阶”与“二元 Taylor 定阶”分两类）]
 \hwtag{作业8 第8题}\;\slidecite{课件 9.1 p.18--20；课件 9.2 p.2--7；课件 9.3 p.5--18}\par\smallskip
+\textbf{必记判据}：(a) $T_{n+1}=\psi(x_n,y(x_n))h^{p+1}+O(h^{p+2})\;(\psi\not\equiv 0)\iff$ 方法为 \textbf{$p$ 阶}（$T_{n+1}$ 阶数比方法阶数高 $1$）；(b) \textbf{相容} $\iff \varphi(x,y;0)=f(x,y)\iff p\ge 1$；(c) \textbf{收敛判据}：单步法相容且 $\varphi$ 对 $y$ 满足 Lipschitz 条件 $\implies$ 收敛且整体误差 $e_n=O(h^p)$。
 \begin{enumerate}
-  \item \textbf{阶数与主误差项}：局部截断误差满足 $T_{n+1}=\psi(x_n,y(x_n))h^{p+1}+O(h^{p+2})$（$\psi\not\equiv 0$），则称方法为 \textbf{$p$ 阶}（注意：$T_{n+1}$ 的阶数比方法阶数高 $1$）。
-  \item \textbf{相容性与收敛性}：单步法 $y_{n+1}=y_n+h\varphi(x_n,y_n;h)$ \textbf{相容} $\iff \varphi(x,y;0)=f(x,y)$（等价于 $p\ge 1$）。\textbf{收敛性判据}：若单步法相容（$T_{n+1}=O(h^{p+1}),\;p\ge 1$）且增量函数 $\varphi$ 对 $y$ 满足 Lipschitz 条件，则单步法\textbf{收敛}，且整体误差 $e_n=O(h^p)$。
-  \item \textbf{二元 Taylor 展开口诀}：遇到 $f(x_n+\alpha h,\;y_n+\beta h f)$，按
+  \item \textbf{情况 A：一元 Taylor 定阶（仅含 $y(x_n),y(x_{n+1}),y'(x_n),y'(x_{n+1})$）——3 步模板}：
+  (1) 写出 $T_{n+1}$ 定义式（利用精确解 $f(x,y(x))=y'(x)$）；(2) 将 $y(x_{n+1})$ 与 $y'(x_{n+1})$ 在 $x_n$ 处一元 Taylor 展开；(3) 合并同类幂次找首个非零项 $C h^{p+1}y^{(p+1)}(x_n)$，判定方法为 $p$ 阶。
+
+  \item \textbf{情况 B：二元 Taylor 定阶（含嵌套斜率 $f(x_n+\alpha h,y_n+\beta h f)$）——3 步模板}：
+  (1) 将嵌套项按二元 Taylor 展开：
   \[
-  f(x+\Delta x,y+\Delta y)=f+f_x\Delta x+f_y\Delta y+\frac{1}{2}\bigl(f_{xx}\Delta x^2+2f_{xy}\Delta x\Delta y+f_{yy}\Delta y^2\bigr)+O(h^3)
+  f(x+\Delta x,y+\Delta y)=f+f_x\Delta x+f_y\Delta y+\frac{1}{2}\bigl(f_{xx}\Delta x^2+2f_{xy}\Delta x\Delta y+f_{yy}\Delta y^2\bigr)+O(h^3),
   \]
-  展开，并与 $y''=f_x+ff_y$、$y'''=f_{xx}+2ff_{xy}+f^2f_{yy}+f_y(f_x+ff_y)$ 逐阶消元。
+  并同时展开 $y(x_{n+1})-y(x_n)=hy'+\frac{h^2}{2}y''+\frac{h^3}{6}y'''+O(h^4)$；(2) 用链式求导公式 $y'=f$、$y''=f_x+ff_y$、$y'''=f_{xx}+2ff_{xy}+f^2f_{yy}+f_y(f_x+ff_y)$ 统一变量；(3) 逐阶相减消元，由首个非零项 $O(h^{p+1})$ 判定阶数为 $p$。
 \end{enumerate}
 \end{procbox}
 
-\begin{examprob}[例 9.6（课件 9.1 p.20、p.24--25；课件 9.2 p.3 · 一元 Taylor 定阶）：验证显式 Euler、隐式 Euler 为 1 阶，梯形方法为 2 阶]
+\begin{examprob}[例 9.6（情况 A 一元 Taylor 定阶 · 课件 9.1 p.20、p.24--25；课件 9.2 p.3）：验证显式 Euler、隐式 Euler 为 1 阶，梯形方法为 2 阶]
 \slidetag{课件 9.1 p.20、p.24--25；课件 9.2 p.3}\par\smallskip
 利用精确解 $y(x)$ 满足 $y'(x)=f(x,y(x))$，通过一元 Taylor 展开求三种方法的局部截断误差主项并判定阶数。
 \end{examprob}
-\textbf{严格按流程手算}：
-\begin{itemize}
-  \item \textbf{显式 Euler}：$T_{n+1}=y(x_{n+1})-y(x_n)-hy'(x_n)=\mathbf{+\frac{h^2}{2}y''(x_n)+O(h^3)}$ $\implies$ \textbf{1 阶}。
-  \item \textbf{隐式 Euler}：$T_{n+1}=y(x_{n+1})-y(x_n)-hy'(x_{n+1})=\frac{h^2}{2}y''-h^2y''+O(h^3)=\mathbf{-\frac{h^2}{2}y''(x_n)+O(h^3)}$ $\implies$ \textbf{1 阶}。
-  \item \textbf{梯形方法}：
-  \[
-  T_{n+1}=y(x_{n+1})-y(x_n)-\frac{h}{2}\big[y'(x_n)+y'(x_{n+1})\big]
-  =\left(\frac{h^3}{6}-\frac{h^3}{4}\right)y'''(x_n)+O(h^4)=\mathbf{-\frac{h^3}{12}y'''(x_n)+O(h^4)}\implies \textbf{2 阶}.
-  \]
-\end{itemize}
+\textbf{严格按情况 A 3 步模板手算}：
+\begin{enumerate}
+  \item \textbf{第 1 步（写出各方法 $T_{n+1}$ 定义式）}：
+  显式 Euler $T_{n+1}=y(x_{n+1})-y(x_n)-hy'(x_n)$；隐式 Euler $T_{n+1}=y(x_{n+1})-y(x_n)-hy'(x_{n+1})$；梯形法 $T_{n+1}=y(x_{n+1})-y(x_n)-\frac{h}{2}[y'(x_n)+y'(x_{n+1})]$。
+  \item \textbf{第 2 步（在 $x_n$ 处一元 Taylor 展开）}：
+  $y(x_{n+1})-y(x_n)=hy'+\frac{h^2}{2}y''+\frac{h^3}{6}y'''+O(h^4)$，$y'(x_{n+1})=y'+hy''+\frac{h^2}{2}y'''+O(h^3)$。
+  \item \textbf{第 3 步（合并找首非零项并定阶）}：
+  \begin{itemize}[leftmargin=1.4em, itemsep=1pt, topsep=1pt]
+    \item \textbf{显式 Euler}：$T_{n+1}=\mathbf{+\frac{h^2}{2}y''(x_n)+O(h^3)}$ $\implies$ \textbf{1 阶}；
+    \item \textbf{隐式 Euler}：$T_{n+1}=\left(\frac{h^2}{2}-h^2\right)y''+O(h^3)=\mathbf{-\frac{h^2}{2}y''(x_n)+O(h^3)}$ $\implies$ \textbf{1 阶}；
+    \item \textbf{梯形方法}：$T_{n+1}=\left(\frac{h^3}{6}-\frac{h^3}{4}\right)y'''(x_n)+O(h^4)=\mathbf{-\frac{h^3}{12}y'''(x_n)+O(h^4)}$ $\implies$ \textbf{2 阶}。
+  \end{itemize}
+\end{enumerate}
 
-\begin{examprob}[例 9.7（课件 9.2 p.4--7、p.15--18 · 二元 Taylor 定阶）：证明显式中点公式为 2 阶方法]
+\begin{examprob}[例 9.7（情况 B 二元 Taylor 定阶 · 课件 9.2 p.4--7、p.15--18）：证明显式中点公式为 2 阶方法]
 \hwtag{作业8 第8题}\;\slidecite{课件 9.2 p.4--7、p.15--18}\par\smallskip
 证明显式中点公式 $y_{n+1}=y_n+hf\!\left(x_n+\frac{h}{2},y_n+\frac{h}{2}f(x_n,y_n)\right)$ 的局部截断误差为 $O(h^3)$，即它是 2 阶方法。
 \end{examprob}
-\textbf{严格按流程手算}：将 $f(x_n+\frac{h}{2},y_n+\frac{h}{2}f)$ 在 $(x_n,y(x_n))$ 处展开：
-\[
-f\!\left(x_n+\frac{h}{2},y_n+\frac{h}{2}f\right)=f+\frac{h}{2}(f_x+ff_y)+\frac{h^2}{8}(f_{xx}+2ff_{xy}+f^2f_{yy})+O(h^3).
-\]
-乘以 $h$ 并与 $y(x_{n+1})-y(x_n)=hf+\frac{h^2}{2}y''+\frac{h^3}{6}y'''+O(h^4)$ 相减（利用 $y''=f_x+ff_y$）：$h$ 项与 $h^2$ 项全部精确抵消，剩余
-\[
-T_{n+1}=\left[\frac{1}{6}y'''(x_n)-\frac{1}{8}(f_{xx}+2ff_{xy}+f^2f_{yy})\right]h^3+O(h^4)=O(h^3),
-\]
-故显式中点公式为 \textbf{2 阶方法}。
+\textbf{严格按情况 B 3 步模板手算}：
+\begin{enumerate}
+  \item \textbf{第 1 步（二元 Taylor 展开嵌套项与真解增量）}：取 $\Delta x=\frac{h}{2},\;\Delta y=\frac{h}{2}f$，在 $(x_n,y(x_n))$ 处展开：
+  \[
+  f\!\left(x_n+\frac{h}{2},y_n+\frac{h}{2}f\right)=f+\frac{h}{2}(f_x+ff_y)+\frac{h^2}{8}(f_{xx}+2ff_{xy}+f^2f_{yy})+O(h^3),
+  \]
+  真解增量 $y(x_{n+1})-y(x_n)=hy'+\frac{h^2}{2}y''+\frac{h^3}{6}y'''+O(h^4)$。
+  \item \textbf{第 2 步（用 $y'=f,\;y''=f_x+ff_y$ 统一变量）}：嵌套项乘以 $h$ 后变为 $hf+\frac{h^2}{2}y''+\frac{h^3}{8}(f_{xx}+2ff_{xy}+f^2f_{yy})+O(h^4)$。
+  \item \textbf{第 3 步（逐阶相减消元并定阶）}：$h$ 项与 $h^2$ 项全部精确抵消，剩余
+  \[
+  T_{n+1}=\left[\frac{1}{6}y'''(x_n)-\frac{1}{8}(f_{xx}+2ff_{xy}+f^2f_{yy})\right]h^3+O(h^4)=O(h^3),
+  \]
+  故显式中点公式为 \textbf{2 阶方法}。
+\end{enumerate}
 
 % -------------------- 9.4 --------------------
 \subsection{题型 9.4：绝对稳定域、步长限制与 A-稳定性}
 \noindent\hwtag{作业8 第9题}\;\slidecite{课件 9.3 p.19--28；课件 9.4 p.2--5}\par
 
-\begin{procbox}[只记过程式，考场现推结果]
+\begin{procbox}[模板式解题流程（绝对稳定步长 3 步模板）]
 \hwtag{作业8 第9题}\;\slidecite{课件 9.3 p.19--28；课件 9.4 p.2--5}\par\smallskip
-将单步法作用在模型方程 $y'=\lambda y\;(\operatorname{Re}\lambda<0)$ 上，记 $z=h\lambda$，写成 $y_{n+1}=E(z)y_n$。满足 $|E(z)|<1$ 的复平面区域称为\textbf{绝对稳定区域}，与负实轴的交集称为\textbf{绝对稳定区间}；若包含整个左半复平面 $\operatorname{Re}z<0$，则称为 \textbf{A-稳定}。
 \begin{center}\small
 \begin{tabular}{@{}p{3.0cm}p{3.8cm}p{4.3cm}p{3.8cm}@{}}
 \toprule
-\textbf{单步法} & \textbf{稳定函数 $E(z)$} & \textbf{实轴绝对稳定区间} & \textbf{A-稳定？} \\\midrule
+\textbf{单步法（需背）} & \textbf{稳定函数 $E(z)$} & \textbf{实轴绝对稳定区间} & \textbf{A-稳定？} \\\midrule
 显式 Euler（1阶） & $1+z$ & $(-2,\;0)$ & 否（圆 $|1+z|<1$） \\
 改进 Euler / RK2 & $1+z+\frac{z^2}{2}$ & $(-2,\;0)$ & 否 \\
 经典 RK4（4阶） & $1+z+\frac{z^2}{2}+\frac{z^3}{6}+\frac{z^4}{24}$ & $(-2.785,\;0)$ & 否 \\
@@ -3725,152 +3841,185 @@ T_{n+1}=\left[\frac{1}{6}y'''(x_n)-\frac{1}{8}(f_{xx}+2ff_{xy}+f^2f_{yy})\right]
 \bottomrule
 \end{tabular}
 \end{center}
+\begin{enumerate}
+  \item \textbf{第 1 步（代入模型方程 $y'=\lambda y$ 确定 $z=h\lambda$ 与 $E(z)$）}：常见格式直接查上表得 $E(z)$；题目给新格式时将 $f=\lambda y$ 代入消元写成 $y_{n+1}=E(z)y_n$。
+  \item \textbf{第 2 步（按 $\lambda$ 类型列绝对稳定不等式 $|E(z)|<1$）}：若 $\lambda<0$ 为负实数，直接令 $z=h\lambda$ 落入上表实轴稳定区间（A-稳定法对任意 $\operatorname{Re}\lambda<0$ 均无步长限制）；若 $\lambda\in\C$，列模平方不等式 $|E(h\lambda)|^2<1$。
+  \item \textbf{第 3 步（解不等式得步长 $h>0$ 的范围）}：化简并写出 $0<h<h_{\max}$（或任意 $h>0$）。
+\end{enumerate}
 \end{procbox}
 
-\begin{examprob}[例 9.8（课件 9.3 p.24--28；课件 9.4 p.2--5 · 实数 $\lambda<0$ 稳定步长）：求解 $y'=-20y,\;y(0)=1$ 的绝对稳定步长范围]
+\begin{examprob}[例 9.8（实数 $\lambda<0$ 稳定步长 · 课件 9.3 p.24--28；课件 9.4 p.2--5）：求解 $y'=-20y,\;y(0)=1$ 的绝对稳定步长范围]
 \slidetag{课件 9.3 p.24--28；课件 9.4 p.2--5}\par\smallskip
 对衰减方程 $y'=-20y$，分别求出使显式 Euler、改进 Euler、经典 RK4、隐式 Euler 与梯形方法绝对稳定的步长 $h$ 范围。
 \end{examprob}
-\textbf{严格按流程手算}：令 $z=h\lambda=-20h<0$：
-\begin{itemize}
-  \item \textbf{显式 Euler 与改进 Euler}：$-2<-20h<0\implies \mathbf{0<h<0.1}$。
-  \item \textbf{经典 RK4}：$-2.785294<-20h<0\implies \mathbf{0<h<0.139265}$。
-  \item \textbf{隐式 Euler 与梯形方法}：均为 A-稳定，\textbf{任意 $h>0$ 均绝对稳定}。
-\end{itemize}
+\textbf{严格按绝对稳定步长 3 步模板手算}：
+\begin{enumerate}
+  \item \textbf{第 1 步（确定 $z=h\lambda$ 并查表）}：$\lambda=-20<0$，故 $z=-20h<0$；各法实轴稳定区间直接查上表。
+  \item \textbf{第 2 步（列实轴稳定区间不等式）}：显式 Euler 与改进 Euler 为 $-2<-20h<0$；经典 RK4 为 $-2.785294<-20h<0$；隐式 Euler 与梯形法为 $-\infty<-20h<0$。
+  \item \textbf{第 3 步（解出 $h>0$ 范围）}：
+  \begin{itemize}[leftmargin=1.4em, itemsep=1pt, topsep=1pt]
+    \item \textbf{显式 Euler 与改进 Euler}：$\mathbf{0<h<0.1}$；
+    \item \textbf{经典 RK4}：$\mathbf{0<h<0.139265}$；
+    \item \textbf{隐式 Euler 与梯形方法}：均为 A-稳定，\textbf{任意 $h>0$ 均绝对稳定}。
+  \end{itemize}
+\end{enumerate}
 
-\begin{examprob}[例 9.9（课件 9.3 p.24 · 复数 $\lambda\in\C$ 稳定步长）：振荡衰减方程的显式 Euler 步长限制]
+\begin{examprob}[例 9.9（复数 $\lambda\in\C$ 稳定步长 · 课件 9.3 p.24）：振荡衰减方程的显式 Euler 步长限制]
 \slidetag{课件 9.3 p.24}\par\smallskip
 设模型方程 $y'=(-1+2i)y$，求使显式 Euler 法绝对稳定的步长 $h$ 取值范围。
 \end{examprob}
-\textbf{严格按流程手算}：代入 $E(h\lambda)=1+h(-1+2i)=(1-h)+2hi$。要求 $|E(h\lambda)|^2<1$：
-\[
-(1-h)^2+(2h)^2<1\implies 1-2h+5h^2<1\implies h(5h-2)<0\implies \mathbf{0<h<\frac{2}{5}=0.4}.
-\]
-（通式：对 $\lambda=\alpha+i\beta\;(\alpha<0)$，显式 Euler 要求 $0<h<\frac{-2\alpha}{\alpha^2+\beta^2}=\frac{-2\operatorname{Re}\lambda}{|\lambda|^2}$.)
-
+\textbf{严格按绝对稳定步长 3 步模板手算}：
+\begin{enumerate}
+  \item \textbf{第 1 步（确定 $E(z)$）}：$\lambda=-1+2i$，显式 Euler 稳定函数 $E(h\lambda)=1+h(-1+2i)=(1-h)+2hi$。
+  \item \textbf{第 2 步（列复模平方不等式 $|E(h\lambda)|^2<1$）}：$(1-h)^2+(2h)^2<1$。
+  \item \textbf{第 3 步（解不等式得 $h$ 范围）}：
+  \[
+  1-2h+5h^2<1\implies h(5h-2)<0\implies \mathbf{0<h<\frac{2}{5}=0.4}.
+  \]
+  （通式：对 $\lambda=\alpha+i\beta\;(\alpha<0)$，显式 Euler 要求 $0<h<\frac{-2\alpha}{\alpha^2+\beta^2}=\frac{-2\operatorname{Re}\lambda}{|\lambda|^2}$。）
+\end{enumerate}
 
 % -------------------- 9.5 --------------------
 \subsection{题型 9.5：线性多步法（LMM）、Adams 方法与定阶}
 \noindent\hwtag{作业8 第12题}\;\slidecite{课件 9.4 p.7--28、p.35}\par
 
-\begin{procbox}[只记过程式，考场现推结果]
+\begin{procbox}[模板式解题流程（按“插值积分推公式”与“待定系数 $C_q$ 定阶”分两类）]
 \hwtag{作业8 第12题}\;\slidecite{课件 9.4 p.9--28、p.35}\par\smallskip
+一般形式：$\sum_{j=0}^k \alpha_j y_{n+j}=h\sum_{j=0}^k \beta_j f_{n+j}$（$\alpha_k=1$）；$\beta_k=0$ 为显式，否则为隐式（不动点迭代收敛条件 \textbf{$h|\beta_k|L<1$}）。
 \begin{enumerate}
-  \item \textbf{一般形式}：$\sum_{j=0}^k \alpha_j y_{n+j}=h\sum_{j=0}^k \beta_j f_{n+j}$（$\alpha_k=1$）。若 $\beta_k=0$ 为显式，否则为隐式（不动点迭代收敛条件 \textbf{$h|\beta_k|L<1$}）。
-  \item \textbf{待定系数定阶公式（约定 $0^0=1$）}：
+  \item \textbf{情况 A：插值积分法推导 Adams 公式——3 步模板}：
+  (1) 对积分区间 $[x_{n+k-1},x_{n+k}]$ 作换元 $s=\frac{x-x_{n+k-1}}{h}$（$\mathrm{d}x=h\,\mathrm{d}s$），标出各插值节点对应的 $s_j$；(2) 在 $[0,1]$ 上对 Lagrange 基函数积分得 $\beta_j=\int_0^1 l_j(s)\,\mathrm{d}s$；(3) 写出公式，并对插值余项积分得主局部截断误差。
+
+  \item \textbf{情况 B：待定系数 $C_q$ 定阶与求主误差——3 步模板}：
+  (1) 将公式移项整理为 $\sum_{j=0}^k\alpha_j y_{n+j}=h\sum_{j=0}^k\beta_j f_{n+j}$（$\alpha_k=1$），列出全部非零 $\alpha_j,\beta_j$；(2) 从 $q=0$ 起依次代入（约定 $0^0=1$）：
   \[
   C_0=\sum_{j=0}^k\alpha_j,\qquad
-  C_q=\frac{1}{q!}\sum_{j=0}^k j^q\alpha_j - \frac{1}{(q-1)!}\sum_{j=0}^k j^{q-1}\beta_j\quad (q=1,2,\dots).
+  C_q=\frac{1}{q!}\sum_{j=0}^k j^q\alpha_j - \frac{1}{(q-1)!}\sum_{j=0}^k j^{q-1}\beta_j\quad (q=1,2,\dots),
   \]
-  若 $C_0=\dots=C_p=0$ 且 $C_{p+1}\neq 0$，则方法为 \textbf{$p$ 阶}，主局部截断误差为 $C_{p+1}h^{p+1}y^{(p+1)}(x_n)$。
-  \item \textbf{常用 Adams 与 4 阶多步法速查}：
-  \begin{itemize}
-    \item \textbf{AB2（2步2阶显式）}：$y_{n+2}=y_{n+1}+\frac{h}{2}(3f_{n+1}-f_n)$，主误差 $+\frac{5}{12}h^3y'''$。
-    \item \textbf{AB4（4步4阶显式）}：$y_{n+4}=y_{n+3}+\frac{h}{24}(55f_{n+3}-59f_{n+2}+37f_{n+1}-9f_n)$，主误差 $+\frac{251}{720}h^5y^{(5)}$。
-    \item \textbf{AM2（2步3阶隐式）}：$y_{n+2}=y_{n+1}+\frac{h}{12}(5f_{n+2}+8f_{n+1}-f_n)$，主误差 $-\frac{1}{24}h^4y^{(4)}$。
-    \item \textbf{AM3（3步4阶隐式）}：$y_{n+4}=y_{n+3}+\frac{h}{24}(9f_{n+4}+19f_{n+3}-5f_{n+2}+f_{n+1})$，主误差 $-\frac{19}{720}h^5y^{(5)}$。
-    \item \textbf{Milne（4步4阶显式）}：$y_{n+4}=y_n+\frac{4h}{3}(2f_{n+3}-f_{n+2}+2f_{n+1})$，主误差 $+\frac{14}{45}h^5y^{(5)}$。
+  直到首个 $C_{p+1}\neq 0$；(3) 判定方法为 \textbf{$p$ 阶}，主局部截断误差为 $C_{p+1}h^{p+1}y^{(p+1)}(x_n)$。
+
+  \item \textbf{常用 Adams 与 4 阶多步法速查（可直接核对）}：
+  \begin{itemize}[leftmargin=1.4em, itemsep=1pt, topsep=1pt]
+    \item \textbf{AB2（2步2阶显式）}：$y_{n+2}=y_{n+1}+\frac{h}{2}(3f_{n+1}-f_n)$，主误差 $+\frac{5}{12}h^3y'''$；
+    \item \textbf{AB4（4步4阶显式）}：$y_{n+4}=y_{n+3}+\frac{h}{24}(55f_{n+3}-59f_{n+2}+37f_{n+1}-9f_n)$，主误差 $+\frac{251}{720}h^5y^{(5)}$；
+    \item \textbf{AM2（2步3阶隐式）}：$y_{n+2}=y_{n+1}+\frac{h}{12}(5f_{n+2}+8f_{n+1}-f_n)$，主误差 $-\frac{1}{24}h^4y^{(4)}$；
+    \item \textbf{AM3（3步4阶隐式）}：$y_{n+4}=y_{n+3}+\frac{h}{24}(9f_{n+4}+19f_{n+3}-5f_{n+2}+f_{n+1})$，主误差 $-\frac{19}{720}h^5y^{(5)}$；
+    \item \textbf{Milne（4步4阶显式）}：$y_{n+4}=y_n+\frac{4h}{3}(2f_{n+3}-f_{n+2}+2f_{n+1})$，主误差 $+\frac{14}{45}h^5y^{(5)}$；
     \item \textbf{Hamming（4步4阶校正）}：$y_{n+4}=\frac{1}{8}(9y_{n+3}-y_{n+1})+\frac{3h}{8}(f_{n+4}+2f_{n+3}-f_{n+2})$，主误差 $-\frac{1}{40}h^5y^{(5)}$。
   \end{itemize}
 \end{enumerate}
 \end{procbox}
 
-\begin{examprob}[例 9.10（课件 9.4 例 9.6 p.16--18 · 插值积分法推导）：推导 2 步显式 Adams-Bashforth（AB2）]
+\begin{examprob}[例 9.10（情况 A 插值积分推导 · 课件 9.4 例 9.6 p.16--18）：推导 2 步显式 Adams-Bashforth（AB2）]
 \slidetag{课件 9.4 例 9.6 p.16--18}\par\smallskip
 在 $[x_{n+1},x_{n+2}]$ 上用节点 $x_n,x_{n+1}$ 的一次 Lagrange 插值积分推导 AB2 公式，并写出主局部截断误差。
 \end{examprob}
-\textbf{严格按流程手算}：作换元 $s=\frac{x-x_{n+1}}{h}$（$\mathrm{d}x=h\,\mathrm{d}s$），节点对应 $s_0=-1,\;s_1=0$，积分区间为 $[0,1]$：
-\[
-\beta_0=\int_0^1 \frac{s-0}{-1-0}\,\mathrm{d}s=\int_0^1 (-s)\,\mathrm{d}s=\mathbf{-\frac{1}{2}},\qquad
-\beta_1=\int_0^1 \frac{s-(-1)}{0-(-1)}\,\mathrm{d}s=\int_0^1 (s+1)\,\mathrm{d}s=\mathbf{\frac{3}{2}}.
-\]
-故 $y_{n+2}=y_{n+1}+\mathbf{\frac{h}{2}(3f_{n+1}-f_n)}$。余项积分 $\int_0^1\frac{s(s+1)}{2}h^3y'''(\xi)\,\mathrm{d}s=\mathbf{+\frac{5}{12}h^3y'''(\xi)}$。
+\textbf{严格按情况 A 3 步模板手算}：
+\begin{enumerate}
+  \item \textbf{第 1 步（作线性换元并标节点）}：令 $s=\frac{x-x_{n+1}}{h}$（$\mathrm{d}x=h\,\mathrm{d}s$），积分区间 $[x_{n+1},x_{n+2}]$ 变为 $[0,1]$，插值节点 $x_n,x_{n+1}$ 对应 $s_0=-1,\;s_1=0$。
+  \item \textbf{第 2 步（在 $[0,1]$ 上积分 Lagrange 基函数求 $\beta_0,\beta_1$）}：
+  \[
+  \beta_0=\int_0^1 \frac{s-0}{-1-0}\,\mathrm{d}s=\int_0^1 (-s)\,\mathrm{d}s=\mathbf{-\frac{1}{2}},\qquad
+  \beta_1=\int_0^1 \frac{s-(-1)}{0-(-1)}\,\mathrm{d}s=\int_0^1 (s+1)\,\mathrm{d}s=\mathbf{\frac{3}{2}}.
+  \]
+  \item \textbf{第 3 步（写出 AB2 公式并积分余项）}：$y_{n+2}=y_{n+1}+\mathbf{\frac{h}{2}(3f_{n+1}-f_n)}$；插值余项积分为 $\int_0^1\frac{s(s+1)}{2}h^3y'''(\xi)\,\mathrm{d}s=\mathbf{+\frac{5}{12}h^3y'''(\xi)}$。
+\end{enumerate}
 
-\begin{examprob}[例 9.11（课件 9.4 p.19--25、p.35 · AM2 推导 + Hamming 4 阶验证）]
+\begin{examprob}[例 9.11（情况 A 推 AM2 + 情况 B 验 Hamming 4 阶 · 课件 9.4 p.19--25、p.35）]
 \hwtag{作业8 第12题}\;\slidecite{课件 9.4 p.19--25、p.35}\par\smallskip
 (1) 用节点 $x_n,x_{n+1},x_{n+2}$ 插值积分推导 2 步隐式 Adams-Moulton（AM2）公式；(2) 用待定系数 $C_q$ 验证 Hamming 公式为 4 阶并求主误差系数 $C_5$。
 \end{examprob}
-\textbf{严格按流程手算}：
+\textbf{严格按情况 A（3 步）与情况 B（3 步）模板手算}：
 \begin{itemize}
-  \item \textbf{(1) AM2 推导}：换元 $s=\frac{x-x_{n+1}}{h}$，节点为 $s=-1,0,1$，在 $[0,1]$ 上积分：
-  \[
-  \beta_0=\int_0^1\frac{s(s-1)}{2}\,\mathrm{d}s=\mathbf{-\frac{1}{12}},\quad
-  \beta_1=\int_0^1\frac{(s+1)(s-1)}{-1}\,\mathrm{d}s=\mathbf{\frac{2}{3}=\frac{8}{12}},\quad
-  \beta_2=\int_0^1\frac{(s+1)s}{2}\,\mathrm{d}s=\mathbf{\frac{5}{12}}.
-  \]
-  故 $y_{n+2}=y_{n+1}+\mathbf{\frac{h}{12}(5f_{n+2}+8f_{n+1}-f_n)}$（3 阶）。
-  \item \textbf{(2) Hamming 验证}：$\alpha_4=1,\;\alpha_3=-\frac{9}{8},\;\alpha_1=\frac{1}{8}$；$\beta_4=\frac{3}{8},\;\beta_3=\frac{6}{8},\;\beta_2=-\frac{3}{8}$。依次计算：
-  \[
-  C_0=1-\frac{9}{8}+\frac{1}{8}=0,\quad
-  C_1=\left(4-\frac{27}{8}+\frac{1}{8}\right)-\left(\frac{3}{8}+\frac{6}{8}-\frac{3}{8}\right)=\frac{3}{4}-\frac{3}{4}=0,
-  \]
-  继续逐阶展开得：
-  \begin{align*}
-  C_2&=\frac{1}{2}\!\left(16-\frac{81}{8}+\frac{1}{8}\right)-\!\left(\frac{12}{8}+\frac{18}{8}-\frac{6}{8}\right)=3-3=0,\\
-  C_3&=\frac{1}{6}\!\left(64-\frac{243}{8}+\frac{1}{8}\right)-\frac{1}{2}\!\left(\frac{48}{8}+\frac{54}{8}-\frac{12}{8}\right)=\frac{45}{8}-\frac{45}{8}=0,\\
-  C_4&=\frac{1}{24}\!\left(256-\frac{729}{8}+\frac{1}{8}\right)-\frac{1}{6}\!\left(\frac{192}{8}+\frac{162}{8}-\frac{24}{8}\right)=\frac{55}{8}-\frac{55}{8}=0,\\
-  C_5&=\frac{1}{120}\!\left(1024-\frac{2187}{8}+\frac{1}{8}\right)-\frac{1}{24}\!\left(\frac{768}{8}+\frac{486}{8}-\frac{48}{8}\right)=\frac{1001}{160}-\frac{201}{32}=\mathbf{-\frac{1}{40}\neq 0}.
-  \end{align*}
-  故 Hamming 为 \textbf{4 阶方法}，主误差项为 $-\frac{1}{40}h^5y^{(5)}(x_n)$。
+  \item \textbf{(1) 按情况 A 3 步推 AM2}：
+  \begin{enumerate}
+    \item \textbf{第 1 步（换元标节点）}：令 $s=\frac{x-x_{n+1}}{h}$，积分区间为 $[0,1]$，三节点对应 $s=-1,0,1$。
+    \item \textbf{第 2 步（积分 Lagrange 基函数求 $\beta_0,\beta_1,\beta_2$）}：
+    \[
+    \beta_0=\int_0^1\frac{s(s-1)}{2}\,\mathrm{d}s=\mathbf{-\frac{1}{12}},\quad
+    \beta_1=\int_0^1\frac{(s+1)(s-1)}{-1}\,\mathrm{d}s=\mathbf{\frac{2}{3}=\frac{8}{12}},\quad
+    \beta_2=\int_0^1\frac{(s+1)s}{2}\,\mathrm{d}s=\mathbf{\frac{5}{12}}.
+    \]
+    \item \textbf{第 3 步（写出 AM2 公式）}：$y_{n+2}=y_{n+1}+\mathbf{\frac{h}{12}(5f_{n+2}+8f_{n+1}-f_n)}$（3 阶）。
+  \end{enumerate}
+  \item \textbf{(2) 按情况 B 3 步验证 Hamming 4 阶}：
+  \begin{enumerate}
+    \item \textbf{第 1 步（整理标准形式列 $\alpha_j,\beta_j$）}：$\alpha_4=1,\;\alpha_3=-\frac{9}{8},\;\alpha_1=\frac{1}{8}$；$\beta_4=\frac{3}{8},\;\beta_3=\frac{6}{8},\;\beta_2=-\frac{3}{8}$（其余为 $0$）。
+    \item \textbf{第 2 步（从 $q=0$ 逐阶计算 $C_q$ 至首个非零项）}：
+    \begin{align*}
+    C_0&=1-\frac{9}{8}+\frac{1}{8}=0,\\
+    C_1&=\left(4-\frac{27}{8}+\frac{1}{8}\right)-\left(\frac{3}{8}+\frac{6}{8}-\frac{3}{8}\right)=\frac{3}{4}-\frac{3}{4}=0,\\
+    C_2&=\frac{1}{2}\!\left(16-\frac{81}{8}+\frac{1}{8}\right)-\!\left(\frac{12}{8}+\frac{18}{8}-\frac{6}{8}\right)=3-3=0,\\
+    C_3&=\frac{1}{6}\!\left(64-\frac{243}{8}+\frac{1}{8}\right)-\frac{1}{2}\!\left(\frac{48}{8}+\frac{54}{8}-\frac{12}{8}\right)=\frac{45}{8}-\frac{45}{8}=0,\\
+    C_4&=\frac{1}{24}\!\left(256-\frac{729}{8}+\frac{1}{8}\right)-\frac{1}{6}\!\left(\frac{192}{8}+\frac{162}{8}-\frac{24}{8}\right)=\frac{55}{8}-\frac{55}{8}=0,\\
+    C_5&=\frac{1}{120}\!\left(1024-\frac{2187}{8}+\frac{1}{8}\right)-\frac{1}{24}\!\left(\frac{768}{8}+\frac{486}{8}-\frac{48}{8}\right)=\frac{1001}{160}-\frac{201}{32}=\mathbf{-\frac{1}{40}\neq 0}.
+    \end{align*}
+    \item \textbf{第 3 步（定阶并写主误差项）}：因 $C_0=\dots=C_4=0,\;C_5=-\frac{1}{40}\neq 0$，故 Hamming 为 \textbf{4 阶方法}，主局部截断误差为 $-\frac{1}{40}h^5y^{(5)}(x_n)$。
+  \end{enumerate}
 \end{itemize}
 
 % -------------------- 9.6 --------------------
 \subsection{题型 9.6：预估-校正方法（PECE 与修正 PMECME）}
 \noindent\slidetag{课件 9.4 p.29--39}\par
 
-\begin{procbox}[只记过程式，考场现推结果]
+\begin{procbox}[模板式解题流程（按“PECE 基本流程”与“PMECME 修正流程”分两类）]
 \slidetag{课件 9.4 p.29--35、p.37--39}\par\smallskip
 \begin{enumerate}
-  \item \textbf{PECE 流程}：用显式法 \textbf{P} 算出预估值 $y_{n+k}^{(0)}$ $\to$ \textbf{E} 算 $f_{n+k}^{(0)}=f(x_{n+k},y_{n+k}^{(0)})$ $\to$ 用隐式法 \textbf{C} 算出校正值 $y_{n+k}$ $\to$ \textbf{E} 算 $f_{n+k}=f(x_{n+k},y_{n+k})$。
-  \item \textbf{三大 4 阶组合后验误差估计}（设预估主误差系数为 $C_P$，校正为 $C_C$）：
-  \[
-  y(x_{n+4})-y_{n+4}\approx \frac{C_C}{C_P-C_C}\big(y_{n+4}^{(0)}-y_{n+4}\big)
-  \quad\text{（ABM: }\frac{19}{270}\big(y_{n+4}^{(0)}-y_{n+4}\big)\text{；Milne-Simpson: }\frac{1}{29}\big(y_{n+4}^{(0)}-y_{n+4}\big)\text{）}.
-  \]
-  \item \textbf{修正预估-校正 PMECME（以 ABM 为例，课件 9.4 p.39）}：利用上一步差值抵消主误差项：
-  \[
-  \text{P: }y_{n+4}^{(0)}=y_{n+3}+\frac{h}{24}(55f_{n+3}-59f_{n+2}+37f_{n+1}-9f_n),\quad
-  \text{M: }\bar y_{n+4}^{(0)}=y_{n+4}^{(0)}+\frac{251}{270}\big(y_{n+3}-y_{n+3}^{(0)}\big),
-  \]
-  \[
-  \text{E: }\bar f_{n+4}^{(0)}=f(x_{n+4},\bar y_{n+4}^{(0)}),\quad
-  \text{C: }y_{n+4}=y_{n+3}+\frac{h}{24}(9\bar f_{n+4}^{(0)}+19f_{n+3}-5f_{n+2}+f_{n+1}),
-  \]
-  \[
-  \text{M: }\bar y_{n+4}=y_{n+4}-\frac{19}{270}\big(y_{n+4}-y_{n+4}^{(0)}\big),\quad
-  \text{E: }\bar f_{n+4}=f(x_{n+4},\bar y_{n+4}).
-  \]
+  \item \textbf{情况 A：PECE 基本流程（含后验误差估计）——4 步模板}：
+  \begin{itemize}[leftmargin=1.4em, itemsep=1pt, topsep=1pt]
+    \item \textbf{求解步骤}：(1) \textbf{P（预估）}：用显式法算预估值 $y_{n+k}^{(0)}$；(2) \textbf{E（求值）}：算斜率 $f_{n+k}^{(0)}=f(x_{n+k},y_{n+k}^{(0)})$；(3) \textbf{C（校正）}：将 $f_{n+k}^{(0)}$ 代入隐式法算校正值 $y_{n+k}$；(4) \textbf{E + 后验误差估计}：算 $f_{n+k}=f(x_{n+k},y_{n+k})$，设预估、校正主误差系数为 $C_P,C_C$，则
+    \[
+    y(x_{n+k})-y_{n+k}\approx \frac{C_C}{C_P-C_C}\big(y_{n+k}^{(0)}-y_{n+k}\big)
+    \quad\text{（ABM: }\frac{19}{270}(y^{(0)}-y)\text{；Milne-Simpson: }\frac{1}{29}(y^{(0)}-y)\text{）}.
+    \]
+  \end{itemize}
+
+  \item \textbf{情况 B：修正预估-校正 PMECME（以 4 阶 ABM 为例，课件 9.4 p.39）——6 步模板}：
+  利用差值抵消主误差项，依次执行：
+  \begin{align*}
+  \text{(1) P：}\; & y_{n+4}^{(0)}=y_{n+3}+\frac{h}{24}(55f_{n+3}-59f_{n+2}+37f_{n+1}-9f_n),\\
+  \text{(2) M：}\; & \bar y_{n+4}^{(0)}=y_{n+4}^{(0)}+\frac{251}{270}\big(y_{n+3}-y_{n+3}^{(0)}\big),\qquad
+  \text{(3) E：}\;\bar f_{n+4}^{(0)}=f(x_{n+4},\bar y_{n+4}^{(0)}),\\
+  \text{(4) C：}\; & y_{n+4}=y_{n+3}+\frac{h}{24}(9\bar f_{n+4}^{(0)}+19f_{n+3}-5f_{n+2}+f_{n+1}),\\
+  \text{(5) M：}\; & \bar y_{n+4}=y_{n+4}-\frac{19}{270}\big(y_{n+4}-y_{n+4}^{(0)}\big),\qquad
+  \text{(6) E：}\;\bar f_{n+4}=f(x_{n+4},\bar y_{n+4}).
+  \end{align*}
 \end{enumerate}
 \end{procbox}
 
-\begin{examprob}[例 9.12（课件 9.4 p.29--32 · PECE 手算 1 步）：用 AB2 预估、AM2 校正求解 $y'=-y,\;y(0)=1,\;h=0.1$]
+\begin{examprob}[例 9.12（情况 A PECE 手算 1 步 · 课件 9.4 p.29--32）：用 AB2 预估、AM2 校正求解 $y'=-y,\;y(0)=1,\;h=0.1$]
 \slidetag{课件 9.4 p.29--32}\par\smallskip
 已知精确启动值 $y_0=1,\;y_1=e^{-0.1}\approx 0.9048374$，用 AB2--AM2 的 PECE 模式计算 $y_2\approx y(0.2)$（真值 $e^{-0.2}\approx 0.8187308$）。
 \end{examprob}
-\textbf{严格按流程手算}：$f_0=-1,\;f_1=-0.9048374$。
-\begin{itemize}
-  \item \textbf{P（AB2 预估）}：$y_2^{(0)}=0.9048374+0.05\big(3(-0.9048374)-(-1)\big)\approx \mathbf{0.8191118}$。
-  \item \textbf{E（求值）}：$f_2^{(0)}=-y_2^{(0)}\approx -0.8191118$。
-  \item \textbf{C（AM2 校正）}：$y_2=0.9048374+\frac{0.1}{12}\big(5(-0.8191118)+8(-0.9048374)-(-1)\big)\approx \mathbf{0.8187186}$。
-  \item \textbf{后验误差估计}：$C_{\text{AB2}}=\frac{5}{12},\;C_{\text{AM2}}=-\frac{1}{24}$，故误差估计为 $\frac{-1/24}{11/24}(y_2-y_2^{(0)})=-\frac{1}{11}(y_2-y_2^{(0)})\approx 3.57\times 10^{-5}$（实际误差 $1.22\times 10^{-5}$）。
-\end{itemize}
+\textbf{严格按情况 A（PECE）4 步模板手算}（先记已知斜率 $f_0=-1,\;f_1=-0.9048374$）：
+\begin{enumerate}
+  \item \textbf{第 1 步（P：AB2 预估）}：$y_2^{(0)}=0.9048374+0.05\big(3(-0.9048374)-(-1)\big)\approx \mathbf{0.8191118}$。
+  \item \textbf{第 2 步（E：求值）}：$f_2^{(0)}=-y_2^{(0)}\approx -0.8191118$。
+  \item \textbf{第 3 步（C：AM2 校正）}：$y_2=0.9048374+\frac{0.1}{12}\big(5(-0.8191118)+8(-0.9048374)-(-1)\big)\approx \mathbf{0.8187186}$。
+  \item \textbf{第 4 步（E + 后验误差估计）}：$f_2=-y_2\approx -0.8187186$；由 $C_{\text{AB2}}=\frac{5}{12},\;C_{\text{AM2}}=-\frac{1}{24}$ 得后验误差估计 $\frac{-1/24}{11/24}(y_2-y_2^{(0)})=-\frac{1}{11}(y_2-y_2^{(0)})\approx \mathbf{3.57\times 10^{-5}}$（实际误差 $1.22\times 10^{-5}$）。
+\end{enumerate}
 
-\begin{examprob}[例 9.13（课件 9.4 p.36--39 · ABM 修正 PMECME 数值验证）：计算 $y'=-y,\;y(0)=1,\;h=0.1$ 的 $y_4\approx y(0.4)$]
+\begin{examprob}[例 9.13（情况 B ABM 修正 PMECME 数值验证 · 课件 9.4 p.36--39）：计算 $y'=-y,\;y(0)=1,\;h=0.1$ 的 $y_4\approx y(0.4)$]
 \slidetag{课件 9.4 p.36--39}\par\smallskip
 给定精确启动值 $y_k=e^{-0.1k}\;(k=0,1,2,3)$，比较 ABM 的预估值 $y_4^{(0)}$、未修正校正值 $y_4$ 与修正值 $\bar y_4=y_4-\frac{19}{270}(y_4-y_4^{(0)})$（精确值 $e^{-0.4}\approx 0.67032005$）。
 \end{examprob}
-\textbf{严格按流程手算}（真值 $e^{-0.4}\approx 0.67032005$）：
-\begin{center}\small
-\begin{tabular}{llcc}
-\toprule
-阶段 & 公式 & 数值结果 & 绝对误差 \\
-\midrule
-P（AB4 预估） & $y_4^{(0)}=y_3+\frac{0.1}{24}(55f_3-59f_2+37f_1-9f_0)$ & $\mathbf{0.67032292}$ & $2.87\times 10^{-6}$ \\[3pt]
-C（AM3 校正） & $y_4=y_3+\frac{0.1}{24}\bigl(9(-y_4^{(0)})+19f_3-5f_2+f_1\bigr)$ & $\mathbf{0.67031974}$ & $3.05\times 10^{-7}$ \\[3pt]
-M（校正修正） & $\bar y_4=y_4-\frac{19}{270}(y_4-y_4^{(0)})$ & $\mathbf{0.67031996}$ & $8.2\times 10^{-8}$ \\
-\bottomrule
-\end{tabular}
-\end{center}
+\textbf{严格按情况 B（PMECME）流程手算}（真值 $e^{-0.4}\approx 0.67032005$；首步无上步差值，故跳过第 2 步 M，依次执行 P $\to$ E $\to$ C $\to$ M）：
+\begin{enumerate}
+  \item \textbf{第 1 步（P：AB4 预估 + E 求值）}：$y_4^{(0)}=y_3+\frac{0.1}{24}(55f_3-59f_2+37f_1-9f_0)\approx \mathbf{0.67032292}$，$f_4^{(0)}=-y_4^{(0)}$。
+  \item \textbf{第 2 步（C：AM3 校正）}：$y_4=y_3+\frac{0.1}{24}\bigl(9f_4^{(0)}+19f_3-5f_2+f_1\bigr)\approx \mathbf{0.67031974}$。
+  \item \textbf{第 3 步（M：校正修正并汇总对比）}：$\bar y_4=y_4-\frac{19}{270}(y_4-y_4^{(0)})\approx \mathbf{0.67031996}$。
+  \begin{center}\small
+  \begin{tabular}{llcc}
+  \toprule
+  阶段 & 公式 & 数值结果 & 绝对误差 \\
+  \midrule
+  P（AB4 预估） & $y_4^{(0)}=y_3+\frac{0.1}{24}(55f_3-59f_2+37f_1-9f_0)$ & $\mathbf{0.67032292}$ & $2.87\times 10^{-6}$ \\[3pt]
+  C（AM3 校正） & $y_4=y_3+\frac{0.1}{24}\bigl(9(-y_4^{(0)})+19f_3-5f_2+f_1\bigr)$ & $\mathbf{0.67031974}$ & $3.05\times 10^{-7}$ \\[3pt]
+  M（校正修正） & $\bar y_4=y_4-\frac{19}{270}(y_4-y_4^{(0)})$ & $\mathbf{0.67031996}$ & $8.2\times 10^{-8}$ \\
+  \bottomrule
+  \end{tabular}
+  \end{center}
+\end{enumerate}
 
 \begin{checktrap}[第 9 章考场避坑清单]
 \begin{itemize}
