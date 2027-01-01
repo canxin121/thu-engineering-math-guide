@@ -2910,17 +2910,45 @@ $S^*(x),\;\delta$ & 最佳平方逼近函数（或最小二乘拟合曲线）及
 \hwtag{作业6 第6题}\;\slidecite{课件 7.2 p.3--9}\par\smallskip
 在区间 $[0,2]$（$\rho\equiv 1$）上，通过线性换元到 $[-1,1]$，求 $f(x)=x^2$ 的最佳平方一次逼近 $S^*(x)$ 与均方误差 $\norm{\delta}_2^2$。
 \end{examprob}
-\textbf{严格按流程手算}：
-\begin{itemize}
-  \item \textbf{第 1 步（换元）}：令 $x=t+1$（$t=x-1\in[-1,1],\;\mathrm{d}x=\mathrm{d}t$），则 $g(t)=(t+1)^2=t^2+2t+1$。
-  \item \textbf{第 2 步（在 $[-1,1]$ 用 Legendre 基展开）}：
+\textbf{严格按情况 B（正交基）+ 区间换元 4 步流程手算}：
+\begin{enumerate}
+  \item \textbf{第 1 步（$[0,2]\to[-1,1]$ 线性换元）}：套用公式 $x=\frac{b-a}{2}t+\frac{a+b}{2}=\frac{2-0}{2}t+\frac{0+2}{2}=t+1$（反解 $t=x-1\in[-1,1]$，$\mathrm{d}x=\frac{b-a}{2}\mathrm{d}t=\mathrm{d}t$），原函数化为
   \[
-  d_0=\frac{1}{2}\int_{-1}^1(t^2+2t+1)\,\mathrm{d}t=\frac{1}{2}\left(\frac{2}{3}+2\right)=\mathbf{\frac{4}{3}},\qquad
-  d_1=\frac{3}{2}\int_{-1}^1 t(t^2+2t+1)\,\mathrm{d}t=\frac{3}{2}\cdot\frac{4}{3}=\mathbf{2}.
+  g(t)=f(t+1)=(t+1)^2=t^2+2t+1.
   \]
-  \item \textbf{第 3 步（代回原变量 $x$）}：$S^*(x)=d_0+d_1(x-1)=\frac{4}{3}+2(x-1)=\mathbf{2x-\frac{2}{3}}$。
-  \item \textbf{第 4 步（均方误差）}：$\norm{\delta}_2^2=\int_0^2\left(x^2-2x+\frac{2}{3}\right)^2\mathrm{d}x=\int_{-1}^1\left(t^2-\frac{1}{3}\right)^2\mathrm{d}t=\mathbf{\frac{8}{45}}$。
-\end{itemize}
+  \item \textbf{第 2 步（在 $[-1,1]$ 列对角矩阵法方程并直接算系数 $c_0,c_1$）}：
+  \[
+  \begin{bmatrix}(P_0,P_0) & 0\\ 0 & (P_1,P_1)\end{bmatrix}
+  \begin{bmatrix}c_0\\ c_1\end{bmatrix}
+  =\begin{bmatrix}(g,P_0)\\ (g,P_1)\end{bmatrix}.
+  \]
+  \begin{itemize}[leftmargin=1.4em, itemsep=1pt, topsep=1pt]
+    \item \textbf{左端对角元（分母，直接代入已背公式 $\frac{2}{2k+1}$）}：$(P_0,P_0)=2$，$(P_1,P_1)=\frac{2}{3}$；
+    \item \textbf{右端向量（分子，对称区间奇函数积分为 $0$）}：
+    \[
+    (g,P_0)=\int_{-1}^1(t^2+2t+1)\,\mathrm{d}t=\frac{2}{3}+0+2=\frac{8}{3},\qquad
+    (g,P_1)=\int_{-1}^1(t^3+2t^2+t)\,\mathrm{d}t=0+\frac{4}{3}+0=\frac{4}{3}.
+    \]
+    \item \textbf{代入对角矩阵直接得系数}：
+    \[
+    \begin{bmatrix}2 & 0\\ 0 & \frac{2}{3}\end{bmatrix}
+    \begin{bmatrix}c_0\\ c_1\end{bmatrix}
+    =\begin{bmatrix}\frac{8}{3}\\ \frac{4}{3}\end{bmatrix}
+    \implies
+    c_0=\frac{8/3}{2}=\mathbf{\frac{4}{3}},\qquad
+    c_1=\frac{4/3}{2/3}=\mathbf{2}.
+    \]
+  \end{itemize}
+  \item \textbf{第 3 步（写出 $[-1,1]$ 展开式并代回原变量 $x$）}：在 $[-1,1]$ 上 $q^*(t)=c_0P_0(t)+c_1P_1(t)=\frac{4}{3}+2t$；代回 $t=x-1$ 即得 $[0,2]$ 上的最佳平方一次逼近：
+  \[
+  S^*(x)=\frac{4}{3}+2(x-1)=\mathbf{2x-\frac{2}{3}}.
+  \]
+  \item \textbf{第 4 步（套情况 B 均方误差公式并乘换元因子 $\frac{b-a}{2}$）}：先算 $\norm{g}_2^2=\int_{-1}^1(t^4+4t^3+6t^2+4t+1)\,\mathrm{d}t=\frac{2}{5}+4+2=\frac{32}{5}$，复用已背分母 $(P_0,P_0)=2,\;(P_1,P_1)=\frac{2}{3}$ 得
+  \[
+  \norm{\delta}_{[-1,1]}^2=\norm{g}_2^2-2c_0^2-\frac{2}{3}c_1^2=\frac{32}{5}-\frac{32}{9}-\frac{8}{3}=\frac{288-160-120}{45}=\frac{8}{45}.
+  \]
+  再乘换元因子 $\frac{b-a}{2}=\frac{2-0}{2}=1$，得 $\norm{\delta}_{[0,2]}^2=1\cdot\frac{8}{45}=\mathbf{\frac{8}{45}}$（也可直接积分 $\int_{-1}^1(t^2-\frac{1}{3})^2\,\mathrm{d}t=\frac{8}{45}$ 验算）。
+\end{enumerate}
 
 % -------------------- 7.4 --------------------
 \subsection{题型 7.4：离散数据最小二乘拟合（多项式、指数线性化、一般基函数与加权）}
