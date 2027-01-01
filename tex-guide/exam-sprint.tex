@@ -2839,7 +2839,7 @@ $S^*(x),\;\delta$ & 最佳平方逼近函数（或最小二乘拟合曲线）及
   \end{itemize}
 
   \item \textbf{一般区间 $[a,b]$ 换元（配合 $[-1,1]$ 标准正交基）}：
-  令 $x=\frac{b-a}{2}t+\frac{a+b}{2}$ 将原函数化为 $[-1,1]$ 上的 $g(t)=f\!\left(\frac{b-a}{2}t+\frac{a+b}{2}\right)$，按情况 B 求出 $t\in[-1,1]$ 上的展开式后代回 $t=\frac{2x-(a+b)}{b-a}$；计算 $[a,b]$ 上均方误差时同步乘换元因子 $\mathrm{d}x=\frac{b-a}{2}\mathrm{d}t$，即 $\norm{\delta}_{[a,b]}^2=\frac{b-a}{2}\norm{\delta}_{[-1,1]}^2$。
+  令 $x=\frac{b-a}{2}t+\frac{a+b}{2}$ 将原函数化为 $[-1,1]$ 上的 $g(t)=f\!\left(\frac{b-a}{2}t+\frac{a+b}{2}\right)$，按情况 B 求出 $t\in[-1,1]$ 上的展开式后代回 $t=\frac{2x-(a+b)}{b-a}$；计算 $[a,b]$ 上均方误差时，只需在外面\textbf{乘一次} $\frac{b-a}{2}$（来自 $\mathrm{d}x=\frac{b-a}{2}\mathrm{d}t$，\textbf{不要平方}），即 $\norm{\delta}_{[a,b]}^2=\frac{b-a}{2}\norm{\delta}_{[-1,1]}^2$。
 \end{enumerate}
 \end{procbox}
 
