@@ -178,6 +178,57 @@ $f^{(k)}(x)$ & 函数 $f$ 的 $k$ 阶导数 & 第 4、6、7、8 章 & 标量函�
 当 $v$ 已单位化（$v^\T v=1$）时，分母消失，直接变成 $(q_j^\T u)q_j$。
 \end{procbox}
 
+\begin{procbox}[全书通用前置：三角函数与三角代换速查（第 1、5、7、8 章共用）]
+\begin{enumerate}[leftmargin=1.4em, itemsep=1.5pt, topsep=1pt]
+  \item \textbf{基本恒等式、对称性与常用特殊角}：
+  $\sin^2\theta + \cos^2\theta = 1$，$\tan\theta = \dfrac{\sin\theta}{\cos\theta}$；奇偶与诱导：$\cos(-\theta)=\cos\theta$，$\sin(-\theta)=-\sin\theta$，$\cos(\pi-\theta)=-\cos\theta$，$\sin(\pi-\theta)=\sin\theta$，$\cos(\frac{\pi}{2}-\theta)=\sin\theta$。
+  \begin{center}\footnotesize\renewcommand{\arraystretch}{1.12}
+  \begin{tabular}{@{}ccccccc@{}}
+  \toprule
+  $\theta$ & $0$ & $\frac{\pi}{6}\;(30^\circ)$ & $\frac{\pi}{4}\;(45^\circ)$ & $\frac{\pi}{3}\;(60^\circ)$ & $\frac{\pi}{2}\;(90^\circ)$ & $\pi\;(180^\circ)$ \\\midrule
+  $\sin\theta$ & $0$ & $\frac{1}{2}$ & $\frac{\sqrt{2}}{2}$ & $\frac{\sqrt{3}}{2}$ & $1$ & $0$ \\
+  $\cos\theta$ & $1$ & $\frac{\sqrt{3}}{2}$ & $\frac{\sqrt{2}}{2}$ & $\frac{1}{2}$ & $0$ & $-1$ \\
+  \bottomrule
+  \end{tabular}
+  \end{center}
+  \item \textbf{和差角、二倍角与降幂公式（Chebyshev $T_n$、Jacobi 旋转、平方积分）}：
+  \[
+  \cos(\alpha\pm\beta)=\cos\alpha\cos\beta\mp\sin\alpha\sin\beta,\qquad
+  \sin(\alpha\pm\beta)=\sin\alpha\cos\beta\pm\cos\alpha\sin\beta;
+  \]
+  \[
+  \cos 2\theta = \cos^2\theta-\sin^2\theta = 2\cos^2\theta-1 = 1-2\sin^2\theta,\qquad
+  \sin 2\theta = 2\sin\theta\cos\theta,\qquad
+  \tan 2\theta = \frac{2\tan\theta}{1-\tan^2\theta};
+  \]
+  \[
+  \text{降幂公式：}\quad \cos^2\theta = \frac{1+\cos 2\theta}{2},\qquad \sin^2\theta = \frac{1-\cos 2\theta}{2}.
+  \]
+  \item \textbf{积化和差与和差化积（Chebyshev 递推与正交性、第 1 章防有效数字相消）}：
+  \[
+  \cos\alpha\cos\beta = \frac{1}{2}\bigl[\cos(\alpha+\beta)+\cos(\alpha-\beta)\bigr]\quad\bigl(\text{取 }\alpha=n\theta,\beta=\theta\text{ 即得 }T_{n+1}+T_{n-1}=2xT_n\bigr);
+  \]
+  \[
+  1-\cos x = 2\sin^2\frac{x}{2},\qquad
+  \cos\alpha-\cos\beta = -2\sin\frac{\alpha+\beta}{2}\sin\frac{\alpha-\beta}{2},\qquad
+  \sin\alpha-\sin\beta = 2\cos\frac{\alpha+\beta}{2}\sin\frac{\alpha-\beta}{2}.
+  \]
+  \item \textbf{反三角代换与 $[0,\pi]$ 三角定积分（Chebyshev 带权积分专用）}：
+  令 $x=\cos\theta$（$x\in[-1,1]\iff\theta=\arccos x\in[0,\pi]$），此时 $\sin\theta=\sqrt{1-x^2}\ge 0$，$\mathrm{d}x=-\sin\theta\,\mathrm{d}\theta$，故
+  \[
+  \frac{\mathrm{d}x}{\sqrt{1-x^2}} = -\mathrm{d}\theta,\qquad
+  \int_{-1}^{1}\frac{f(x)}{\sqrt{1-x^2}}\,\mathrm{d}x = \int_{0}^{\pi} f(\cos\theta)\,\mathrm{d}\theta,\qquad
+  T_n(\cos\theta)=\cos(n\theta).
+  \]
+  三角正交积分速查（$m,n$ 为非负整数）：
+  \[
+  \int_{0}^{\pi}\cos(k\theta)\,\mathrm{d}\theta = \begin{cases}\pi, & k=0,\\ 0, & k\in\mathbb{Z},\;k\neq 0,\end{cases}
+  \qquad
+  \int_{0}^{\pi}\cos(m\theta)\cos(n\theta)\,\mathrm{d}\theta = \begin{cases}0, & m\neq n,\\ \pi, & m=n=0,\\ \dfrac{\pi}{2}, & m=n\ge 1.\end{cases}
+  \]
+\end{enumerate}
+\end{procbox}
+
 % ==================== 模块 1 ====================
 \section{误差分析与数值稳定性}
 

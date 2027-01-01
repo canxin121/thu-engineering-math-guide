@@ -443,6 +443,67 @@ a^m\cdot a^n &= a^{m+n},\qquad & \frac{a^m}{a^n} &= a^{m-n},\qquad & (a^m)^n &= 
 \end{enumerate}
 \end{example}
 
+\subsection{三角函数与三角代换速查（Chebyshev、Givens、防相消全覆盖）}
+在数值方法的第 1 章（防有效数字相消）、第 5 章（Givens 与 Jacobi 平面旋转）、第 7 章（Chebyshev 多项式推导与正交性积分）以及第 8 章（Gauss-Chebyshev 求积）中，高频用到以下三角公式。此处按用途一次集中列出：
+
+\begin{formula}[全书仅用的 4 组三角恒等式与三角代换]
+\begin{enumerate}
+  \item \textbf{基本恒等式与常用特殊角}：$\sin^2\theta+\cos^2\theta=1$，$\tan\theta=\frac{\sin\theta}{\cos\theta}$；$\cos(-\theta)=\cos\theta$，$\sin(-\theta)=-\sin\theta$，$\cos(\pi-\theta)=-\cos\theta$，$\sin(\pi-\theta)=\sin\theta$，$\cos(\frac{\pi}{2}-\theta)=\sin\theta$。
+  \begin{center}\footnotesize\renewcommand{\arraystretch}{1.12}
+  \begin{tabular}{@{}ccccccc@{}}
+  \toprule
+  $\theta$ & $0$ & $\frac{\pi}{6}\;(30^\circ)$ & $\frac{\pi}{4}\;(45^\circ)$ & $\frac{\pi}{3}\;(60^\circ)$ & $\frac{\pi}{2}\;(90^\circ)$ & $\pi\;(180^\circ)$ \\\midrule
+  $\sin\theta$ & $0$ & $\frac{1}{2}$ & $\frac{\sqrt{2}}{2}$ & $\frac{\sqrt{3}}{2}$ & $1$ & $0$ \\
+  $\cos\theta$ & $1$ & $\frac{\sqrt{3}}{2}$ & $\frac{\sqrt{2}}{2}$ & $\frac{1}{2}$ & $0$ & $-1$ \\
+  \bottomrule
+  \end{tabular}
+  \end{center}
+  \item \textbf{和差角、二倍角与降幂公式}：
+  \[
+  \cos(\alpha\pm\beta)=\cos\alpha\cos\beta\mp\sin\alpha\sin\beta,\qquad
+  \sin(\alpha\pm\beta)=\sin\alpha\cos\beta\pm\cos\alpha\sin\beta;
+  \]
+  \[
+  \cos 2\theta = \cos^2\theta-\sin^2\theta = 2\cos^2\theta-1 = 1-2\sin^2\theta,\qquad
+  \sin 2\theta = 2\sin\theta\cos\theta,\qquad
+  \tan 2\theta = \frac{2\tan\theta}{1-\tan^2\theta};
+  \]
+  \[
+  \cos^2\theta = \frac{1+\cos 2\theta}{2},\qquad \sin^2\theta = \frac{1-\cos 2\theta}{2}.
+  \]
+  \item \textbf{积化和差与和差化积}：
+  \[
+  \cos\alpha\cos\beta = \frac{1}{2}\bigl[\cos(\alpha+\beta)+\cos(\alpha-\beta)\bigr],
+  \]
+  \[
+  1-\cos x = 2\sin^2\frac{x}{2},\qquad
+  \cos\alpha-\cos\beta = -2\sin\frac{\alpha+\beta}{2}\sin\frac{\alpha-\beta}{2},\qquad
+  \sin\alpha-\sin\beta = 2\cos\frac{\alpha+\beta}{2}\sin\frac{\alpha-\beta}{2}.
+  \]
+  \item \textbf{反三角代换 $x=\cos\theta$ 与三角正交定积分}：对 $x\in[-1,1]$，令 $\theta=\arccos x\in[0,\pi]$，则 $x=\cos\theta$，$\sin\theta=\sqrt{1-x^2}\ge 0$，$\mathrm{d}x=-\sin\theta\,\mathrm{d}\theta$，从而
+  \[
+  \frac{\mathrm{d}x}{\sqrt{1-x^2}} = -\mathrm{d}\theta,\qquad
+  \int_{-1}^{1}\frac{f(x)}{\sqrt{1-x^2}}\,\mathrm{d}x = \int_{0}^{\pi}f(\cos\theta)\,\mathrm{d}\theta;
+  \]
+  \[
+  \int_{0}^{\pi}\cos(k\theta)\,\mathrm{d}\theta = \begin{cases}\pi, & k=0,\\ 0, & k\in\mathbb{Z},\;k\neq 0,\end{cases}
+  \qquad
+  \int_{0}^{\pi}\cos(m\theta)\cos(n\theta)\,\mathrm{d}\theta = \begin{cases}0, & m\neq n,\\ \pi, & m=n=0,\\ \dfrac{\pi}{2}, & m=n\ge 1.\end{cases}
+  \]
+\end{enumerate}
+\end{formula}
+
+\begin{example}[全书最常遇到的 3 类三角变形与积分]
+\begin{enumerate}
+  \item \textbf{Chebyshev 二倍角与正交积分}：令 $x=\cos\theta$，则 $T_2(x)=2x^2-1=2\cos^2\theta-1=\cos 2\theta$；算平方范数时用降幂公式：
+  \[
+  \int_{-1}^{1}\frac{[T_2(x)]^2}{\sqrt{1-x^2}}\,\mathrm{d}x = \int_{0}^{\pi}\cos^2(2\theta)\,\mathrm{d}\theta = \int_{0}^{\pi}\frac{1+\cos 4\theta}{2}\,\mathrm{d}\theta = \left[\frac{\theta}{2}+\frac{\sin 4\theta}{8}\right]_{0}^{\pi} = \frac{\pi}{2}.
+  \]
+  \item \textbf{第 1 章防有效数字相消}：当 $x\approx 0$ 时直接算 $1-\cos x$ 会发生相近数相减，改写为 $1-\cos x = 2\sin^2\frac{x}{2}$ 即可避免精度流失。
+  \item \textbf{Chebyshev 零点求值}：$T_3(x)=0$ 的零点为 $x_k=\cos\frac{2k+1}{6}\pi\;(k=0,1,2)$，查特殊角表与诱导公式 $\cos(\pi-\theta)=-\cos\theta$ 立刻得 $\cos\frac{\pi}{6}=\frac{\sqrt{3}}{2},\;\cos\frac{\pi}{2}=0,\;\cos\frac{5\pi}{6}=-\frac{\sqrt{3}}{2}$。
+\end{enumerate}
+\end{example}
+
 \subsection{全书上下标与括号记号防混指南}
 在数值计算里，同一个字母 $x$ 的迭代步数有时写在右下角（$x_k$）、有时写在右上角并加括号（$x^{(k)}$），这是课程与教材的统一约定，用来区分\textbf{标量、向量分量、乘方与求导}：
 \begin{center}
