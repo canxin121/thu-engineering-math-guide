@@ -2832,7 +2832,7 @@ $S^*(x),\;\delta$ & 最佳平方逼近函数（或最小二乘拟合曲线）及
   \implies c_k = \frac{(f,\varphi_k)}{(\varphi_k,\varphi_k)}\quad(k=0,1,\dots,n).
   \]
   \begin{itemize}[leftmargin=1.4em, itemsep=1pt, topsep=1pt]
-    \item \textbf{求解步骤}：(1) 逐项直接算系数 $c_k=\dfrac{(f,\varphi_k)}{(\varphi_k,\varphi_k)}$（互不耦合，无需解方程组）；(2) 写出 $S^*(x)=\sum_{k=0}^n c_k\varphi_k(x)$；(3) 均方误差公式简化为：
+    \item \textbf{求解步骤}：(1) 逐项直接算系数 $c_k=\dfrac{(f,\varphi_k)}{(\varphi_k,\varphi_k)}$（\textbf{分母 $(\varphi_k,\varphi_k)=\norm{\varphi_k}_2^2$ 已在 7.1 节四大正交多项式表中背过，直接代入即可，无需重新积分}；考场只需手算分子积分 $(f,\varphi_k)$）；(2) 写出 $S^*(x)=\sum_{k=0}^n c_k\varphi_k(x)$；(3) 均方误差公式简化为（式中的 $(\varphi_k,\varphi_k)$ 同样直接复用已背的分母）：
     \[
     \norm{\delta}_2^2 = \norm{f-S^*}_2^2 = \norm{f}_2^2 - \sum_{k=0}^n c_k^2(\varphi_k,\varphi_k).
     \]
@@ -2870,7 +2870,7 @@ $S^*(x),\;\delta$ & 最佳平方逼近函数（或最小二乘拟合曲线）及
 \end{examprob}
 \textbf{严格按流程手算}：
 \begin{itemize}
-  \item \textbf{第 1 步（正交系数）}：$\norm{P_0}_2^2=2,\;\norm{P_1}_2^2=\frac{2}{3}$。分部积分得
+  \item \textbf{第 1 步（正交系数）}：分母直接代入 7.1 节已背的 Legendre 平方范数 $\frac{2}{2k+1}$，得 $\norm{P_0}_2^2=2,\;\norm{P_1}_2^2=\frac{2}{3}$（无需积分）；只需算分子：
   \[
   (e^x,P_0)=\int_{-1}^1 e^x\,\mathrm{d}x=e-e^{-1}=2\sinh 1,\qquad
   (e^x,P_1)=\int_{-1}^1 xe^x\,\mathrm{d}x=\bigl[(x-1)e^x\bigr]_{-1}^1=2e^{-1}.
