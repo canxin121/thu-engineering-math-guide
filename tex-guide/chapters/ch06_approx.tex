@@ -656,7 +656,7 @@ T_{k+1}(x) = 2xT_k(x) - T_{k-1}(x) \quad (k\ge 1).
   回顾第 6 章 Lagrange 插值余项：$|R_n(x)| \le \dfrac{M_{n+1}}{(n+1)!}\bigl|\omega_{n+1}(x)\bigr|$，其中 $M_{n+1}=\max_{[-1,1]}|f^{(n+1)}(x)|$，节点多项式 $\omega_{n+1}(x)=\prod_{k=0}^n (x-x_k)$ 展开后最高次项为 $1\cdot x^{n+1}$，即 \textbf{$\omega_{n+1}(x)$ 是首一 $(n+1)$ 次多项式}。由极小零偏差定理，要使 $\max_{[-1,1]}|\omega_{n+1}(x)|$ 最小，必须取 $\omega_{n+1}(x) = \tilde{T}_{n+1}(x)$。两个首一多项式相等当且仅当它们的零点相同，因此：
   \begin{enumerate}
     \item $[-1,1]$ 上最佳 $n+1$ 个插值节点为 $T_{n+1}(x)$ 的零点 $x_k = \cos\dfrac{(2k+1)\pi}{2n+2}$（$k=0,1,\dots,n$）；
-    \item 此时 $|\omega_{n+1}(x)| \le \dfrac{1}{2^n}$，代入余项公式立得 $|R_n(x)| \le \dfrac{M_{n+1}}{2^n(n+1)!}$；
+    \item 记 $m=n+1$ 为节点多项式次数，将 $m=n+1$ 代入极小零偏差定理 $\frac{1}{2^{m-1}}$ 得 $|\omega_{n+1}(x)| \le \dfrac{1}{2^{(n+1)-1}}=\dfrac{1}{2^n}$，代入余项公式立得 $|R_n(x)| \le \dfrac{M_{n+1}}{2^n(n+1)!}$；
     \item 若插值区间为一般区间 $[a,b]$，先求 $[-1,1]$ 上零点 $t_k=\cos\frac{(2k+1)\pi}{2n+2}$，再按 $x_k=\frac{b-a}{2}t_k+\frac{a+b}{2}$ 映射回 $[a,b]$；此时 $\omega_{n+1}(x)=\left(\frac{b-a}{2}\right)^{n+1}\tilde{T}_{n+1}(t)$，故余项上界为 $|R_n(x)|\le \dfrac{M_{n+1}}{2^n(n+1)!}\left(\dfrac{b-a}{2}\right)^{n+1}$。
   \end{enumerate}
 \end{itemize}
