@@ -2756,7 +2756,7 @@ $S^*(x),\;\delta$ & 最佳平方逼近函数（或最小二乘拟合曲线）及
   \[
   \max_{x\in[-1,1]}|\tilde T_m(x)|=\frac{1}{2^{m-1}}\le \max_{x\in[-1,1]}|p_m(x)|,\qquad \forall p_m\in\tilde\Phi_m.
   \]
-  \item \textbf{零点插值压误差（$n$ 次插值需取 $m=n+1$ 个节点）}：作 $n$ 次 Lagrange 插值 $L_n(x)$ 需要 $m=n+1$ 个节点，取 $T_{n+1}(x)$ 的 $n+1$ 个零点作为插值节点，此时节点多项式 $\omega_{n+1}(x)=\tilde T_{n+1}(x)$；把 $m=n+1$ 代入第 2 条，分母由 $2^{m-1}$ 变为 $2^{(n+1)-1}=2^n$，故
+  \item \textbf{零点插值压误差（$n$ 次插值需取 $m=n+1$ 个节点）}：由第 6 章 Lagrange 余项 $R_n(x)=f(x)-L_n(x)=\dfrac{f^{(n+1)}(\xi)}{(n+1)!}\,\omega_{n+1}(x)$ 可知，余项中受节点位置影响的只有首一节点多项式 $\omega_{n+1}(x)=\prod_{k=0}^n(x-x_k)$。取 $T_{n+1}(x)$ 的 $m=n+1$ 个零点作插值节点时，$\omega_{n+1}(x)=\tilde T_{n+1}(x)$；把 $m=n+1$ 代入第 2 条，分母由 $2^{m-1}$ 变为 $2^{(n+1)-1}=2^n$，从而节点多项式最大绝对值达到最小：
   \[
   \max_{x\in[-1,1]}|\omega_{n+1}(x)|=\frac{1}{2^n},\qquad
   \max_{x\in[-1,1]}|f(x)-L_n(x)|\le \frac{1}{2^n(n+1)!}\max_{x\in[-1,1]}|f^{(n+1)}(\xi)|.
@@ -2766,7 +2766,7 @@ $S^*(x),\;\delta$ & 最佳平方逼近函数（或最小二乘拟合曲线）及
 
 \noindent\textbf{范围说明}：课件 7.1 讲授了 Chebyshev 极小上范数性与零点插值（逼近 $\infty$-范数余项上界），\textbf{未讲授}一般的最佳一致逼近理论（Chebyshev 交错定理与 Remez 算法）。
 
-\begin{examprob}[{例 7.3（课件 7.1 p.19--22 · Chebyshev 零点插值）：求 $T_3(x)$ 的零点、极小余项因子，并估计 $e^x$ 在 $[-1,1]$ 上的二次插值误差上界}]
+\begin{examprob}[{例 7.3（课件 7.1 p.19--22 · Chebyshev 零点插值）：求 $T_3(x)$ 的零点、$\max_{[-1,1]}|\omega_3(x)|$ 最小值，并估计 $e^x$ 的二次插值误差上界}]
 \slidetag{课件 7.1 p.19--22}\par\smallskip
 在 $[-1,1]$ 上用 3 个节点做二次 Lagrange 插值逼近 $f(x)=e^x$。求使节点多项式上范数最小的 3 个节点、$\max_{[-1,1]}|\omega_3(x)|$ 及插值误差上界，并与等距节点 $\{-1,0,1\}$ 对比。
 \end{examprob}
@@ -2778,9 +2778,9 @@ $S^*(x),\;\delta$ & 最佳平方逼近函数（或最小二乘拟合曲线）及
   x_2=\cos\frac{\pi}{2}=\mathbf{0},\quad
   x_3=\cos\frac{5\pi}{6}=\mathbf{-\frac{\sqrt{3}}{2}\approx -0.866025}.
   \]
-  \item \textbf{第 2 步（极小余项因子）}：$\omega_3(x)=\tilde T_3(x)=\frac{1}{2^{m-1}}T_3(x)=\frac{1}{2^{3-1}}T_3(x)=x^3-\frac{3}{4}x$，故
+  \item \textbf{第 2 步（求节点多项式上范数 $\max_{[-1,1]}|\omega_3(x)|$ 的最小值）}：取 $T_3(x)$ 的 3 个零点后，节点多项式 $\omega_3(x)=\tilde T_3(x)=\frac{1}{2^{m-1}}T_3(x)=\frac{1}{4}T_3(x)$（展开即 $x^3-\frac{3}{4}x$）。直接套模板第 3 条（$n=2$），得
   \[
-  \max_{x\in[-1,1]}|\omega_3(x)|=\frac{1}{2^2}=\mathbf{\frac{1}{4}=0.25}.
+  \max_{x\in[-1,1]}|\omega_3(x)|=\frac{1}{2^n}=\frac{1}{2^2}=\mathbf{\frac{1}{4}=0.25}.
   \]
   \item \textbf{第 3 步（误差上界与对比）}：$f'''(x)=e^x$ 在 $[-1,1]$ 上最大值为 $e$，故 Chebyshev 节点误差上界为
   \[
