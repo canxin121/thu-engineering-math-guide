@@ -2569,6 +2569,18 @@ $S^*(x),\;\delta$ & 最佳平方逼近函数（或最小二乘拟合曲线）及
     \varphi_k(x) = x^k - \sum_{j=0}^{k-1} c_{kj}\,\varphi_j(x),\qquad
     \text{其中投影系数 } c_{kj} = \frac{(x^k,\varphi_j)}{(\varphi_j,\varphi_j)} = \frac{\text{分子：}x^k\text{ 与 }\varphi_j\text{ 的内积}}{\text{分母：}\varphi_j\text{ 自身的平方范数 }\norm{\varphi_j}_2^2}.
     \]
+    \item \textbf{为什么分母是平方 $(\varphi_j,\varphi_j)=\norm{\varphi_j}_2^2$（不开根号），而不是长度 $\norm{\varphi_j}_2$？}（两种推导完全等价）：
+    \begin{enumerate}[leftmargin=1.4em, itemsep=1pt, topsep=1pt]
+      \item \textbf{「投影长度 $\times$ 单位方向」（一共除以了两次长度）}：$x^k$ 在 $\varphi_j$ 上的投影长度是 $\dfrac{(x^k,\varphi_j)}{\norm{\varphi_j}_2}$（除以第 1 次长度）；减去时要乘以 $\varphi_j$ 方向的单位向量 $\dfrac{\varphi_j}{\norm{\varphi_j}_2}$（除以第 2 次长度），两次相乘即得
+      \[
+      \text{投影项} = \underbrace{\frac{(x^k,\varphi_j)}{\norm{\varphi_j}_2}}_{\text{投影长度}} \cdot \underbrace{\frac{\varphi_j}{\norm{\varphi_j}_2}}_{\text{单位方向}} = \frac{(x^k,\varphi_j)}{\norm{\varphi_j}_2^2}\,\varphi_j = \frac{(x^k,\varphi_j)}{(\varphi_j,\varphi_j)}\,\varphi_j.
+      \]
+      \item \textbf{由正交条件 $(\varphi_k,\varphi_j)=0$ 直接反解}：对 $\varphi_k = x^k - \sum_{i=0}^{k-1} c_{ki}\varphi_i$ 两边与 $\varphi_j$ 作内积（因前面 $\varphi_0,\dots,\varphi_{k-1}$ 已两两正交，$i\neq j$ 的项全为 $0$），得
+      \[
+      (\varphi_k,\varphi_j) = (x^k,\varphi_j) - c_{kj}(\varphi_j,\varphi_j) = 0 \implies c_{kj} = \frac{(x^k,\varphi_j)}{(\varphi_j,\varphi_j)}.
+      \]
+    \end{enumerate}
+    因此手算 Gram-Schmidt 时，分母直接取积分 $(\varphi_j,\varphi_j)=\int_a^b \rho(x)[\varphi_j(x)]^2\,\mathrm{d}x$，\textbf{全程不需要开平方}。
     \item \textbf{前两项直接展开（考场直接照抄框架）}：
     \[
     \varphi_1(x) = x - c_{10}\,\varphi_0(x),\qquad
