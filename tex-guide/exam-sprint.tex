@@ -4,6 +4,8 @@
 \usepackage[top=1.6cm, bottom=1.6cm, left=1.7cm, right=1.7cm, headheight=14pt]{geometry}
 \usepackage{amsmath, amssymb, mathtools}
 \usepackage{booktabs, array, multirow}
+\usepackage{varwidth}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 \usepackage{enumitem}
 \usepackage{xcolor}
 \usepackage[most]{tcolorbox}
@@ -85,7 +87,7 @@
 \newenvironment{symtable}{%
   \par\smallskip\noindent\textbf{符号速查}：\par\vspace{-4pt}%
   \begin{center}\small\renewcommand{\arraystretch}{1.12}%
-  \begin{tabular}{@{}p{3.1cm}p{12.4cm}@{}}%
+  \begin{tabular}{@{}L{3.1cm}L{12.4cm}@{}}%
   \toprule\textbf{符号} & \textbf{含义} \\\midrule
 }{%
   \bottomrule\end{tabular}\end{center}\vspace{-4pt}%
@@ -105,9 +107,9 @@
 \definecolor{CiteSlate}{RGB}{71, 85, 105}
 \definecolor{CiteBg}{RGB}{241, 245, 249}
 
-\newcommand{\hwtag}[1]{\texorpdfstring{\tcbox[on line, boxsep=1pt, left=3pt, right=3pt, top=1pt, bottom=1pt, colback=HwBg, colframe=HwBorder, boxrule=0.5pt, arc=2pt, fontupper=\scriptsize\sffamily\bfseries\color{HwRed}]{作业已考：#1}}{[作业已考：#1]}}
-\newcommand{\slidetag}[1]{\texorpdfstring{\tcbox[on line, boxsep=1pt, left=3pt, right=3pt, top=1pt, bottom=1pt, colback=SlideBg, colframe=SlideBorder, boxrule=0.5pt, arc=2pt, fontupper=\scriptsize\sffamily\bfseries\color{SlideBlue}]{课件未进作业：#1}}{[课件未进作业：#1]}}
-\newcommand{\slidecite}[1]{\texorpdfstring{\tcbox[on line, boxsep=1pt, left=3pt, right=3pt, top=1pt, bottom=1pt, colback=CiteBg, colframe=CiteSlate!40, boxrule=0.4pt, arc=2pt, fontupper=\scriptsize\sffamily\color{CiteSlate}]{#1}}{[#1]}}
+\newcommand{\hwtag}[1]{\texorpdfstring{\tcbox[on line, varwidth upper=\linewidth, boxsep=1pt, left=3pt, right=3pt, top=1pt, bottom=1pt, colback=HwBg, colframe=HwBorder, boxrule=0.5pt, arc=2pt, fontupper=\scriptsize\sffamily\bfseries\color{HwRed}\raggedright]{作业已考：#1}}{[作业已考：#1]}}
+\newcommand{\slidetag}[1]{\texorpdfstring{\tcbox[on line, varwidth upper=\linewidth, boxsep=1pt, left=3pt, right=3pt, top=1pt, bottom=1pt, colback=SlideBg, colframe=SlideBorder, boxrule=0.5pt, arc=2pt, fontupper=\scriptsize\sffamily\bfseries\color{SlideBlue}\raggedright]{课件未进作业：#1}}{[课件未进作业：#1]}}
+\newcommand{\slidecite}[1]{\texorpdfstring{\tcbox[on line, varwidth upper=\linewidth, boxsep=1pt, left=3pt, right=3pt, top=1pt, bottom=1pt, colback=CiteBg, colframe=CiteSlate!40, boxrule=0.4pt, arc=2pt, fontupper=\scriptsize\sffamily\color{CiteSlate}\raggedright]{#1}}{[#1]}}
 % --- 2026 秋期末考试范围（考 / 不考）醒目标注（同步写入目录与书签） ---
 \definecolor{EXAMGREEN}{RGB}{21, 128, 61}
 \definecolor{PARTAMBER}{RGB}{180, 83, 9}
@@ -153,7 +155,7 @@
 
 \begin{center}
 \small
-\begin{tabular}{@{}cllp{5.8cm}@{}}
+\begin{tabular}{@{}cllL{5.8cm}@{}}
 \toprule
 \textbf{符号} & \textbf{含义与形状} & \textbf{主要章节} & \textbf{最易混淆点} \\
 \midrule
@@ -208,11 +210,11 @@ $f^{(k)}(x)$ & 函数 $f$ 的 $k$ 阶导数 & 第 4、6、7、8 章 & 标量函�
   \[
   \cos\alpha\cos\beta = \frac{1}{2}\bigl[\cos(\alpha+\beta)+\cos(\alpha-\beta)\bigr]\quad\bigl(\text{取 }\alpha=n\theta,\beta=\theta\text{ 即得 }T_{n+1}+T_{n-1}=2xT_n\bigr);
   \]
-  \[
-  1-\cos x = 2\sin^2\frac{x}{2},\qquad
-  \cos\alpha-\cos\beta = -2\sin\frac{\alpha+\beta}{2}\sin\frac{\alpha-\beta}{2},\qquad
-  \sin\alpha-\sin\beta = 2\cos\frac{\alpha+\beta}{2}\sin\frac{\alpha-\beta}{2}.
-  \]
+  \begin{align*}
+  1-\cos x &= 2\sin^2\frac{x}{2},\qquad
+  \cos\alpha-\cos\beta = -2\sin\frac{\alpha+\beta}{2}\sin\frac{\alpha-\beta}{2},\\
+  \sin\alpha-\sin\beta &= 2\cos\frac{\alpha+\beta}{2}\sin\frac{\alpha-\beta}{2}.
+  \end{align*}
   \item \textbf{反三角代换与 $[0,\pi]$ 三角定积分（Chebyshev 带权积分专用）}：
   令 $x=\cos\theta$（$x\in[-1,1]\iff\theta=\arccos x\in[0,\pi]$），此时 $\sin\theta=\sqrt{1-x^2}\ge 0$，$\mathrm{d}x=-\sin\theta\,\mathrm{d}\theta$，故
   \[
@@ -235,7 +237,7 @@ $f^{(k)}(x)$ & 函数 $f$ 的 $k$ 阶导数 & 第 4、6、7、8 章 & 标量函�
 \textbf{全章知识脉络（4 大模块一眼看清，严格对应课件 1-引论）}：本章只解决「误差从哪来、怎么度量、怎么避免在运算中被放大」三个核心问题，按课件逻辑分为 4 节：
 \begin{center}
 \small
-\begin{tabular}{p{2.2cm}p{2.8cm}p{2.9cm}p{2.6cm}p{4.1cm}}
+\begin{tabular}{L{2.2cm}L{2.8cm}L{2.9cm}L{2.6cm}L{4.1cm}}
 \toprule
 \textbf{小节与目标} & \textbf{解决什么问题} & \textbf{核心方法} & \textbf{考场高频点} & \textbf{课件页码与作业覆盖} \\
 \midrule
@@ -425,16 +427,16 @@ $x,\;x^*$ & 精确值与近似值。 \\
 \textbf{全章知识脉络（6 大模块一眼看清，严格对应课件 2.1--2.4）}：本章解决 $Ax=b$ 的直接求解、特殊矩阵加速与误差敏感度分析，分为 6 节（注：课件 \texttt{2.5-Matlab简介} p.1--6 为 \texttt{2.4} 末尾重复，p.7--33 为纯 MATLAB 语法入门，无新必考数值概念）：
 \begin{center}
 \small
-\begin{tabular}{p{2.2cm}p{2.8cm}p{2.9cm}p{2.6cm}p{4.1cm}}
+\begin{tabular}{L{2.2cm}L{2.8cm}L{2.9cm}L{2.6cm}L{4.1cm}}
 \toprule
 \textbf{小节与目标} & \textbf{解决什么问题} & \textbf{核心方法} & \textbf{考场高频点} & \textbf{课件页码与作业覆盖} \\
 \midrule
 \textbf{2.1 Gauss 消去} & 消元回代求解与防止小主元放大误差 & 顺序消元、列主元选取 & 运算量 $\frac{n^3}{3}$、小主元失败定量例 & \slidetag{课件 2.1 p.13--24、p.31--32} \\
-\textbf{2.2 不换行 LU} & 将矩阵分解为上下三角以便多右端项复用 & Doolittle / Crout / $LDU$ & 存在充要条件 $\Delta_k\neq 0$、紧凑格式 & \hwtag{作业1 第3题}\;\slidecite{课件 2.1 p.25--30；课件 2.2 p.5--16} \\
-\textbf{2.3 列主元消去} & 带行交换的稳定消元（可记为 $PA=LU$） & 选列主元同步换行 & 5 位有效数字舍入、换行同步 & \hwtag{作业1 第2题}\;\slidecite{课件 2.1 p.33--36；课件 2.2 p.1--4} \\
-\textbf{2.4 SPD 与 Cholesky} & 判 SPD 参数范围、减半计算量求解 & 顺序主子式、$GG^\T$ 与 $LDL^\T$ & 含参 SPD 范围、$d_k$ 递推 & \hwtag{作业1 第6题、第19题}\;\slidecite{课件 2.2 p.24--32；课件 2.3 p.2--7} \\
-\textbf{2.5 三对角追赶法} & $O(n)$ 求解三对角带状方程组 & Thomas（追赶）分解与回代 & 严格对角占优保证非奇异稳定 & \hwtag{作业1 第10题}\;\slidecite{课件 2.2 p.17--23} \\
-\textbf{2.6 范数与误差界} & 度量向量/矩阵大小、判定病态性 & $1,2,\infty$ 范数、$\operatorname{cond}(A)$ & $\|A\|_2=\rho(A)$、扰动与残差界 & \hwtag{作业1 第13题(2)、第11题}\;\slidecite{课件 2.3 p.8--24；课件 2.4 p.11--30} \\
+\textbf{2.2 不换行 LU} & 将矩阵分解为上下三角以便多右端项复用 & Doolittle / Crout / $LDU$ & 存在充要条件 $\Delta_k\neq 0$、紧凑格式 & \hwtag{作业1 第3题}\newline\slidecite{课件 2.1 p.25--30；课件 2.2 p.5--16} \\
+\textbf{2.3 列主元消去} & 带行交换的稳定消元（可记为 $PA=LU$） & 选列主元同步换行 & 5 位有效数字舍入、换行同步 & \hwtag{作业1 第2题}\newline\slidecite{课件 2.1 p.33--36；课件 2.2 p.1--4} \\
+\textbf{2.4 SPD 与 Cholesky} & 判 SPD 参数范围、减半计算量求解 & 顺序主子式、$GG^\T$ 与 $LDL^\T$ & 含参 SPD 范围、$d_k$ 递推 & \hwtag{作业1 第6题、第19题}\newline\slidecite{课件 2.2 p.24--32；课件 2.3 p.2--7} \\
+\textbf{2.5 三对角追赶法} & $O(n)$ 求解三对角带状方程组 & Thomas（追赶）分解与回代 & 严格对角占优保证非奇异稳定 & \hwtag{作业1 第10题}\newline\slidecite{课件 2.2 p.17--23} \\
+\textbf{2.6 范数与误差界} & 度量向量/矩阵大小、判定病态性 & $1,2,\infty$ 范数、$\operatorname{cond}(A)$ & $\|A\|_2=\rho(A)$、扰动与残差界 & \hwtag{作业1 第13题(2)、第11题}\newline\slidecite{课件 2.3 p.8--24；课件 2.4 p.11--30} \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -770,14 +772,14 @@ $\|A\|_\infty = 1999$，$\|A^{-1}\|_\infty = 1999$，于是 $\operatorname{cond}
 \textbf{全章知识脉络（5 大模块一眼看清，严格对应课件 3.1--3.3）}：本章解决大型稀疏线性方程组 $Ax=b$ 的迭代求解与收敛性分析，分为 5 节：
 \begin{center}
 \small
-\begin{tabular}{p{2.2cm}p{2.8cm}p{2.9cm}p{2.6cm}p{4.1cm}}
+\begin{tabular}{L{2.2cm}L{2.8cm}L{2.9cm}L{2.6cm}L{4.1cm}}
 \toprule
 \textbf{小节与目标} & \textbf{解决什么问题} & \textbf{核心方法} & \textbf{考场高频点} & \textbf{课件页码与作业覆盖} \\
 \midrule
-\textbf{3.1 J / GS / SOR} & 构造基本定常分裂迭代并手算 & $A=D-L-U$，分量式与 $B_J,B_G,L_\omega$ & 一步/两步手算、具体数值迭代阵 & \hwtag{作业2 第2题(1)}\;\slidecite{课件 3.1 p.3--16；课件 3.2 p.20--22} \\
-\textbf{3.2 收敛性判定} & 判断迭代是否收敛、处理含参/不占优 & $\rho(B)<1$、严格对角占优、SPD 判定 & 换序凑占优、复特征值模、含参范围 & \hwtag{作业2 第3题(1)、第4题、第6题}\;\slidecite{课件 3.1 p.17--33；课件 3.2 p.5--12、p.23--31} \\
-\textbf{3.3 速度与误差界} & 比较快慢并反推达到精度最少步数 & $R(B)=-\ln\rho(B)$、先/后验误差界 & 渐近收敛速度比值、步数向上取整 & \hwtag{作业2 第4题、第8题}\;\slidecite{课件 3.2 p.2--4、p.13--19} \\
-\textbf{3.4 最佳松弛因子} & 对对称正定三对角阵求最快 $\omega_b$ & $\omega_b=\frac{2}{1+\sqrt{1-\rho(B_J)^2}}$ & $\rho(L_{\omega_b})=\omega_b-1$ & \hwtag{作业2 第8题}\;\slidecite{课件 3.2 p.32--34；课件 3.3 p.9--11} \\
+\textbf{3.1 J / GS / SOR} & 构造基本定常分裂迭代并手算 & $A=D-L-U$，分量式与 $B_J,B_G,L_\omega$ & 一步/两步手算、具体数值迭代阵 & \hwtag{作业2 第2题(1)}\newline\slidecite{课件 3.1 p.3--16；课件 3.2 p.20--22} \\
+\textbf{3.2 收敛性判定} & 判断迭代是否收敛、处理含参/不占优 & $\rho(B)<1$、严格对角占优、SPD 判定 & 换序凑占优、复特征值模、含参范围 & \hwtag{作业2 第3题(1)、第4题、第6题}\newline\slidecite{课件 3.1 p.17--33；课件 3.2 p.5--12、p.23--31} \\
+\textbf{3.3 速度与误差界} & 比较快慢并反推达到精度最少步数 & $R(B)=-\ln\rho(B)$、先/后验误差界 & 渐近收敛速度比值、步数向上取整 & \hwtag{作业2 第4题、第8题}\newline\slidecite{课件 3.2 p.2--4、p.13--19} \\
+\textbf{3.4 最佳松弛因子} & 对对称正定三对角阵求最快 $\omega_b$ & $\omega_b=\frac{2}{1+\sqrt{1-\rho(B_J)^2}}$ & $\rho(L_{\omega_b})=\omega_b-1$ & \hwtag{作业2 第8题}\newline\slidecite{课件 3.2 p.32--34；课件 3.3 p.9--11} \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -980,7 +982,7 @@ R(B_J) = -\ln(0.25) = \ln 4 \approx 1.3863,\qquad R(B_G) = -\ln\!\left(\frac{1}{
 \textbf{全章知识脉络（4 大模块一眼看清，严格对应课件 4.1--4.3 正文）}：本章解决非线性方程 $f(x)=0$ 的数值求根问题，按核心求根逻辑分为 4 节（已剔除非线性方程组等选讲内容）：
 \begin{center}
 \small
-\begin{tabular}{p{2.2cm}p{2.9cm}p{2.9cm}p{2.8cm}p{4.2cm}}
+\begin{tabular}{L{2.2cm}L{2.9cm}L{2.9cm}L{2.8cm}L{4.2cm}}
 \toprule
 \textbf{小节与目标} & \textbf{解决什么问题} & \textbf{核心方法} & \textbf{考场高频点} & \textbf{课件页码与作业覆盖} \\
 \midrule
@@ -1323,7 +1325,7 @@ x_1 = x_0 - \frac{(y_0-x_0)^2}{z_0-2y_0+x_0} = 1.5 - \frac{(-0.142791)^2}{0.1164
 \textbf{全章知识脉络（按「要解决什么问题」分 5 步记忆）}：本章所有方法都围绕矩阵特征值展开，按由浅入深分为 5 个模块——先粗定范围、再求单个特征值、再学正交分解工具、最后组合求全部特征值：
 \begin{center}
 \small
-\begin{tabular}{p{2.0cm}p{2.9cm}p{2.9cm}p{3.0cm}p{4.2cm}}
+\begin{tabular}{L{2.0cm}L{2.9cm}L{2.9cm}L{3.0cm}L{4.2cm}}
 \toprule
 \textbf{小节与目标} & \textbf{解决什么问题} & \textbf{核心方法} & \textbf{矩阵用法 / 关键特点} & \textbf{课件页码与作业覆盖} \\
 \midrule
@@ -1403,7 +1405,7 @@ x_1 = x_0 - \frac{(y_0-x_0)^2}{z_0-2y_0+x_0} = 1.5 - \frac{(-0.142791)^2}{0.1164
 \hwtag{作业4 第7题}\;\slidecite{课件 5.1 p.9--22；课件 5.2 p.1--11}\par\smallskip
 \begin{center}
 \small
-\begin{tabular}{p{2.9cm}p{2.6cm}p{4.7cm}p{4.4cm}}
+\begin{tabular}{L{2.9cm}L{2.6cm}L{4.7cm}L{4.4cm}}
 \toprule
 \textbf{方法} & \textbf{求什么特征值} & \textbf{第 $k$ 步核心矩阵运算} & \textbf{归一化与特征值估计} \\
 \midrule
@@ -1544,7 +1546,7 @@ x^\T x = \begin{bmatrix}2&1\end{bmatrix}\begin{bmatrix}2\\1\end{bmatrix} = 2^2+1
 \end{itemize}
 \begin{center}
 \small
-\begin{tabular}{p{2.7cm}p{4.8cm}p{4.1cm}p{3.4cm}}
+\begin{tabular}{L{2.7cm}L{4.8cm}L{4.1cm}L{3.4cm}}
 \toprule
 \textbf{QR 分解方法} & \textbf{核心做法（把 $A$ 化为 $QR$）} & \textbf{正交阵 $Q$ 怎么得} & \textbf{考场适用场景} \\
 \midrule
@@ -1697,7 +1699,7 @@ $P=I-\frac{2}{80}\begin{bmatrix}64&32\\32&16\end{bmatrix}=\begin{bmatrix}-0.6&-0
 
 \begin{center}
 \small
-\begin{tabular}{p{5.5cm}p{3.0cm}p{6.5cm}}
+\begin{tabular}{L{5.5cm}L{3.0cm}L{6.5cm}}
 \toprule
 \textbf{题目关键词 / 目标} & \textbf{做法} & \textbf{原因} \\
 \midrule
@@ -1811,7 +1813,7 @@ H_1 = (P_1 C)P_1^\T = \begin{bmatrix}2&-5&0\\-5&1&0\\0&0&1\end{bmatrix}\qquad (\
 \textbf{全章知识脉络（5 大模块一眼看清，严格对应课件 6.1--6.3）}：本章只解决「严格穿过给定离散点」的插值构造与误差估计，按插值条件与分段方式分为 5 节：
 \begin{center}
 \small
-\begin{tabular}{p{2.0cm}p{2.9cm}p{2.9cm}p{3.0cm}p{4.2cm}}
+\begin{tabular}{L{2.0cm}L{2.9cm}L{2.9cm}L{3.0cm}L{4.2cm}}
 \toprule
 \textbf{小节与目标} & \textbf{解决什么问题} & \textbf{核心方法} & \textbf{考场高频点} & \textbf{课件页码与作业覆盖} \\
 \midrule
@@ -2136,11 +2138,11 @@ R_n(x) = f(x) - P_n(x) = \frac{f^{(n+1)}(\xi)}{(n+1)!}\prod_{k=0}^{n}(x-x_k)
   \item \textbf{第 2 步（逐格计算并填重节点均差表）}：
   \begin{itemize}
     \item \textbf{1 阶均差（3 个格）}：相同相邻节点直接填导数值，不同节点按斜率算：
-    \[
-    f[z_0,z_1] = f[1,1] = f'(1) = 1,\qquad
-    f[z_1,z_2] = f[1,2] = \frac{0.693147 - 0}{2 - 1} = 0.693147,\qquad
-    f[z_2,z_3] = f[2,2] = f'(2) = 0.5.
-    \]
+    \begin{align*}
+    f[z_0,z_1] &= f[1,1] = f'(1) = 1,\qquad
+    f[z_1,z_2] = f[1,2] = \frac{0.693147 - 0}{2 - 1} = 0.693147,\\
+    f[z_2,z_3] &= f[2,2] = f'(2) = 0.5.
+    \end{align*}
     \item \textbf{2 阶均差（2 个格，跨度分母为首尾节点之差）}：
     \[
     f[z_0,z_1,z_2] = \frac{f[1,2] - f[1,1]}{z_2 - z_0} = \frac{0.693147 - 1}{2 - 1} = -0.306853,
@@ -2241,7 +2243,7 @@ R_n(x) = f(x) - P_n(x) = \frac{f^{(n+1)}(\xi)}{(n+1)!}\prod_{k=0}^{n}(x-x_k)
 \end{enumerate}
 \begin{center}
 \small
-\begin{tabular}{p{3.0cm}p{2.2cm}p{2.9cm}p{2.7cm}p{3.2cm}}
+\begin{tabular}{L{3.0cm}L{2.2cm}L{2.9cm}L{2.7cm}L{3.2cm}}
 \toprule
 \textbf{分段方法} & \textbf{所需数据} & \textbf{整体光滑度} & \textbf{误差界} & \textbf{计算特点} \\
 \midrule
@@ -2539,15 +2541,15 @@ R_n(x) = f(x) - P_n(x) = \frac{f^{(n+1)}(\xi)}{(n+1)!}\prod_{k=0}^{n}(x-x_k)
   \end{tabular}
   \end{center}
   \item \textbf{第 2--3 步（直读右半区第 $i=1,2$ 行 + 代自然边界 $M_0=M_3=0$ 求解）}：
-  \[
+  \begin{align*}
   \begin{cases}
     1\cdot M_0 + 8M_1 + 3M_2 = 18,\\
     3M_1 + 12M_2 + 3M_3 = -10
   \end{cases}
-  \xrightarrow{M_0=M_3=0}
-  \begin{bmatrix}8&3\\3&12\end{bmatrix}\begin{bmatrix}M_1\\M_2\end{bmatrix}=\begin{bmatrix}18\\-10\end{bmatrix}
-  \implies M_1 = \frac{82}{29} = \frac{246}{87},\quad M_2 = -\frac{134}{87}.
-  \]
+  &\xrightarrow{M_0=M_3=0}
+  \begin{bmatrix}8&3\\3&12\end{bmatrix}\begin{bmatrix}M_1\\M_2\end{bmatrix}=\begin{bmatrix}18\\-10\end{bmatrix}\\
+  &\implies M_1 = \frac{82}{29} = \frac{246}{87},\quad M_2 = -\frac{134}{87}.
+  \end{align*}
   \item \textbf{第 4 步（取左半区 $(x_i,y_i,h_i,\delta_i)$ 与已求 $M_i$，按写法 B 填分段系数表）}：令 $t=x-x_i$，逐段算 $S_i(x)=a_i+b_it+c_it^2+d_it^3$ 的 4 个系数：
   \begin{center}\footnotesize\setlength{\tabcolsep}{4pt}
   \begin{tabular}{cccccc}
@@ -2586,13 +2588,13 @@ R_n(x) = f(x) - P_n(x) = \frac{f^{(n+1)}(\xi)}{(n+1)!}\prod_{k=0}^{n}(x-x_k)
 \section{函数逼近（正交多项式、最佳平方逼近与最小二乘）}
 
 \begin{center}\small
-\begin{tabular}{@{}p{2.6cm}p{2.7cm}p{3.4cm}p{3.3cm}p{3.4cm}@{}}
+\begin{tabular}{@{}L{2.6cm}L{2.7cm}L{3.4cm}L{3.3cm}L{3.4cm}@{}}
 \toprule
 \textbf{题型（课件节次）} & \textbf{什么时候用} & \textbf{核心公式 / 过程} & \textbf{高频考法与注意} & \textbf{课件页码与作业覆盖} \\\midrule
 \textbf{7.1 内积与正交多项式} & 构造正交基、检验带权正交 & $(f,g)=\int_a^b \rho fg\,\mathrm{d}x$；GS 与三项递推 & $[0,1]$ GS；Legendre/Chebyshev/Laguerre/Hermite & \slidetag{课件 7.1 p.3--18、p.23--24} \\\midrule
 \textbf{7.2 Chebyshev 零点插值} & 在 $[-1,1]$ 压低插值余项上界 & $T_n(x)=\cos(n\arccos x)$；$\tilde T_n=T_n/2^{n-1}$ & 极小上范数 $1/2^{n-1}$；零点 $x_k=\cos\frac{2k-1}{2n}\pi$ & \slidetag{课件 7.1 p.19--22} \\\midrule
-\textbf{7.3 连续最佳平方逼近} & 低次多项式逼近连续函数 $f(x)$ & $Gc=b$；正交基 $c_k=\frac{(f,\varphi_k)}{(\varphi_k,\varphi_k)}$ & Hilbert 病态；$[a,b]\to[-1,1]$ 换元；均方误差 & \hwtag{作业6 第6题}\;\slidecite{课件 7.2 p.2--9} \\\midrule
-\textbf{7.4 离散最小二乘拟合} & 给定散点 $(x_i,y_i)$ 拟合曲线 & $A^\T A c = A^\T y$（列填 $\varphi_j(x_i)$） & 直线/二次；指数线性化并还原；一般基与加权 & \hwtag{作业6 第9题、第10题}\;\slidecite{课件 7.2 p.10--28} \\
+\textbf{7.3 连续最佳平方逼近} & 低次多项式逼近连续函数 $f(x)$ & $Gc=b$；正交基 $c_k=\frac{(f,\varphi_k)}{(\varphi_k,\varphi_k)}$ & Hilbert 病态；$[a,b]\to[-1,1]$ 换元；均方误差 & \hwtag{作业6 第6题}\newline\slidecite{课件 7.2 p.2--9} \\\midrule
+\textbf{7.4 离散最小二乘拟合} & 给定散点 $(x_i,y_i)$ 拟合曲线 & $A^\T A c = A^\T y$（列填 $\varphi_j(x_i)$） & 直线/二次；指数线性化并还原；一般基与加权 & \hwtag{作业6 第9题、第10题}\newline\slidecite{课件 7.2 p.10--28} \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -2641,8 +2643,8 @@ $S^*(x),\;\delta$ & 最佳平方逼近函数（或最小二乘拟合曲线）及
     \item \textbf{等价三项递推}：$\varphi_{n+1}(x)=(x-\alpha_n)\varphi_n(x)-\beta_n\varphi_{n-1}(x)$，其中 $\varphi_{-1}=0,\;\alpha_n=\frac{(x\varphi_n,\varphi_n)}{(\varphi_n,\varphi_n)},\;\beta_n=\frac{(\varphi_n,\varphi_n)}{(\varphi_{n-1},\varphi_{n-1})}$。
   \end{itemize}
   \item \textbf{四大经典正交多项式速查}：
-  \begin{center}\small
-  \begin{tabular}{@{}p{2.2cm}p{1.9cm}p{1.9cm}p{5.0cm}p{3.9cm}@{}}
+  \begin{center}\small\setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}L{2.0cm}L{1.7cm}L{1.8cm}L{5.0cm}L{3.5cm}@{}}
   \toprule
   \textbf{名称} & \textbf{区间} & \textbf{权函数 $\rho(x)$} & \textbf{前 3 项与递推公式} & \textbf{平方范数 $\norm{\varphi_n}_2^2$} \\\midrule
   Legendre $P_n$\newline（勒让德） & $[-1,1]$ & $1$ & $P_0=1,\;P_1=x,\;P_2=\frac{3x^2-1}{2}$;\newline $(n+1)P_{n+1}=(2n+1)xP_n-nP_{n-1}$ & $\dfrac{2}{2n+1}$ \\\midrule
@@ -2885,14 +2887,13 @@ $S^*(x),\;\delta$ & 最佳平方逼近函数（或最小二乘拟合曲线）及
     (e^x,P_1)=\int_{-1}^1 xe^x\,\mathrm{d}x=\bigl[(x-1)e^x\bigr]_{-1}^1=2e^{-1}.
     \]
     \item \textbf{代入对角矩阵直接得系数}：
-    \[
+    \begin{align*}
     \begin{bmatrix}2 & 0\\ 0 & \frac{2}{3}\end{bmatrix}
     \begin{bmatrix}c_0\\ c_1\end{bmatrix}
-    =\begin{bmatrix}2\sinh 1\\ 2e^{-1}\end{bmatrix}
-    \implies
-    c_0=\frac{2\sinh 1}{2}=\mathbf{\sinh 1\approx 1.175201},\qquad
+    &=\begin{bmatrix}2\sinh 1\\ 2e^{-1}\end{bmatrix}\\
+    \implies c_0&=\frac{2\sinh 1}{2}=\mathbf{\sinh 1\approx 1.175201},\qquad
     c_1=\frac{2e^{-1}}{2/3}=\mathbf{3e^{-1}\approx 1.103638}.
-    \]
+    \end{align*}
   \end{itemize}
   \item \textbf{第 2 步（写出最佳平方逼近多项式 $S^*(x)$）}：
   \[
@@ -2984,7 +2985,7 @@ $S^*(x),\;\delta$ & 最佳平方逼近函数（或最小二乘拟合曲线）及
 
   \item \textbf{情况 B：非线性模型变量代换线性化（指数/幂/对数/倒数）——4 步模板}：
   \begin{center}\small
-  \begin{tabular}{@{}p{2.3cm}p{1.8cm}p{6.1cm}p{3.4cm}@{}}
+  \begin{tabular}{@{}L{2.3cm}L{1.8cm}L{6.1cm}L{3.4cm}@{}}
   \toprule
   \textbf{原模型} & \textbf{两边变换} & \textbf{线性化直线 $Y=c_0+c_1 X$} & \textbf{参数还原} \\\midrule
   指数 $y = ae^{bx}$ & 取 $\ln$ & $\ln y = \ln a + bx$（对 $(x_i,\ln y_i)$ 拟合） & $a=e^{c_0},\;b=c_1$ \\
@@ -3143,13 +3144,13 @@ $S^*(x),\;\delta$ & 最佳平方逼近函数（或最小二乘拟合曲线）及
 \section{数值积分与数值微分}
 
 \begin{center}\small
-\begin{tabular}{@{}p{2.6cm}p{2.5cm}p{3.4cm}p{3.1cm}p{3.8cm}@{}}
+\begin{tabular}{@{}L{2.6cm}L{2.5cm}L{3.4cm}L{3.1cm}L{3.8cm}@{}}
 \toprule
 \textbf{题型（课件节次）} & \textbf{什么时候用} & \textbf{核心公式 / 过程} & \textbf{高频考法与注意} & \textbf{课件页码与作业覆盖} \\\midrule
-\textbf{8.1 Newton-Cotes 与精度} & 低阶求积、待定系数、判代数精度 & 梯形/Simpson/Cotes；验 $1,x,\dots,x^m$ & 含导数节点与 $k$；$n\ge 8$ 负权不稳定 & \hwtag{作业7 第3题(1)、第4题}\;\slidecite{课件 8.1 p.3--25} \\\midrule
-\textbf{8.2 复合求积与步长} & 给定误差上限 $\varepsilon$ 反推 $n$ 与 $h$ & $T_n,\;M_n,\;S_n$ 与误差界 $O(h^2)/O(h^4)$ & $n$ 必向上取整；$S_n$ 共 $2n+1$ 点 & \hwtag{作业7 第6题}\;\slidecite{课件 8.2 p.2--13、p.26--28} \\\midrule
-\textbf{8.3 Romberg 外推} & 步长减半外推提阶 & $T_{j,k}=\frac{4^k T_{j,k-1}-T_{j-1,k-1}}{4^k-1}$ & 手算 $T$ 表（梯形$\to$Simpson$\to$Cotes$\to$Romberg） & \slidetag{课件 8.2 p.14--20} \\\midrule
-\textbf{8.4 Gauss 与二重积分} & 少节点达最高代数精度 $2n+1$ & 正交多项式零点；$[a,b]\to[-1,1]$ & GL 2/3 点；带权构造；GC/GLag/GH & \hwtag{作业7 第9题、第10题(2)}\;\slidecite{课件 8.3 p.1--24；课件 8.4 p.2--18} \\\midrule
+\textbf{8.1 Newton-Cotes 与精度} & 低阶求积、待定系数、判代数精度 & 梯形/Simpson/Cotes；验 $1,x,\dots,x^m$ & 含导数节点与 $k$；$n\ge 8$ 负权不稳定 & \hwtag{作业7 第3题(1)、第4题}\newline\slidecite{课件 8.1 p.3--25} \\\midrule
+\textbf{8.2 复合求积与步长} & 给定误差上限 $\varepsilon$ 反推 $n$ 与 $h$ & $T_n,\;M_n,\;S_n$ 与误差界 $O(h^2)/O(h^4)$ & $n$ 必向上取整；$S_n$ 共 $2n+1$ 点 & \hwtag{作业7 第6题}\newline\slidecite{课件 8.2 p.2--13、p.26--28} \\\midrule
+\textbf{8.3 Romberg 外推} & 步长减半外推提阶 & $T_{j,k}=\frac{4^k T_{j,k-1}-T_{j-1,k-1}}{4^k-1}$ & 手算 $T$ 表（梯形 $\to$ Simpson $\to$ Cotes $\to$ Romberg） & \slidetag{课件 8.2 p.14--20} \\\midrule
+\textbf{8.4 Gauss 与二重积分} & 少节点达最高代数精度 $2n+1$ & 正交多项式零点；$[a,b]\to[-1,1]$ & GL 2/3 点；带权构造；GC/GLag/GH & \hwtag{作业7 第9题、第10题(2)}\newline\slidecite{课件 8.3 p.1--24；课件 8.4 p.2--18} \\\midrule
 \textbf{8.5 数值微分}\newline（8.4 (I)--(III)） & 离散点求导、差商推导与最优步长 & 前/后/中心/三点；$h^*=\sqrt[3]{3\varepsilon/M}$ & Taylor 消元；Richardson 外推 & \slidetag{课件 8.4 p.19--29} \\
 \bottomrule
 \end{tabular}
@@ -3244,7 +3245,7 @@ $M_r$ & 导数上界 $M_r=\max_{x\in[a,b]}|f^{(r)}(x)|$（如 $M_2=\max|f''|,\;M
 \hwtag{作业7 第6题}\;\slidecite{课件 8.2 p.3--8、p.26--28}\par\smallskip
 将 $[a,b]$ 等分为 $n$ 个子区间，$h=\frac{b-a}{n}$，$x_k=a+kh$，$x_{k+1/2}=a+(k+\frac{1}{2})h$：
 \begin{center}\small
-\begin{tabular}{@{}p{2.3cm}p{7.1cm}p{5.5cm}@{}}
+\begin{tabular}{@{}L{2.3cm}L{7.1cm}L{5.5cm}@{}}
 \toprule
 \textbf{复合公式} & \textbf{计算式} & \textbf{截断误差界} \\\midrule
 复合梯形 $T_n$ & $\dfrac{h}{2}\!\left[f(x_0)+2\sum_{k=1}^{n-1}f(x_k)+f(x_n)\right]$（权 $1,2,\dots,2,1$） & $\le \dfrac{b-a}{12}h^2 M_2=\dfrac{(b-a)^3}{12n^2}M_2$ \\\midrule
@@ -3366,7 +3367,7 @@ $j$ & $n=2^j$ & $T_{j,0}$（梯形） & $T_{j,1}$（$\div 3$） & $T_{j,2}$（$\
 \hwtag{作业7 第9题、第10题(2)}\;\slidecite{课件 8.3 p.12--24；课件 8.4 p.2--7、p.12--15}\par\smallskip
 \textbf{核心定理}：带权求积 $\int_a^b \rho(x)f(x)\,\mathrm{d}x\approx\sum_{k=0}^n A_k f(x_k)$ 达到最高代数精度 \textbf{$2n+1$ 次} $\iff$ 节点 $x_0,\dots,x_n$ 是 $[a,b]$ 上以 $\rho(x)$ 为权的 $n+1$ 次正交多项式 $\varphi_{n+1}(x)$ 的零点；所有 Gauss 权系数恒满足 $A_k>0$（必然数值稳定）。
 \begin{center}\small
-\begin{tabular}{@{}p{2.6cm}p{1.8cm}p{1.6cm}p{4.3cm}p{4.6cm}@{}}
+\begin{tabular}{@{}L{2.6cm}L{1.8cm}L{1.6cm}L{4.3cm}L{4.6cm}@{}}
 \toprule
 \textbf{标准公式（需背）} & \textbf{区间} & \textbf{权 $\rho(x)$} & \textbf{节点 $x_k$（$n+1$ 个）} & \textbf{权系数 $A_k$} \\\midrule
 Gauss-Legendre & $[-1,1]$ & $1$ & $P_{n+1}(x_k)=0$：\newline 2点 $\pm\frac{\sqrt{3}}{3}$；3点 $0,\;\pm\sqrt{\frac{3}{5}}$ & 2点：$1,1$;\newline 3点：$\frac{5}{9},\frac{8}{9},\frac{5}{9}$ \\\midrule
@@ -3482,7 +3483,7 @@ Gauss-Hermite & $(-\infty,\infty)$ & $e^{-x^2}$ & $H_{n+1}(x_k)=0$（2点 $\pm\f
 \begin{procbox}[模板式解题流程（按“套差商外推”“Taylor 推公式”“最优步长”分三类）]
 \slidetag{课件 8.4 p.19--29}\par\smallskip
 \begin{center}\small
-\begin{tabular}{@{}p{2.9cm}p{6.5cm}p{2.1cm}p{3.4cm}@{}}
+\begin{tabular}{@{}L{2.9cm}L{6.5cm}L{2.1cm}L{3.4cm}@{}}
 \toprule
 \textbf{已背公式} & \textbf{近似式} & \textbf{精度阶} & \textbf{主截断误差} \\\midrule
 前向差商（2点） & $f'(x_0)\approx\dfrac{f(x_0+h)-f(x_0)}{h}$ & $O(h)$ & $-\dfrac{h}{2}f''(\xi)$ \\\midrule
@@ -3578,14 +3579,14 @@ Gauss-Hermite & $(-\infty,\infty)$ & $e^{-x^2}$ & $H_{n+1}(x_k)=0$（2点 $\pm\f
 \section{常微分方程数值方法}
 
 \begin{center}\small
-\begin{tabular}{@{}p{2.6cm}p{2.4cm}p{3.5cm}p{3.1cm}p{3.8cm}@{}}
+\begin{tabular}{@{}L{2.6cm}L{2.4cm}L{3.5cm}L{3.1cm}L{3.8cm}@{}}
 \toprule
 \textbf{题型（课件节次）} & \textbf{什么时候用} & \textbf{核心公式 / 过程} & \textbf{高频考法与注意} & \textbf{课件页码与作业覆盖} \\\midrule
-\textbf{9.1 简单单步法} & 手算 1 步；隐式法迭代收敛条件 & 显/隐 Euler、梯形；$hL<1,\;\frac{hL}{2}<1$ & 线性移项反解；非线性求 $L$ & \hwtag{作业8 第5题}\;\slidecite{课件 9.1 p.5--15} \\\midrule
-\textbf{9.2 显式 Runge-Kutta} & 避免高阶导数，构造高精度显式单步法 & 2 阶参数、经典 RK4、显式阶障 $P(R)$ & 中点/改进 Euler/Heun；RK4 & \hwtag{作业8 第8题}\;\slidecite{课件 9.2 p.8--26} \\\midrule
-\textbf{9.3 截断误差与定阶}\newline（9.1、9.2、9.3） & 判定阶数 $p$、主误差项与收敛性 & 一元/二元 Taylor；$T_{n+1}=O(h^{p+1})$ & 梯形/中点 2 阶；相容$\Rightarrow$收敛 & \hwtag{作业8 第8题}\;\slidecite{课件 9.1 p.16--25；课件 9.2 p.2--7；课件 9.3 p.3--18} \\\midrule
-\textbf{9.4 绝对稳定域} & 判断步长 $h$ 取多大会发散 & 代 $y'=\lambda y$ 推 $E(z)$，解 $|E(z)|<1$ & 实/复 $\lambda$ 步长；梯形/隐 Euler A-稳定 & \hwtag{作业8 第9题}\;\slidecite{课件 9.3 p.19--28；课件 9.4 p.2--5} \\\midrule
-\textbf{9.5 线性多步法} & 多步历史值提阶；推导 Adams & 插值推 AB/AM；$C_0=\dots=C_p=0$ 定阶 & AB2/AM2 推导；Hamming 定阶 & \hwtag{作业8 第12题}\;\slidecite{课件 9.4 p.7--28、p.35} \\\midrule
+\textbf{9.1 简单单步法} & 手算 1 步；隐式法迭代收敛条件 & 显/隐 Euler、梯形；$hL<1,\;\frac{hL}{2}<1$ & 线性移项反解；非线性求 $L$ & \hwtag{作业8 第5题}\newline\slidecite{课件 9.1 p.5--15} \\\midrule
+\textbf{9.2 显式 Runge-Kutta} & 避免高阶导数，构造高精度显式单步法 & 2 阶参数、经典 RK4、显式阶障 $P(R)$ & 中点/改进 Euler/Heun；RK4 & \hwtag{作业8 第8题}\newline\slidecite{课件 9.2 p.8--26} \\\midrule
+\textbf{9.3 截断误差与定阶}\newline（9.1、9.2、9.3） & 判定阶数 $p$、主误差项与收敛性 & 一元/二元 Taylor；$T_{n+1}=O(h^{p+1})$ & 梯形/中点 2 阶；相容$\Rightarrow$收敛 & \hwtag{作业8 第8题}\newline\slidecite{课件 9.1 p.16--25；课件 9.2 p.2--7；课件 9.3 p.3--18} \\\midrule
+\textbf{9.4 绝对稳定域} & 判断步长 $h$ 取多大会发散 & 代 $y'=\lambda y$ 推 $E(z)$，解 $|E(z)|<1$ & 实/复 $\lambda$ 步长；梯形/隐 Euler A-稳定 & \hwtag{作业8 第9题}\newline\slidecite{课件 9.3 p.19--28；课件 9.4 p.2--5} \\\midrule
+\textbf{9.5 线性多步法} & 多步历史值提阶；推导 Adams & 插值推 AB/AM；$C_0=\dots=C_p=0$ 定阶 & AB2/AM2 推导；Hamming 定阶 & \hwtag{作业8 第12题}\newline\slidecite{课件 9.4 p.7--28、p.35} \\\midrule
 \textbf{9.6 预估-校正} & 免迭代显式预估 + 隐式校正 & PECE；PMECME 6 步修正流程 & 后验误差；ABM $251/270,\;-19/270$ & \slidetag{课件 9.4 p.29--39} \\
 \bottomrule
 \end{tabular}
@@ -3606,7 +3607,7 @@ $C_0,\dots,C_q$ & 线性 $k$ 步法 Taylor 展开定阶系数（满足 $C_0=\dot
 \begin{procbox}[模板式解题流程（按“单步推进手算”与“隐式迭代收敛步长”分两类）]
 \hwtag{作业8 第5题}\;\slidecite{课件 9.1 p.5--11、p.14}\par\smallskip
 \begin{center}\small
-\begin{tabular}{@{}p{2.6cm}p{6.6cm}p{1.6cm}p{3.6cm}@{}}
+\begin{tabular}{@{}L{2.6cm}L{6.6cm}L{1.6cm}L{3.6cm}@{}}
 \toprule
 \textbf{单步法（需背）} & \textbf{递推格式} & \textbf{阶数} & \textbf{隐式迭代收敛条件} \\\midrule
 显式 Euler & $y_{n+1}=y_n+hf(x_n,y_n)$ & 1 阶 & 显式（免迭代） \\\midrule
@@ -3830,7 +3831,7 @@ $C_0,\dots,C_q$ & 线性 $k$ 步法 Taylor 展开定阶系数（满足 $C_0=\dot
 \begin{procbox}[模板式解题流程（绝对稳定步长 3 步模板）]
 \hwtag{作业8 第9题}\;\slidecite{课件 9.3 p.19--28；课件 9.4 p.2--5}\par\smallskip
 \begin{center}\small
-\begin{tabular}{@{}p{3.0cm}p{3.8cm}p{4.3cm}p{3.8cm}@{}}
+\begin{tabular}{@{}L{3.0cm}L{3.8cm}L{4.3cm}L{3.8cm}@{}}
 \toprule
 \textbf{单步法（需背）} & \textbf{稳定函数 $E(z)$} & \textbf{实轴绝对稳定区间} & \textbf{A-稳定？} \\\midrule
 显式 Euler（1阶） & $1+z$ & $(-2,\;0)$ & 否（圆 $|1+z|<1$） \\
