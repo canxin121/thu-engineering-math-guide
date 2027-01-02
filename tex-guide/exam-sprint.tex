@@ -3168,20 +3168,64 @@ $M_r$ & 导数上界 $M_r=\max_{x\in[a,b]}|f^{(r)}(x)|$（如 $M_2=\max|f''|,\;M
 \subsection{题型 8.1：插值型求积、Newton-Cotes 公式、代数精度与稳定性}
 \noindent\hwtag{作业7 第3题(1)、第4题}\;\slidecite{课件 8.1 p.3--25}\par
 
-\begin{procbox}[模板式解题流程（按“直接套公式”与“待定系数定精度”分两类）]
+\begin{procbox}[核心通式、符号说明、低阶特例与模板式解题流程]
 \hwtag{作业7 第3题(1)、第4题}\;\slidecite{课件 8.1 p.3--18、p.20--25}\par\smallskip
-\begin{enumerate}
-  \item \textbf{情况 A：直接套用低阶 Newton-Cotes 公式（梯形 / Simpson）——2 步模板}：
-  \begin{itemize}[leftmargin=1.4em, itemsep=1pt, topsep=1pt]
-    \item \textbf{已背公式}：梯形（$n=1$，1 次精度）$I_1(f)=\frac{b-a}{2}[f(a)+f(b)]$，$E_1(f)=-\frac{(b-a)^3}{12}f''(\eta)$；Simpson（$n=2$，3 次精度）$I_2(f)=\frac{b-a}{6}\big[f(a)+4f(\frac{a+b}{2})+f(b)\big]$，$E_2(f)=-\frac{(b-a)^5}{2880}f^{(4)}(\eta)$。
-    \item \textbf{必记规律}：Newton-Cotes 中 $n$ 为奇数时精度 $n$（余项 $O(h^{n+2})$），$n$ 为偶数时精度 $n+1$（余项 $O(h^{n+3})$）；$n\le 7$ 时全正权\textbf{数值稳定}，$n\ge 8$ 出现负权\textbf{数值不稳定}。
-    \item \textbf{求解步骤}：(1) 计算区间端点（及中点）处的函数值；(2) 直接代入 $I_1$ 或 $I_2$ 公式算近似值（若给定真值则计算 $|I_n-I|$）。
+
+\textbf{一、三大核心通式与符号含义（先认清所有符号，再看特例）}
+\begin{enumerate}[leftmargin=1.4em, itemsep=2pt, topsep=2pt]
+  \item \textbf{一般机械求积与插值型求积通式}：
+  \[
+  I(f) = \int_a^b f(x)\,\mathrm{d}x \approx Q(f) = \sum_{k=0}^n A_k f(x_k),\qquad R(f) = I(f) - Q(f).
+  \]
+  \begin{itemize}[leftmargin=1.2em, itemsep=1pt, topsep=1pt]
+    \item $I(f)$：积分精确值；$Q(f)$：求积公式近似值；$R(f)$：截断余项（误差）；
+    \item $x_0,\dots,x_n$：$n+1$ 个求积节点；$A_k$：节点权重（若由 Lagrange 基函数积分 $A_k=\int_a^b \ell_k(x)\,\mathrm{d}x$ 得到，称为\textbf{插值型求积}；推广形式还可含导数项 $B_j f'(x_j)$ 或待定节点）。
   \end{itemize}
 
-  \item \textbf{情况 B：待定系数法求参数、判最高代数精度与余项常数 $k$——3 步模板}：
-  \begin{itemize}[leftmargin=1.4em, itemsep=1pt, topsep=1pt]
-    \item \textbf{求解步骤}：(1) 统计待定未知数（权重或节点）总个数 $r$，令求积公式对 $f(x)=1,x,\dots,x^{r-1}$ 精确成立，列出 $r$ 个方程；(2) 消元解出全部待定系数与节点；(3) 依次检验更高次幂 $f(x)=x^r,x^{r+1},\dots$ 直到精确值 $\neq$ 公式值（记首次不成立的幂次为 $x^{m+1}$），判定最高代数精度为 $m$ 次；若要求余项 $R(f)=kf^{(m+1)}(\xi)$ 中的常数 $k$，将 $f(x)=x^{m+1}$ 代入 $R(x^{m+1})=(m+1)!k$ 解出 $k$。
+  \item \textbf{闭型 Newton-Cotes 通式}（把 $[a,b]$ 等分为 $n$ 段，步长 $h=\frac{b-a}{n}$，等距节点 $x_k=a+kh$）：
+  \[
+  I_n(f) = (b-a)\sum_{k=0}^n C_k^{(n)} f(x_k),\qquad
+  C_k^{(n)} = \frac{A_k}{b-a} = \frac{(-1)^{n-k}}{n\,k!(n-k)!}\int_0^n \prod_{\substack{j=0\\j\neq k}}^n (t-j)\,\mathrm{d}t.
+  \]
+  \begin{itemize}[leftmargin=1.2em, itemsep=1pt, topsep=1pt]
+    \item $n$：区间等分数；$C_k^{(n)}$：与区间无关的 \textbf{Cotes 系数}（恒满足 $\sum_{k=0}^n C_k^{(n)}=1$ 且左右对称 $C_k^{(n)}=C_{n-k}^{(n)}$）；
+    \item \textbf{精度与稳定性规律}：$n$ 为奇数时精度 $n$，$n$ 为偶数时因对称抵消多赚 1 次达 $\mathbf{n+1}$；$n\le 7$ 全正权\textbf{稳定}，$n\ge 8$ 首次出现负权\textbf{不稳定}。
   \end{itemize}
+
+  \item \textbf{代数精度 $m$ 判据与余项通式}：
+  \[
+  Q(f)\text{ 具有 }m\text{ 次代数精度}\iff R(1)=R(x)=\dots=R(x^m)=0\text{ 且 }R(x^{m+1})\neq 0,
+  \]
+  \[
+  R(f) = k\,f^{(m+1)}(\xi)\;(\xi\in(a,b)),\qquad k = \frac{I(x^{m+1}) - Q(x^{m+1})}{(m+1)!}.
+  \]
+  \begin{itemize}[leftmargin=1.2em, itemsep=1pt, topsep=1pt]
+    \item \textbf{3 个易混字母速辨}：$n=$ 等分数（$n+1$ 个节点）；$p=$ 待定参数总个数（权重 $+$ 导数系数 $+$ 待定节点）；$m=$ 最终检验出的最高代数精度（必有 $m\ge p-1$）。
+  \end{itemize}
+\end{enumerate}
+
+\textbf{二、Newton-Cotes 常用低阶特例对照表}（由上面通式分别取 $n=1,2,3,4$ 得到）：
+\begin{center}\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}c L{2.2cm} L{5.4cm} c L{3.3cm}@{}}
+\toprule
+\textbf{$n$} & \textbf{名称} & \textbf{特例公式 $I_n(f)$（Cotes 系数 $C_k^{(n)}$）} & \textbf{精度 $m$} & \textbf{截断余项 $E_n(f)$} \\\midrule
+$1$ & 梯形公式 & $\frac{b-a}{2}\big[f(a)+f(b)\big]$（$\frac{1}{2},\frac{1}{2}$） & $1$ & $-\frac{(b-a)^3}{12}f''(\eta)$ \\[3pt]
+$2$ & Simpson 公式 & $\frac{b-a}{6}\big[f(a)+4f(\frac{a+b}{2})+f(b)\big]$（$\frac{1}{6},\frac{4}{6},\frac{1}{6}$） & $\mathbf{3}$ & $-\frac{(b-a)^5}{2880}f^{(4)}(\eta)$ \\[3pt]
+$3$ & Simpson $3/8$ & $\frac{b-a}{8}\big[f(x_0)+3f(x_1)+3f(x_2)+f(x_3)\big]$（$\frac{1}{8},\frac{3}{8},\frac{3}{8},\frac{1}{8}$） & $3$ & $-\frac{(b-a)^5}{6480}f^{(4)}(\eta)$ \\[3pt]
+$4$ & Cotes 公式 & $\frac{b-a}{90}\big[7f_0+32f_1+12f_2+32f_3+7f_4\big]$（$\frac{7,32,12,32,7}{90}$） & $\mathbf{5}$ & $-\frac{(b-a)^7}{1935360}f^{(6)}(\eta)$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{三、两类考题模板式解题流程}
+\begin{enumerate}[leftmargin=1.4em, itemsep=2pt, topsep=2pt]
+  \item \textbf{情况 A：直接套用低阶特例（梯形 / Simpson）——2 步模板}：
+  (1) 算端点（及中点）函数值；(2) 直接代入上表 $I_1$ 或 $I_2$ 算近似值（若给真值再算 $|I_n-I|$）。
+  \item \textbf{情况 B：待定系数法求参数、判最高代数精度 $m$ 与求余项常数 $k$——4 步模板}：
+  (1) 数清全部待定参数总个数 $p$（权重 $+$ 导数系数 $+$ 待定节点），令 $Q(f)=I(f)$ 对 $f=1,x,\dots,x^{p-1}$ 逐行写 $p$ 个方程；
+  (2) 消元求解全部参数（含待定节点时先消去一个权重，再用因式分解/平方差消去另一权重）；
+  (3) 从 $f=x^p$ 起逐次高阶检验直到首次 $I(x^{m+1})\neq Q(x^{m+1})$，判定最高精度为 $m$ 次；
+  (4) 若题求 $R(f)=kf^{(m+1)}(\xi)$ 中的 $k$，直接代入 $k=\dfrac{I(x^{m+1})-Q(x^{m+1})}{(m+1)!}$。
 \end{enumerate}
 \end{procbox}
 
@@ -3199,13 +3243,13 @@ $M_r$ & 导数上界 $M_r=\max_{x\in[a,b]}|f^{(r)}(x)|$（如 $M_2=\max|f''|,\;M
   \end{itemize}
 \end{enumerate}
 
-\begin{examprob}[例 8.2（情况 B 待定系数定精度 · 课件 8.1 例 8.3 p.19）：确定最高代数精度求积参数]
+\begin{examprob}[例 8.2（情况 B 含待定节点 · 课件 8.1 例 8.3 p.19）：确定最高代数精度求积参数]
 \hwtag{作业7 第3题(1)}\;\slidecite{课件 8.1 例 8.3 p.16--19}\par\smallskip
 确定求积公式 $\int_{-h}^h f(x)\,\mathrm{d}x\approx A f(-h)+B f(x_1)$ 中的求积系数 $A,B$ 及节点 $x_1$，使其代数精度尽可能高，并判定最高代数精度。
 \end{examprob}
-\textbf{严格按情况 B 3 步模板手算}：
+\textbf{严格按情况 B 模板手算}：
 \begin{enumerate}
-  \item \textbf{第 1 步（统计未知数 $r=3$，代 $f=1,x,x^2$ 列方程组）}：
+  \item \textbf{第 1 步（数清未知数 $p=3$，代 $f=1,x,x^2$ 逐行列方程组）}：未知数为 $A,B,x_1$ 共 $p=3$ 个：
   \[
   \begin{cases}
   f(x)=1: & A+B=2h,\\
@@ -3213,28 +3257,27 @@ $M_r$ & 导数上界 $M_r=\max_{x\in[a,b]}|f^{(r)}(x)|$（如 $M_2=\max|f''|,\;M
   f(x)=x^2: & Ah^2+Bx_1^2=\frac{2}{3}h^3.
   \end{cases}
   \]
-  \item \textbf{第 2 步（消元求解 $A,B,x_1$）}：由第 2 式得 $A=\frac{x_1}{h}B$，代入第 1 式得 $B\left(1+\frac{x_1}{h}\right)=2h$；第 3 式与第 2 式乘 $h$ 相加得 $Bx_1(x_1+h)=\frac{2}{3}h^3$。两式相除得 $x_1=\mathbf{\frac{h}{3}}$，回代得 $B=\mathbf{\frac{3}{2}h}$，$A=\mathbf{\frac{h}{2}}$。
-  \item \textbf{第 3 步（检验 $f(x)=x^3$ 判最高代数精度）}：精确值 $\int_{-h}^h x^3\,\mathrm{d}x=0$；公式值 $\frac{h}{2}(-h)^3+\frac{3h}{2}\left(\frac{h}{3}\right)^3=-\frac{4}{9}h^4\neq 0$。故该公式最高代数精度为 \textbf{$2$ 次}。
+  \item \textbf{第 2 步（消元求解全部参数）}：由第 1 式得 $A=2h-B$，分别代入第 2、3 式消去 $A$ 得 $B(x_1+h)=2h^2$ 与 $B(x_1^2-h^2)=-\frac{4}{3}h^3$。将后者按平方差拆成 $B(x_1+h)(x_1-h)=-\frac{4}{3}h^3$ 并把 $B(x_1+h)=2h^2$ 整块代入，得 $2h^2(x_1-h)=-\frac{4}{3}h^3 \implies x_1=\mathbf{\frac{h}{3}}$；回代得 $B=\mathbf{\frac{3}{2}h}$，$A=2h-B=\mathbf{\frac{h}{2}}$。
+  \item \textbf{第 3 步（从 $x^3$ 起检验判最高代数精度 $m$）}：精确值 $I(x^3)=\int_{-h}^h x^3\,\mathrm{d}x=0$；公式值 $Q(x^3)=\frac{h}{2}(-h)^3+\frac{3h}{2}\left(\frac{h}{3}\right)^3=-\frac{4}{9}h^4\neq 0$。故最高代数精度为 $\mathbf{m=2}$ 次。（本题不求 $k$，无需第 4 步。）
 \end{enumerate}
 
-\begin{examprob}[例 8.2b（情况 B 含导数节点求积与余项常数 $k$ · 作业7 第4题）：确定 $C_0,C_1,B_0$ 及 $k$]
+\begin{examprob}[例 8.2b（情况 B 含导数项 + 反解余项常数 $k$ · 作业7 第4题）：确定 $C_0,C_1,B_0$ 及 $k$]
 \hwtag{作业7 第4题}\;\slidecite{课件 8.1 p.16--18}\par\smallskip
 已知求积公式 $\int_0^1 f(x)\,\mathrm{d}x \approx C_0 f(0)+C_1 f(1)+B_0 f'(0)$ 的余项形式为 $R(f)=k f'''(\xi)\;(\xi\in(0,1))$，求使代数精度尽可能高的系数 $C_0,C_1,B_0$ 及常数 $k$。
 \end{examprob}
-\textbf{严格按情况 B 3 步模板手算}：
+\textbf{严格按情况 B 4 步模板手算}：
 \begin{enumerate}
-  \item \textbf{第 1 步（统计未知数 $r=3$，代 $f=1,x,x^2$ 列方程组）}：
+  \item \textbf{第 1 步（数清未知数 $p=3$，代 $f=1,x,x^2$ 逐行列方程组）}：未知数为 $C_0,C_1,B_0$ 共 $p=3$ 个，注意 $f'(0)$ 在 $f=1,x,x^2$ 时分别为 $0,1,0$：
   \[
-  \begin{bmatrix}1 & 1 & 0\\ 0 & 1 & 1\\ 0 & 1 & 0\end{bmatrix}
-  \begin{bmatrix}C_0\\ C_1\\ B_0\end{bmatrix}
-  =\begin{bmatrix}1\\ \frac{1}{2}\\ \frac{1}{3}\end{bmatrix}.
+  \begin{cases}
+  f(x)=1: & C_0 + C_1 + 0\cdot B_0 = 1,\\
+  f(x)=x: & 0\cdot C_0 + C_1 + 1\cdot B_0 = \frac{1}{2},\\
+  f(x)=x^2: & 0\cdot C_0 + C_1 + 0\cdot B_0 = \frac{1}{3}.
+  \end{cases}
   \]
-  \item \textbf{第 2 步（回代求解）}：由第 3 行得 $C_1=\mathbf{\frac{1}{3}}$；代入第 1 行得 $C_0=1-\frac{1}{3}=\mathbf{\frac{2}{3}}$；代入第 2 行得 $B_0=\frac{1}{2}-\frac{1}{3}=\mathbf{\frac{1}{6}}$。
-  \item \textbf{第 3 步（检验 $f(x)=x^3$ 并求 $k$）}：精确值 $\int_0^1 x^3\,\mathrm{d}x=\frac{1}{4}$，公式值 $\frac{2}{3}(0)+\frac{1}{3}(1)+\frac{1}{6}(0)=\frac{1}{3}$，故
-  \[
-  R(x^3)=\frac{1}{4}-\frac{1}{3}=-\frac{1}{12}\neq 0\implies \text{最高代数精度为 }2\text{ 次}.
-  \]
-  由 $f'''(x)=3!=6$ 代入 $R(x^3)=6k$ 得 $k=\mathbf{-\frac{1}{72}}$。
+  \item \textbf{第 2 步（消元求解全部参数）}：由第 3 式得 $C_1=\mathbf{\frac{1}{3}}$；代入第 1 式得 $C_0=1-\frac{1}{3}=\mathbf{\frac{2}{3}}$；代入第 2 式得 $B_0=\frac{1}{2}-\frac{1}{3}=\mathbf{\frac{1}{6}}$。
+  \item \textbf{第 3 步（从 $x^3$ 起检验判最高代数精度 $m$）}：精确值 $I(x^3)=\frac{1}{4}$，公式值 $Q(x^3)=\frac{2}{3}(0)+\frac{1}{3}(1)+\frac{1}{6}(0)=\frac{1}{3}$，故 $R(x^3)=\frac{1}{4}-\frac{1}{3}=-\frac{1}{12}\neq 0$，最高代数精度为 $\mathbf{m=2}$ 次。
+  \item \textbf{第 4 步（反解余项常数 $k$）}：直接代入 $k=\dfrac{R(x^3)}{3!}=\dfrac{-1/12}{6}=\mathbf{-\dfrac{1}{72}}$。
 \end{enumerate}
 
 % -------------------- 8.2 --------------------
