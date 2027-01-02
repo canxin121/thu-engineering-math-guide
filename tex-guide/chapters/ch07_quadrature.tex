@@ -64,8 +64,10 @@ I(f) = \int_a^b f(x)\,\mathrm{d}x \approx Q(f) = \sum_{k=0}^n C_k f(x_k), \qquad
   例如对上面 $[0,1]$ 上的梯形公式：$m=1$，$R(x^2)=-\frac{1}{6}=k\cdot 2!\implies k=-\frac{1}{12}$，直接解出梯形余项 $R(f)=-\frac{1}{12}f''(\xi)$。
 \end{enumerate}
 
-\subsubsection{什么是 Newton-Cotes 公式？为什么阶数不能无限提高？}
-如果把区间 $[a,b]$ \textbf{等分}为 $n$ 段（步长 $h=(b-a)/n$，节点 $x_k=a+kh,\;k=0,1,\dots,n$，包含左右端点称为\textbf{闭型}；不含端点仅用内部点称为\textbf{开型}），再按 8.1.1 节构造插值型求积公式，统一写作：
+\subsubsection{什么是 Newton-Cotes 公式？它与待定系数法及通用余项是什么关系？}
+\textbf{先理清关系，不用分成两套背}：后文模板 A 的\textbf{待定系数法}是能构造任意求积公式（非等距、含导数项、含待定节点）的\textbf{通用方法}；而 \textbf{Newton-Cotes 公式} 并不是另一套独立理论，它只是把节点固定取为\textbf{等距} $x_k=a+kh$ 时，提前用待定系数法（或等价的 Lagrange 插值积分）算好、直接拿来用的\textbf{特例成品表}。同样地，它的截断余项 $R_n(f)$（课件亦记作 $E_n(f)$）就是 8.1.2 节通用余项 $R(f)=k\,f^{(m+1)}(\xi)$ 在等距节点下的特例——导数阶数一律由最高精度 $m$ 决定（为 $m+1$ 阶），前面的系数（如 $-\frac{(b-a)^3}{12},\,-\frac{(b-a)^5}{2880}$）全部用同一条 $k=\frac{I(x^{m+1})-Q(x^{m+1})}{(m+1)!}$ 算出。
+
+具体地，把区间 $[a,b]$ \textbf{等分}为 $n$ 段（步长 $h=(b-a)/n$，节点 $x_k=a+kh,\;k=0,1,\dots,n$，包含左右端点称为\textbf{闭型}；不含端点仅用内部点称为\textbf{开型}），提出区间长度 $(b-a)$ 后统一写作：
 \[
 I_n(f) = (b-a)\sum_{k=0}^n C_k^{(n)} f(x_k),
 \]
@@ -87,7 +89,7 @@ I_n(f) = (b-a)\sum_{k=0}^n C_k^{(n)} f(x_k),
 \footnotesize\setlength{\tabcolsep}{4.5pt}
 \begin{tabular}{@{}c l l c l@{}}
 \toprule
-\textbf{$n$} & \textbf{名称} & \textbf{Cotes 系数 $C_k^{(n)}$} & \textbf{代数精度} & \textbf{截断余项 $R_n(f)$} \\
+\textbf{$n$} & \textbf{名称} & \textbf{Cotes 系数 $C_k^{(n)}$} & \textbf{代数精度} & \textbf{余项 $R_n(f)$（即 $E_n(f)$）} \\
 \midrule
 $1$ & 梯形公式 & $\frac{1}{2},\,\frac{1}{2}$ & $1$ & $-\frac{(b-a)^3}{12}f''(\eta)$ \\[4pt]
 $2$ & Simpson 公式 & $\frac{1}{6},\,\frac{4}{6},\,\frac{1}{6}$ & $\mathbf{3}$ & $-\frac{(b-a)^5}{2880}f^{(4)}(\eta)$ \\[4pt]
