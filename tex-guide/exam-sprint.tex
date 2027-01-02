@@ -3189,7 +3189,8 @@ $M_r$ & 导数上界 $M_r=\max_{x\in[a,b]}|f^{(r)}(x)|$（如 $M_2=\max|f''|,\;M
   \]
   \begin{itemize}[leftmargin=1.2em, itemsep=1pt, topsep=1pt]
     \item $n$：区间等分数；$C_k^{(n)}$：与区间无关的 \textbf{Cotes 系数}（恒满足 $\sum_{k=0}^n C_k^{(n)}=1$ 且左右对称 $C_k^{(n)}=C_{n-k}^{(n)}$）；
-    \item \textbf{精度与稳定性规律}：$n$ 为奇数时精度 $n$，$n$ 为偶数时因对称抵消多赚 1 次达 $\mathbf{n+1}$；$n\le 7$ 全正权\textbf{稳定}，$n\ge 8$ 首次出现负权\textbf{不稳定}。
+    \item \textbf{截断余项 $E_n(f)$}：即 $n$ 阶 Newton-Cotes 公式的截断误差 $E_n(f)=I(f)-I_n(f)$（也就是一般记号 $R(f)$ 在 $Q=I_n$ 时的记法），统一形如 $E_n(f)=c_n(b-a)^{m+2}f^{(m+1)}(\eta)\;(\eta\in(a,b))$，其中常数 $c_n$ 直接在 $[0,1]$ 上按 $c_n=\frac{I(x^{m+1})-I_n(x^{m+1})}{(m+1)!}$ 算出；
+    \item \textbf{精度与稳定性规律}：$n$ 为奇数时精度 $m=n$，$n$ 为偶数时因对称抵消多赚 1 次达 $\mathbf{m=n+1}$；$n\le 7$ 全正权\textbf{稳定}，$n\ge 8$ 首次出现负权\textbf{不稳定}。
   \end{itemize}
 
   \item \textbf{代数精度 $m$ 判据与余项通式}：
