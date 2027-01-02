@@ -3367,10 +3367,12 @@ $4$ & Cotes 公式 & $\frac{b-a}{90}\big[7f_0+32f_1+12f_2+32f_3+7f_4\big]$（$\f
 \slidetag{课件 8.2 p.14--25}\par\smallskip
 \begin{enumerate}
   \item \textbf{第 1 步（初始化第 0 行 $T_{0,0}$）}：用单段梯形算 $T_{0,0}=\dfrac{b-a}{2}[f(a)+f(b)]$。
-  \item \textbf{第 2 步（递推第 0 列 $T_{j,0}$）}：每加一行步长减半（$h_j=\frac{b-a}{2^j}$），旧点 100\% 复用，只补算新中点：
+  \item \textbf{第 2 步（递推第 0 列 $T_{j,0}$）}：每加一行将区间等分为 $2^j$ 段，\textbf{本行步长 $h_j=\dfrac{b-a}{2^j}$}（即上一行步长的一半）。旧点 100\% 复用，直接按口诀算：\textbf{本行梯形值 $=$ 一半旧值 $+$ 本行步长 $h_j \times$（所有新插入中点的函数值之和）}：
   \[
-  T_{j,0}=\frac{1}{2}T_{j-1,0}+h_j\sum_{k=1}^{2^{j-1}}f\!\big(a+(2k-1)h_j\big).
+  T_{j,0}=\frac{1}{2}T_{j-1,0}+h_j\sum_{\text{新中点}} f(x_{\text{新}})
+  =\frac{1}{2}T_{j-1,0}+h_j\sum_{k=1}^{2^{j-1}}f\!\big(a+(2k-1)h_j\big).
   \]
+  （为什么乘的是 $h_j$？因梯形公式外因子为 $\frac{h_j}{2}$、每个新中点为内点权为 $2$，相乘得 $\frac{h_j}{2}\times 2=h_j$；具体位置 $a+(2k-1)h_j$ 即第 $1,3,5,\dots$ 个奇数倍步长点。）
   \item \textbf{第 3 步（逐列外推填 $T_{j,k}$ 并判停）}：对 $k=1,2,\dots,j$ 依次外推消去低阶误差：
   \[
   T_{j,k}=\frac{4^k T_{j,k-1}-T_{j-1,k-1}}{4^k-1}
