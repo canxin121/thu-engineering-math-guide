@@ -120,7 +120,11 @@ $4$ & Cotes 公式 & $\frac{7}{90},\,\frac{32}{90},\,\frac{12}{90},\,\frac{32}{9
 \end{itemize}
 
 \begin{formula}[模板 A：待定系数法求参数、判最高代数精度 $m$ 与求余项常数 $k$（标准 4 步）]
-\textbf{适用题型}：题目给出含待定权重、导数项系数或待定节点的求积公式，要求「具有尽可能高的代数精度」「求最高代数精度 $m$」或「求余项常数 $k$」。
+\textbf{适用题型}：题目给出含待定权重、导数项系数或待定节点的求积公式，要求「具有尽可能高的代数精度」「求最高代数精度 $m$」或「求余项常数 $k$」。\\
+\textbf{必背公式}：
+(1) 代数精度判据：$m$ 次精度 $\iff R(1)=\dots=R(x^m)=0$ 且 $R(x^{m+1})\neq 0$（$R(f)=I(f)-Q(f)$）；
+(2) 余项形式与反解常数：$R(f)=k\,f^{(m+1)}(\xi)\;(\xi\in(a,b))$，$k=\dfrac{I(x^{m+1})-Q(x^{m+1})}{(m+1)!}$；
+(3) 低阶特例：梯形 $I_1=\frac{b-a}{2}[f(a)+f(b)]$（1 次，$-\frac{(b-a)^3}{12}f''$）；Simpson $I_2=\frac{b-a}{6}[f(a)+4f(\frac{a+b}{2})+f(b)]$（3 次，$-\frac{(b-a)^5}{2880}f^{(4)}$）。
 \begin{enumerate}
   \item \textbf{第 1 步（数清未知数个数 $p$，代入 $1, x, \dots, x^{p-1}$ 列方程组）}：统计全部待定参数（权重 $+$ 导数项系数 $+$ 待定节点）共 $p$ 个，令 $Q(f)=I(f)$ 对 $f=1, x, \dots, x^{p-1}$ 精确成立，逐行写出 $p$ 个方程。
   \item \textbf{第 2 步（消元求解全部参数）}：线性方程组直接消元回代；若含待定节点（非线性方程组），先消去一个权重再两式相除解出节点，最后回代求全部权重。
@@ -296,7 +300,11 @@ S_N = \frac{h}{3}\big[f(x_0) + 4f(x_1) + 2f(x_2) + 4f(x_3) + \dots + 4f(x_{N-1})
 \end{figguide}
 
 \begin{formula}[模板 B1：复合求积直接算积分值（标准 3 步）]
-\textbf{适用题型}：题目给定区间 $[a,b]$、被积函数 $f(x)$ 及等分数 $N$（或步长 $h$），要求手算复合梯形 $T_N$、复合中点 $M_N$ 或复合 Simpson $S_N$。
+\textbf{适用题型}：题目给定区间 $[a,b]$、被积函数 $f(x)$ 及等分数 $N$（或步长 $h$），要求手算复合梯形 $T_N$、复合中点 $M_N$ 或复合 Simpson $S_N$。\\
+\textbf{必背公式}（$h=\frac{b-a}{N},\; x_k=a+kh,\; \bar x_k=a+(k+\frac{1}{2})h$）：
+(1) 复合梯形 $T_N=\frac{h}{2}\big[f(x_0)+2\sum_{k=1}^{N-1}f(x_k)+f(x_N)\big]$；
+(2) 复合中点 $M_N=h\sum_{k=0}^{N-1}f(\bar x_k)$；
+(3) 复合 Simpson（$N=2n$ 为偶数）$S_N=\frac{h}{3}\big[f(x_0)+4f(x_1)+2f(x_2)+\dots+4f(x_{N-1})+f(x_N)\big]$。
 \begin{enumerate}
   \item \textbf{第 1 步（确定区间与小步长 $h$）}：读出 $a, b, N$，算步长 $h=\dfrac{b-a}{N}$（使用复合 Simpson 时务必确认小段数 $N=2n$ 为偶数）。
   \item \textbf{第 2 步（列「节点--函数值--权重」表）}：列出全部节点 $x_k=a+kh$（中点公式列中点 $\bar x_k=a+(k+\frac{1}{2})h$），算出对应函数值并标好权重。
@@ -334,7 +342,11 @@ S_N = \frac{h}{3}\big[f(x_0) + 4f(x_1) + 2f(x_2) + 4f(x_3) + \dots + 4f(x_{N-1})
 \end{example}
 
 \begin{formula}[模板 B2：给定误差上限 $\varepsilon$ 反推最少等分数（标准 3 步）]
-\textbf{适用题型}：题目要求截断误差不超过 $\varepsilon$，问至少需将 $[a,b]$ 等分为多少份（或步长 $h$ 至多取多大）。
+\textbf{适用题型}：题目要求截断误差不超过 $\varepsilon$，问至少需将 $[a,b]$ 等分为多少份（或步长 $h$ 至多取多大）。\\
+\textbf{必背公式}（$M_r=\max_{[a,b]}|f^{(r)}(x)|$）：
+(1) 复合梯形 $|I-T_N|\le\frac{b-a}{12}h^2 M_2=\frac{(b-a)^3}{12N^2}M_2$；
+(2) 复合中点 $|I-M_N|\le\frac{b-a}{24}h^2 M_2=\frac{(b-a)^3}{24N^2}M_2$；
+(3) 复合 Simpson $|I-S_N|\le\frac{b-a}{180}h^4 M_4=\frac{(b-a)^5}{2880n^4}M_4$（$n$ 为大段数，小段数 $N=2n$）。
 \begin{enumerate}
   \item \textbf{第 1 步（求高阶导数上界 $M_2$ 或 $M_4$）}：对 $f(x)$ 求导，在 $[a,b]$ 上求 $M_2=\max_{[a,b]}|f''(x)|$（梯形/中点）或 $M_4=\max_{[a,b]}|f^{(4)}(x)|$（Simpson）。
   \item \textbf{第 2 步（代误差界不等式解份数下界）}：梯形代 $\frac{(b-a)^3}{12N^2}M_2\le\varepsilon$，中点代 $\frac{(b-a)^3}{24N^2}M_2\le\varepsilon$，Simpson 代 $\frac{(b-a)^5}{2880n^4}M_4\le\varepsilon$（$n$ 为大段数）。
@@ -431,7 +443,11 @@ T(j, q) = T(j, q-1) + \frac{T(j, q-1) - T(j-1, q-1)}{4^q - 1} \qquad (q = 1, 2, 
 \end{figguide}
 
 \begin{formula}[模板 C：Romberg 外推填表（标准 4 步）]
-\textbf{适用题型}：题目要求用 Romberg（龙贝格）算法算积分值、填 $T$ 表或算至误差小于 $\varepsilon$。
+\textbf{适用题型}：题目要求用 Romberg（龙贝格）算法算积分值、填 $T$ 表或算至误差小于 $\varepsilon$。\\
+\textbf{必背公式}：
+(1) 初值 $T(0,0)=\frac{b-a}{2}[f(a)+f(b)]$；
+(2) 变步长梯形 $T(j,0)=\frac{1}{2}T(j-1,0)+\frac{h_{j-1}}{2}\sum_{k=0}^{2^{j-1}-1}f\bigl(a+(k+\frac{1}{2})h_{j-1}\bigr)$（$h_{j-1}=\frac{b-a}{2^{j-1}}$）；
+(3) 外推递推 $T(j,q)=T(j,q-1)+\frac{T(j,q-1)-T(j-1,q-1)}{4^q-1}$（$q=1,2,3$ 除数依次为 $3,\,15,\,63$）。
 \begin{enumerate}
   \item \textbf{第 1 步（初始化 $T(0,0)$）}：用单段梯形算第 0 行 $T(0,0)=\frac{b-a}{2}[f(a)+f(b)]$。
   \item \textbf{第 2 步（逐行补新中点算第 0 列 $T(j,0)$）}：记前一步步长 $h_{j-1}=\frac{b-a}{2^{j-1}}$，只算新插入的中点函数值之和，代入 $T(j,0)=\frac{1}{2}T(j-1,0)+\frac{h_{j-1}}{2}\sum f(\text{新中点})$。
@@ -567,7 +583,11 @@ T_{n,m} = \frac{hk}{4}\left[
 口诀：\textbf{四角权 1、四边内点权 2、纯内点权 4}，外乘 $\dfrac{hk}{4}$，误差 $O(h^2+k^2)$。
 
 \begin{formula}[模板 D1：套用四大标准 Gauss 求积族，含一般区间换元（标准 3 步）]
-\textbf{适用题型}：题目要求用 2 点/3 点 Gauss-Legendre、Gauss-Chebyshev、Gauss-Laguerre 或 Gauss-Hermite 计算定积分（含一般区间 $[a,b]$）。
+\textbf{适用题型}：题目要求用 2 点/3 点 Gauss-Legendre、Gauss-Chebyshev、Gauss-Laguerre 或 Gauss-Hermite 计算定积分（含一般区间 $[a,b]$）。\\
+\textbf{必背公式}：
+(1) 一般区间换元（GL）：$x=\frac{a+b}{2}+\frac{b-a}{2}t$，$\int_a^b f(x)\,\mathrm{d}x\approx\frac{b-a}{2}\sum_{k=0}^n A_k f(x_k)$；
+(2) 2 点 GL：$t=\mp\frac{1}{\sqrt{3}}$（权 $1,1$，精度 3）；3 点 GL：$t=-\sqrt{\frac{3}{5}},0,+\sqrt{\frac{3}{5}}$（权 $\frac{5}{9},\frac{8}{9},\frac{5}{9}$，精度 5）；
+(3) GC（权 $\frac{1}{\sqrt{1-x^2}}$）：$x_k=\cos\frac{(2k+1)\pi}{2n+2},\;A_k=\frac{\pi}{n+1}$；2 点 GLag（权 $e^{-x}$）：$2\mp\sqrt{2}$（权 $\frac{2\pm\sqrt{2}}{4}$）；2 点 GH（权 $e^{-x^2}$）：$\mp\frac{1}{\sqrt{2}}$（权 $\frac{\sqrt{\pi}}{2},\frac{\sqrt{\pi}}{2}$）。
 \begin{enumerate}
   \item \textbf{第 1 步（识别权函数与区间，必要时做区间换元）}：拆分权函数 $w(x)$ 与光滑项 $f(x)$；若为一般区间 $[a,b]$ 无权积分，作换元 $x=\frac{a+b}{2}+\frac{b-a}{2}t$ 并记下外因子 $\frac{b-a}{2}$。
   \item \textbf{第 2 步（查标准表得节点与权重，并算节点函数值）}：写出对应公式的节点与权重（做过换元时把标准节点 $t_k$ 映射回 $x_k$），计算各点函数值。
@@ -610,7 +630,11 @@ T_{n,m} = \frac{hk}{4}\left[
 \end{example}
 
 \begin{formula}[模板 D2：非标准权函数 $w(x)$ 自构造 $n+1$ 点 Gauss 公式（标准 4 步）]
-\textbf{适用题型}：题目给出非标准权函数（如 $w(x)=1/\sqrt{x}$ 或 $w(x)=x$），要求自行确定 $n+1$ 个节点 $x_k$ 与权重 $A_k$ 使代数精度最高（$2n+1$ 次）。
+\textbf{适用题型}：题目给出非标准权函数（如 $w(x)=1/\sqrt{x}$ 或 $w(x)=x$），要求自行确定 $n+1$ 个节点 $x_k$ 与权重 $A_k$ 使代数精度最高（$2n+1$ 次）。\\
+\textbf{必背公式}：
+(1) 最高精度 $2n+1$，恒正权 $A_k>0$；
+(2) 带权矩 $\mu_r=\int_a^b w(x)x^r\,\mathrm{d}x$，正交条件 $\int_a^b w(x)\omega_{n+1}(x)x^j\,\mathrm{d}x=0\;(j=0,\dots,n)$；
+(3) 节点 $\omega_{n+1}(x_k)=0$，权重 $\sum_{k=0}^n A_k x_k^j=\mu_j$，余项 $R_n(f)=\frac{f^{(2n+2)}(\xi)}{(2n+2)!}\int_a^b w(x)[\omega_{n+1}(x)]^2\,\mathrm{d}x$。
 \begin{enumerate}
   \item \textbf{第 1 步（计算前 $2n+2$ 个带权矩 $\mu_r$）}：算 $\mu_r=\int_a^b w(x)x^r\,\mathrm{d}x\;(r=0,1,\dots,2n+1)$。
   \item \textbf{第 2 步（由正交条件求首一正交多项式 $\omega_{n+1}(x)$）}：设 $\omega_{n+1}(x)=x^{n+1}+c_n x^n+\dots+c_0$，由 $(\omega_{n+1},x^j)_w=0\;(j=0,\dots,n)$ 列出线性方程组解出系数。
@@ -646,7 +670,9 @@ T_{n,m} = \frac{hk}{4}\left[
 \end{example}
 
 \begin{formula}[模板 D3：矩形区域二重积分复合梯形（标准 3 步）]
-\textbf{适用题型}：题目给定矩形区域 $D=[a,b]\times[c,d]$ 与两方向等分数 $n, m$，要求用复合梯形公式计算二重积分。
+\textbf{适用题型}：题目给定矩形区域 $D=[a,b]\times[c,d]$ 与两方向等分数 $n, m$，要求用复合梯形公式计算二重积分。\\
+\textbf{必背公式}（$h=\frac{b-a}{n},\;k=\frac{d-c}{m}$）：
+$T_{n,m}=\dfrac{hk}{4}\Big[\sum_{\text{四角}}f + 2\sum_{\text{四边内点}}f + 4\sum_{\text{纯内点}}f\Big]$（误差 $O(h^2+k^2)$）。
 \begin{enumerate}
   \item \textbf{第 1 步（算两方向步长 $h, k$ 与网格节点）}：算 $h=\frac{b-a}{n},\; k=\frac{d-c}{m}$，写出 $x_i$ 与 $y_j$。
   \item \textbf{第 2 步（列网格点函数值与权重矩阵）}：算出每个网格点 $f(x_i,y_j)$，按位置标出权重（角 1、边 2、内 4）。
@@ -732,7 +758,12 @@ f(x-h)=f(x)-hf'(x)+\frac{h^2}{2}f''(x)-\frac{h^3}{6}f'''(\xi_2).
 \end{itemize}
 
 \begin{formula}[模板 E1：直接套差商公式与 Richardson 外推提阶（标准 3 步）]
-\textbf{适用题型}：题目给定函数或离散数表与步长 $h$，要求估计 $f'(x)$ 或 $f''(x)$，或用 $h$ 与 $h/2$ 做 Richardson 外推提阶。
+\textbf{适用题型}：题目给定函数或离散数表与步长 $h$，要求估计 $f'(x)$ 或 $f''(x)$，或用 $h$ 与 $h/2$ 做 Richardson 外推提阶。\\
+\textbf{必背公式}：
+(1) 前/后向差商 $\frac{f(x+h)-f(x)}{h}$（$-\frac{h}{2}f''$）、$\frac{f(x)-f(x-h)}{h}$（$+\frac{h}{2}f''$）；
+(2) 中心差商 $D(h)=\frac{f(x+h)-f(x-h)}{2h}$（$-\frac{h^2}{6}f'''$）；二阶中心差商 $\frac{f(x+h)-2f(x)+f(x-h)}{h^2}$（$-\frac{h^2}{12}f^{(4)}$）；
+(3) 三点前/后向端点 $\frac{-3f(x)+4f(x+h)-f(x+2h)}{2h}$、$\frac{f(x-2h)-4f(x-h)+3f(x)}{2h}$（$+\frac{h^2}{3}f'''$）；
+(4) Richardson 外推 $D_1(h)=\frac{4D(h/2)-D(h)}{3}=f'(x)+O(h^4)$。
 \begin{enumerate}
   \item \textbf{第 1 步（确定采样点并算出函数值）}：按步长 $h$（及 $h/2$）列出所需节点 $x,\,x\pm h,\,x\pm h/2$ 处的函数值。
   \item \textbf{第 2 步（代入差商总表算基值 $D(h)$ 与 $D(h/2)$）}：按题目要求代入前向、后向、中心或二阶中心差商公式。
@@ -763,7 +794,9 @@ f(x-h)=f(x)-hf'(x)+\frac{h^2}{2}f''(x)-\frac{h^3}{6}f'''(\xi_2).
 \end{example}
 
 \begin{formula}[模板 E2：Taylor 展开推导差商公式与主截断误差（标准 3 步）]
-\textbf{适用题型}：题目给出待定系数的差商组合（如三点端点公式、非等距差商），要求推导系数及主截断误差项。
+\textbf{适用题型}：题目给出待定系数的差商组合（如三点端点公式、非等距差商），要求推导系数及主截断误差项。\\
+\textbf{必背公式}：
+Taylor 展开 $f(c+jh)=f(c)+jh f'(c)+\frac{(jh)^2}{2!}f''(c)+\frac{(jh)^3}{3!}f'''(c)+\cdots$；目标导数 $f^{(r)}(c)$ 系数配 $1$、其余低阶导数配 $0$，首个非零高阶项移项即为主截断误差。
 \begin{enumerate}
   \item \textbf{第 1 步（将各节点在求导点 $c$ 处 Taylor 展开）}：把每个 $f(c+jh)$ 展开到比未知数个数多一阶的 $h$ 次幂。
   \item \textbf{第 2 步（按各阶导数系数配平列方程组并求解）}：令目标导数（如 $f'(c)$）系数为 $1$，其余低阶导数系数为 $0$，解出全部待定系数。
@@ -799,7 +832,10 @@ f(x-h)=f(x)-hf'(x)+\frac{h^2}{2}f''(x)-\frac{h^3}{6}f'''(\xi_2).
 \end{example}
 
 \begin{formula}[模板 E3：舍入与截断误差权衡求最优步长 $h^*$（标准 3 步）]
-\textbf{适用题型}：题目给出函数值舍入误差上界 $\varepsilon$ 与高阶导数上界 $M$，要求求使总误差最小的理论最优步长 $h^*$ 及最小总误差 $E(h^*)$。
+\textbf{适用题型}：题目给出函数值舍入误差上界 $\varepsilon$ 与高阶导数上界 $M$，要求求使总误差最小的理论最优步长 $h^*$ 及最小总误差 $E(h^*)$。\\
+\textbf{必背公式}：
+(1) 中心差商：$E(h)=\frac{\varepsilon}{h}+\frac{M}{6}h^2\;(M=\max|f'''|)$，$h^*=\left(\frac{3\varepsilon}{M}\right)^{1/3}$；
+(2) 前/后向差商：$E(h)=\frac{2\varepsilon}{h}+\frac{M_2}{2}h\;(M_2=\max|f''|)$，$h^*=2\sqrt{\frac{\varepsilon}{M_2}}$。
 \begin{enumerate}
   \item \textbf{第 1 步（写出总误差上界函数 $E(h)$）}：中心差商写 $E(h)=\frac{\varepsilon}{h}+\frac{M}{6}h^2$（若为前向/后向差商则写 $E(h)=\frac{2\varepsilon}{h}+\frac{M_2}{2}h$）。
   \item \textbf{第 2 步（令 $E'(h)=0$ 解出最优步长 $h^*$）}：中心差商得 $h^*=\left(\frac{3\varepsilon}{M}\right)^{1/3}$（前向/后向差商得 $h^*=2\sqrt{\frac{\varepsilon}{M_2}}$）。
