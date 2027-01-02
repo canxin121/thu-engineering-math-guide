@@ -3482,11 +3482,15 @@ Hermite $H_k$ & $(-\infty,\infty),\;e^{-x^2}$ & $H_2=4x^2-2=0\Rightarrow \pm\fra
 \textbf{严格按情况 A 3 步模板手算}：
 \begin{enumerate}
   \item \textbf{第 1 步（一般区间线性换元）}：令 $x=\frac{1.5-1}{2}t+\frac{1.5+1}{2}=\frac{5+t}{4}$，则 $\mathrm{d}x=\frac{1}{4}\mathrm{d}t$（外因子 $\frac{b-a}{2}=\frac{1}{4}$），原积分化为 $I=\frac{1}{4}\int_{-1}^1 e^{-(5+t)^2/16}\,\mathrm{d}t$。
-  \item \textbf{第 2 步（直接查表得节点与权重）}：2 点 GL 为 $t=\pm\frac{\sqrt{3}}{3}\approx\pm 0.5773503$、$A_0=A_1=1$；3 点 GL 为 $t_0=-\sqrt{\frac{3}{5}}\approx -0.7745967,\;t_1=0,\;t_2=\sqrt{\frac{3}{5}}$、权 $\frac{5}{9},\frac{8}{9},\frac{5}{9}$。
+  \item \textbf{第 2 步（查表得 $t_k, A_k$，并映回 $x_k=\frac{5+t_k}{4}$ 算 $f(x_k)=e^{-x_k^2}$）}：
+  \begin{itemize}[leftmargin=1.4em, itemsep=1pt, topsep=1pt]
+    \item \textbf{2 点 GL}（$t=\mp 0.5773503$，权 $1,1$）：$x_0=1.1056624\Rightarrow e^{-x_0^2}=0.2944961$；$x_1=1.3943376\Rightarrow e^{-x_1^2}=0.1431049$。
+    \item \textbf{3 点 GL}（$t=-0.7745967,\;0,\;+0.7745967$，权 $\frac{5}{9},\frac{8}{9},\frac{5}{9}$）：$x_0=1.0563508\Rightarrow e^{-x_0^2}=0.3276278$；$x_1=1.25\Rightarrow e^{-x_1^2}=0.2096114$；$x_2=1.4436492\Rightarrow e^{-x_2^2}=0.1244162$。
+  \end{itemize}
   \item \textbf{第 3 步（加权求和并乘外因子 $\frac{1}{4}$）}：
   \begin{align*}
-  G_2&=\frac{1}{4}\left[e^{-(5-0.5773503)^2/16}+e^{-(5+0.5773503)^2/16}\right]\approx \mathbf{0.1094003},\\
-  G_3&=\frac{1}{4}\left[\frac{5}{9}e^{-(5-0.7745967)^2/16}+\frac{8}{9}e^{-25/16}+\frac{5}{9}e^{-(5+0.7745967)^2/16}\right]\approx \mathbf{0.1093642}.
+  G_2&=\frac{1}{4}\big(0.2944961+0.1431049\big)=\frac{1}{4}\times 0.4376010=\mathbf{0.1094003},\\
+  G_3&=\frac{1}{4}\left(\frac{5}{9}\times 0.3276278+\frac{8}{9}\times 0.2096114+\frac{5}{9}\times 0.1244162\right)=\frac{1}{4}\times 0.4374568=\mathbf{0.1093642}.
   \end{align*}
   （注：课件原页把 $0.1093642/0.1093643$ 误印为 $1.093642/1.093643$，此处已修正。）
 \end{enumerate}
