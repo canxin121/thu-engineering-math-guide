@@ -119,20 +119,22 @@ $4$ & Cotes 公式 & $\frac{7}{90},\,\frac{32}{90},\,\frac{12}{90},\,\frac{32}{9
   \item \textbf{最高代数精度 $m$}：解出全部参数后，继续往高次检验直到首次出现 $I(x^{m+1})\neq Q(x^{m+1})$ 才确定的最终精度。$p$ 个未知数\textbf{保底}能达到 $p-1$ 次精度，但遇到对称节点时可能多赚 1 次（例如例 8.1 有 $p=3$ 个未知数，保底 2 次，实际达到 $m=3$ 次）。因此 $m \ge p-1$，必须往高次多验一次，不能直接把 $p-1$ 当成 $m$。
 \end{itemize}
 
-\begin{formula}[模板 A：待定系数法求参数、判最高代数精度与求余项常数 $k$（标准 3 步）]
+\begin{formula}[模板 A：待定系数法求参数、判最高代数精度 $m$ 与求余项常数 $k$（标准 4 步）]
+\textbf{适用题型}：题目给出含待定权重、导数项系数或待定节点的求积公式，要求「具有尽可能高的代数精度」「求最高代数精度 $m$」或「求余项常数 $k$」。
 \begin{enumerate}
-  \item \textbf{第 1 步（数清待定参数总个数 $p$ 并列方程）}：数出全部未知数（函数值权重 $+$ 导数项系数 $+$ 待定节点）共有 $p$ 个，令 $I(f)=Q(f)$ 对 $f(x)=1, x, \dots, x^{p-1}$ 精确成立，列出 $p$ 个方程。
-  \item \textbf{第 2 步（消元求解全部参数）}：解出全部待定权重（及导数项系数、待定节点）。
-  \item \textbf{第 3 步（逐次高阶检验判精度 $m$，必要时反解 $k$）}：依次代入 $f(x)=x^p, x^{p+1}, \dots$ 比较 $I(x^s)$ 与 $Q(x^s)$，直到首次出现 $I(x^{m+1})\neq Q(x^{m+1})$，则最高代数精度为 $\mathbf{m}$ 次；若题目要求 $R(f)=k f^{(m+1)}(\xi)$ 中的 $k$，直接算 $k = \dfrac{I(x^{m+1})-Q(x^{m+1})}{(m+1)!}$。
+  \item \textbf{第 1 步（数清未知数个数 $p$，代入 $1, x, \dots, x^{p-1}$ 列方程组）}：统计全部待定参数（权重 $+$ 导数项系数 $+$ 待定节点）共 $p$ 个，令 $Q(f)=I(f)$ 对 $f=1, x, \dots, x^{p-1}$ 精确成立，逐行写出 $p$ 个方程。
+  \item \textbf{第 2 步（消元求解全部参数）}：线性方程组直接消元回代；若含待定节点（非线性方程组），先消去一个权重再两式相除解出节点，最后回代求全部权重。
+  \item \textbf{第 3 步（从 $x^p$ 起逐次高阶检验，确定最高代数精度 $m$）}：把已求参数代回 $Q(f)$，依次代入 $f=x^p, x^{p+1}, \dots$ 比较 $I(x^s)$ 与 $Q(x^s)$，直到首次出现 $I(x^{m+1})\neq Q(x^{m+1})$，即判定最高代数精度为 $\mathbf{m}$ 次。
+  \item \textbf{第 4 步（仅当题目求余项常数 $k$ 时执行）}：直接利用第 3 步已算出的首个非零余项 $R(x^{m+1})=I(x^{m+1})-Q(x^{m+1})$，代入 $k = \dfrac{R(x^{m+1})}{(m+1)!}$ 即可。
 \end{enumerate}
 \end{formula}
 
-\begin{example}[例 8.1（普通节点公式 · 自动推出 Simpson 与对称性多赚 1 次精度）]
+\begin{example}[例 8.1（模板 A · 普通定节点公式）：自动推出 Simpson 并检验对称性多赚 1 次精度]
 \textbf{题目}：确定常数 $C_0, C_1, C_2$，使求积公式 $\int_0^2 f(x)\,\mathrm{d}x \approx C_0 f(0) + C_1 f(1) + C_2 f(2)$ 具有尽可能高的代数精度，并判定其最高代数精度。
 
-\textbf{解（严格按模板 A 3 步手算）}：
+\textbf{解（严格按模板 A 逐条手算）}：
 \begin{enumerate}
-  \item \textbf{第 1 步（共 $p=3$ 个未知数，依次代入 $f=1, x, x^2$）}：
+  \item \textbf{第 1 步（数清未知数个数 $p=3$，代入 $f=1, x, x^2$ 列方程组）}：未知数为 $C_0, C_1, C_2$ 共 $p=3$ 个，逐行写出 3 个方程：
   \[
   \begin{cases}
   f=1: & C_0 + C_1 + C_2 = \int_0^2 1\,\mathrm{d}x = 2,\\
@@ -140,51 +142,60 @@ $4$ & Cotes 公式 & $\frac{7}{90},\,\frac{32}{90},\,\frac{12}{90},\,\frac{32}{9
   f=x^2: & C_1 + 4C_2 = \int_0^2 x^2\,\mathrm{d}x = \frac{8}{3}.
   \end{cases}
   \]
-  \item \textbf{第 2 步（消元求解）}：第 3 式减第 2 式得 $2C_2 = \frac{2}{3} \implies C_2 = \mathbf{\frac{1}{3}}$；代回第 2 式得 $C_1 = 2 - \frac{2}{3} = \mathbf{\frac{4}{3}}$；代回第 1 式得 $C_0 = \mathbf{\frac{1}{3}}$（恰为 $[0,2]$ 上的 Simpson 公式）。
-  \item \textbf{第 3 步（往高次检验 $x^3, x^4$）}：
+  \item \textbf{第 2 步（消元求解全部参数）}：第 3 式减第 2 式得 $2C_2 = \frac{2}{3} \implies C_2 = \mathbf{\frac{1}{3}}$；代回第 2 式得 $C_1 = 2 - \frac{2}{3} = \mathbf{\frac{4}{3}}$；代回第 1 式得 $C_0 = \mathbf{\frac{1}{3}}$（恰为 $[0,2]$ 上的 Simpson 公式）。
+  \item \textbf{第 3 步（从 $x^3$ 起逐次高阶检验，确定最高代数精度 $m$）}：
   \begin{itemize}
-    \item 检验 $f=x^3$：精确值 $\int_0^2 x^3\,\mathrm{d}x = 4$；公式值 $\frac{1}{3}(0 + 4\cdot 1 + 8) = 4$（精确成立！因为节点关于中点 $x=1$ 对称，奇次幂误差自动抵消）。
-    \item 检验 $f=x^4$：精确值 $\int_0^2 x^4\,\mathrm{d}x = \frac{32}{5} = 6.4$；公式值 $\frac{1}{3}(0 + 4 + 16) = \frac{20}{3} \approx 6.6667 \neq 6.4$。
+    \item 检验 $f=x^3$：$I(x^3)=\int_0^2 x^3\,\mathrm{d}x = 4$，$Q(x^3)=\frac{1}{3}(0 + 4\cdot 1 + 8) = 4$（精确成立！因节点关于中点 $x=1$ 对称，奇次幂误差自动抵消）；
+    \item 检验 $f=x^4$：$I(x^4)=\int_0^2 x^4\,\mathrm{d}x = \frac{32}{5} = 6.4$，$Q(x^4)=\frac{1}{3}(0 + 4 + 16) = \frac{20}{3} \approx 6.6667 \neq 6.4$。
   \end{itemize}
-  结论：对 $1, x, x^2, x^3$ 均精确，对 $x^4$ 不精确，故最高代数精度为 \textbf{3 次}。
+  首次不等出现在 $x^4$，故最高代数精度为 $\mathbf{m=3}$ 次。（本题不求 $k$，无需执行第 4 步。）
 \end{enumerate}
 \end{example}
 
-\begin{example}[例 8.2（含导数项节点公式 + 反解余项常数 $k$）]
+\begin{example}[例 8.2（模板 A · 含导数项公式 + 反解余项常数 $k$）]
 \textbf{题目}：已知求积公式 $\int_0^1 f(x)\,\mathrm{d}x \approx C_0 f(0) + C_1 f(1) + B_0 f'(0)$ 的余项形式为 $R(f)=k f'''(\xi)\;(\xi\in(0,1))$，求使代数精度尽可能高的系数 $C_0, C_1, B_0$ 及常数 $k$。
 
-\textbf{解（严格按模板 A 3 步手算）}：
+\textbf{解（严格按模板 A 4 步手算）}：
 \begin{enumerate}
-  \item \textbf{第 1 步（共 $p=3$ 个未知数，代入 $f=1, x, x^2$）}：注意 $f'(0)$ 仅在 $f=x$ 时为 $1$，在 $f=1, x^2$ 时均为 $0$，得矩阵方程：
+  \item \textbf{第 1 步（数清未知数个数 $p=3$，代入 $f=1, x, x^2$ 列方程组）}：未知数为 $C_0, C_1, B_0$ 共 $p=3$ 个。注意导数项 $f'(0)$ 在 $f=1, x, x^2$ 时分别等于 $0, 1, 0$，逐行写出 3 个方程：
   \[
-  \begin{bmatrix}1 & 1 & 0\\ 0 & 1 & 1\\ 0 & 1 & 0\end{bmatrix}
-  \begin{bmatrix}C_0\\ C_1\\ B_0\end{bmatrix}
-  =\begin{bmatrix}1\\ \frac{1}{2}\\ \frac{1}{3}\end{bmatrix}.
+  \begin{cases}
+  f=1: & C_0 + C_1 + 0\cdot B_0 = \int_0^1 1\,\mathrm{d}x = 1,\\
+  f=x: & 0\cdot C_0 + C_1 + 1\cdot B_0 = \int_0^1 x\,\mathrm{d}x = \frac{1}{2},\\
+  f=x^2: & 0\cdot C_0 + C_1 + 0\cdot B_0 = \int_0^1 x^2\,\mathrm{d}x = \frac{1}{3}.
+  \end{cases}
   \]
-  \item \textbf{第 2 步（回代求解）}：由第 3 行得 $C_1=\mathbf{\frac{1}{3}}$；代入第 1 行得 $C_0=\mathbf{\frac{2}{3}}$；代入第 2 行得 $B_0=\frac{1}{2}-\frac{1}{3}=\mathbf{\frac{1}{6}}$。
-  \item \textbf{第 3 步（检验 $f=x^3$ 并反解 $k$）}：精确值 $I(x^3)=\frac{1}{4}$，公式值 $Q(x^3)=\frac{2}{3}(0)+\frac{1}{3}(1)+\frac{1}{6}(0)=\frac{1}{3}$，故
+  \item \textbf{第 2 步（消元求解全部参数）}：由第 3 式直接得 $C_1=\mathbf{\frac{1}{3}}$；代回第 1 式得 $C_0=1-\frac{1}{3}=\mathbf{\frac{2}{3}}$；代回第 2 式得 $B_0=\frac{1}{2}-\frac{1}{3}=\mathbf{\frac{1}{6}}$。
+  \item \textbf{第 3 步（从 $x^3$ 起逐次高阶检验，确定最高代数精度 $m$）}：检验 $f=x^3$（注意 $f'(0)=0$）：
   \[
-  R(x^3) = \frac{1}{4} - \frac{1}{3} = -\frac{1}{12} \neq 0 \implies \text{最高代数精度为 } 2 \text{ 次}.
+  I(x^3)=\frac{1}{4},\qquad Q(x^3)=\frac{2}{3}(0)+\frac{1}{3}(1)+\frac{1}{6}(0)=\frac{1}{3},\qquad
+  R(x^3)=\frac{1}{4}-\frac{1}{3}=-\frac{1}{12}\neq 0.
   \]
-  由 $(x^3)''' \equiv 3! = 6$，代入 $R(x^3) = 6k$ 解得 $k = \mathbf{-\dfrac{1}{72}}$。
+  首次不等出现在 $x^3$，故最高代数精度为 $\mathbf{m=2}$ 次。
+  \item \textbf{第 4 步（反解余项常数 $k$）}：代入 $k=\dfrac{R(x^3)}{3!}=\dfrac{-1/12}{6}=\mathbf{-\dfrac{1}{72}}$。
 \end{enumerate}
 \end{example}
 
-\begin{example}[例 8.3（节点位置也作为未知数优化 · 为 8.4 节 Gauss 求积铺垫）]
+\begin{example}[例 8.3（模板 A · 含待定节点公式 · 为 8.4 节 Gauss 求积铺垫）]
 \textbf{题目}：确定求积公式 $\int_{-h}^h f(x)\,\mathrm{d}x \approx A f(-h) + B f(x_1)$ 中的权重 $A, B$ 及节点位置 $x_1$，使其代数精度尽可能高，并判定最高代数精度。
 
-\textbf{解（严格按模板 A 3 步手算）}：
+\textbf{解（严格按模板 A 逐条手算）}：
 \begin{enumerate}
-  \item \textbf{第 1 步（共 $p=3$ 个未知数 $A, B, x_1$，代入 $f=1, x, x^2$）}：
+  \item \textbf{第 1 步（数清未知数个数 $p=3$，代入 $f=1, x, x^2$ 列方程组）}：未知数为 $A, B, x_1$ 共 $p=3$ 个，逐行写出 3 个方程：
   \[
   \begin{cases}
-  f=1: & A + B = 2h,\\
-  f=x: & -Ah + Bx_1 = 0,\\
-  f=x^2: & Ah^2 + Bx_1^2 = \frac{2}{3}h^3.
+  f=1: & A + B = \int_{-h}^h 1\,\mathrm{d}x = 2h,\\
+  f=x: & -Ah + Bx_1 = \int_{-h}^h x\,\mathrm{d}x = 0,\\
+  f=x^2: & Ah^2 + Bx_1^2 = \int_{-h}^h x^2\,\mathrm{d}x = \frac{2}{3}h^3.
   \end{cases}
   \]
-  \item \textbf{第 2 步（消元求解）}：由第 2 式得 $A=\frac{x_1}{h}B$，代入第 1 式得 $B\left(1+\frac{x_1}{h}\right)=2h$；将第 2 式乘 $h$ 与第 3 式相加消去 $A$，得 $Bx_1(x_1+h)=\frac{2}{3}h^3$。两式相除直接解出 $x_1 = \mathbf{\frac{h}{3}}$，回代得 $B=\mathbf{\frac{3}{2}h}$，$A=\mathbf{\frac{h}{2}}$。
-  \item \textbf{第 3 步（检验 $f=x^3$）}：精确值 $\int_{-h}^h x^3\,\mathrm{d}x = 0$，公式值 $\frac{h}{2}(-h)^3+\frac{3h}{2}(\frac{h}{3})^3=-\frac{4}{9}h^4\neq 0$，故最高代数精度为 \textbf{2 次}。（对比固定两端的梯形公式仅 1 次精度：放开 1 个节点位置后精度立刻提高 1 次；若 2 个节点位置全部放开，将在 8.4 节达到 3 次精度。）
+  \item \textbf{第 2 步（消元求解全部参数）}：由第 2 式得 $A=\frac{x_1}{h}B$，代入第 1 式得 $B\left(1+\frac{x_1}{h}\right)=2h$；将第 2 式乘 $h$ 与第 3 式相加消去 $A$，得 $Bx_1(x_1+h)=\frac{2}{3}h^3$。两式相除消去 $B$ 直接解出 $x_1 = \mathbf{\frac{h}{3}}$，回代得 $B=\mathbf{\frac{3}{2}h}$，$A=\mathbf{\frac{h}{2}}$。
+  \item \textbf{第 3 步（从 $x^3$ 起逐次高阶检验，确定最高代数精度 $m$）}：检验 $f=x^3$：
+  \[
+  I(x^3)=\int_{-h}^h x^3\,\mathrm{d}x = 0,\qquad
+  Q(x^3)=\frac{h}{2}(-h)^3+\frac{3h}{2}\left(\frac{h}{3}\right)^3=-\frac{4}{9}h^4\neq 0.
+  \]
+  首次不等出现在 $x^3$，故最高代数精度为 $\mathbf{m=2}$ 次。（对比固定两端的梯形公式仅 1 次精度：放开 1 个节点位置后精度立刻提高 1 次；若 2 个节点全部放开，将在 8.4 节达到 3 次精度。）
 \end{enumerate}
 \end{example}
 
@@ -284,24 +295,22 @@ S_N = \frac{h}{3}\big[f(x_0) + 4f(x_1) + 2f(x_2) + 4f(x_3) + \dots + 4f(x_{N-1})
 \textbf{怎么看这张图}：左右两图用的是\textbf{完全相同的 5 个节点}，目标都是算灰曲线下方的阴影面积。(1) 左图 (a) 复合梯形：相邻两点用红色直线硬连成 4 个直梯形，直线和弯曲的灰曲线之间留出明显空白缝隙；因每个内点被左右两块梯形各用一次，权重呈 $1,2,2,2,1$。(2) 右图 (b) 复合 Simpson：每连续 3 个点配一条绿色抛物线拱，弧顶几乎和原曲线严丝合缝重合，所以同样 5 个点精度能高出几十倍。
 \end{figguide}
 
-\begin{formula}[模板 B：复合求积 2 类高频考题标准流程]
+\begin{formula}[模板 B1：复合求积直接算积分值（标准 3 步）]
+\textbf{适用题型}：题目给定区间 $[a,b]$、被积函数 $f(x)$ 及等分数 $N$（或步长 $h$），要求手算复合梯形 $T_N$、复合中点 $M_N$ 或复合 Simpson $S_N$。
 \begin{enumerate}
-  \item \textbf{情况 1（给定份数算积分值）——2 步}：
-  (1) 算步长 $h=(b-a)/N$，列「节点与函数值表」（中点公式列中点 $\bar x_k$）；
-  (2) 按权重口诀乘加：梯形 $\frac{h}{2}[1,2,\dots,2,1]$，中点 $h[1,1,\dots,1]$，Simpson $\frac{h}{3}[1,4,2,4,\dots,4,1]$（$N$ 必须为偶数）。
-  \item \textbf{情况 2（给定误差上限 $\varepsilon$ 反推最少等分数）——3 步}：
-  (1) 求导数上界 $M_2=\max_{[a,b]}|f''(x)|$（梯形/中点）或 $M_4=\max_{[a,b]}|f^{(4)}(x)|$（Simpson）；
-  (2) 代入对应误差界不等式 $|E|\le \varepsilon$ 解出份数下界；
-  (3) 对下界\textbf{向上取整} $\lceil\cdot\rceil$ 得出最少份数（切记不能四舍五入）。
+  \item \textbf{第 1 步（确定区间与小步长 $h$）}：读出 $a, b, N$，算步长 $h=\dfrac{b-a}{N}$（使用复合 Simpson 时务必确认小段数 $N=2n$ 为偶数）。
+  \item \textbf{第 2 步（列「节点--函数值--权重」表）}：列出全部节点 $x_k=a+kh$（中点公式列中点 $\bar x_k=a+(k+\frac{1}{2})h$），算出对应函数值并标好权重。
+  \item \textbf{第 3 步（按权重口诀乘加得出积分近似值）}：梯形套 $\frac{h}{2}[1,2,\dots,2,1]$，中点套 $h[1,1,\dots,1]$，Simpson 套 $\frac{h}{3}[1,4,2,4,\dots,4,1]$。
 \end{enumerate}
 \end{formula}
 
-\begin{example}[例 8.4（模板 B 情况 1 · 同题手算对比 $T_4,\;M_4,\;S_4$）：计算 $\int_0^1 \frac{1}{1+x}\,\mathrm{d}x$]
-\textbf{题目}：将区间 $[0,1]$ 等分为 $N=4$ 段（$h=0.25$），分别用复合梯形 $T_4$、复合中点 $M_4$ 与复合 Simpson $S_4$ 计算 $I=\int_0^1 \frac{1}{1+x}\,\mathrm{d}x$（精确值 $\ln 2 \approx 0.693147$），并比较实际误差。
+\begin{example}[例 8.4（严格套模板 B1 · 同题手算对比 $T_4,\;M_4,\;S_4$）：计算 $\int_0^1 \frac{1}{1+x}\,\mathrm{d}x$]
+\textbf{题目}：将区间 $[0,1]$ 等分为 $N=4$ 段，分别用复合梯形 $T_4$、复合中点 $M_4$ 与复合 Simpson $S_4$ 计算 $I=\int_0^1 \frac{1}{1+x}\,\mathrm{d}x$（精确值 $\ln 2 \approx 0.693147$），并比较实际误差。
 
-\textbf{解（严格按模板 B 情况 1 2 步手算）}：
+\textbf{解（严格按模板 B1 3 步手算）}：
 \begin{enumerate}
-  \item \textbf{第 1 步（列节点与中点函数值表，$h=0.25$）}：
+  \item \textbf{第 1 步（确定区间与小步长 $h$）}：$a=0,\; b=1,\; N=4$（为偶数，满足 Simpson 要求，$n=2$ 个大段），小步长 $h=\frac{1-0}{4}=\mathbf{0.25}$。
+  \item \textbf{第 2 步（列「节点--函数值--权重」表）}：
   \begin{center}\footnotesize
   \begin{tabular}{ccccc|cc}
   \toprule
@@ -315,28 +324,37 @@ S_N = \frac{h}{3}\big[f(x_0) + 4f(x_1) + 2f(x_2) + 4f(x_3) + \dots + 4f(x_{N-1})
   \bottomrule
   \end{tabular}
   \end{center}
-  \item \textbf{第 2 步（按权重乘加并对比误差）}：
+  \item \textbf{第 3 步（按权重口诀乘加得出积分近似值）}：
   \begin{itemize}
     \item \textbf{复合梯形}：$T_4 = \dfrac{0.25}{2}\big[1 + 2(0.8 + 0.666667 + 0.571429) + 0.5\big] = \mathbf{0.697024}$（误差 $+3.88\times 10^{-3}$）；
-    \item \textbf{复合中点}：$M_4 = 0.25(0.888889 + 0.727273 + 0.615385 + 0.533333) = \mathbf{0.691220}$（误差 $-1.93\times 10^{-3}$，大小恰好约为 $T_4$ 的一半且符号相反！）；
+    \item \textbf{复合中点}：$M_4 = 0.25(0.888889 + 0.727273 + 0.615385 + 0.533333) = \mathbf{0.691220}$（误差 $-1.93\times 10^{-3}$，大小恰好约为 $T_4$ 的一半且符号相反）；
     \item \textbf{复合 Simpson}：$S_4 = \dfrac{0.25}{3}\big[1 + 4(0.8) + 2(0.666667) + 4(0.571429) + 0.5\big] = \mathbf{0.693254}$（误差仅 $+1.07\times 10^{-4}$，同样 5 个点精度比梯形高 36 倍）。
   \end{itemize}
 \end{enumerate}
 \end{example}
 
-\begin{example}[例 8.5（模板 B 情况 2 · 反推最少份数）：使 $\int_1^2 x\ln x\,\mathrm{d}x$ 误差 $\le 10^{-5}$]
+\begin{formula}[模板 B2：给定误差上限 $\varepsilon$ 反推最少等分数（标准 3 步）]
+\textbf{适用题型}：题目要求截断误差不超过 $\varepsilon$，问至少需将 $[a,b]$ 等分为多少份（或步长 $h$ 至多取多大）。
+\begin{enumerate}
+  \item \textbf{第 1 步（求高阶导数上界 $M_2$ 或 $M_4$）}：对 $f(x)$ 求导，在 $[a,b]$ 上求 $M_2=\max_{[a,b]}|f''(x)|$（梯形/中点）或 $M_4=\max_{[a,b]}|f^{(4)}(x)|$（Simpson）。
+  \item \textbf{第 2 步（代误差界不等式解份数下界）}：梯形代 $\frac{(b-a)^3}{12N^2}M_2\le\varepsilon$，中点代 $\frac{(b-a)^3}{24N^2}M_2\le\varepsilon$，Simpson 代 $\frac{(b-a)^5}{2880n^4}M_4\le\varepsilon$（$n$ 为大段数）。
+  \item \textbf{第 3 步（向上取整并核对节点数）}：对下界\textbf{向上取整} $\lceil\cdot\rceil$（切忌四舍五入），Simpson 务必写清大段数 $n$ 与小段数 $N=2n$。
+\end{enumerate}
+\end{formula}
+
+\begin{example}[例 8.5（严格套模板 B2 · 反推最少份数）：使 $\int_1^2 x\ln x\,\mathrm{d}x$ 误差 $\le 10^{-5}$]
 \textbf{题目}：分别用复合梯形、复合中点和复合 Simpson 公式计算 $\int_1^2 x\ln x\,\mathrm{d}x$，要保证截断误差不超过 $\varepsilon = 10^{-5}$，各至少需将 $[1,2]$ 等分为多少份？
 
-\textbf{解（严格按模板 B 情况 2 3 步手算）}：
+\textbf{解（严格按模板 B2 3 步手算）}：
 \begin{enumerate}
-  \item \textbf{第 1 步（求导数上界 $M_2, M_4$）}：区间长 $b-a=1$。连续求导得 $f'(x)=\ln x+1,\; f''(x)=\frac{1}{x},\; f'''(x)=-\frac{1}{x^2},\; f^{(4)}(x)=\frac{2}{x^3}$。在 $[1,2]$ 上 $|f''|$ 与 $|f^{(4)}|$ 均单调递减，最大值都在左端点 $x=1$ 取得：$M_2=\mathbf{1},\; M_4=\mathbf{2}$。
-  \item \textbf{第 2 步（代入误差界解份数下界）}：
+  \item \textbf{第 1 步（求高阶导数上界 $M_2, M_4$）}：区间长 $b-a=1$。连续求导得 $f'(x)=\ln x+1,\; f''(x)=\frac{1}{x},\; f'''(x)=-\frac{1}{x^2},\; f^{(4)}(x)=\frac{2}{x^3}$。在 $[1,2]$ 上 $|f''|$ 与 $|f^{(4)}|$ 均单调递减，最大值都在左端点 $x=1$ 取得：$M_2=\mathbf{1},\; M_4=\mathbf{2}$。
+  \item \textbf{第 2 步（代误差界不等式解份数下界）}：
   \begin{itemize}
     \item 复合梯形：$\dfrac{1^3\cdot 1}{12N^2}\le 10^{-5} \implies N \ge \sqrt{8333.33} \approx 91.29$；
     \item 复合中点：$\dfrac{1^3\cdot 1}{24N^2}\le 10^{-5} \implies N \ge \sqrt{4166.67} \approx 64.55$；
     \item 复合 Simpson：$\dfrac{1^5\cdot 2}{2880\,n^4}\le 10^{-5} \implies n \ge (69.44)^{1/4} \approx 2.89$。
   \end{itemize}
-  \item \textbf{第 3 步（向上取整）}：复合梯形至少需 $\mathbf{N=92}$ 份（93 点）；复合中点至少需 $\mathbf{N=65}$ 份（65 点）；复合 Simpson 至少需 $\mathbf{n=3}$ 个大段（即 $N=6$ 个小段，仅 7 个点）。
+  \item \textbf{第 3 步（向上取整并核对节点数）}：复合梯形至少需 $\mathbf{N=92}$ 份（93 点）；复合中点至少需 $\mathbf{N=65}$ 份（65 点）；复合 Simpson 至少需 $\mathbf{n=3}$ 个大段（即 $N=6$ 个小段，仅 7 个点）。
 \end{enumerate}
 \end{example}
 
@@ -412,32 +430,44 @@ T(j, q) = T(j, q-1) + \frac{T(j, q-1) - T(j-1, q-1)}{4^q - 1} \qquad (q = 1, 2, 
 \textbf{怎么看这张图}：(1) 左图 (a) 展示步长减半的省算力秘诀：$j=0$ 算了 2 个蓝端点；$j=1$ 分两段时蓝端点完全不动，只需新算中间 1 个绿点；$j=2$ 分四段时前 3 个蓝点全部复用，只需补算 2 个绿中点。(2) 右图 (b) 是 Romberg 三角表的计算口诀：要算右格 $T(j,m)$，只需盯着它正左边的 $T(j,m-1)$ 和左上角的 $T(j-1,m-1)$，按「左格 $+$ (左格 $-$ 左上格)$\div(4^m-1)$」就能把低阶误差 $O(h^{2m})$ 精准消掉。
 \end{figguide}
 
-\begin{formula}[模板 C：Romberg 外推填表标准 3 步流程]
+\begin{formula}[模板 C：Romberg 外推填表（标准 4 步）]
+\textbf{适用题型}：题目要求用 Romberg（龙贝格）算法算积分值、填 $T$ 表或算至误差小于 $\varepsilon$。
 \begin{enumerate}
-  \item \textbf{第 1 步（初始化 $T(0,0)$）}：用单段梯形算 $T(0,0)=\frac{b-a}{2}[f(a)+f(b)]$。
-  \item \textbf{第 2 步（逐行补新中点算第 0 列 $T(j,0)$）}：令 $h_{j-1}=\frac{b-a}{2^{j-1}}$，按 $T(j,0)=\frac{1}{2}T(j-1,0)+\frac{h_{j-1}}{2}\sum f(\text{新中点})$ 递推。
-  \item \textbf{第 3 步（逐列套口诀右推填表并判停）}：对 $q=1,\dots,j$ 依次套「左格 $+$ (左格 $-$ 左上格) $\div (4^q-1)$」（依次除以 $3, 15, 63$），直到 $|T(j,j)-T(j-1,j-1)|<\varepsilon$ 或达到指定行数。
+  \item \textbf{第 1 步（初始化 $T(0,0)$）}：用单段梯形算第 0 行 $T(0,0)=\frac{b-a}{2}[f(a)+f(b)]$。
+  \item \textbf{第 2 步（逐行补新中点算第 0 列 $T(j,0)$）}：记前一步步长 $h_{j-1}=\frac{b-a}{2^{j-1}}$，只算新插入的中点函数值之和，代入 $T(j,0)=\frac{1}{2}T(j-1,0)+\frac{h_{j-1}}{2}\sum f(\text{新中点})$。
+  \item \textbf{第 3 步（逐列套口诀右推算 $T(j,q)$）}：对 $q=1,2,\dots,j$ 依次套「左格 $+$ (左格 $-$ 左上格) $\div (4^q-1)$」（第 1、2、3 列除数依次为 $3, 15, 63$）。
+  \item \textbf{第 4 步（汇总三角表并判停）}：整理成下三角 $T$ 表；若题给精度 $\varepsilon$，检查对角线差 $|T(j,j)-T(j-1,j-1)|<\varepsilon$ 即停，取右下角 $T(j,j)$ 为最终值。
 \end{enumerate}
 \end{formula}
 
-\begin{example}[例 8.6（模板 C · Romberg 完整手算）：计算 $\int_0^1 e^x\,\mathrm{d}x$]
-\textbf{题目}：用 Romberg 算法计算 $I=\int_0^1 e^x\,\mathrm{d}x$（精确值 $e-1\approx 1.7182818$），写出 $j=0,1,2,3$ 的计算过程与完整三角表。
+\begin{example}[例 8.6（严格套模板 C · Romberg 完整手算）：计算 $\int_0^1 e^x\,\mathrm{d}x$]
+\textbf{题目}：用 Romberg 算法计算 $I=\int_0^1 e^x\,\mathrm{d}x$（精确值 $e-1\approx 1.7182818$），写出 $j=0,1,2,3$ 的完整计算过程与三角表。
 
-\textbf{解（严格按模板 C 3 步手算）}：
+\textbf{解（严格按模板 C 4 步手算）}：
 \begin{enumerate}
-  \item \textbf{第 1 步（初始化 $j=0$）}：$T(0,0) = \frac{1}{2}(e^0 + e^1) = \frac{1}{2}(1+2.7182818) = \mathbf{1.8591409}$。
-  \item \textbf{第 2 步（逐行补中点算第 0 列 $T(j,0)$）}：
+  \item \textbf{第 1 步（初始化 $T(0,0)$）}：$T(0,0) = \frac{1}{2}(e^0 + e^1) = \frac{1}{2}(1+2.7182818) = \mathbf{1.8591409}$。
+  \item \textbf{第 2 步（逐行补新中点算第 0 列 $T(j,0)$）}：
   \begin{itemize}
-    \item $j=1$（补 $e^{0.5}=1.6487213$）：$T(1,0) = \frac{1}{2}(1.8591409) + \frac{1}{2}(1.6487213) = \mathbf{1.7539311}$；
-    \item $j=2$（补 $e^{0.25}+e^{0.75}=3.4010254$）：$T(2,0) = \frac{1}{2}(1.7539311) + \frac{1}{4}(3.4010254) = \mathbf{1.7272219}$；
-    \item $j=3$（补 4 个奇数八分点）：$T(3,0) = \mathbf{1.7205186}$。
+    \item $j=1$（$h_0=1$，新中点 $0.5$，$e^{0.5}=1.6487213$）：
+    $T(1,0) = \frac{1}{2}(1.8591409) + \frac{1}{2}(1.6487213) = \mathbf{1.7539311}$；
+    \item $j=2$（$h_1=0.5$，新中点 $0.25, 0.75$，和为 $1.2840254+2.1170000=3.4010254$）：
+    $T(2,0) = \frac{1}{2}(1.7539311) + \frac{1}{4}(3.4010254) = \mathbf{1.7272219}$；
+    \item $j=3$（$h_2=0.25$，新中点 $0.125, 0.375, 0.625, 0.875$，和为 $1.1331485+1.4549914+1.8682460+2.3988753=6.8552612$）：
+    $T(3,0) = \frac{1}{2}(1.7272219) + \frac{1}{8}(6.8552612) = \mathbf{1.7205186}$。
   \end{itemize}
-  \item \textbf{第 3 步（逐列外推并汇总三角表）}：
+  \item \textbf{第 3 步（逐列套口诀右推算 $T(j,q)$）}：
   \begin{itemize}
-    \item $q=1$（$\div 3$）：$T(1,1) = 1.7539311 + \frac{1.7539311-1.8591409}{3} = \mathbf{1.7188612}$；同理 $T(2,1)=\mathbf{1.7183188}$，$T(3,1)=\mathbf{1.7182842}$；
-    \item $q=2$（$\div 15$）：$T(2,2) = 1.7183188 + \frac{1.7183188-1.7188612}{15} = \mathbf{1.7182827}$；$T(3,2)=\mathbf{1.7182818}$；
-    \item $q=3$（$\div 63$）：$T(3,3) = 1.7182818 + \frac{1.7182818-1.7182827}{63} = \mathbf{1.7182818}$（仅 9 个点即 7 位全准）。
+    \item $q=1$（除数 $3$）：
+    $T(1,1) = 1.7539311 + \frac{1.7539311-1.8591409}{3} = \mathbf{1.7188612}$；
+    $T(2,1) = 1.7272219 + \frac{1.7272219-1.7539311}{3} = \mathbf{1.7183188}$；
+    $T(3,1) = 1.7205186 + \frac{1.7205186-1.7272219}{3} = \mathbf{1.7182842}$；
+    \item $q=2$（除数 $15$）：
+    $T(2,2) = 1.7183188 + \frac{1.7183188-1.7188612}{15} = \mathbf{1.7182827}$；
+    $T(3,2) = 1.7182842 + \frac{1.7182842-1.7183188}{15} = \mathbf{1.7182819}\approx\mathbf{1.7182818}$；
+    \item $q=3$（除数 $63$）：
+    $T(3,3) = 1.7182818 + \frac{1.7182818-1.7182827}{63} = \mathbf{1.7182818}$。
   \end{itemize}
+  \item \textbf{第 4 步（汇总三角表并判停）}：对角线差 $|T(3,3)-T(2,2)|=9\times 10^{-7}$，仅 9 个点即 7 位全准：
   \begin{center}\footnotesize
   \begin{tabular}{cccccc}
   \toprule
@@ -536,54 +566,25 @@ T_{n,m} = \frac{hk}{4}\left[
 \]
 口诀：\textbf{四角权 1、四边内点权 2、纯内点权 4}，外乘 $\dfrac{hk}{4}$，误差 $O(h^2+k^2)$。
 
-\begin{formula}[模板 D：Gauss 求积与二重积分 3 类考题标准流程]
+\begin{formula}[模板 D1：套用四大标准 Gauss 求积族，含一般区间换元（标准 3 步）]
+\textbf{适用题型}：题目要求用 2 点/3 点 Gauss-Legendre、Gauss-Chebyshev、Gauss-Laguerre 或 Gauss-Hermite 计算定积分（含一般区间 $[a,b]$）。
 \begin{enumerate}
-  \item \textbf{情况 1（套用四大标准 Gauss 族，含区间换元）——3 步}：
-  (1) 识别权函数与区间；若为一般区间 $[a,b]$ 无权积分，作换元 $x=\frac{a+b}{2}+\frac{b-a}{2}t$ 并记下外因子 $\frac{b-a}{2}$；
-  (2) 直接查上表代入已背的节点与权重；
-  (3) 加权求和（一般区间务必乘外因子 $\frac{b-a}{2}$）。
-  \item \textbf{情况 2（非标准权函数 $w(x)$ 自构造 $n+1$ 点 Gauss 公式）——3 步}：
-  (1) 算前 $2n+2$ 个带权矩 $\mu_r=\int_a^b w(x)x^r\,\mathrm{d}x$，设首一正交多项式 $\omega_{n+1}(x)$，由正交条件 $(\omega_{n+1},x^j)_w=0\;(j=0,\dots,n)$ 解系数；
-  (2) 解 $\omega_{n+1}(x)=0$ 得全部节点 $x_0,\dots,x_n$；
-  (3) 代 $f=1,x,\dots,x^n$ 解线性方程组得权重 $A_0,\dots,A_n$。
-  \item \textbf{情况 3（矩形区域二重积分复合梯形）——2 步}：
-  (1) 算步长 $h,k$，列出网格点函数值矩阵 $f_{i,j}$；
-  (2) 按「四角权 1、四边内点权 2、纯内点权 4」加权求和后乘 $\frac{hk}{4}$。
+  \item \textbf{第 1 步（识别权函数与区间，必要时做区间换元）}：拆分权函数 $w(x)$ 与光滑项 $f(x)$；若为一般区间 $[a,b]$ 无权积分，作换元 $x=\frac{a+b}{2}+\frac{b-a}{2}t$ 并记下外因子 $\frac{b-a}{2}$。
+  \item \textbf{第 2 步（查标准表得节点与权重，并算节点函数值）}：写出对应公式的节点与权重（做过换元时把标准节点 $t_k$ 映射回 $x_k$），计算各点函数值。
+  \item \textbf{第 3 步（加权求和并乘外因子）}：计算 $\sum A_k f(x_k)$；一般区间换元后务必再乘外因子 $\frac{b-a}{2}$。
 \end{enumerate}
 \end{formula}
 
-\begin{example}[{例 8.7（模板 D 情况 2 · 非标准权自构造）：带权 $w(x)=1/\sqrt{x}$ 在 $[0,1]$ 上的 2 点 Gauss 公式}]
-\textbf{题目}：确定节点 $x_0, x_1$ 与权重 $A_0, A_1$，使 $\int_0^1 \frac{f(x)}{\sqrt{x}}\,\mathrm{d}x \approx A_0 f(x_0) + A_1 f(x_1)$ 达到最高代数精度（3 次）。
-
-\textbf{解（严格按模板 D 情况 2 3 步手算）}：
-\begin{enumerate}
-  \item \textbf{第 1 步（算 4 个矩并由正交条件求 $\omega_2(x)=x^2+bx+c$）}：$\mu_k = \int_0^1 x^{k-1/2}\,\mathrm{d}x = \frac{2}{2k+1}$，故 $\mu_0=2,\;\mu_1=\frac{2}{3},\;\mu_2=\frac{2}{5},\;\mu_3=\frac{2}{7}$。由 $(\omega_2,1)_w=0$ 与 $(\omega_2,x)_w=0$：
-  \[
-  \begin{cases}
-  \frac{2}{5} + \frac{2}{3}b + 2c = 0 \implies 5b + 15c = -3,\\
-  \frac{2}{7} + \frac{2}{5}b + \frac{2}{3}c = 0 \implies 3b + 5c = -\frac{15}{7}.
-  \end{cases}
-  \]
-  消元得 $b = -\frac{6}{7},\; c = \frac{3}{35}$，即 $\omega_2(x) = x^2 - \frac{6}{7}x + \frac{3}{35}$。
-  \item \textbf{第 2 步（求零点得 Gauss 节点）}：解 $35x^2 - 30x + 3 = 0$，得 $x_{0,1} = \mathbf{\dfrac{15 \mp 2\sqrt{30}}{35}}$。
-  \item \textbf{第 3 步（代 $f=1, x$ 解权重）}：$A_0+A_1=\mu_0=2$，$A_0x_0+A_1x_1=\mu_1=\frac{2}{3}$，解得
-  \[
-  A_0 = \frac{2x_1 - 2/3}{x_1 - x_0} = \mathbf{1 + \frac{\sqrt{30}}{18}},\qquad
-  A_1 = 2 - A_0 = \mathbf{1 - \frac{\sqrt{30}}{18}}.
-  \]
-\end{enumerate}
-\end{example}
-
-\begin{example}[例 8.8（模板 D 情况 1 · 区间换元 + 2 点与 3 点 GL 对比）：计算 $\int_0^1 x^2 e^x\,\mathrm{d}x$]
+\begin{example}[例 8.7（严格套模板 D1 · 一般区间换元 + 2 点/3 点 GL 对比）：计算 $\int_0^1 x^2 e^x\,\mathrm{d}x$]
 \textbf{题目}：分别用 2 点与 3 点 Gauss-Legendre 公式计算 $I=\int_0^1 x^2 e^x\,\mathrm{d}x$（精确值 $e-2\approx 0.718282$），并比较误差。
 
-\textbf{解（严格按模板 D 情况 1 3 步手算）}：
+\textbf{解（严格按模板 D1 3 步手算）}：
 \begin{enumerate}
-  \item \textbf{第 1 步（一般区间 $[0,1]\to[-1,1]$ 换元）}：令 $x = \frac{0+1}{2}+\frac{1-0}{2}t = \frac{1+t}{2}$，外因子 $\frac{b-a}{2}=\mathbf{\frac{1}{2}}$。
-  \item \textbf{第 2 步（查表得节点与权重并映射回 $x$）}：
+  \item \textbf{第 1 步（识别权函数与区间，做区间换元）}：无权积分 $w(x)=1$，光滑项 $f(x)=x^2e^x$，区间 $[0,1]\to[-1,1]$ 换元：令 $x = \frac{0+1}{2}+\frac{1-0}{2}t = \frac{1+t}{2}$，外因子 $\frac{b-a}{2}=\mathbf{\frac{1}{2}}$。
+  \item \textbf{第 2 步（查标准表得节点与权重，并算节点函数值）}：
   \begin{itemize}
-    \item \textbf{2 点 GL}（$t=\mp 0.577350$，权 $1,1$）：$x_0=0.211325\Rightarrow f(x_0)=0.055167$；$x_1=0.788675\Rightarrow f(x_1)=1.368717$。
-    \item \textbf{3 点 GL}（$t=-\sqrt{3/5}\approx -0.774597,\;0,\;+0.774597$，权 $\frac{5}{9},\frac{8}{9},\frac{5}{9}$）：$x_0=0.112702\Rightarrow f(x_0)=0.014217$；$x_1=0.5\Rightarrow f(x_1)=0.412180$；$x_2=0.887298\Rightarrow f(x_2)=1.912001$。
+    \item \textbf{2 点 GL}（$t=\mp 0.577350$，权 $1,1$）：映射得 $x_0=0.211325\Rightarrow f(x_0)=0.055167$；$x_1=0.788675\Rightarrow f(x_1)=1.368717$。
+    \item \textbf{3 点 GL}（$t=-\sqrt{3/5}\approx -0.774597,\;0,\;+0.774597$，权 $\frac{5}{9},\frac{8}{9},\frac{5}{9}$）：映射得 $x_0=0.112702\Rightarrow f(x_0)=0.014217$；$x_1=0.5\Rightarrow f(x_1)=0.412180$；$x_2=0.887298\Rightarrow f(x_2)=1.912001$。
   \end{itemize}
   \item \textbf{第 3 步（加权求和并乘外因子 $\frac{1}{2}$）}：
   \begin{align*}
@@ -593,27 +594,73 @@ T_{n,m} = \frac{hk}{4}\left[
 \end{enumerate}
 \end{example}
 
-\begin{example}[例 8.9（模板 D 情况 1 · Gauss-Chebyshev 与 Gauss-Hermite 直接套用）]
+\begin{example}[例 8.8（严格套模板 D1 · Gauss-Chebyshev 与 Gauss-Hermite 直接套用）]
 \textbf{题目}：(1) 用 3 点 Gauss-Chebyshev 公式计算 $\int_{-1}^1 \frac{x^4}{\sqrt{1-x^2}}\,\mathrm{d}x$；(2) 用 2 点 Gauss-Hermite 公式计算 $\int_{-\infty}^{+\infty} e^{-x^2} x^2\,\mathrm{d}x$。
 
-\textbf{解（严格按模板 D 情况 1 3 步手算）}：
+\textbf{解（严格按模板 D1 3 步手算）}：
 \begin{enumerate}
-  \item \textbf{第 1 步（识别权函数与光滑项）}：(1) 权 $w(x)=\frac{1}{\sqrt{1-x^2}}$、$[-1,1]$，光滑项 $f(x)=x^4$（3 点 GC 精度 5 次，本题精确成立）；(2) 权 $w(x)=e^{-x^2}$、$(-\infty,+\infty)$，光滑项 $f(x)=x^2$（2 点 GH 精度 3 次，本题精确成立）。
-  \item \textbf{第 2 步（直接查表得节点与权重）}：(1) 3 点 GC（$n=2$）节点 $x_k=\cos\frac{(2k+1)\pi}{6}$ 为 $\frac{\sqrt{3}}{2},\,0,\,-\frac{\sqrt{3}}{2}$，等权 $A_k=\frac{\pi}{3}$；(2) 2 点 GH 节点 $\mp\frac{\sqrt{2}}{2}$，权 $A_0=A_1=\frac{\sqrt{\pi}}{2}$。
+  \item \textbf{第 1 步（识别权函数与区间，无需换元）}：(1) 权 $w(x)=\frac{1}{\sqrt{1-x^2}}$、$[-1,1]$，光滑项 $f(x)=x^4$（3 点 GC 精度 5 次，本题精确成立）；(2) 权 $w(x)=e^{-x^2}$、$(-\infty,+\infty)$，光滑项 $f(x)=x^2$（2 点 GH 精度 3 次，本题精确成立）。
+  \item \textbf{第 2 步（查标准表得节点与权重，并算节点函数值）}：(1) 3 点 GC（$n=2$）节点 $x_k=\cos\frac{(2k+1)\pi}{6}$ 为 $\frac{\sqrt{3}}{2},\,0,\,-\frac{\sqrt{3}}{2}$，等权 $A_k=\frac{\pi}{3}$，对应 $f(x_k)=\frac{9}{16},\,0,\,\frac{9}{16}$；(2) 2 点 GH 节点 $\mp\frac{\sqrt{2}}{2}$，权 $A_0=A_1=\frac{\sqrt{\pi}}{2}$，对应 $f(x_k)=\frac{1}{2},\,\frac{1}{2}$。
   \item \textbf{第 3 步（加权求和）}：
   \begin{align*}
-  \text{(1)}\;&\frac{\pi}{3}\left[\left(\frac{\sqrt{3}}{2}\right)^4 + 0 + \left(-\frac{\sqrt{3}}{2}\right)^4\right] = \frac{\pi}{3}\cdot\frac{18}{16} = \mathbf{\frac{3\pi}{8}},\\
-  \text{(2)}\;&\frac{\sqrt{\pi}}{2}\left[\left(-\frac{\sqrt{2}}{2}\right)^2 + \left(\frac{\sqrt{2}}{2}\right)^2\right] = \mathbf{\frac{\sqrt{\pi}}{2}}.
+  \text{(1)}\;&\frac{\pi}{3}\left(\frac{9}{16} + 0 + \frac{9}{16}\right) = \frac{\pi}{3}\cdot\frac{18}{16} = \mathbf{\frac{3\pi}{8}},\\
+  \text{(2)}\;&\frac{\sqrt{\pi}}{2}\left(\frac{1}{2} + \frac{1}{2}\right) = \mathbf{\frac{\sqrt{\pi}}{2}}.
   \end{align*}
 \end{enumerate}
 \end{example}
 
-\begin{example}[例 8.10（模板 D 情况 3 · 二重积分复合梯形手算）：计算 $\int_0^1\int_0^2 (x+y)\,\mathrm{d}y\,\mathrm{d}x$]
+\begin{formula}[模板 D2：非标准权函数 $w(x)$ 自构造 $n+1$ 点 Gauss 公式（标准 4 步）]
+\textbf{适用题型}：题目给出非标准权函数（如 $w(x)=1/\sqrt{x}$ 或 $w(x)=x$），要求自行确定 $n+1$ 个节点 $x_k$ 与权重 $A_k$ 使代数精度最高（$2n+1$ 次）。
+\begin{enumerate}
+  \item \textbf{第 1 步（计算前 $2n+2$ 个带权矩 $\mu_r$）}：算 $\mu_r=\int_a^b w(x)x^r\,\mathrm{d}x\;(r=0,1,\dots,2n+1)$。
+  \item \textbf{第 2 步（由正交条件求首一正交多项式 $\omega_{n+1}(x)$）}：设 $\omega_{n+1}(x)=x^{n+1}+c_n x^n+\dots+c_0$，由 $(\omega_{n+1},x^j)_w=0\;(j=0,\dots,n)$ 列出线性方程组解出系数。
+  \item \textbf{第 3 步（求零点得 Gauss 节点 $x_k$）}：解方程 $\omega_{n+1}(x)=0$，其全部实根即为 Gauss 节点 $x_0,\dots,x_n$。
+  \item \textbf{第 4 步（代 $f=1,x,\dots,x^n$ 解线性方程组得权重 $A_k$）}：令 $\sum_{k=0}^n A_k x_k^j=\mu_j\;(j=0,\dots,n)$，解出全部权重 $A_0,\dots,A_n$（核查是否全为正数）。
+\end{enumerate}
+\end{formula}
+
+\begin{example}[{例 8.9（严格套模板 D2 · 非标准权自构造）：带权 $w(x)=1/\sqrt{x}$ 在 $[0,1]$ 上的 2 点 Gauss 公式}]
+\textbf{题目}：确定节点 $x_0, x_1$ 与权重 $A_0, A_1$，使 $\int_0^1 \frac{f(x)}{\sqrt{x}}\,\mathrm{d}x \approx A_0 f(x_0) + A_1 f(x_1)$ 达到最高代数精度（3 次）。
+
+\textbf{解（严格按模板 D2 4 步手算）}：
+\begin{enumerate}
+  \item \textbf{第 1 步（计算前 4 个带权矩 $\mu_0,\mu_1,\mu_2,\mu_3$）}：$\mu_r = \int_0^1 x^{r-1/2}\,\mathrm{d}x = \frac{2}{2r+1}$，得：
+  \[
+  \mu_0=2,\qquad \mu_1=\frac{2}{3},\qquad \mu_2=\frac{2}{5},\qquad \mu_3=\frac{2}{7}.
+  \]
+  \item \textbf{第 2 步（由正交条件求首一正交多项式 $\omega_2(x)=x^2+bx+c$）}：令 $(\omega_2,1)_w=0$ 与 $(\omega_2,x)_w=0$：
+  \[
+  \begin{cases}
+  \mu_2 + b\mu_1 + c\mu_0 = \frac{2}{5} + \frac{2}{3}b + 2c = 0 \implies 5b + 15c = -3,\\
+  \mu_3 + b\mu_2 + c\mu_1 = \frac{2}{7} + \frac{2}{5}b + \frac{2}{3}c = 0 \implies 3b + 5c = -\frac{15}{7}.
+  \end{cases}
+  \]
+  消元解得 $b = -\frac{6}{7},\; c = \frac{3}{35}$，即 $\omega_2(x) = x^2 - \frac{6}{7}x + \frac{3}{35}$。
+  \item \textbf{第 3 步（求零点得 Gauss 节点 $x_0, x_1$）}：解 $35x^2 - 30x + 3 = 0$，得 $x_{0,1} = \mathbf{\dfrac{15 \mp 2\sqrt{30}}{35}}$。
+  \item \textbf{第 4 步（代 $f=1, x$ 解线性方程组得权重 $A_0, A_1$）}：由 $A_0+A_1=\mu_0=2$ 与 $A_0x_0+A_1x_1=\mu_1=\frac{2}{3}$，解得：
+  \[
+  A_0 = \frac{2x_1 - 2/3}{x_1 - x_0} = \mathbf{1 + \frac{\sqrt{30}}{18}} > 0,\qquad
+  A_1 = 2 - A_0 = \mathbf{1 - \frac{\sqrt{30}}{18}} > 0.
+  \]
+\end{enumerate}
+\end{example}
+
+\begin{formula}[模板 D3：矩形区域二重积分复合梯形（标准 3 步）]
+\textbf{适用题型}：题目给定矩形区域 $D=[a,b]\times[c,d]$ 与两方向等分数 $n, m$，要求用复合梯形公式计算二重积分。
+\begin{enumerate}
+  \item \textbf{第 1 步（算两方向步长 $h, k$ 与网格节点）}：算 $h=\frac{b-a}{n},\; k=\frac{d-c}{m}$，写出 $x_i$ 与 $y_j$。
+  \item \textbf{第 2 步（列网格点函数值与权重矩阵）}：算出每个网格点 $f(x_i,y_j)$，按位置标出权重（角 1、边 2、内 4）。
+  \item \textbf{第 3 步（分类加权求和并乘 $\frac{hk}{4}$）}：把「四角和 $+$ $2\times$四边内点和 $+$ $4\times$纯内点和」相加后乘以 $\frac{hk}{4}$。
+\end{enumerate}
+\end{formula}
+
+\begin{example}[例 8.10（严格套模板 D3 · 二重积分复合梯形手算）：计算 $\int_0^1\int_0^2 (x+y)\,\mathrm{d}y\,\mathrm{d}x$]
 \textbf{题目}：将矩形区域 $D=[0,1]\times[0,2]$ 沿 $x, y$ 方向各等分为 $n=2,\;m=2$ 份，用二重积分复合梯形公式计算 $\iint_D (x+y)\,\mathrm{d}x\,\mathrm{d}y$（精确值 $3$）。
 
-\textbf{解（严格按模板 D 情况 3 2 步手算）}：
+\textbf{解（严格按模板 D3 3 步手算）}：
 \begin{enumerate}
-  \item \textbf{第 1 步（算步长并列 $3\times 3$ 网格点函数值矩阵 $f_{i,j}=x_i+y_j$）}：$h=0.5,\; k=1$，节点 $x\in\{0, 0.5, 1\}$、$y\in\{0, 1, 2\}$：
+  \item \textbf{第 1 步（算两方向步长 $h, k$ 与网格节点）}：$h=\frac{1-0}{2}=0.5,\; k=\frac{2-0}{2}=1$，节点为 $x\in\{0,\,0.5,\,1\}$、$y\in\{0,\,1,\,2\}$。
+  \item \textbf{第 2 步（列网格点函数值与权重矩阵 $f_{i,j}=x_i+y_j$）}：
   \begin{center}\footnotesize
   \begin{tabular}{c|ccc}
   \toprule
@@ -625,7 +672,7 @@ T_{n,m} = \frac{hk}{4}\left[
   \bottomrule
   \end{tabular}
   \end{center}
-  \item \textbf{第 2 步（按「四角权 1、四边内点权 2、纯内点权 4」加权求和并乘 $\frac{hk}{4}$）}：
+  \item \textbf{第 3 步（分类加权求和并乘 $\frac{hk}{4}$）}：
   \[
   T_{2,2} = \frac{0.5\times 1}{4}\Big[(0+2+1+3) + 2(1+0.5+2.5+2) + 4(1.5)\Big] = \frac{1}{8}(6 + 12 + 6) = \mathbf{3.000000}\text{（精确）}.
   \]
@@ -684,20 +731,22 @@ f(x-h)=f(x)-hf'(x)+\frac{h^2}{2}f''(x)-\frac{h^3}{6}f'''(\xi_2).
   \]
 \end{itemize}
 
-\begin{formula}[模板 E：数值微分 3 类考题标准流程]
+\begin{formula}[模板 E1：直接套差商公式与 Richardson 外推提阶（标准 3 步）]
+\textbf{适用题型}：题目给定函数或离散数表与步长 $h$，要求估计 $f'(x)$ 或 $f''(x)$，或用 $h$ 与 $h/2$ 做 Richardson 外推提阶。
 \begin{enumerate}
-  \item \textbf{情况 1（直接套差商与 Richardson 外推）——2 步}：(1) 代入总表公式算 $D(h)$（若外推再算 $D(h/2)$）；(2) 套 $D_1(h)=\frac{4D(h/2)-D(h)}{3}$ 提阶。
-  \item \textbf{情况 2（Taylor 展开推差商公式与主误差）——3 步}：(1) 将各节点 $f(c+jh)$ 在 $c$ 处 Taylor 展开到所需阶；(2) 按 $f(c), f'(c), f''(c),\dots$ 系数配平列线性方程组解出系数；(3) 回代到首个未消去的高阶导数项得主截断误差。
-  \item \textbf{情况 3（求最优步长）——2 步}：(1) 写出 $E(h)=\frac{\varepsilon}{h}+\frac{M}{6}h^2$；(2) 直接代入 $h^*=(3\varepsilon/M)^{1/3}$ 并回代求 $E(h^*)$。
+  \item \textbf{第 1 步（确定采样点并算出函数值）}：按步长 $h$（及 $h/2$）列出所需节点 $x,\,x\pm h,\,x\pm h/2$ 处的函数值。
+  \item \textbf{第 2 步（代入差商总表算基值 $D(h)$ 与 $D(h/2)$）}：按题目要求代入前向、后向、中心或二阶中心差商公式。
+  \item \textbf{第 3 步（套 Richardson 外推公式提阶）}：若要求外推，直接代入 $D_1(h)=\frac{4D(h/2)-D(h)}{3}$ 将 $O(h^2)$ 提升至 $O(h^4)$。
 \end{enumerate}
 \end{formula}
 
-\begin{example}[例 8.11（模板 E 情况 1 · 差商对比 + Richardson 外推）：估计 $f(x)=e^x$ 在 $x=0$ 的导数]
+\begin{example}[例 8.11（严格套模板 E1 · 差商对比 + Richardson 外推）：估计 $f(x)=e^x$ 在 $x=0$ 的导数]
 \textbf{题目}：取 $h=0.1$，分别用前向、后向、中心差商和二阶中心差商估计 $f(x)=e^x$ 在 $x=0$ 处的导数（真值 $f'(0)=f''(0)=1$），并用 $h=0.1$ 与 $h/2=0.05$ 对中心差商做一次 Richardson 外推。
 
-\textbf{解（严格按模板 E 情况 1 2 步手算）}：
+\textbf{解（严格按模板 E1 3 步手算）}：
 \begin{enumerate}
-  \item \textbf{第 1 步（代入差商公式计算各基值）}：
+  \item \textbf{第 1 步（确定采样点并算出函数值）}：$f(0)=1$，$f(0.1)=e^{0.1}=1.105171$，$f(-0.1)=e^{-0.1}=0.904837$，$f(0.05)=e^{0.05}=1.051271$，$f(-0.05)=e^{-0.05}=0.951229$。
+  \item \textbf{第 2 步（代入差商总表算基值 $D(h)$ 与 $D(h/2)$）}：
   \begin{itemize}
     \item 前向差商：$(e^{0.1}-1)/0.1 = \mathbf{1.051709}$（误差 $5.17\times 10^{-2}$）；
     \item 后向差商：$(1-e^{-0.1})/0.1 = \mathbf{0.951626}$（误差 $4.84\times 10^{-2}$）；
@@ -705,7 +754,7 @@ f(x-h)=f(x)-hf'(x)+\frac{h^2}{2}f''(x)-\frac{h^3}{6}f'''(\xi_2).
     \item 步长减半中心差商 $D(0.05) = (e^{0.05}-e^{-0.05})/0.1 = \mathbf{1.000417}$（误差 $4.17\times 10^{-4}$）；
     \item 二阶中心差商：$(e^{0.1}-2+e^{-0.1})/0.01 = \mathbf{1.000834}$（误差 $8.34\times 10^{-4}$）。
   \end{itemize}
-  \item \textbf{第 2 步（做一次 Richardson 外推）}：
+  \item \textbf{第 3 步（套 Richardson 外推公式提阶）}：
   \[
   D_1(0.1) = \frac{4D(0.05) - D(0.1)}{3} = \frac{4(1.000417) - 1.001668}{3} = \mathbf{0.99999979}
   \]
@@ -713,40 +762,66 @@ f(x-h)=f(x)-hf'(x)+\frac{h^2}{2}f''(x)-\frac{h^3}{6}f'''(\xi_2).
 \end{enumerate}
 \end{example}
 
-\begin{example}[例 8.12（模板 E 情况 2 + 情况 3 · Taylor 推三点端点公式 + 最优步长计算）]
-\textbf{题目}：(1) 用 Taylor 展开推导三点前向端点公式 $f'(c)\approx \alpha f(c)+\beta f(c+h)+\gamma f(c+2h)$ 及主截断误差；(2) 若中心差商计算中函数值舍入误差 $\varepsilon=10^{-6}$ 且 $M=\max|f'''|=1$，求最优步长 $h^*$ 及最小总误差上界 $E(h^*)$。
+\begin{formula}[模板 E2：Taylor 展开推导差商公式与主截断误差（标准 3 步）]
+\textbf{适用题型}：题目给出待定系数的差商组合（如三点端点公式、非等距差商），要求推导系数及主截断误差项。
+\begin{enumerate}
+  \item \textbf{第 1 步（将各节点在求导点 $c$ 处 Taylor 展开）}：把每个 $f(c+jh)$ 展开到比未知数个数多一阶的 $h$ 次幂。
+  \item \textbf{第 2 步（按各阶导数系数配平列方程组并求解）}：令目标导数（如 $f'(c)$）系数为 $1$，其余低阶导数系数为 $0$，解出全部待定系数。
+  \item \textbf{第 3 步（回代首个未消去的高阶导数项得主误差）}：把解出的系数代回首个非零高阶导数项，移项即得主截断误差。
+\end{enumerate}
+\end{formula}
 
-\textbf{解}：
-\begin{itemize}
-  \item \textbf{(1) 按模板 E 情况 2 3 步推导}：
-  \begin{enumerate}
-    \item \textbf{第 1 步（Taylor 展开到 $h^3$ 项）}：
-    \begin{align*}
-    f(c+h) &= f(c) + hf'(c) + \frac{h^2}{2}f''(c) + \frac{h^3}{6}f'''(c) + \cdots,\\
-    f(c+2h) &= f(c) + 2hf'(c) + 2h^2f''(c) + \frac{4h^3}{3}f'''(c) + \cdots
-    \end{align*}
-    \item \textbf{第 2 步（按导数系数配平解方程组）}：令 $f(c)$ 系数为 $0$、$f'(c)$ 为 $1$、$f''(c)$ 为 $0$：
-    \[
-    \begin{bmatrix}1 & 1 & 1\\ 0 & h & 2h\\ 0 & \frac{1}{2} & 2\end{bmatrix}
-    \begin{bmatrix}\alpha\\ \beta\\ \gamma\end{bmatrix}
-    =\begin{bmatrix}0\\ 1\\ 0\end{bmatrix}
-    \implies \alpha=\mathbf{-\frac{3}{2h}},\quad \beta=\mathbf{\frac{2}{h}},\quad \gamma=\mathbf{-\frac{1}{2h}}.
-    \]
-    \item \textbf{第 3 步（回代 $h^3 f'''(c)$ 项得主误差）}：$\left(\frac{2}{h}\cdot\frac{1}{6}-\frac{1}{2h}\cdot\frac{4}{3}\right)h^3 f'''(c) = -\frac{h^2}{3}f'''(c)$，移项得
-    \[
-    f'(c) = \frac{-3f(c)+4f(c+h)-f(c+2h)}{2h} + \mathbf{\frac{h^2}{3}f'''(\xi)}.
-    \]
-  \end{enumerate}
-  \item \textbf{(2) 按模板 E 情况 3 2 步求最优步长}：
-  \begin{enumerate}
-    \item \textbf{第 1 步（写总误差上界）}：$E(h)=\frac{10^{-6}}{h}+\frac{1}{6}h^2$。
-    \item \textbf{第 2 步（代公式求 $h^*$ 与 $E(h^*)$）}：
-    \[
-    h^* = \left(\frac{3\times 10^{-6}}{1}\right)^{1/3} \approx \mathbf{0.014422},\qquad
-    E(h^*) = \frac{10^{-6}}{0.014422} + \frac{0.014422^2}{6} \approx \mathbf{1.04\times 10^{-4}}.
-    \]
-  \end{enumerate}
-\end{itemize}
+\begin{example}[例 8.12（严格套模板 E2 · Taylor 推三点前向端点公式与主误差）]
+\textbf{题目}：用 Taylor 展开推导三点前向端点公式 $f'(c)\approx \alpha f(c)+\beta f(c+h)+\gamma f(c+2h)$ 及主截断误差。
+
+\textbf{解（严格按模板 E2 3 步手算）}：
+\begin{enumerate}
+  \item \textbf{第 1 步（将各节点在 $c$ 处 Taylor 展开到 $h^3$ 项）}：
+  \begin{align*}
+  f(c+h) &= f(c) + hf'(c) + \frac{h^2}{2}f''(c) + \frac{h^3}{6}f'''(c) + \cdots,\\
+  f(c+2h) &= f(c) + 2hf'(c) + 2h^2f''(c) + \frac{4h^3}{3}f'''(c) + \cdots
+  \end{align*}
+  \item \textbf{第 2 步（按各阶导数系数配平列方程组并求解）}：令 $f(c)$ 系数为 $0$、$f'(c)$ 系数为 $1$、$f''(c)$ 系数为 $0$：
+  \[
+  \begin{cases}
+  f(c): & \alpha + \beta + \gamma = 0,\\
+  f'(c): & h\beta + 2h\gamma = 1,\\
+  f''(c): & \frac{1}{2}h^2\beta + 2h^2\gamma = 0.
+  \end{cases}
+  \]
+  由第 3 式得 $\beta=-4\gamma$，代入第 2 式得 $-2h\gamma=1\implies \gamma=\mathbf{-\frac{1}{2h}}$，$\beta=\mathbf{\frac{2}{h}}$，代回第 1 式得 $\alpha=\mathbf{-\frac{3}{2h}}$。
+  \item \textbf{第 3 步（回代首个未消去的 $h^3 f'''(c)$ 项得主误差）}：
+  $\left(\frac{2}{h}\cdot\frac{1}{6}-\frac{1}{2h}\cdot\frac{4}{3}\right)h^3 f'''(c) = -\frac{h^2}{3}f'''(c)$，移项得：
+  \[
+  f'(c) = \frac{-3f(c)+4f(c+h)-f(c+2h)}{2h} + \mathbf{\frac{h^2}{3}f'''(\xi)}.
+  \]
+\end{enumerate}
+\end{example}
+
+\begin{formula}[模板 E3：舍入与截断误差权衡求最优步长 $h^*$（标准 3 步）]
+\textbf{适用题型}：题目给出函数值舍入误差上界 $\varepsilon$ 与高阶导数上界 $M$，要求求使总误差最小的理论最优步长 $h^*$ 及最小总误差 $E(h^*)$。
+\begin{enumerate}
+  \item \textbf{第 1 步（写出总误差上界函数 $E(h)$）}：中心差商写 $E(h)=\frac{\varepsilon}{h}+\frac{M}{6}h^2$（若为前向/后向差商则写 $E(h)=\frac{2\varepsilon}{h}+\frac{M_2}{2}h$）。
+  \item \textbf{第 2 步（令 $E'(h)=0$ 解出最优步长 $h^*$）}：中心差商得 $h^*=\left(\frac{3\varepsilon}{M}\right)^{1/3}$（前向/后向差商得 $h^*=2\sqrt{\frac{\varepsilon}{M_2}}$）。
+  \item \textbf{第 3 步（回代计算最小总误差上界 $E(h^*)$）}：将 $h^*$ 代回 $E(h)$ 算出最小误差值。
+\end{enumerate}
+\end{formula}
+
+\begin{example}[例 8.13（严格套模板 E3 · 中心差商最优步长与最小总误差计算）]
+\textbf{题目}：用中心差商计算一阶导数时，若函数值舍入误差不超过 $\varepsilon=10^{-6}$ 且 $M=\max|f'''|=1$，求最优步长 $h^*$ 及最小总误差上界 $E(h^*)$。
+
+\textbf{解（严格按模板 E3 3 步手算）}：
+\begin{enumerate}
+  \item \textbf{第 1 步（写出总误差上界函数 $E(h)$）}：$E(h)=\dfrac{\varepsilon}{h}+\dfrac{M}{6}h^2 = \dfrac{10^{-6}}{h}+\dfrac{1}{6}h^2$。
+  \item \textbf{第 2 步（令 $E'(h)=0$ 解出最优步长 $h^*$）}：令 $-\frac{10^{-6}}{h^2}+\frac{1}{3}h=0$，得：
+  \[
+  h^* = \left(\frac{3\times 10^{-6}}{1}\right)^{1/3} \approx \mathbf{0.014422}.
+  \]
+  \item \textbf{第 3 步（回代计算最小总误差上界 $E(h^*)$）}：
+  \[
+  E(h^*) = \frac{10^{-6}}{0.014422} + \frac{0.014422^2}{6} \approx \mathbf{1.04\times 10^{-4}}.
+  \]
+\end{enumerate}
 \end{example}
 
 \subsection{蒙特卡罗积分（Monte Carlo，简称 MC）：概率推导与高维优势\noexamtag}
@@ -871,11 +946,11 @@ I \approx 1 \times \frac{0.04 + 0.25 + 0.49 + 0.81}{4} = \frac{1.59}{4} = 0.3975
 \toprule
 \textbf{题干特征} & \textbf{选用模板} & \textbf{核心公式} & \textbf{关键核查点} \\
 \midrule
-待定权重/节点、判代数精度、求 $k$ & \textbf{模板 A} & 代 $1,x,\dots,x^{r-1}$ 解参；$k=\frac{R(x^{m+1})}{(m+1)!}$ & 检验到首个 $I\neq Q$ 才停 \\[4pt]
-给定 $N$ 求复合积分或给 $\varepsilon$ 反推 $N$ & \textbf{模板 B} & $T_N(\frac{h^2}{12}),\;M_N(\frac{h^2}{24}),\;S_N(\frac{h^4}{180})$ & 反推份数必须向上取整；$S_N$ 要偶数段 \\[4pt]
+待定权重/节点、判代数精度、求 $k$ & \textbf{模板 A} & 代 $1,x,\dots,x^{p-1}$ 解参；$k=\frac{R(x^{m+1})}{(m+1)!}$ & 检验到首个 $I\neq Q$ 才停 \\[4pt]
+给定 $N$ 算复合积分 / 给 $\varepsilon$ 反推 $N$ & \textbf{模板 B1 / B2} & $T_N(\frac{h^2}{12}),\;M_N(\frac{h^2}{24}),\;S_N(\frac{h^4}{180})$ & 反推必须向上取整；$S_N$ 要偶数段 \\[4pt]
 步长减半外推、手算 Romberg 表 & \textbf{模板 C} & $T(j,q)=T(j,q-1)+\frac{T(j,q-1)-T(j-1,q-1)}{4^q-1}$ & 第 1/2/3 列除数 $3,15,63$ \\[4pt]
-Gauss 求积（查表/自构造）或二重积分 & \textbf{模板 D} & 2点 GL $\pm\frac{1}{\sqrt{3}}$；3点 $0,\pm\sqrt{\frac{3}{5}}$；带权求 $\omega_{n+1}=0$ & 一般区间 $[a,b]$ 切记乘 $\frac{b-a}{2}$ \\[4pt]
-离散求导、Taylor 推差商、最优步长 & \textbf{模板 E} & 中心差商 $O(h^2)$；$h^*=(3\varepsilon/M)^{1/3}$；$D_1=\frac{4D(h/2)-D(h)}{3}$ & 端点用三点单侧公式 \\
+标准 Gauss / 非标准权 / 二重积分 & \textbf{模板 D1--D3} & 2点 GL $\pm\frac{1}{\sqrt{3}}$；3点 $0,\pm\sqrt{\frac{3}{5}}$；$\omega_{n+1}=0$ & 一般区间 $[a,b]$ 切记乘 $\frac{b-a}{2}$ \\[4pt]
+套差商外推 / Taylor 推公式 / 最优步长 & \textbf{模板 E1--E3} & 中心差商 $O(h^2)$；$h^*=(3\varepsilon/M)^{1/3}$；$D_1=\frac{4D(h/2)-D(h)}{3}$ & 端点用三点单侧公式 \\
 \bottomrule
 \end{tabular}
 \end{center}
