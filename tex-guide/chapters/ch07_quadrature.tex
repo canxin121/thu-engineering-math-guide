@@ -761,18 +761,18 @@ T(j, q) = T(j, q-1) + \frac{T(j, q-1) - T(j-1, q-1)}{4^q - 1} \qquad (q = 1, 2, 
 (2) 看右图 (b)：3 点情形完全同理，节点内移到 Legendre 多项式 $P_3(t)$ 的零点 $\pm\sqrt{3/5},\,0$，权重为 $\frac{5}{9},\,\frac{8}{9},\,\frac{5}{9}$（全为正数，永不放大舍入误差），精度从 Simpson 的 3 次跃升至 5 次。
 \end{figguide}
 
-\subsubsection{第 2 步：四大标准 Gauss 求积族速查表与一般区间换元}
-实际积分中常带有奇异因子或无穷区间衰减因子（如 $\frac{1}{\sqrt{1-x^2}},\,e^{-x},\,e^{-x^2}$）。把这些难处理的固定因子抽出来作为\textbf{权函数 $w(x)$}，只对剩下的光滑部分 $f(x)$ 取点求和，就得到下面四类考场高频标准公式：
+\subsubsection{第 2 步：直接沿用四大正交多项式延伸出 Gauss 求积（不用另背新表）}
+\textbf{把函数逼近与数值积分串成一条线}：函数逼近中的四大正交多项式（Legendre $P_k$、Chebyshev $T_k$、Laguerre $L_k$、Hermite $H_k$）与四大标准 Gauss 求积用的是\textbf{完全相同的 4 组区间与权函数 $w(x)$（课件亦记 $\rho(x)$）}。前面用正交多项式做基底展开，这里只需\textbf{在同一张表的右侧多接一列}——令 $n+1$ 次正交多项式等于 $0$ 取零点作节点 $x_k$、再配权重 $A_k$，就自动得到对应的 Gauss 求积公式：
 \begin{center}
 \footnotesize\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.0cm} c c c >{\raggedright\arraybackslash}p{4.8cm}@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.6cm} c c >{\raggedright\arraybackslash}p{5.5cm}@{}}
 \toprule
-\textbf{求积名称（需背）} & \textbf{区间} & \textbf{权 $w(x)$} & \textbf{正交多项式} & \textbf{节点 $x_k$ 与权重 $A_k$（$k=0,\dots,n$）} \\
+\textbf{沿用正交多项式 $\to$ Gauss 名称} & \textbf{沿用区间} & \textbf{沿用权 $w(x)$} & \textbf{本章延伸：零点 $x_k$（$\varphi_{n+1}=0$）与权重 $A_k$} \\
 \midrule
-Gauss-Legendre & $[-1,1]$ & $1$ & $P_{n+1}(x)$ & 2 点：$\pm\frac{1}{\sqrt{3}}$（$1,\,1$）；\newline 3 点：$0,\,\pm\sqrt{\frac{3}{5}}$（$\frac{8}{9},\,\frac{5}{9},\,\frac{5}{9}$） \\
-Gauss-Chebyshev & $[-1,1]$ & $\dfrac{1}{\sqrt{1-x^2}}$ & $T_{n+1}(x)$ & $x_k=\cos\dfrac{(2k+1)\pi}{2n+2}$，等权 $A_k=\dfrac{\pi}{n+1}$ \\
-Gauss-Laguerre & $[0,+\infty)$ & $e^{-x}$ & $L_{n+1}(x)$ & $L_{n+1}(x_k)=0$，2 点：$2\mp\sqrt{2}$（权 $\frac{2\pm\sqrt{2}}{4}$） \\
-Gauss-Hermite & $(-\infty,+\infty)$ & $e^{-x^2}$ & $H_{n+1}(x)$ & $H_{n+1}(x_k)=0$，2 点：$\mp\frac{1}{\sqrt{2}}$（权 $\frac{\sqrt{\pi}}{2},\,\frac{\sqrt{\pi}}{2}$） \\
+Legendre $P_{n+1}$ $\to$ Gauss-Legendre & $[-1,1]$ & $1$ & 2 点：$\pm\frac{1}{\sqrt{3}}$（权 $1,\,1$）；\newline 3 点：$0,\,\pm\sqrt{\frac{3}{5}}$（权 $\frac{8}{9},\,\frac{5}{9},\,\frac{5}{9}$） \\[3pt]
+Chebyshev $T_{n+1}$ $\to$ Gauss-Chebyshev & $[-1,1]$ & $\dfrac{1}{\sqrt{1-x^2}}$ & $x_k=\cos\dfrac{(2k+1)\pi}{2n+2}$，等权 $A_k=\dfrac{\pi}{n+1}$ \\[4pt]
+Laguerre $L_{n+1}$ $\to$ Gauss-Laguerre & $[0,+\infty)$ & $e^{-x}$ & $L_{n+1}(x_k)=0$，2 点：$2\mp\sqrt{2}$（权 $\frac{2\pm\sqrt{2}}{4}$） \\[3pt]
+Hermite $H_{n+1}$ $\to$ Gauss-Hermite & $(-\infty,+\infty)$ & $e^{-x^2}$ & $H_{n+1}(x_k)=0$，2 点：$\mp\frac{1}{\sqrt{2}}$（权 $\frac{\sqrt{\pi}}{2},\,\frac{\sqrt{\pi}}{2}$） \\
 \bottomrule
 \end{tabular}
 \end{center}
