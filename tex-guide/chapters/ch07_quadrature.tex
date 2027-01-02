@@ -60,7 +60,20 @@ I(f) = \int_a^b f(x)\,\mathrm{d}x \approx Q(f) = \sum_{k=0}^n C_k f(x_k), \qquad
 \[
 I_n(f) = (b-a)\sum_{k=0}^n C_k^{(n)} f(x_k),
 \]
-其中 $C_k^{(n)}$ 称为 \textbf{Cotes 系数}（仅依赖 $n$ 和 $k$，与区间 $[a,b]$ 无关，且满足 $\sum_{k=0}^n C_k^{(n)}=1$ 和左右对称 $C_k^{(n)}=C_{n-k}^{(n)}$）。先把最常用的低阶特例列出来看清规律：
+其中 $C_k^{(n)} = \dfrac{A_k}{b-a}$ 称为 \textbf{Cotes 系数}——即把一般权重 $A_k$ 里的区间长度 $(b-a)$ 提出来后剩下的无量纲比例（仅依赖 $n$ 和 $k$，与具体区间 $[a,b]$ 无关，且恒满足 $\sum_{k=0}^n C_k^{(n)}=1$ 和左右对称 $C_k^{(n)}=C_{n-k}^{(n)}$）。
+
+\textbf{$C_k^{(n)}$ 怎么求？（两种等价方法，以 $n=2$ 为例）}：
+\begin{enumerate}
+  \item \textbf{按定义积分（教材通式）}：对等距节点 $x_k=a+kh$ 作换元 $x=a+th\;(t\in[0,n])$，将 Lagrange 基函数积分除以 $(b-a)$ 即得
+  \[
+  C_k^{(n)} = \frac{1}{b-a}\int_a^b \ell_k(x)\,\mathrm{d}x
+  = \frac{(-1)^{n-k}}{n\,k!(n-k)!}\int_0^n \prod_{\substack{j=0\\j\neq k}}^n (t - j)\,\mathrm{d}t.
+  \]
+  例如 $n=2,\;k=0$：$C_0^{(2)}=\frac{(-1)^2}{2\cdot 0!\cdot 2!}\int_0^2(t-1)(t-2)\,\mathrm{d}t=\frac{1}{4}\left[\frac{t^3}{3}-\frac{3t^2}{2}+2t\right]_0^2=\frac{1}{6}$；同理 $C_1^{(2)}=\frac{4}{6}$，由对称性得 $C_2^{(2)}=\frac{1}{6}$。
+  \item \textbf{待定系数法（手算最快）}：因 $C_k^{(n)}$ 与区间无关，直接取 $[0,n]$（$b-a=n$，节点为整数 $0,1,\dots,n$），令公式对 $1,x,\dots,x^n$ 精确成立解线性方程组。例如 $n=2$ 取 $[0,2]$，由 $2(C_0+C_1+C_2)=2$、$2(C_1+2C_2)=2$、$2(C_1+4C_2)=\frac{8}{3}$，立刻解出 $C_0^{(2)}=\frac{1}{6},\;C_1^{(2)}=\frac{4}{6},\;C_2^{(2)}=\frac{1}{6}$。
+\end{enumerate}
+
+先把最常用的低阶特例列出来看清规律：
 \begin{center}
 \footnotesize\setlength{\tabcolsep}{4.5pt}
 \begin{tabular}{@{}c l l c l@{}}
