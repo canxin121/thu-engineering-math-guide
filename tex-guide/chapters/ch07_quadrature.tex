@@ -452,68 +452,166 @@ S_n &= \underbrace{\frac{H}{6}\sum_{k=1}^n \Big[f(a+(k-1)H)+4f\!\big(a+(k-\tfrac
 
 复合梯形实现最简单，但误差只有 $O(h^2)$。能否\textbf{只算梯形值，却获得 $O(h^4), O(h^6), O(h^8)$ 的超高精度}？Romberg 算法靠两步做到这一点：步长减半复用旧节点 + Richardson 外推逐列消误差。
 
-\subsubsection{第 1 步：步长减半时为什么 100\% 复用旧节点？}
-先看最简单的 1 段变 2 段（$h=b-a$，中点 $m=\frac{a+b}{2}$）：
+\subsubsection{第 1 步（数形结合）：步长减半时为什么是「旧值折半 $+$ 新中点条」？}
+先看最简单的 1 段变 2 段（整段宽 $h=b-a$，中点 $c=\frac{a+b}{2}$）：
 \begin{align*}
 T_1 &= \frac{h}{2}\big[f(a)+f(b)\big],\\
-T_2 &= \frac{h/2}{2}\big[f(a)+2f(m)+f(b)\big] = \frac{1}{2}\cdot\frac{h}{2}\big[f(a)+f(b)\big] + \frac{h}{2}f(m) = \frac{1}{2}T_1 + \frac{h}{2}f(m).
+T_2 &= \frac{h/2}{2}\big[f(a)+2f(c)+f(b)\big]
+     = \underbrace{\frac{1}{2}\cdot\frac{h}{2}\big[f(a)+f(b)\big]}_{\frac{1}{2}T_1\text{（旧梯形面积折半）}}
+     + \underbrace{\frac{h}{2}\,f(c)}_{\text{新中点矩形条面积}}.
 \end{align*}
-可以看到：$T_1$ 里算过的 $f(a), f(b)$ 完全不需要重算，只需把旧梯形值折半，再加上新插入的中点贡献 $\frac{h}{2}f(m)$。一般地，把 $n=2^j$ 段（步长 $h_j=(b-a)/2^j$，旧值记为 $T(j,0)$）的每小段一分为二变为 $2n$ 段时，新节点恰好是原每段中点，拆开即得\textbf{变步长梯形递推式}：
+\textbf{看图 8.3(a) 一眼看懂}：把宽度从 $h$ 加密为 $h/2$ 后，旧端点 $f(a), f(b)$ 在公式里的系数从 $\frac{h}{2}$ 缩成一半 $\frac{h}{4}$，所以旧梯形 $T_1$ 的面积直接折半（$\frac{1}{2}T_1$）；新增的唯一贡献就是中间插入的新节点 $c$ 所撑起的一块宽为 $\frac{h}{2}$、高为 $f(c)$ 的面积。因此已算过的旧节点 100\% 复用，绝不重算。一般地，将 $2^j$ 段（步长 $h_j=\frac{b-a}{2^j}$，旧值记为 $T(j,0)$）加密为 $2^{j+1}$ 段时，直接套用\textbf{变步长梯形递推式}：
 \[
 T(j+1, 0) = \frac{1}{2}T(j, 0) + \frac{h_j}{2}\sum_{k=0}^{2^j - 1} f\!\left(a + \left(k+\frac{1}{2}\right)h_j\right),\qquad h_j = \frac{b-a}{2^j}.
 \]
 
-\subsubsection{第 2 步：Richardson 外推——怎样用两个低精度值拼出高精度值？}
-核心思想很简单：我们手里已有步长 $h$ 和步长 $h/2$ 算出的两个梯形近似值，虽然两者都不够准，但我们知道它们\textbf{误差的缩放比例}。由 Euler-Maclaurin 展开定理，光滑函数的复合梯形误差只含步长的\textbf{偶次幂}：
+\subsubsection{第 2 步（数形结合）：Richardson 外推——为什么「加 $\frac{1}{3}$ 差值」就能消掉误差？}
+拿到步长 $h$ 和步长 $h/2$ 的两个梯形值后，虽然两者都不够准，但由 Euler-Maclaurin 展开定理，光滑函数的复合梯形误差只含步长的\textbf{偶次幂}：
 \[
 T(h) = I + c_1 h^2 + c_2 h^4 + c_3 h^6 + \dots,\qquad
 T\!\left(\frac{h}{2}\right) = I + \frac{c_1}{4}h^2 + \frac{c_2}{16}h^4 + \frac{c_3}{64}h^6 + \dots
 \]
-因为步长减半后最大的误差项 $c_1 h^2$ 缩小为原来的 $\frac{1}{4}$，所以把下式乘 $4$ 再减去上式，就能把 $c_1 h^2$ 彻底消掉：
-\begin{align*}
-4T\!\left(\frac{h}{2}\right) - T(h) &= 3I - \frac{3}{4}c_2 h^4 + \dots\\
-\implies T(j,1) &= \frac{4T(h/2)-T(h)}{3} = T\!\left(\frac{h}{2}\right) + \frac{T(h/2)-T(h)}{3} = I + O(h^4).
-\end{align*}
-（可以验证：把 $T_1, T_2$ 代入 $\frac{4T_2-T_1}{3}$ 得到的就是单段 Simpson 公式！）同理，第 $q-1$ 列的主误差为 $O(h^{2q})$，步长减半后主误差缩小为原来的 $\frac{1}{4^q}$，将下格乘 $4^q$ 减上格再除以 $4^q-1$，即得\textbf{Romberg 三角表统一递推公式}：
+\textbf{对照图 8.3(b) 的数轴几何关系}：记主误差 $E=c_1 h^2$。步长减半后，$T(h/2)$ 到真值 $I$ 的距离只剩 $\frac{1}{4}E$，而 $T(h)$ 到 $T(h/2)$ 之间走过的距离恰好是 $\frac{3}{4}E$——也就是说，\textbf{剩下还没走完的误差 $\frac{1}{4}E$，刚好是刚刚走过步长 $\frac{3}{4}E$ 的 $\frac{1}{3}$}！因此从 $T(h/2)$ 出发，再朝同一方向多迈出 $\frac{1}{3}$ 倍差值，就一步跨到真值 $I$ 附近（彻底消去 $c_1 h^2$）：
 \[
-T(j, q) = T(j, q-1) + \frac{T(j, q-1) - T(j-1, q-1)}{4^q - 1} \qquad (q = 1, 2, \dots, j).
+T(j,1) = T\!\left(\frac{h}{2}\right) + \frac{T(h/2)-T(h)}{3} = \frac{4T(h/2)-T(h)}{3} = I + O(h^4).
 \]
-口诀：\textbf{右格 $=$ 左格 $+$ (左格 $-$ 左上格) $\div (4^q-1)$}；第 1、2、3 列除数依次为 $\mathbf{3,\,15,\,63}$。
+（直接把 $T_1, T_2$ 代入 $\frac{4T_2-T_1}{3}$ 即得单段 Simpson 公式 $S_1$！）
 
 \begin{center}
 \begin{tikzpicture}[>=Stealth]
-  % Left: Node reuse across j=0, 1, 2
-  \begin{scope}[xshift=0cm]
-    \node[font=\scriptsize\bfseries\sffamily, color=NavyBlue] at (2.3, 2.45) {(a) 步长减半：旧点 100\% 复用，只补绿点};
-    % j=0
-    \draw[SlateGray, thick] (0.5, 1.8) -- (4.5, 1.8);
-    \node[left, font=\scriptsize] at (0.35, 1.8) {$j=0$};
-    \foreach \x in {0.5, 4.5} \fill[NavyBlue] (\x, 1.8) circle (2.6pt);
-    % j=1
-    \draw[SlateGray, thick] (0.5, 1.0) -- (4.5, 1.0);
-    \node[left, font=\scriptsize] at (0.35, 1.0) {$j=1$};
-    \foreach \x in {0.5, 4.5} \fill[NavyBlue] (\x, 1.0) circle (2.4pt);
-    \fill[DeepGreen] (2.5, 1.0) circle (2.8pt);
-    % j=2
-    \draw[SlateGray, thick] (0.5, 0.2) -- (4.5, 0.2);
-    \node[left, font=\scriptsize] at (0.35, 0.2) {$j=2$};
-    \foreach \x in {0.5, 2.5, 4.5} \fill[NavyBlue] (\x, 0.2) circle (2.4pt);
-    \foreach \x in {1.5, 3.5} \fill[DeepGreen] (\x, 0.2) circle (2.8pt);
+  % Left panel (a): Geometric split of T1 -> T2 = 1/2 T1 + (h/2) f(c)
+  \begin{scope}[xshift=0cm, yshift=0cm]
+    \node[font=\scriptsize\bfseries\sffamily, color=NavyBlue] at (2.8, 3.05) {(a) 变步长梯形几何意义：$T_2 = \frac{1}{2}T_1 + \frac{h}{2}f(c)$};
+    % Axes
+    \draw[->, SlateGray, thick] (0.2, 0.4) -- (5.5, 0.4) node[right, font=\scriptsize] {$x$};
+    \draw[->, SlateGray, thick] (0.4, 0.2) -- (0.4, 2.75) node[above, font=\scriptsize] {$y$};
+    % Shaded new middle contribution (width h/2 centered at c)
+    \fill[SoftGreen, opacity=0.85] (1.9, 0.4) rectangle (3.9, 2.15);
+    % Shaded half old trapezoid on left and right edges (conceptual height)
+    \fill[SoftBlue, opacity=0.65] (0.9, 0.4) -- (0.9, 1.35) -- (1.9, 1.35) -- (1.9, 0.4) -- cycle;
+    \fill[SoftBlue, opacity=0.65] (3.9, 0.4) -- (3.9, 2.35) -- (4.9, 2.35) -- (4.9, 0.4) -- cycle;
+    % Curve
+    \draw[SlateGray, very thick, domain=0.9:4.9, samples=40] plot (\x, {1.35 + 0.55*(\x-0.9) - 0.075*(\x-0.9)*(\x-0.9)});
+    % Old chord T1 (dashed blue)
+    \draw[NavyBlue, dashed, thick] (0.9, 1.35) -- (4.9, 2.35);
+    % New 2 chords T2 (solid green)
+    \draw[DeepGreen, very thick] (0.9, 1.35) -- (2.9, 2.15) -- (4.9, 2.35);
+    % Nodes
+    \fill[NavyBlue] (0.9, 1.35) circle (2.4pt);
+    \fill[NavyBlue] (4.9, 2.35) circle (2.4pt);
+    \fill[DeepGreen] (2.9, 2.15) circle (2.7pt);
+    \draw[DeepGreen!70, dashed] (2.9, 0.4) -- (2.9, 2.15);
+    \node[below, font=\scriptsize] at (0.9, 0.35) {$a$（旧）};
+    \node[below, font=\scriptsize, color=DeepGreen!85!black] at (2.9, 0.35) {$c$（新中点）};
+    \node[below, font=\scriptsize] at (4.9, 0.35) {$b$（旧）};
+    % Annotations inside areas
+    \node[font=\tiny\sffamily, color=NavyBlue] at (1.4, 0.85) {$\frac{h}{4}f(a)$};
+    \node[font=\tiny\sffamily\bfseries, color=DeepGreen!85!black] at (2.9, 1.15) {新补 $\frac{h}{2}f(c)$};
+    \node[font=\tiny\sffamily, color=NavyBlue] at (4.4, 1.15) {$\frac{h}{4}f(b)$};
+    \node[font=\tiny\sffamily, color=NavyBlue] at (2.9, -0.18) {蓝区合计 $=\frac{h}{4}[f(a)+f(b)]=\frac{1}{2}T_1$（旧端点免重算）};
   \end{scope}
 
-  % Right: Extrapolation stencil (left + upper-left -> right)
-  \begin{scope}[xshift=6.8cm]
-    \node[font=\scriptsize\bfseries\sffamily, color=DeepGreen] at (2.8, 2.45) {(b) 三角表外推依赖（左格 $+$ 左上格 $\to$ 右格）};
-    \node[draw=NavyBlue, fill=SoftBlue, rounded corners=2pt, font=\scriptsize, minimum width=1.6cm] (ul) at (1.1, 1.6) {$T(j-1,q-1)$};
-    \node[draw=NavyBlue, fill=SoftBlue, rounded corners=2pt, font=\scriptsize, minimum width=1.6cm] (l) at (1.1, 0.4) {$T(j,q-1)$};
-    \node[draw=DeepGreen, fill=SoftGreen, rounded corners=2pt, font=\scriptsize\bfseries, minimum width=1.5cm] (r) at (4.4, 0.4) {$T(j,q)$};
-    \draw[->, WarnRed, thick] (ul.east) -- (r.north west) node[midway, above right, font=\tiny, color=WarnRed, xshift=-4pt] {消去 $O(h^{2q})$};
-    \draw[->, DeepGreen, very thick] (l.east) -- (r.west) node[midway, below, font=\tiny, color=DeepGreen] {$\div(4^q-1)$};
+  % Right panel (b): 1D Error-bar diagram for Richardson extrapolation
+  \begin{scope}[xshift=6.5cm, yshift=0cm]
+    \node[font=\scriptsize\bfseries\sffamily, color=WarnRed!85!black] at (3.2, 3.05) {(b) Richardson 外推数轴图：为何加 $\frac{1}{3}$ 差值？};
+    % Number line
+    \draw[->, SlateGray, very thick] (0.2, 1.45) -- (6.3, 1.45);
+    % Points: I at 0.8, T(h/2) at 2.1, T(h) at 6.0 -> distances: 1.3 (1/4 E), 3.9 (3/4 E), total 5.2 (E)
+    \fill[DeepGreen] (0.8, 1.45) circle (3.0pt) node[below=6pt, font=\scriptsize\bfseries, color=DeepGreen] {真值 $I$};
+    \fill[NavyBlue] (2.1, 1.45) circle (2.8pt) node[below=6pt, font=\scriptsize\bfseries, color=NavyBlue] {$T(h/2)$};
+    \fill[WarnRed] (6.0, 1.45) circle (2.8pt) node[below=6pt, font=\scriptsize\bfseries, color=WarnRed] {$T(h)$};
+    % Top bracket: total error E = c1 h^2
+    \draw[WarnRed!70, thick] (0.8, 2.25) -- (0.8, 2.45) (6.0, 2.25) -- (6.0, 2.45);
+    \draw[<->, WarnRed!80, thick] (0.85, 2.35) -- (5.95, 2.35) node[midway, above, font=\tiny\sffamily, color=WarnRed!85!black] {总主误差 $E = c_1 h^2$};
+    % Middle brackets: 1/4 E and 3/4 E
+    \draw[DeepGreen, thick] (0.8, 1.68) -- (0.8, 1.88) (2.1, 1.68) -- (2.1, 1.88);
+    \draw[<->, DeepGreen, thick] (0.85, 1.78) -- (2.05, 1.78) node[midway, above, font=\tiny\bfseries, color=DeepGreen] {剩 $\frac{1}{4}E$};
+    \draw[NavyBlue, thick] (2.1, 1.68) -- (2.1, 1.88) (6.0, 1.68) -- (6.0, 1.88);
+    \draw[<->, NavyBlue, thick] (2.15, 1.78) -- (5.95, 1.78) node[midway, above, font=\tiny\bfseries, color=NavyBlue] {已缩小 $\frac{3}{4}E = T(h)-T(h/2)$};
+    % Bottom curved jump arrow from T(h/2) to I
+    \draw[->, DeepGreen, very thick, bend left=32] (2.05, 0.78) to node[midway, below, font=\tiny\sffamily\bfseries, color=DeepGreen!85!black] {再补 $\frac{1}{3}$ 步：$\frac{T(h/2)-T(h)}{3}$ 直达 $I$！} (0.85, 0.78);
+    \node[font=\tiny\sffamily, color=SlateGray] at (3.4, -0.18) {因 $\frac{1/4}{3/4}=\frac{1}{3}$，故 $T(j,1)=T(j,0)+\frac{T(j,0)-T(j-1,0)}{3}$};
   \end{scope}
-\end{tikzpicture}
+\end{tikzpicture}\\[-2pt]
+{\footnotesize\color{SlateGray}\sffamily 图 8.3：Romberg 算法两大核心的数形结合图解——(a) 变步长梯形面积拆分；(b) Richardson 外推消误差数轴图}
 \end{center}
 \begin{figguide}
-\textbf{怎么看这张图}：(1) 左图 (a) 展示步长减半的省算力秘诀：$j=0$ 算了 2 个蓝端点；$j=1$ 分两段时蓝端点完全不动，只需新算中间 1 个绿点；$j=2$ 分四段时前 3 个蓝点全部复用，只需补算 2 个绿中点。(2) 右图 (b) 是 Romberg 三角表的计算口诀：要算右格 $T(j,m)$，只需盯着它正左边的 $T(j,m-1)$ 和左上角的 $T(j-1,m-1)$，按「左格 $+$ (左格 $-$ 左上格)$\div(4^m-1)$」就能把低阶误差 $O(h^{2m})$ 精准消掉。
+\textbf{一图看懂 Romberg 为什么不用死记公式}：
+(1) 看左图 (a)：新梯形 $T_2$ 拆开后，两个蓝块加起来恰好是旧梯形 $T_1$ 的一半（$\frac{1}{2}T_1$），绿色块就是新中点贡献 $\frac{h}{2}f(c)$——这就是「旧值折半 $+$ 新中点条」；
+(2) 看右图 (b)：步长减半后误差从 $E$ 缩到 $\frac{1}{4}E$，中间跨度是 $\frac{3}{4}E$，剩余误差正好是跨度的 $\frac{1}{3}$，所以往同方向再补 $\frac{1}{3}$ 倍差值就能精确消掉 $O(h^2)$ 误差。同理，第 $q$ 次外推时误差缩为原来的 $\frac{1}{4^q}$，跨度是 $\frac{4^q-1}{4^q}E$，剩余误差恰好是跨度的 $\frac{1}{4^q-1}$。
+\end{figguide}
+
+由此立刻推广到任意第 $q$ 列：第 $q-1$ 列的主误差为 $O(h^{2q})$，步长减半后主误差缩小为原来的 $\frac{1}{4^q}$，把左格与左上格的差值除以 $4^q-1$ 补上去，即得\textbf{Romberg 三角表统一递推公式}：
+\[
+T(j, q) = T(j, q-1) + \frac{T(j, q-1) - T(j-1, q-1)}{4^q - 1} \qquad (q = 1, 2, \dots, j).
+\]
+口诀：\textbf{右格 $=$ 左格 $+$ (左格 $-$ 左上格) $\div (4^q-1)$}；第 $q=1,2,3$ 列除数依次为 $\mathbf{3,\,15,\,63}$，完整填表流向见图 8.4。
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth,
+  cell0/.style={draw=NavyBlue, fill=SoftBlue, rounded corners=2pt, font=\scriptsize, minimum width=1.45cm, minimum height=0.52cm},
+  cell1/.style={draw=DeepGreen, fill=SoftGreen, rounded corners=2pt, font=\scriptsize, minimum width=1.45cm, minimum height=0.52cm},
+  cell2/.style={draw=OPTAMBER, fill=SoftAmber, rounded corners=2pt, font=\scriptsize, minimum width=1.45cm, minimum height=0.52cm},
+  cell3/.style={draw=WarnRed, fill=NOEXAMBG, rounded corners=2pt, font=\scriptsize\bfseries, minimum width=1.45cm, minimum height=0.52cm}
+]
+  % Column headers
+  \node[font=\scriptsize\bfseries\sffamily, color=NavyBlue] at (0, 0.72) {$q=0$（梯形）};
+  \node[font=\tiny\sffamily, color=SlateGray] at (0, 0.42) {$O(h^2)$};
+  \node[font=\scriptsize\bfseries\sffamily, color=DeepGreen] at (3.0, 0.72) {$q=1$（Simpson）};
+  \node[font=\tiny\sffamily, color=SlateGray] at (3.0, 0.42) {$O(h^4)$，$\div 3$};
+  \node[font=\scriptsize\bfseries\sffamily, color=OPTAMBER] at (6.0, 0.72) {$q=2$（Cotes）};
+  \node[font=\tiny\sffamily, color=SlateGray] at (6.0, 0.42) {$O(h^6)$，$\div 15$};
+  \node[font=\scriptsize\bfseries\sffamily, color=WarnRed] at (9.0, 0.72) {$q=3$（Romberg）};
+  \node[font=\tiny\sffamily, color=SlateGray] at (9.0, 0.42) {$O(h^8)$，$\div 63$};
+
+  % Row labels on left
+  \node[font=\scriptsize\sffamily, color=SlateGray, anchor=east] at (-1.0, 0) {$j=0\;(1\text{段})$};
+  \node[font=\scriptsize\sffamily, color=SlateGray, anchor=east] at (-1.0, -1.0) {$j=1\;(2\text{段})$};
+  \node[font=\scriptsize\sffamily, color=SlateGray, anchor=east] at (-1.0, -2.0) {$j=2\;(4\text{段})$};
+  \node[font=\scriptsize\sffamily, color=SlateGray, anchor=east] at (-1.0, -3.0) {$j=3\;(8\text{段})$};
+
+  % Nodes
+  \node[cell0] (t00) at (0, 0) {$T(0,0)$};
+  \node[cell0] (t10) at (0, -1.0) {$T(1,0)$};
+  \node[cell0] (t20) at (0, -2.0) {$T(2,0)$};
+  \node[cell0] (t30) at (0, -3.0) {$T(3,0)$};
+
+  \node[cell1] (t11) at (3.0, -1.0) {$T(1,1)$};
+  \node[cell1] (t21) at (3.0, -2.0) {$T(2,1)$};
+  \node[cell1] (t31) at (3.0, -3.0) {$T(3,1)$};
+
+  \node[cell2] (t22) at (6.0, -2.0) {$T(2,2)$};
+  \node[cell2] (t32) at (6.0, -3.0) {$T(3,2)$};
+
+  \node[cell3] (t33) at (9.0, -3.0) {$T(3,3)$};
+
+  % Vertical arrows in col 0 (halving + midpoints)
+  \draw[->, NavyBlue, thick] (t00.south) -- (t10.north) node[midway, right, font=\tiny, color=NavyBlue] {补 1 中点};
+  \draw[->, NavyBlue, thick] (t10.south) -- (t20.north) node[midway, right, font=\tiny, color=NavyBlue] {补 2 中点};
+  \draw[->, NavyBlue, thick] (t20.south) -- (t30.north) node[midway, right, font=\tiny, color=NavyBlue] {补 4 中点};
+
+  % Extrapolation arrows: col 0 -> col 1
+  \draw[->, DeepGreen!80, thick] (t00.east) -- (t11.north west);
+  \draw[->, DeepGreen, very thick] (t10.east) -- (t11.west) node[midway, below, font=\tiny, color=DeepGreen] {$\div 3$};
+  \draw[->, DeepGreen!80, thick] (t10.east) -- (t21.north west);
+  \draw[->, DeepGreen, very thick] (t20.east) -- (t21.west) node[midway, below, font=\tiny, color=DeepGreen] {$\div 3$};
+  \draw[->, DeepGreen!80, thick] (t20.east) -- (t31.north west);
+  \draw[->, DeepGreen, very thick] (t30.east) -- (t31.west) node[midway, below, font=\tiny, color=DeepGreen] {$\div 3$};
+
+  % Extrapolation arrows: col 1 -> col 2
+  \draw[->, OPTAMBER, thick] (t11.east) -- (t22.north west);
+  \draw[->, OPTAMBER, very thick] (t21.east) -- (t22.west) node[midway, below, font=\tiny, color=OPTAMBER] {$\div 15$};
+  \draw[->, OPTAMBER, thick] (t21.east) -- (t32.north west);
+  \draw[->, OPTAMBER, very thick] (t31.east) -- (t32.west) node[midway, below, font=\tiny, color=OPTAMBER] {$\div 15$};
+
+  % Extrapolation arrows: col 2 -> col 3
+  \draw[->, WarnRed, thick] (t22.east) -- (t33.north west);
+  \draw[->, WarnRed, very thick] (t32.east) -- (t33.west) node[midway, below, font=\tiny, color=WarnRed] {$\div 63$};
+\end{tikzpicture}\\[-2pt]
+{\footnotesize\color{SlateGray}\sffamily 图 8.4：Romberg 三角表完整计算流向图（先竖算第 0 列，再按「左格 $+$ 左上格 $\to$ 右格」逐列外推至右下角 $T(j,j)$）}
+\end{center}
+\begin{figguide}
+\textbf{按图填表 2 步口诀}：(1) \textbf{先竖着算蓝列}：从 $T(0,0)$ 往下每行步长减半、只补新中点，算出 $T(1,0), T(2,0), T(3,0)$；(2) \textbf{再横着往右推}：每个新格子都只由「正左格」和「左上格」两个数算出，绿列除以 $3$（自动得到 Simpson 精度 $O(h^4)$），橙列除以 $15$（Cotes 精度 $O(h^6)$），红格除以 $63$（$O(h^8)$），最后取右下角 $T(j,j)$ 作最终结果。
 \end{figguide}
 
 \begin{formula}[模板 C：Romberg 外推填表（标准 4 步）]
@@ -618,7 +716,7 @@ T(j, q) = T(j, q-1) + \frac{T(j, q-1) - T(j-1, q-1)}{4^q - 1} \qquad (q = 1, 2, 
   \fill[DeepGreen] (0.775, 0.556) circle (2.6pt) node[above, font=\scriptsize, color=DeepGreen] {$+\sqrt{\frac{3}{5}}\;(\frac{5}{9})$};
   \node[right, font=\tiny\sffamily, color=NavyBlue] at (0.08, 1.30) {同样 3 个点：Simpson 精度 3 阶，Gauss 精度 5 阶！};
 \end{tikzpicture}\\[-2pt]
-{\footnotesize\color{SlateGray}\sffamily 图 8.3：3 点 Gauss-Legendre 节点与正权重分布（节点从端点向内移到 Legendre 多项式零点，代数精度从 3 跃升至 5）}
+{\footnotesize\color{SlateGray}\sffamily 图 8.5：3 点 Gauss-Legendre 节点与正权重分布（节点从端点向内移到 Legendre 多项式零点，代数精度从 3 跃升至 5）}
 \end{center}
 \begin{figguide}
 \textbf{怎么看这张图}：横轴是标准区间 $[-1,1]$，每根竖杆的位置代表采样节点、竖杆高度代表该点权重。(1) 灰色虚线杆是等距 3 点 Simpson（死守在 $-1, 0, +1$），精度只有 $3$ 次。(2) 绿色实心杆是 3 点 Gauss-Legendre：它把两端的节点往里挪到 $\pm\sqrt{3/5}\approx\pm 0.775$，同时把权重调成 $\frac{5}{9}, \frac{8}{9}, \frac{5}{9}$（全部为正数，永不放大舍入误差）。节点和权重一起优化后，同样只算 3 个点，代数精度从 $3$ 次直接飙升到 $5$ 次。
@@ -978,7 +1076,7 @@ I = \int_a^b f(x)\,\mathrm{d}x = (b-a)\,\mathbb{E}[f(X)].
   % Mean height line y = 0.3975
   \draw[WarnRed, dashed, very thick] (0, 0.3975) -- (1.05, 0.3975) node[right, font=\scriptsize, color=WarnRed] {平均高度 $0.3975$（真值 $0.333$）};
 \end{tikzpicture}\\[-2pt]
-{\footnotesize\color{SlateGray}\sffamily 图 8.4：蒙特卡罗积分示意图（随机抽样 4 个点的竖条高度求平均再乘区间宽度，误差阶 $O(1/\sqrt{N})$ 与维数无关）}
+{\footnotesize\color{SlateGray}\sffamily 图 8.6：蒙特卡罗积分示意图（随机抽样 4 个点的竖条高度求平均再乘区间宽度，误差阶 $O(1/\sqrt{N})$ 与维数无关）}
 \end{center}
 \begin{figguide}
 \textbf{怎么看这张图}：蓝色阴影是精确积分 $\int_0^1 x^2\,\mathrm{d}x = \frac{1}{3}\approx 0.333$。蒙特卡罗不按等距切分，而是在 $[0,1]$ 上随机抽 4 个点（$0.2, 0.5, 0.7, 0.9$），量出这 4 根绿色竖条的高度（$0.04, 0.25, 0.49, 0.81$）求平均，画出红色虚线「平均高度 $0.3975$」，用这个矩形面积 $1\times 0.3975$ 估算曲边面积。样本越多，红线越逼近真值 $0.333$。
