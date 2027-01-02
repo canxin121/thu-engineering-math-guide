@@ -223,54 +223,57 @@ k_{[0,1]} = \frac{\frac{1}{5}-\frac{5}{24}}{4!} = \frac{-1/120}{24} = -\frac{1}{
 
 由 8.1 节可知，直接在大区间 $[a,b]$ 上提高 Newton-Cotes 阶数会因 $n\ge 8$ 出现负权重而发散。因此工程与考场的第一条出路是：\textbf{把 $[a,b]$ 切分成很多小段，在每一小段上只用稳定低阶公式再求和}，即复合求积。
 
-\subsubsection{第 1 步：复合梯形公式 $T_N$（$O(h^2)$，为什么内点权为 2？）}
-把 $[a,b]$ 等分成 $N$ 段（每段宽 $h=(b-a)/N$，节点 $x_k=a+kh$）。先看把相邻小段的梯形面积直接加起来会发生什么：
+\subsubsection{第 1 步：复合梯形公式 $T_n$（$O(h^2)$，为什么内点权为 2？）}
+按课件 8.2 标准记法，把 $[a,b]$ 等分成 $n$ 段（每段宽 $h=(b-a)/n$，节点 $x_k=a+kh,\;k=0,1,\dots,n$）。把相邻小段的梯形面积直接加起来：
 \[
-\frac{h}{2}\big[f(x_0)+f(x_1)\big] + \frac{h}{2}\big[f(x_1)+f(x_2)\big] + \dots + \frac{h}{2}\big[f(x_{N-1})+f(x_N)\big].
+\frac{h}{2}\big[f(x_0)+f(x_1)\big] + \frac{h}{2}\big[f(x_1)+f(x_2)\big] + \dots + \frac{h}{2}\big[f(x_{n-1})+f(x_n)\big].
 \]
-一眼可见：首尾端点 $x_0, x_N$ 只出现 1 次（权 $1$），而每个内部节点 $x_1,\dots,x_{N-1}$ 被左右两个梯形各用 1 次（权 $2$）。这就是\textbf{复合梯形公式}：
+首尾端点 $x_0, x_n$ 只出现 1 次（权 $1$），每个内部节点 $x_1,\dots,x_{n-1}$ 被左右两个梯形各用 1 次（权 $2$）。这就是\textbf{复合梯形公式}：
 \[
-T_N = \frac{h}{2}\left[f(x_0) + 2\sum_{k=1}^{N-1}f(x_k) + f(x_N)\right].
+T_n = \frac{h}{2}\left[f(x_0) + 2\sum_{k=1}^{n-1}f(x_k) + f(x_n)\right].
 \]
-\textbf{误差为什么从 $O(h^3)$ 变成 $O(h^2)$？} 由 8.1 节知，单段宽为 $h$ 的梯形余项为 $-\frac{h^3}{12}f''(\xi_k)$。把 $N$ 段余项相加，利用连续函数介值定理合并并代入 $Nh=b-a$，总余项与误差界为：
+\textbf{误差为什么从 $O(h^3)$ 变成 $O(h^2)$？} 单段宽为 $h$ 的梯形余项为 $-\frac{h^3}{12}f''(\xi_k)$。把 $n$ 段余项相加，利用连续函数介值定理合并并代入 $nh=b-a$，总余项与误差界为：
 \[
-I(f)-T_N = -\sum_{k=0}^{N-1}\frac{h^3}{12}f''(\xi_k) = -\frac{Nh^3}{12}f''(\eta) = -\frac{b-a}{12}h^2 f''(\eta),
+I(f)-T_n = -\sum_{k=0}^{n-1}\frac{h^3}{12}f''(\xi_k) = -\frac{nh^3}{12}f''(\xi) = -\frac{b-a}{12}h^2 f''(\xi),
 \]
 \[
-|I(f) - T_N| \le \frac{b-a}{12}h^2 M_2 = \frac{(b-a)^3}{12N^2}M_2 \qquad \bigl(M_2=\max_{[a,b]}|f''|\bigr).
+|I(f) - T_n| \le \frac{b-a}{12}h^2 M_2 = \frac{(b-a)^3}{12n^2}M_2 \qquad \bigl(M_2=\max_{[a,b]}|f''|\bigr).
 \]
 （含义：步长 $h$ 减半，误差缩小为原来的 $\frac{1}{4}$。）
 
-\subsubsection{第 2 步：复合中点公式 $M_N$（开型 $O(h^2)$，为什么误差只有梯形一半？）}
-同样把 $[a,b]$ 等分成 $N$ 段（$h=(b-a)/N$），在每段中点 $x_{k+1/2}=a+(k+\frac{1}{2})h$ 处用矩形面积 $h f(x_{k+1/2})$ 近似。为什么单段中点矩形的误差只有梯形的一半？在 $[x_k,x_{k+1}]$ 上把 $f(x)$ 在中点 $m=x_{k+1/2}$ 处做 Taylor 展开：$f(x)=f(m)+(x-m)f'(m)+\frac{1}{2}(x-m)^2f''(\xi)$。积分时一次项 $(x-m)$ 因对称积分为 $0$，而二次项积分 $\int_{-h/2}^{h/2}\frac{1}{2}t^2\,\mathrm{d}t=+\frac{h^3}{24}$，故单段余项为 $+\frac{h^3}{24}f''(\xi_k)$。将 $N$ 段求和（$Nh=b-a$）即得\textbf{复合中点公式与误差界}：
+\subsubsection{第 2 步：复合中点公式 $M_n$（开型 $O(h^2)$，为什么误差只有梯形一半？）}
+同样把 $[a,b]$ 等分成 $n$ 段（$h=(b-a)/n$），在每段中点 $\bar x_k=a+(k+\frac{1}{2})h$ 处用矩形面积 $h f(\bar x_k)$ 近似。在 $[x_k,x_{k+1}]$ 上把 $f(x)$ 在中点 $\bar x_k$ 处做 Taylor 展开：$f(x)=f(\bar x_k)+(x-\bar x_k)f'(\bar x_k)+\frac{1}{2}(x-\bar x_k)^2f''(\xi_k)$。积分时一次项对称积分为 $0$，二次项积分 $\int_{-h/2}^{h/2}\frac{1}{2}t^2\,\mathrm{d}t=+\frac{h^3}{24}$，故单段余项为 $+\frac{h^3}{24}f''(\xi_k)$。将 $n$ 段求和（$nh=b-a$）即得\textbf{复合中点公式与误差界}：
 \begin{align*}
-M_N &= h\sum_{k=0}^{N-1} f(x_{k+1/2}),\qquad
-R_M = I(f) - M_N = +\frac{b-a}{24}h^2 f''(\eta),\\
-|I(f)-M_N| &\le \frac{b-a}{24}h^2 M_2 = \frac{(b-a)^3}{24N^2}M_2.
+M_n &= h\sum_{k=0}^{n-1} f(\bar x_k),\qquad
+I(f) - M_n = +\frac{b-a}{24}h^2 f''(\xi),\\
+|I(f)-M_n| &\le \frac{b-a}{24}h^2 M_2 = \frac{(b-a)^3}{24n^2}M_2.
 \end{align*}
 \textbf{两大特点}：(1) 属于开型公式，无需计算端点 $f(a),f(b)$（适合端点有奇性或无定义时）；(2) 误差系数 $+\frac{1}{24}$ 恰为复合梯形（$-\frac{1}{12}$）的\textbf{一半且符号相反}。
 
-\subsubsection{第 3 步：复合 Simpson 公式 $S_N$（$O(h^4)$，分清大段 $n$ 与小段 $N=2n$）}
-单段 Simpson 需要 3 个点（左端点、中点、右端点，占 2 个小步长 $h$）。先把 $n=2$ 个大段（共 $N=4$ 个小段，5 个点 $x_0,x_1,x_2,x_3,x_4$）拼起来看：
-\[
-\frac{h}{3}\big[f(x_0)+4f(x_1)+f(x_2)\big] + \frac{h}{3}\big[f(x_2)+4f(x_3)+f(x_4)\big]
-= \frac{h}{3}\big[f(x_0)+4f(x_1)+2f(x_2)+4f(x_3)+f(x_4)\big].
-\]
-一眼看出权重规律的来源：\textbf{首尾端点 $x_0,x_N$ 权为 $1$，所有奇数下标（每大段中点）权为 $4$，所有内部偶数下标（相邻大段交界点，$1+1=2$）权为 $2$}，中间严格按「$4,2,4,2,\dots,4$」交替（以 $4$ 开头、以 $4$ 结尾）。按不同大段数 $n$（小段数 $N=2n$ 必为偶数，总点数 $N+1$）展开对照：
+\subsubsection{第 3 步：复合 Simpson 公式 $S_n$（$O(h^4)$，严格按课件用大段数 $n$ 作下标）}
+\textbf{先记住下标唯一规则（严格对齐课件 8.2）}：课件一律按\textbf{完整单段公式的个数}作下标。单段 Simpson 需要 3 个点（左端点、中点、右端点，占 2 个小段），因此把 $[a,b]$ 分成 \textbf{$n$ 个大段}（每大段宽记作大写 $H=\frac{b-a}{n}$；课件 8.2 简记为 $h$，本书用大写 $H$ 表示大段宽、小写 $h=\frac{H}{2}=\frac{b-a}{2n}$ 表示小步长，彻底避免混淆），总计 $N=2n$ 个小段、$2n+1$ 个节点，记作 \textbf{$S_n$}。
+
+先把 $n=2$ 个大段（共 $N=4$ 个小段，小步长 $h=H/2$，5 个节点 $x_0,x_1,x_2,x_3,x_4$）拼起来看：
+\begin{align*}
+S_2 &= \frac{h}{3}\big[f(x_0)+4f(x_1)+f(x_2)\big] + \frac{h}{3}\big[f(x_2)+4f(x_3)+f(x_4)\big] \\
+    &= \frac{h}{3}\big[f(x_0)+4f(x_1)+2f(x_2)+4f(x_3)+f(x_4)\big].
+\end{align*}
+由此看出权重规律：\textbf{首尾端点 $x_0,x_{2n}$ 权为 $1$，所有奇数下标（每大段中点）权为 $4$，所有内部偶数下标（相邻大段交界点，$1+1=2$）权为 $2$}，中间严格按「$4,2,4,2,\dots,4$」交替（以 $4$ 开头、以 $4$ 结尾）。按大段数 $n$（小段数 $N=2n$，总点数 $2n+1$）展开对照：
 \begin{itemize}
-  \item $n=1$ 大段（$N=2$ 小段，3 点）：$1,\;4,\;1$（权重和 $=6=3\times 2$）；
-  \item $n=2$ 大段（$N=4$ 小段，5 点）：$1,\;4,\;2,\;4,\;1$（权重和 $=12=3\times 4$）；
-  \item $n=3$ 大段（$N=6$ 小段，7 点）：$1,\;4,\;2,\;4,\;2,\;4,\;1$（权重和 $=18=3\times 6$）；
-  \item $n=4$ 大段（$N=8$ 小段，9 点）：$1,\;4,\;2,\;4,\;2,\;4,\;2,\;4,\;1$（权重和 $=24=3\times 8$）。
+  \item $S_1$（$n=1$ 大段，$N=2$ 小段，3 点）：$1,\;4,\;1$（权重和 $=6=3N$）；
+  \item $S_2$（$n=2$ 大段，$N=4$ 小段，5 点）：$1,\;4,\;2,\;4,\;1$（权重和 $=12=3N$）；
+  \item $S_3$（$n=3$ 大段，$N=6$ 小段，7 点）：$1,\;4,\;2,\;4,\;2,\;4,\;1$（权重和 $=18=3N$）；
+  \item $S_4$（$n=4$ 大段，$N=8$ 小段，9 点）：$1,\;4,\;2,\;4,\;2,\;4,\;2,\;4,\;1$（权重和 $=24=3N$）。
 \end{itemize}
-（手算验算技巧：所有权重之和恒等于 $\mathbf{3N}$，写完权重顺手加一遍即可防错。）推广到一般 $n$ 个大段（大段宽 $H=(b-a)/n$，总计 $N=2n$ 个\textbf{偶数小段}，小步长 $h=H/2=(b-a)/(2n)$，总节点 $2n+1=N+1$ 个），单段余项 $-\frac{H^5}{2880}f^{(4)}(\xi_j)=-\frac{h^5}{90}f^{(4)}(\xi_j)$ 累加 $n$ 段后（$nH=b-a,\;2nh=b-a$），得\textbf{复合 Simpson 公式与误差界}：
+（手算验算技巧：展开后的权重之和恒等于 $\mathbf{3N=6n}$，写完顺手加一遍即可防错。）推广到一般 $n$ 个大段（大段宽 $H=\frac{b-a}{n}$，小段数 $N=2n$，小步长 $h=\frac{H}{2}=\frac{b-a}{2n}$），单段余项 $-\frac{H^5}{2880}f^{(4)}(\xi_j)=-\frac{h^5}{90}f^{(4)}(\xi_j)$ 累加 $n$ 段后，得\textbf{复合 Simpson 公式与误差界的两种等价写法}：
+\begin{align*}
+S_n &= \underbrace{\frac{H}{6}\sum_{k=1}^n \Big[f(a+(k-1)H)+4f\!\big(a+(k-\tfrac{1}{2})H\big)+f(a+kH)\Big]}_{\text{课件 8.2 大段写法（大段宽 } H=\frac{b-a}{n}\text{）}} \\
+    &= \underbrace{\frac{h}{3}\big[f(x_0) + 4f(x_1) + 2f(x_2) + \dots + 4f(x_{2n-1}) + f(x_{2n})\big]}_{\text{手算小段展开式（小步长 } h=\frac{H}{2}=\frac{b-a}{2n},\; x_k=a+kh\text{）}},
+\end{align*}
 \[
-S_N = \frac{h}{3}\big[f(x_0) + 4f(x_1) + 2f(x_2) + 4f(x_3) + \dots + 4f(x_{N-1}) + f(x_N)\big],
+|I(f) - S_n| \le \frac{b-a}{2880}H^4 M_4 = \frac{(b-a)^5}{2880\,n^4}M_4 = \frac{b-a}{180}h^4 M_4 \qquad \bigl(M_4=\max_{[a,b]}|f^{(4)}|,\; H=2h\bigr).
 \]
-\[
-|I(f) - S_N| \le \frac{b-a}{180}h^4 M_4 = \frac{(b-a)^5}{2880\,n^4}M_4 \qquad \bigl(M_4=\max_{[a,b]}|f^{(4)}|,\; H=2h\bigr).
-\]
-（两种写法完全等价：用大段数 $n$ 时分母为 $2880n^4$；用小步长 $h=H/2$ 时因 $H^4=16h^4,\;2880/16=180$，分母为 $180$。）
+（换算关系：$H=2h\implies H^4=16h^4$，而 $2880\div 16=180$，故大段写法分母 $2880$ 与小步长写法分母 $180$ 完全等价。）
 
 \begin{center}
 \begin{tikzpicture}[>=Stealth, x=1.08cm, y=1.0cm]
@@ -316,9 +319,9 @@ S_N = \frac{h}{3}\big[f(x_0) + 4f(x_1) + 2f(x_2) + 4f(x_3) + \dots + 4f(x_{N-1})
 {\footnotesize\color{SlateGray}\sffamily 图 8.1：数形结合彻底区分复合 Simpson 中的大段数 $n$、小段数 $N=2n$ 与总节点数 $N+1$（以 $n=2,\;N=4$ 为例）}
 \end{center}
 \begin{figguide}
-\textbf{一图分清 $n$ 和 $N$（绝不再混）}：
-(1) \textbf{复合梯形 $T_N$ 与复合中点 $M_N$}：不分大小段，直接把 $[a,b]$ 等分为 $N$ 段，步长 $h=\frac{b-a}{N}$；
-(2) \textbf{复合 Simpson $S_N$}：图中\textbf{上面蓝字是 $n$}（共 $n=2$ 个抛物线大段，大步长 $H=\frac{b-a}{n}$，对应误差界 $\frac{(b-a)^5}{2880n^4}M_4$）；\textbf{下面红字是 $N=2n$}（共 $N=4$ 个等宽小段，必为偶数，小步长 $h=\frac{b-a}{N}=\frac{H}{2}$，对应计算式外因子 $\frac{h}{3}$ 与误差界 $\frac{b-a}{180}h^4 M_4$）；数一下轴上的圆点共 $N+1=2n+1=5$ 个。换算口诀：\textbf{$N=2n,\;H=2h$，故 $2880\div 2^4 = 180$}。
+\textbf{一图分清下标 $T_4, M_4$ 与 $S_2$（以及 $n$ 和 $N$，绝不再混）}：
+(1) \textbf{同一套 4 等分网格（5 个节点，小步长 $h=\frac{b-a}{4}$）}：梯形每 1 小段用 1 次，4 小段记作 \textbf{$T_4$}；中点每 1 小段用 1 次，4 小段记作 \textbf{$M_4$}；Simpson 每 2 小段（1 大段）才拼出 1 条抛物线，4 小段共 $n=2$ 个大段，因此按课件标准记作 \textbf{$S_2$}（恰好满足 Romberg 关系 $S_2=\frac{4}{3}T_4-\frac{1}{3}T_2$）。
+(2) \textbf{图中颜色对应}：\textbf{上面蓝字是 $n=2$}（大段数，大段宽 $H=\frac{b-a}{n}$，对应课件误差界 $\frac{b-a}{2880}H^4 M_4=\frac{(b-a)^5}{2880n^4}M_4$）；\textbf{下面红字是 $N=2n=4$}（小段数，小步长 $h=\frac{b-a}{N}=\frac{H}{2}$，对应手算展开式外因子 $\frac{h}{3}$ 与误差界 $\frac{b-a}{180}h^4 M_4$）。
 \end{figguide}
 
 \begin{center}
@@ -371,29 +374,29 @@ S_N = \frac{h}{3}\big[f(x_0) + 4f(x_1) + 2f(x_2) + 4f(x_3) + \dots + 4f(x_{N-1})
 \end{figguide}
 
 \begin{formula}[模板 B1：复合求积直接算积分值（标准 3 步）]
-\textbf{适用题型}：题目给定区间 $[a,b]$、被积函数 $f(x)$ 及等分数 $N$（或步长 $h$），要求手算复合梯形 $T_N$、复合中点 $M_N$ 或复合 Simpson $S_N$。\\
-\textbf{必背公式}（$h=\frac{b-a}{N},\; x_k=a+kh,\; \bar x_k=a+(k+\frac{1}{2})h$）：
+\textbf{适用题型}：题目给定区间 $[a,b]$、被积函数 $f(x)$ 及网格等分数（或小步长 $h$），要求手算复合梯形 $T_N$、复合中点 $M_N$ 或复合 Simpson $S_n$（同一套 $N=2n$ 等分网格下，$T_N, M_N$ 与 $S_n$ 共用全部 $N+1$ 个节点）。\\
+\textbf{必背公式}（小步长 $h=\frac{b-a}{N},\; x_k=a+kh,\; \bar x_k=a+(k+\frac{1}{2})h$）：
 (1) 复合梯形 $T_N=\frac{h}{2}\big[f(x_0)+2\sum_{k=1}^{N-1}f(x_k)+f(x_N)\big]$；
 (2) 复合中点 $M_N=h\sum_{k=0}^{N-1}f(\bar x_k)$；
-(3) 复合 Simpson（$N=2n$ 为偶数）$S_N=\frac{h}{3}\big[f(x_0)+4f(x_1)+2f(x_2)+\dots+4f(x_{N-1})+f(x_N)\big]$。
+(3) 复合 Simpson（$n$ 个大段 $= N=2n$ 个小段）$S_n=\frac{h}{3}\big[f(x_0)+4f(x_1)+2f(x_2)+\dots+4f(x_{2n-1})+f(x_{2n})\big]$。
 \begin{enumerate}
-  \item \textbf{第 1 步（确定区间与小步长 $h$）}：读出 $a, b, N$，算步长 $h=\dfrac{b-a}{N}$（使用复合 Simpson 时务必确认小段数 $N=2n$ 为偶数）。
+  \item \textbf{第 1 步（确定网格小段数 $N$ 与小步长 $h$）}：读出 $a, b$ 与小段数 $N$，算小步长 $h=\dfrac{b-a}{N}$；若算复合 Simpson，确认 $N=2n$ 为偶数并记清大段数 $n=N/2$（对应记号 $S_n$）。
   \item \textbf{第 2 步（列「节点--函数值--权重」表）}：列出全部节点 $x_k=a+kh$（中点公式列中点 $\bar x_k=a+(k+\frac{1}{2})h$），算出对应函数值并标好权重。
   \item \textbf{第 3 步（按权重口诀乘加得出积分近似值）}：梯形套 $\frac{h}{2}[1,2,\dots,2,1]$，中点套 $h[1,1,\dots,1]$，Simpson 套 $\frac{h}{3}[1,4,2,4,\dots,4,1]$。
 \end{enumerate}
 \end{formula}
 
-\begin{example}[例 8.4（严格套模板 B1 · 同题手算对比 $T_4,\;M_4,\;S_4$）：计算 $\int_0^1 \frac{1}{1+x}\,\mathrm{d}x$]
-\textbf{题目}：将区间 $[0,1]$ 等分为 $N=4$ 段，分别用复合梯形 $T_4$、复合中点 $M_4$ 与复合 Simpson $S_4$ 计算 $I=\int_0^1 \frac{1}{1+x}\,\mathrm{d}x$（精确值 $\ln 2 \approx 0.693147$），并比较实际误差。
+\begin{example}[例 8.4（严格套模板 B1 · 同网格对比 $T_4,\;M_4,\;S_2$）：计算 $\int_0^1 \frac{1}{1+x}\,\mathrm{d}x$]
+\textbf{题目}：将区间 $[0,1]$ 等分为 $N=4$ 个小段（小步长 $h=0.25$，共 5 个节点），在同一套网格上分别用复合梯形 $T_4$、复合中点 $M_4$ 与复合 Simpson $S_2$（$n=2$ 个大段 $=4$ 个小段）计算 $I=\int_0^1 \frac{1}{1+x}\,\mathrm{d}x$（精确值 $\ln 2 \approx 0.693147$），并比较实际误差。
 
 \textbf{解（严格按模板 B1 3 步手算）}：
 \begin{enumerate}
-  \item \textbf{第 1 步（确定区间与小步长 $h$）}：$a=0,\; b=1,\; N=4$（为偶数，满足 Simpson 要求，$n=2$ 个大段），小步长 $h=\frac{1-0}{4}=\mathbf{0.25}$。
+  \item \textbf{第 1 步（确定网格小段数 $N$ 与小步长 $h$）}：$a=0,\; b=1$，小段数 $N=4$（小步长 $h=\frac{1-0}{4}=\mathbf{0.25}$），对复合 Simpson 对应 $n=N/2=\mathbf{2}$ 个大段（记作 $S_2$）。
   \item \textbf{第 2 步（列「节点--函数值--权重」表）}：
   \begin{center}\footnotesize
   \begin{tabular}{ccccc|cc}
   \toprule
-  $k$ & 节点 $x_k$ & $f(x_k)=\frac{1}{1+x_k}$ & $T_4$ 权 & $S_4$ 权 & 中点 $\bar x_k$ & $f(\bar x_k)$ \\
+  $k$ & 节点 $x_k$ & $f(x_k)=\frac{1}{1+x_k}$ & $T_4$ 权 & $S_2$ 权 & 中点 $\bar x_k$ & $f(\bar x_k)$ \\
   \midrule
   $0$ & $0.00$ & $1.000000$ & $1$ & $1$ & $0.125$ & $0.888889$ \\
   $1$ & $0.25$ & $0.800000$ & $2$ & $4$ & $0.375$ & $0.727273$ \\
@@ -407,21 +410,21 @@ S_N = \frac{h}{3}\big[f(x_0) + 4f(x_1) + 2f(x_2) + 4f(x_3) + \dots + 4f(x_{N-1})
   \begin{itemize}
     \item \textbf{复合梯形}：$T_4 = \dfrac{0.25}{2}\big[1 + 2(0.8 + 0.666667 + 0.571429) + 0.5\big] = \mathbf{0.697024}$（误差 $+3.88\times 10^{-3}$）；
     \item \textbf{复合中点}：$M_4 = 0.25(0.888889 + 0.727273 + 0.615385 + 0.533333) = \mathbf{0.691220}$（误差 $-1.93\times 10^{-3}$，大小恰好约为 $T_4$ 的一半且符号相反）；
-    \item \textbf{复合 Simpson}：$S_4 = \dfrac{0.25}{3}\big[1 + 4(0.8) + 2(0.666667) + 4(0.571429) + 0.5\big] = \mathbf{0.693254}$（误差仅 $+1.07\times 10^{-4}$，同样 5 个点精度比梯形高 36 倍）。
+    \item \textbf{复合 Simpson}：$S_2 = \dfrac{0.25}{3}\big[1 + 4(0.8) + 2(0.666667) + 4(0.571429) + 0.5\big] = \mathbf{0.693254}$（误差仅 $+1.07\times 10^{-4}$，同样 5 个点精度比梯形高 36 倍）。
   \end{itemize}
 \end{enumerate}
 \end{example}
 
-\begin{formula}[模板 B2：给定误差上限 $\varepsilon$ 反推最少等分数（标准 3 步）]
-\textbf{适用题型}：题目要求截断误差不超过 $\varepsilon$，问至少需将 $[a,b]$ 等分为多少份（或步长 $h$ 至多取多大）。\\
-\textbf{必背公式}（$M_r=\max_{[a,b]}|f^{(r)}(x)|$）：
-(1) 复合梯形 $|I-T_N|\le\frac{b-a}{12}h^2 M_2=\frac{(b-a)^3}{12N^2}M_2$；
-(2) 复合中点 $|I-M_N|\le\frac{b-a}{24}h^2 M_2=\frac{(b-a)^3}{24N^2}M_2$；
-(3) 复合 Simpson $|I-S_N|\le\frac{b-a}{180}h^4 M_4=\frac{(b-a)^5}{2880n^4}M_4$（$n$ 为大段数，小段数 $N=2n$）。
+\begin{formula}[模板 B2：给定误差上限 $\varepsilon$ 反推最少等分数 $n$（标准 3 步）]
+\textbf{适用题型}：题目要求截断误差不超过 $\varepsilon$，问至少需将 $[a,b]$ 等分为多少份（或步长至多取多大）。\\
+\textbf{必背公式}（$M_r=\max_{[a,b]}|f^{(r)}(x)|$，严格按课件 8.2 记 $n$ 为各公式的段数）：
+(1) 复合梯形 $|I-T_n|\le\frac{b-a}{12}h^2 M_2=\frac{(b-a)^3}{12n^2}M_2$（$n$ 段，$n+1$ 点）；
+(2) 复合中点 $|I-M_n|\le\frac{b-a}{24}h^2 M_2=\frac{(b-a)^3}{24n^2}M_2$（$n$ 段，$n$ 点）；
+(3) 复合 Simpson $|I-S_n|\le\frac{b-a}{2880}H^4 M_4=\frac{(b-a)^5}{2880n^4}M_4=\frac{b-a}{180}h^4 M_4$（$n$ 个大段，大段宽 $H=\frac{b-a}{n}$，共 $N=2n$ 小段、$2n+1$ 点）。
 \begin{enumerate}
   \item \textbf{第 1 步（求高阶导数上界 $M_2$ 或 $M_4$）}：对 $f(x)$ 求导，在 $[a,b]$ 上求 $M_2=\max_{[a,b]}|f''(x)|$（梯形/中点）或 $M_4=\max_{[a,b]}|f^{(4)}(x)|$（Simpson）。
-  \item \textbf{第 2 步（代误差界不等式解份数下界）}：梯形代 $\frac{(b-a)^3}{12N^2}M_2\le\varepsilon$，中点代 $\frac{(b-a)^3}{24N^2}M_2\le\varepsilon$，Simpson 代 $\frac{(b-a)^5}{2880n^4}M_4\le\varepsilon$（$n$ 为大段数）。
-  \item \textbf{第 3 步（向上取整并核对节点数）}：对下界\textbf{向上取整} $\lceil\cdot\rceil$（切忌四舍五入），Simpson 务必写清大段数 $n$ 与小段数 $N=2n$。
+  \item \textbf{第 2 步（代误差界不等式解 $n$ 的实数下界）}：梯形代 $\frac{(b-a)^3}{12n^2}M_2\le\varepsilon$，中点代 $\frac{(b-a)^3}{24n^2}M_2\le\varepsilon$，Simpson 代 $\frac{(b-a)^5}{2880n^4}M_4\le\varepsilon$。
+  \item \textbf{第 3 步（向上取整并核对节点数）}：对下界\textbf{向上取整} $\lceil\cdot\rceil$（切忌四舍五入），Simpson 务必同时写清大段数 $n$、小段数 $N=2n$ 与总节点数 $2n+1$。
 \end{enumerate}
 \end{formula}
 
@@ -431,13 +434,13 @@ S_N = \frac{h}{3}\big[f(x_0) + 4f(x_1) + 2f(x_2) + 4f(x_3) + \dots + 4f(x_{N-1})
 \textbf{解（严格按模板 B2 3 步手算）}：
 \begin{enumerate}
   \item \textbf{第 1 步（求高阶导数上界 $M_2, M_4$）}：区间长 $b-a=1$。连续求导得 $f'(x)=\ln x+1,\; f''(x)=\frac{1}{x},\; f'''(x)=-\frac{1}{x^2},\; f^{(4)}(x)=\frac{2}{x^3}$。在 $[1,2]$ 上 $|f''|$ 与 $|f^{(4)}|$ 均单调递减，最大值都在左端点 $x=1$ 取得：$M_2=\mathbf{1},\; M_4=\mathbf{2}$。
-  \item \textbf{第 2 步（代误差界不等式解份数下界）}：
+  \item \textbf{第 2 步（代误差界不等式解 $n$ 的实数下界）}：
   \begin{itemize}
-    \item 复合梯形：$\dfrac{1^3\cdot 1}{12N^2}\le 10^{-5} \implies N \ge \sqrt{8333.33} \approx 91.29$；
-    \item 复合中点：$\dfrac{1^3\cdot 1}{24N^2}\le 10^{-5} \implies N \ge \sqrt{4166.67} \approx 64.55$；
+    \item 复合梯形：$\dfrac{1^3\cdot 1}{12n^2}\le 10^{-5} \implies n \ge \sqrt{8333.33} \approx 91.29$；
+    \item 复合中点：$\dfrac{1^3\cdot 1}{24n^2}\le 10^{-5} \implies n \ge \sqrt{4166.67} \approx 64.55$；
     \item 复合 Simpson：$\dfrac{1^5\cdot 2}{2880\,n^4}\le 10^{-5} \implies n \ge (69.44)^{1/4} \approx 2.89$。
   \end{itemize}
-  \item \textbf{第 3 步（向上取整并核对节点数）}：复合梯形至少需 $\mathbf{N=92}$ 份（93 点）；复合中点至少需 $\mathbf{N=65}$ 份（65 点）；复合 Simpson 至少需 $\mathbf{n=3}$ 个大段（即 $N=6$ 个小段，仅 7 个点）。
+  \item \textbf{第 3 步（向上取整并核对节点数）}：复合梯形至少需 $\mathbf{n=92}$ 份（93 点）；复合中点至少需 $\mathbf{n=65}$ 份（65 点）；复合 Simpson 至少需 $\mathbf{n=3}$ 个大段（即 $N=6$ 个小段，仅 $2\times 3+1=7$ 个点）。
 \end{enumerate}
 \end{example}
 
