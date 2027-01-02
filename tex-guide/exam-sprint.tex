@@ -3432,15 +3432,15 @@ $j$ & $n=2^j$ & $T_{j,0}$（梯形） & $T_{j,1}$（$\div 3$） & $T_{j,2}$（$\
 
 \begin{procbox}[模板式解题流程（按“套标准表”“带权自构造”“二重梯形”分三类）]
 \hwtag{作业7 第9题、第10题(2)}\;\slidecite{课件 8.3 p.12--24；课件 8.4 p.2--7、p.12--15}\par\smallskip
-\textbf{核心定理（直接串联正交多项式，不用另背新表）}：带权求积 $\int_a^b \rho(x)f(x)\,\mathrm{d}x\approx\sum_{k=0}^n A_k f(x_k)$ 达到最高代数精度 \textbf{$2n+1$ 次} $\iff$ 节点 $x_0,\dots,x_n$ 就是 $[a,b]$ 上以 $\rho(x)$（亦记 $w(x)$）为权的 $n+1$ 次正交多项式 $\varphi_{n+1}(x)$ 的零点，且恒满足 $A_k>0$（必然稳定）。下面四行直接沿用函数逼近的四大正交多项式（区间与权函数 100\% 相同），只在右侧延伸「取零点作节点 $+$ 配权重 $A_k$」：
-\begin{center}\footnotesize\setlength{\tabcolsep}{3.5pt}
-\begin{tabular}{@{}L{3.1cm}L{1.6cm}L{1.4cm}L{4.2cm}L{4.6cm}@{}}
+\textbf{核心定理（直接从前面四大正交多项式延伸，不重命名、不另背新表）}：带权求积 $\int_a^b \rho(x)f(x)\,\mathrm{d}x\approx\sum_{k=0}^n A_k f(x_k)$ 达到最高代数精度 \textbf{$2n+1$ 次} $\iff$ 节点 $x_0,\dots,x_n$ 就是前面学过的 $n+1$ 次正交多项式 $\varphi_{n+1}(x)=0$ 的根（恒有 $A_k>0$ 必然稳定；对应求积公式只需在原多项式名前加「Gauss-」）：
+\begin{center}\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}L{2.1cm}L{2.3cm}L{6.1cm}L{4.5cm}@{}}
 \toprule
-\textbf{沿用正交多项式（$\to$ Gauss 名）} & \textbf{沿用区间} & \textbf{沿用权 $\rho(x)$} & \textbf{延伸：零点 $x_k$（$\varphi_{n+1}=0$）} & \textbf{延伸：权系数 $A_k$} \\\midrule
-Legendre $P_{n+1}$\newline（Gauss-Legendre） & $[-1,1]$ & $1$ & $P_{n+1}(x_k)=0$：\newline 2点 $\pm\frac{\sqrt{3}}{3}$；3点 $0,\;\pm\sqrt{\frac{3}{5}}$ & 2点：$1,1$;\newline 3点：$\frac{5}{9},\frac{8}{9},\frac{5}{9}$ \\\midrule
-Chebyshev $T_{n+1}$\newline（Gauss-Chebyshev） & $[-1,1]$ & $\frac{1}{\sqrt{1-x^2}}$ & $T_{n+1}(x_k)=0$：\newline $x_k=\cos\frac{2k+1}{2(n+1)}\pi$ & $A_k=\dfrac{\pi}{n+1}$（等权） \\\midrule
-Laguerre $L_{n+1}$\newline（Gauss-Laguerre） & $[0,\infty)$ & $e^{-x}$ & $L_{n+1}(x_k)=0$：\newline 2点 $2\mp\sqrt{2}$ & $A_k=\dfrac{[(n+1)!]^2}{x_k[L'_{n+1}(x_k)]^2}$（2点 $\frac{2\pm\sqrt{2}}{4}$） \\\midrule
-Hermite $H_{n+1}$\newline（Gauss-Hermite） & $(-\infty,\infty)$ & $e^{-x^2}$ & $H_{n+1}(x_k)=0$：\newline 2点 $\pm\frac{\sqrt{2}}{2}$ & $A_k=\dfrac{2^{n+2}(n+1)!\sqrt{\pi}}{[H_{n+2}(x_k)]^2}$（2点 $\frac{\sqrt{\pi}}{2}$） \\
+\textbf{原正交多项式} & \textbf{原区间与权 $\rho(x)$} & \textbf{直接令原多项式 $=0$ 解出节点 $x_k$} & \textbf{配权系数 $A_k$} \\\midrule
+Legendre $P_k$ & $[-1,1],\;1$ & $P_2=\frac{3x^2-1}{2}=0\Rightarrow \pm\frac{\sqrt{3}}{3}$；\newline $P_3=\frac{5x^3-3x}{2}=0\Rightarrow 0,\;\pm\sqrt{\frac{3}{5}}$ & 2点：$1,1$；\newline 3点：$\frac{5}{9},\frac{8}{9},\frac{5}{9}$ \\\midrule
+Chebyshev $T_k$ & $[-1,1],\;\frac{1}{\sqrt{1-x^2}}$ & $T_{n+1}=\cos((n+1)\arccos x)=0\Rightarrow \cos\frac{2k+1}{2(n+1)}\pi$ & $A_k=\dfrac{\pi}{n+1}$（等权） \\\midrule
+Laguerre $L_k$ & $[0,\infty),\;e^{-x}$ & $L_2=x^2-4x+2=0\Rightarrow 2\mp\sqrt{2}$（一般 $L_{n+1}=0$） & $\dfrac{[(n+1)!]^2}{x_k[L'_{n+1}(x_k)]^2}$（2点 $\frac{2\pm\sqrt{2}}{4}$） \\\midrule
+Hermite $H_k$ & $(-\infty,\infty),\;e^{-x^2}$ & $H_2=4x^2-2=0\Rightarrow \pm\frac{\sqrt{2}}{2}$（一般 $H_{n+1}=0$） & $\dfrac{2^{n+2}(n+1)!\sqrt{\pi}}{[H_{n+2}(x_k)]^2}$（2点 $\frac{\sqrt{\pi}}{2}$） \\
 \bottomrule
 \end{tabular}
 \end{center}

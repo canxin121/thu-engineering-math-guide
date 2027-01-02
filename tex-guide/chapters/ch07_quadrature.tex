@@ -761,18 +761,18 @@ T(j, q) = T(j, q-1) + \frac{T(j, q-1) - T(j-1, q-1)}{4^q - 1} \qquad (q = 1, 2, 
 (2) 看右图 (b)：3 点情形完全同理，节点内移到 Legendre 多项式 $P_3(t)$ 的零点 $\pm\sqrt{3/5},\,0$，权重为 $\frac{5}{9},\,\frac{8}{9},\,\frac{5}{9}$（全为正数，永不放大舍入误差），精度从 Simpson 的 3 次跃升至 5 次。
 \end{figguide}
 
-\subsubsection{第 2 步：直接沿用四大正交多项式延伸出 Gauss 求积（不用另背新表）}
-\textbf{把函数逼近与数值积分串成一条线}：函数逼近中的四大正交多项式（Legendre $P_k$、Chebyshev $T_k$、Laguerre $L_k$、Hermite $H_k$）与四大标准 Gauss 求积用的是\textbf{完全相同的 4 组区间与权函数 $w(x)$（课件亦记 $\rho(x)$）}。前面用正交多项式做基底展开，这里只需\textbf{在同一张表的右侧多接一列}——令 $n+1$ 次正交多项式等于 $0$ 取零点作节点 $x_k$、再配权重 $A_k$，就自动得到对应的 Gauss 求积公式：
+\subsubsection{第 2 步：直接从四大正交多项式令 $\varphi_{n+1}(x)=0$ 延伸出节点与权重}
+\textbf{不重命名、不另背新表}：直接沿用函数逼近章的 4 个正交多项式（Legendre $P_k$、Chebyshev $T_k$、Laguerre $L_k$、Hermite $H_k$，区间与权函数 $w(x)$（课件亦记 $\rho(x)$）完全不变；对应求积公式只需在原名前加「Gauss-」即可）。做法只有一步：\textbf{把前面学过的正交多项式直接令等于 $0$ 解出根作为节点 $x_k$，再配权重 $A_k$}：
 \begin{center}
-\footnotesize\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.6cm} c c >{\raggedright\arraybackslash}p{5.5cm}@{}}
+\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.3cm} c >{\raggedright\arraybackslash}p{6.2cm} >{\raggedright\arraybackslash}p{3.4cm}@{}}
 \toprule
-\textbf{沿用正交多项式 $\to$ Gauss 名称} & \textbf{沿用区间} & \textbf{沿用权 $w(x)$} & \textbf{本章延伸：零点 $x_k$（$\varphi_{n+1}=0$）与权重 $A_k$} \\
+\textbf{原正交多项式} & \textbf{区间与权 $w(x)$} & \textbf{直接令原多项式 $=0$ 得节点 $x_k$} & \textbf{配权重 $A_k$} \\
 \midrule
-Legendre $P_{n+1}$ $\to$ Gauss-Legendre & $[-1,1]$ & $1$ & 2 点：$\pm\frac{1}{\sqrt{3}}$（权 $1,\,1$）；\newline 3 点：$0,\,\pm\sqrt{\frac{3}{5}}$（权 $\frac{8}{9},\,\frac{5}{9},\,\frac{5}{9}$） \\[3pt]
-Chebyshev $T_{n+1}$ $\to$ Gauss-Chebyshev & $[-1,1]$ & $\dfrac{1}{\sqrt{1-x^2}}$ & $x_k=\cos\dfrac{(2k+1)\pi}{2n+2}$，等权 $A_k=\dfrac{\pi}{n+1}$ \\[4pt]
-Laguerre $L_{n+1}$ $\to$ Gauss-Laguerre & $[0,+\infty)$ & $e^{-x}$ & $L_{n+1}(x_k)=0$，2 点：$2\mp\sqrt{2}$（权 $\frac{2\pm\sqrt{2}}{4}$） \\[3pt]
-Hermite $H_{n+1}$ $\to$ Gauss-Hermite & $(-\infty,+\infty)$ & $e^{-x^2}$ & $H_{n+1}(x_k)=0$，2 点：$\mp\frac{1}{\sqrt{2}}$（权 $\frac{\sqrt{\pi}}{2},\,\frac{\sqrt{\pi}}{2}$） \\
+Legendre $P_k$ & $[-1,1],\;1$ & $P_2=\frac{3x^2-1}{2}=0 \Rightarrow \pm\frac{1}{\sqrt{3}}$；\newline $P_3=\frac{5x^3-3x}{2}=0 \Rightarrow 0,\,\pm\sqrt{\frac{3}{5}}$ & 2 点：$1,\,1$；\newline 3 点：$\frac{8}{9},\,\frac{5}{9},\,\frac{5}{9}$ \\[4pt]
+Chebyshev $T_k$ & $[-1,1],\;\frac{1}{\sqrt{1-x^2}}$ & $T_{n+1}=\cos((n+1)\arccos x)=0 \Rightarrow \cos\frac{(2k+1)\pi}{2n+2}$ & 等权 $A_k=\dfrac{\pi}{n+1}$ \\[4pt]
+Laguerre $L_k$ & $[0,+\infty),\;e^{-x}$ & $L_2=x^2-4x+2=0 \Rightarrow 2\mp\sqrt{2}$ & 2 点：$\frac{2\pm\sqrt{2}}{4}$ \\[3pt]
+Hermite $H_k$ & $(-\infty,+\infty),\;e^{-x^2}$ & $H_2=4x^2-2=0 \Rightarrow \pm\frac{1}{\sqrt{2}}$ & 2 点：$\frac{\sqrt{\pi}}{2},\,\frac{\sqrt{\pi}}{2}$ \\
 \bottomrule
 \end{tabular}
 \end{center}
