@@ -55,12 +55,31 @@ I(f) = \int_a^b f(x)\,\mathrm{d}x \approx Q(f) = \sum_{k=0}^n C_k f(x_k), \qquad
   例如对上面 $[0,1]$ 上的梯形公式：$m=1$，$R(x^2)=-\frac{1}{6}=k\cdot 2!\implies k=-\frac{1}{12}$，直接解出梯形余项 $R(f)=-\frac{1}{12}f''(\xi)$。
 \end{enumerate}
 
-\subsubsection{低阶 Newton-Cotes 公式与高阶不稳定原因}
-把 $[a,b]$ 等分为 $n$ 段（$h=(b-a)/n$，$x_k=a+kh$）构造插值型求积，即闭型 \textbf{Newton-Cotes 公式} $I(f)\approx (b-a)\sum_{k=0}^n C_k^{(n)}f(x_k)$，其中 $\sum_{k=0}^n C_k^{(n)}=1$ 且左右对称 $C_k^{(n)}=C_{n-k}^{(n)}$：
+\subsubsection{什么是 Newton-Cotes 公式？为什么阶数不能无限提高？}
+如果把区间 $[a,b]$ \textbf{等分}为 $n$ 段（步长 $h=(b-a)/n$，节点 $x_k=a+kh,\;k=0,1,\dots,n$，包含左右端点称为\textbf{闭型}；不含端点仅用内部点称为\textbf{开型}），再按 8.1.1 节构造插值型求积公式，统一写作：
+\[
+I_n(f) = (b-a)\sum_{k=0}^n C_k^{(n)} f(x_k),
+\]
+其中 $C_k^{(n)}$ 称为 \textbf{Cotes 系数}（仅依赖 $n$ 和 $k$，与区间 $[a,b]$ 无关，且满足 $\sum_{k=0}^n C_k^{(n)}=1$ 和左右对称 $C_k^{(n)}=C_{n-k}^{(n)}$）。先把最常用的低阶特例列出来看清规律：
+\begin{center}
+\footnotesize\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}c l l c l@{}}
+\toprule
+\textbf{$n$} & \textbf{名称} & \textbf{Cotes 系数 $C_k^{(n)}$} & \textbf{代数精度} & \textbf{截断余项 $R_n(f)$} \\
+\midrule
+$1$ & 梯形公式 & $\frac{1}{2},\,\frac{1}{2}$ & $1$ & $-\frac{(b-a)^3}{12}f''(\eta)$ \\[4pt]
+$2$ & Simpson 公式 & $\frac{1}{6},\,\frac{4}{6},\,\frac{1}{6}$ & $\mathbf{3}$ & $-\frac{(b-a)^5}{2880}f^{(4)}(\eta)$ \\[4pt]
+$3$ & Simpson $3/8$ & $\frac{1}{8},\,\frac{3}{8},\,\frac{3}{8},\,\frac{1}{8}$ & $3$ & $-\frac{(b-a)^5}{6480}f^{(4)}(\eta)$ \\[4pt]
+$4$ & Cotes 公式 & $\frac{7}{90},\,\frac{32}{90},\,\frac{12}{90},\,\frac{32}{90},\,\frac{7}{90}$ & $\mathbf{5}$ & $-\frac{(b-a)^7}{1935360}f^{(6)}(\eta)$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+观察上表，马上能看懂两个核心性质：
 \begin{itemize}
-  \item \textbf{低阶必背特例}：$n=1$ 为\textbf{梯形公式} $I_1(f)=\frac{b-a}{2}[f(a)+f(b)]$（1 次精度，余项 $-\frac{(b-a)^3}{12}f''(\eta)$）；$n=2$ 为\textbf{Simpson 公式} $I_2(f)=\frac{b-a}{6}[f(a)+4f(\frac{a+b}{2})+f(b)]$（3 次精度，余项 $-\frac{(b-a)^5}{2880}f^{(4)}(\eta)$）。
-  \item \textbf{偶数 $n$ 多赚 1 次精度}：$n$ 为奇数时精度为 $n$；$n$ 为偶数时因节点关于中点对称、奇次幂误差抵消，精度达到 $\mathbf{n+1}$。
-  \item \textbf{高阶不稳定（$n\ge 8$）}：当 $n=8$ 时首次出现负的 Cotes 系数（$C_k^{(8)}<0$），随 $n$ 增大 $\sum |C_k^{(n)}|\to\infty$，会急剧放大舍入误差。因此不能无限提高单段阶数，必须转向 8.2 节的\textbf{复合求积}。
+  \item \textbf{为什么偶数 $n$ 多赚 1 次精度？} $n+1$ 个节点的插值公式保底有 $n$ 次精度。以 $n=2$（Simpson）为例，把区间平移到 $[-1,1]$，节点为 $-1,0,1$ 关于原点对称；代入奇次幂 $f(x)=x^3$ 时，精确积分 $\int_{-1}^1 x^3\,\mathrm{d}x=0$，而对称公式值 $\frac{1}{3}[(-1)^3+4\cdot 0^3+1^3]=0$ 也恰好为 $0$。因此所有偶数 $n$ 都会因对称抵消多赚 1 次精度（达到 $\mathbf{n+1}$ 次），奇数 $n$ 则保持 $n$ 次。
+  \item \textbf{为什么不能把 $n$ 一直加大（$n\ge 8$ 数值不稳定）？} 设每个节点函数值 $f(x_k)$ 带有不超过 $\varepsilon$ 的测量或舍入误差，那么公式计算结果的总误差上界为 $(b-a)\varepsilon\sum_{k=0}^n |C_k^{(n)}|$：
+  (1) 当 $n\le 7$ 时，所有 $C_k^{(n)}>0$，此时 $\sum |C_k^{(n)}|=\sum C_k^{(n)}=1$，不会放大误差；
+  (2) 当 $n=8$ 时首次出现\textbf{负系数}（$C_2^{(8)}=C_6^{(8)}<0$），正负抵消导致 $\sum |C_k^{(n)}|>1$，且随 $n$ 增大 $\sum |C_k^{(n)}|\to\infty$，微小舍入误差会被急剧放大。因此不能在大区间上盲目提高阶数，必须转向 8.2 节的\textbf{复合求积}。
 \end{itemize}
 
 \begin{formula}[模板 A：待定系数法求参数、判最高代数精度与求余项常数 $k$（标准 3 步）]
@@ -137,29 +156,40 @@ I(f) = \int_a^b f(x)\,\mathrm{d}x \approx Q(f) = \sum_{k=0}^n C_k f(x_k), \qquad
 
 由 8.1 节可知，直接在大区间 $[a,b]$ 上提高 Newton-Cotes 阶数会因 $n\ge 8$ 出现负权重而发散。因此工程与考场的第一条出路是：\textbf{把 $[a,b]$ 切分成很多小段，在每一小段上只用稳定低阶公式再求和}，即复合求积。
 
-\subsubsection{第 1 步：单段与复合梯形公式 $T_N$（$O(h^2)$）}
-在单个子区间 $[x_k, x_{k+1}]$（宽度 $h = x_{k+1}-x_k$）上，用经过两端点的 1 次线性插值多项式 $P_1(x)$ 逼近 $f(x)$。由插值余项公式 $f(x)-P_1(x)=\frac{f''(\xi(x))}{2}(x-x_k)(x-x_{k+1})$，在 $[x_k,x_{k+1}]$ 上两边积分（因 $(x-x_k)(x-x_{k+1})\le 0$ 恒不变号，可用积分中值定理，令 $x=x_k+th$ 算得 $\int_0^1 t(t-1)\,\mathrm{d}t=-\frac{1}{6}$），得单段梯形公式与单段余项：
+\subsubsection{第 1 步：复合梯形公式 $T_N$（$O(h^2)$，为什么内点权为 2？）}
+把 $[a,b]$ 等分成 $N$ 段（每段宽 $h=(b-a)/N$，节点 $x_k=a+kh$）。先看把相邻小段的梯形面积直接加起来会发生什么：
 \[
-T^{(k)} = \frac{h}{2}\big[f(x_k)+f(x_{k+1})\big],\qquad
-R_T^{(k)} = -\frac{h^3}{12}f''(\xi_k).
+\frac{h}{2}\big[f(x_0)+f(x_1)\big] + \frac{h}{2}\big[f(x_1)+f(x_2)\big] + \dots + \frac{h}{2}\big[f(x_{N-1})+f(x_N)\big].
 \]
-将 $[a,b]$ 等分成 $N$ 段（$h=(b-a)/N,\; x_k=a+kh$）求和：每个内部节点被左右两段各加 1 次（权 $2$），两端点各加 1 次（权 $1$），由 $Nh=b-a$ 及连续函数介值定理合并余项，得\textbf{复合梯形公式与误差界}：
-\begin{align*}
-T_N &= \frac{h}{2}\left[f(x_0) + 2\sum_{k=1}^{N-1}f(x_k) + f(x_N)\right],\\
-|I(f) - T_N| &\le \frac{b-a}{12}h^2 M_2 = \frac{(b-a)^3}{12N^2}M_2 \qquad \bigl(M_2=\max_{[a,b]}|f''|\bigr).
-\end{align*}
+一眼可见：首尾端点 $x_0, x_N$ 只出现 1 次（权 $1$），而每个内部节点 $x_1,\dots,x_{N-1}$ 被左右两个梯形各用 1 次（权 $2$）。这就是\textbf{复合梯形公式}：
+\[
+T_N = \frac{h}{2}\left[f(x_0) + 2\sum_{k=1}^{N-1}f(x_k) + f(x_N)\right].
+\]
+\textbf{误差为什么从 $O(h^3)$ 变成 $O(h^2)$？} 由 8.1 节知，单段宽为 $h$ 的梯形余项为 $-\frac{h^3}{12}f''(\xi_k)$。把 $N$ 段余项相加，利用连续函数介值定理合并并代入 $Nh=b-a$，总余项与误差界为：
+\[
+I(f)-T_N = -\sum_{k=0}^{N-1}\frac{h^3}{12}f''(\xi_k) = -\frac{Nh^3}{12}f''(\eta) = -\frac{b-a}{12}h^2 f''(\eta),
+\]
+\[
+|I(f) - T_N| \le \frac{b-a}{12}h^2 M_2 = \frac{(b-a)^3}{12N^2}M_2 \qquad \bigl(M_2=\max_{[a,b]}|f''|\bigr).
+\]
+（含义：步长 $h$ 减半，误差缩小为原来的 $\frac{1}{4}$。）
 
-\subsubsection{第 2 步：复合中点公式 $M_N$（开型 $O(h^2)$，误差仅为梯形一半）}
-将 $[a,b]$ 等分成 $N$ 段（$h=(b-a)/N$），在每段中点 $x_{k+1/2}=a+(k+\frac{1}{2})h$ 处用矩形面积近似，即\textbf{复合中点公式}：
+\subsubsection{第 2 步：复合中点公式 $M_N$（开型 $O(h^2)$，为什么误差只有梯形一半？）}
+同样把 $[a,b]$ 等分成 $N$ 段（$h=(b-a)/N$），在每段中点 $x_{k+1/2}=a+(k+\frac{1}{2})h$ 处用矩形面积 $h f(x_{k+1/2})$ 近似。为什么单段中点矩形的误差只有梯形的一半？在 $[x_k,x_{k+1}]$ 上把 $f(x)$ 在中点 $m=x_{k+1/2}$ 处做 Taylor 展开：$f(x)=f(m)+(x-m)f'(m)+\frac{1}{2}(x-m)^2f''(\xi)$。积分时一次项 $(x-m)$ 因对称积分为 $0$，而二次项积分 $\int_{-h/2}^{h/2}\frac{1}{2}t^2\,\mathrm{d}t=+\frac{h^3}{24}$，故单段余项为 $+\frac{h^3}{24}f''(\xi_k)$。将 $N$ 段求和（$Nh=b-a$）即得\textbf{复合中点公式与误差界}：
 \begin{align*}
 M_N &= h\sum_{k=0}^{N-1} f(x_{k+1/2}),\qquad
 R_M = I(f) - M_N = +\frac{b-a}{24}h^2 f''(\eta),\\
 |I(f)-M_N| &\le \frac{b-a}{24}h^2 M_2 = \frac{(b-a)^3}{24N^2}M_2.
 \end{align*}
-\textbf{特点}：(1) 无需计算区间端点函数值（适合端点有奇性或无定义时）；(2) 误差系数 $+\frac{1}{24}$ 恰为复合梯形（$-\frac{1}{12}$）的\textbf{一半且符号相反}。
+\textbf{两大特点}：(1) 属于开型公式，无需计算端点 $f(a),f(b)$（适合端点有奇性或无定义时）；(2) 误差系数 $+\frac{1}{24}$ 恰为复合梯形（$-\frac{1}{12}$）的\textbf{一半且符号相反}。
 
-\subsubsection{第 3 步：单段与复合 Simpson 公式 $S_N$（$O(h^4)$）}
-将 $[a,b]$ 等分为 $n$ 个大段（大段宽 $H=(b-a)/n$），每大段再取中点分成 2 个小段，即共 $N=2n$ 个\textbf{偶数小段}（小步长 $h=H/2=(b-a)/(2n)$，总节点 $2n+1=N+1$ 个）。由 8.1 节知单段 Simpson 有 3 次代数精度，代入 $[-h,h]$ 上的 $f(x)=x^4$ 反解得单段余项 $-\frac{h^5}{90}f^{(4)}(\xi_j)=-\frac{H^5}{2880}f^{(4)}(\xi_j)$。逐段合并后，中点权 $4$、公共大段端点权 $2$、首尾权 $1$，得\textbf{复合 Simpson 公式与误差界}：
+\subsubsection{第 3 步：复合 Simpson 公式 $S_N$（$O(h^4)$，分清大段 $n$ 与小段 $N=2n$）}
+单段 Simpson 需要 3 个点（左端点、中点、右端点，占 2 个小步长 $h$）。先把 $n=2$ 个大段（共 $N=4$ 个小段，5 个点 $x_0,x_1,x_2,x_3,x_4$）拼起来看：
+\[
+\frac{h}{3}\big[f(x_0)+4f(x_1)+f(x_2)\big] + \frac{h}{3}\big[f(x_2)+4f(x_3)+f(x_4)\big]
+= \frac{h}{3}\big[f(x_0)+4f(x_1)+2f(x_2)+4f(x_3)+f(x_4)\big].
+\]
+一眼看出权重规律 $1,4,2,4,1$ 的来源：每大段中点（奇数下标）权为 $4$，相邻两大段公共端点（内部偶数下标）被加 2 次权为 $2$，首尾权为 $1$。推广到 $n$ 个大段（大段宽 $H=(b-a)/n$，总计 $N=2n$ 个\textbf{偶数小段}，小步长 $h=H/2=(b-a)/(2n)$，总节点 $2n+1=N+1$ 个），单段余项 $-\frac{H^5}{2880}f^{(4)}(\xi_j)=-\frac{h^5}{90}f^{(4)}(\xi_j)$ 累加 $n$ 段后（$nH=b-a,\;2nh=b-a$），得\textbf{复合 Simpson 公式与误差界}：
 \[
 S_N = \frac{h}{3}\big[f(x_0) + 4f(x_1) + 2f(x_2) + 4f(x_3) + \dots + 4f(x_{N-1}) + f(x_N)\big],
 \]
@@ -282,18 +312,28 @@ S_N = \frac{h}{3}\big[f(x_0) + 4f(x_1) + 2f(x_2) + 4f(x_3) + \dots + 4f(x_{N-1})
 复合梯形实现最简单，但误差只有 $O(h^2)$。能否\textbf{只算梯形值，却获得 $O(h^4), O(h^6), O(h^8)$ 的超高精度}？Romberg 算法靠两步做到这一点：步长减半复用旧节点 + Richardson 外推逐列消误差。
 
 \subsubsection{第 1 步：步长减半时为什么 100\% 复用旧节点？}
-设当前把 $[a,b]$ 等分为 $n=2^j$ 段（步长 $h_j=(b-a)/2^j$），已算出复合梯形 $T(j,0)=T_n$。把每段一分为二变为 $2n$ 段（新步长 $h_j/2$）时，新节点恰好是原每段中点 $x_{k+1/2}=a+(k+\frac{1}{2})h_j$。将 $T_{2n}$ 中旧点与新中点拆开，立得\textbf{变步长梯形递推式}：
+先看最简单的 1 段变 2 段（$h=b-a$，中点 $m=\frac{a+b}{2}$）：
+\begin{align*}
+T_1 &= \frac{h}{2}\big[f(a)+f(b)\big],\\
+T_2 &= \frac{h/2}{2}\big[f(a)+2f(m)+f(b)\big] = \frac{1}{2}\cdot\frac{h}{2}\big[f(a)+f(b)\big] + \frac{h}{2}f(m) = \frac{1}{2}T_1 + \frac{h}{2}f(m).
+\end{align*}
+可以看到：$T_1$ 里算过的 $f(a), f(b)$ 完全不需要重算，只需把旧梯形值折半，再加上新插入的中点贡献 $\frac{h}{2}f(m)$。一般地，把 $n=2^j$ 段（步长 $h_j=(b-a)/2^j$，旧值记为 $T(j,0)$）的每小段一分为二变为 $2n$ 段时，新节点恰好是原每段中点，拆开即得\textbf{变步长梯形递推式}：
 \[
 T(j+1, 0) = \frac{1}{2}T(j, 0) + \frac{h_j}{2}\sum_{k=0}^{2^j - 1} f\!\left(a + \left(k+\frac{1}{2}\right)h_j\right),\qquad h_j = \frac{b-a}{2^j}.
 \]
 
-\subsubsection{第 2 步：Richardson 外推——两行代数消去 $h^2, h^4, h^6$}
-由 Euler-Maclaurin 展开定理，光滑函数的复合梯形误差只含步长的\textbf{偶次幂}：
+\subsubsection{第 2 步：Richardson 外推——怎样用两个低精度值拼出高精度值？}
+核心思想很简单：我们手里已有步长 $h$ 和步长 $h/2$ 算出的两个梯形近似值，虽然两者都不够准，但我们知道它们\textbf{误差的缩放比例}。由 Euler-Maclaurin 展开定理，光滑函数的复合梯形误差只含步长的\textbf{偶次幂}：
 \[
 T(h) = I + c_1 h^2 + c_2 h^4 + c_3 h^6 + \dots,\qquad
 T\!\left(\frac{h}{2}\right) = I + \frac{c_1}{4}h^2 + \frac{c_2}{16}h^4 + \frac{c_3}{64}h^6 + \dots
 \]
-下式乘 $4$ 减上式即消去 $c_1 h^2$，得 $T(j,1)=\frac{4T(h/2)-T(h)}{3}=T(h/2)+\frac{T(h/2)-T(h)}{3}=I+O(h^4)$（代数上完全等价于复合 Simpson）。同理，对第 $q-1$ 列（主误差 $O(h^{2q})$），步长减半使主误差缩小为原来的 $\frac{1}{4^q}$，故乘 $4^q$ 相减即得\textbf{Romberg 三角表统一递推公式}：
+因为步长减半后最大的误差项 $c_1 h^2$ 缩小为原来的 $\frac{1}{4}$，所以把下式乘 $4$ 再减去上式，就能把 $c_1 h^2$ 彻底消掉：
+\begin{align*}
+4T\!\left(\frac{h}{2}\right) - T(h) &= 3I - \frac{3}{4}c_2 h^4 + \dots\\
+\implies T(j,1) &= \frac{4T(h/2)-T(h)}{3} = T\!\left(\frac{h}{2}\right) + \frac{T(h/2)-T(h)}{3} = I + O(h^4).
+\end{align*}
+（可以验证：把 $T_1, T_2$ 代入 $\frac{4T_2-T_1}{3}$ 得到的就是单段 Simpson 公式！）同理，第 $q-1$ 列的主误差为 $O(h^{2q})$，步长减半后主误差缩小为原来的 $\frac{1}{4^q}$，将下格乘 $4^q$ 减上格再除以 $4^q-1$，即得\textbf{Romberg 三角表统一递推公式}：
 \[
 T(j, q) = T(j, q-1) + \frac{T(j, q-1) - T(j-1, q-1)}{4^q - 1} \qquad (q = 1, 2, \dots, j).
 \]
@@ -386,7 +426,7 @@ T(j, q) = T(j, q-1) + \frac{T(j, q-1) - T(j-1, q-1)}{4^q - 1} \qquad (q = 1, 2, 
 中的\textbf{全部 $n+1$ 个节点 $x_0,\dots,x_n$ 和 $n+1$ 个权重 $A_0,\dots,A_n$（共 $2n+2$ 个自由度）一起优化}，就是 \textbf{Gauss 求积}。
 
 \subsubsection{第 1 步：核心定理（为什么最高精度恰好是 $2n+1$ 且节点必为正交多项式零点）}
-先看最简单的 2 点情形（$n=1$，区间 $[-1,1]$，$w(x)\equiv 1$）：$Q(f)=A_0 f(x_0)+A_1 f(x_1)$ 有 4 个未知数，按模板 A 令 $1, x, x^2, x^3$ 精确成立，解得 $x_{0,1}=\pm\frac{1}{\sqrt{3}},\; A_0=A_1=1$，仅用 2 个点就达到 3 次代数精度（等距 2 点梯形只有 1 次）。下面给出任意 $n+1$ 个点的一般定理，记节点首一多项式 $\omega_{n+1}(x) = \prod_{k=0}^n (x - x_k)$：
+先看最简单的 2 点情形（$n=1$，区间 $[-1,1]$，$w(x)\equiv 1$）：$Q(f)=A_0 f(x_0)+A_1 f(x_1)$ 有 4 个未知数，按模板 A 令 $1, x, x^2, x^3$ 精确成立，解得 $x_{0,1}=\pm\frac{1}{\sqrt{3}},\; A_0=A_1=1$，仅用 2 个点就达到 3 次代数精度（等距 2 点梯形只有 1 次）。但当点数增多（如 3 点有 6 个非线性方程、4 点有 8 个非线性方程）时，直接手解非线性方程组极其困难。下面的 Gauss 定理把难题拆成了\textbf{两步线性计算}：(1) 求正交多项式的根直接得节点 $x_k$；(2) 解线性方程组得权重 $A_k$。记节点首一多项式 $\omega_{n+1}(x) = \prod_{k=0}^n (x - x_k)$：
 \begin{enumerate}
   \item \textbf{上限不超过 $2n+1$}：取 $2n+2$ 次多项式 $f(x)=[\omega_{n+1}(x)]^2$，精确积分 $\int_a^b w(x)[\omega_{n+1}(x)]^2\,\mathrm{d}x > 0$，但公式值 $\sum A_k[\omega_{n+1}(x_k)]^2=0$，二者永不相等，故代数精度最高只能为 $\mathbf{2n+1}$。
   \item \textbf{达到 $2n+1$ 的充要条件}：
@@ -428,6 +468,7 @@ T(j, q) = T(j, q-1) + \frac{T(j, q-1) - T(j-1, q-1)}{4^q - 1} \qquad (q = 1, 2, 
 \end{figguide}
 
 \subsubsection{第 2 步：四大标准 Gauss 求积族速查表与一般区间换元}
+实际积分中常带有奇异因子或无穷区间衰减因子（如 $\frac{1}{\sqrt{1-x^2}},\,e^{-x},\,e^{-x^2}$）。把这些难处理的固定因子抽出来作为\textbf{权函数 $w(x)$}，只对剩下的光滑部分 $f(x)$ 取点求和，就得到下面四类考场高频标准公式：
 \begin{center}
 \footnotesize\setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.0cm} c c c >{\raggedright\arraybackslash}p{4.8cm}@{}}
@@ -447,7 +488,7 @@ Gauss-Hermite & $(-\infty,+\infty)$ & $e^{-x^2}$ & $H_{n+1}(x)$ & $H_{n+1}(x_k)=
 \]
 
 \subsubsection{第 3 步：矩形区域二重积分的复合梯形公式}
-在 $D=[a,b]\times[c,d]$ 上沿 $x$ 等分为 $n$ 份（$h=\frac{b-a}{n}$）、沿 $y$ 等分为 $m$ 份（$k=\frac{d-c}{m}$），记 $f_{i,j}=f(x_i,y_j)$。先对 $y$ 再对 $x$ 套复合梯形，得：
+把矩形 $D=[a,b]\times[c,d]$ 沿 $x$ 等分为 $n$ 份（$h=\frac{b-a}{n}$）、沿 $y$ 等分为 $m$ 份（$k=\frac{d-c}{m}$），记网格点函数值 $f_{i,j}=f(x_i,y_j)$。二重积分 $\iint_D f\,\mathrm{d}x\mathrm{d}y=\int_a^b\!\left(\int_c^d f(x,y)\,\mathrm{d}y\right)\mathrm{d}x$ 只需对 $y$ 和 $x$ 分别套一次一维复合梯形（一维权重为 $1,2,\dots,2,1$，外系数 $\frac{h}{2}$ 与 $\frac{k}{2}$ 相乘得 $\frac{hk}{4}$）。因此每个网格点的权重就是「\textbf{$x$ 方向权重 $\times$ $y$ 方向权重}」：四角 $1\times 1=1$，四边内点 $1\times 2=2$，纯内点 $2\times 2=4$，即：
 \[
 T_{n,m} = \frac{hk}{4}\left[
   (f_{0,0}+f_{n,0}+f_{0,m}+f_{n,m})
@@ -563,7 +604,19 @@ T_{n,m} = \frac{hk}{4}\left[
 
 数值微分是数值积分的逆问题：已知离散点函数值，近似导数 $f'(x)$ 或 $f''(x)$。所有差商公式均可通过 \textbf{Taylor 展开待定系数消元} 直接推出。
 
-\subsubsection{第 1 步：常用差商公式与主截断误差总表}
+\subsubsection{第 1 步：差商公式从哪里来？常用公式与主截断误差总表}
+在微积分里导数定义为 $\lim_{h\to 0}\frac{f(x+h)-f(x)}{h}$，数值微分就是取有限步长 $h$ 去掉极限号。为了看清误差有多大、怎样组合节点能把误差变小，直接写出 $f(x\pm h)$ 的 Taylor 展开：
+\[
+f(x+h)=f(x)+hf'(x)+\frac{h^2}{2}f''(x)+\frac{h^3}{6}f'''(\xi_1),\qquad
+f(x-h)=f(x)-hf'(x)+\frac{h^2}{2}f''(x)-\frac{h^3}{6}f'''(\xi_2).
+\]
+从这两行立刻就能推出 3 个最核心的公式：
+\begin{itemize}
+  \item 只用第 1 式移项除以 $h$：得\textbf{前向差商} $\frac{f(x+h)-f(x)}{h}$，余项为 $-\frac{h}{2}f''(\xi)$（$O(h)$）；
+  \item 第 1 式减第 2 式再除以 $2h$：$f''(x)$ 项恰好抵消，得\textbf{中心差商} $\frac{f(x+h)-f(x-h)}{2h}$，误差跃升为 $-\frac{h^2}{6}f'''(\xi)$（$O(h^2)$）；
+  \item 第 1 式加第 2 式再减去 $2f(x)$ 除以 $h^2$：奇次导数全部抵消，得\textbf{二阶导中心差商} $\frac{f(x+h)-2f(x)+f(x-h)}{h^2}$（$O(h^2)$）。
+\end{itemize}
+考场常用的 6 个差商公式与主截断误差汇总如下：
 \begin{center}
 \footnotesize\setlength{\tabcolsep}{4.5pt}
 \begin{tabular}{@{}l l c l@{}}
@@ -581,8 +634,10 @@ T_{n,m} = \frac{hk}{4}\left[
 \end{center}
 
 \subsubsection{第 2 步：为什么步长不能无限小？（最优步长）与 Richardson 外推}
+微积分里 $h$ 越小差商越接近真导数，但在计算机或实验数表上，每个函数值 $\tilde f(x\pm h)$ 都带有舍入或测量误差（设 $|\tilde f - f|\le \varepsilon$）。用中心差商计算时，分子两个误差最坏叠加为 $2\varepsilon$，再除以很小的 $2h$，\textbf{舍入误差会被放大成 $\frac{2\varepsilon}{2h}=\frac{\varepsilon}{h}$}；当 $h\to 0$ 时 $\frac{\varepsilon}{h}\to\infty$，结果反而彻底失真！
 \begin{itemize}
-  \item \textbf{最优步长 $h^*$}：设函数值舍入误差 $|\tilde f-f|\le\varepsilon$ 且 $|f'''|\le M$。中心差商总误差上界为 $E(h)=\frac{\varepsilon}{h}+\frac{M}{6}h^2$（$h$ 太小则相近数相减放大 $\varepsilon/h$；$h$ 太大则截断误差主导）。令 $E'(h)=-\frac{\varepsilon}{h^2}+\frac{M}{3}h=0$ 得理论最优步长：
+  \item \textbf{最优步长 $h^*$}：设 $|f'''|\le M$，中心差商的总误差上界等于「舍入误差 $+$ 截断误差」：
+  $E(h)=\frac{\varepsilon}{h}+\frac{M}{6}h^2$（$h$ 太小第一项爆炸，$h$ 太大第二项变大，总误差呈 U 形）。令 $E'(h)=-\frac{\varepsilon}{h^2}+\frac{M}{3}h=0$，即得使总误差最小的理论最优步长：
   \[
   h^* = \left(\frac{3\varepsilon}{M}\right)^{1/3}.
   \]
