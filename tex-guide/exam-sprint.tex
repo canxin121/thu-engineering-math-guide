@@ -3157,8 +3157,9 @@ $S^*(x),\;\delta$ & 最佳平方逼近函数（或最小二乘拟合曲线）及
 \end{center}
 
 \begin{symtable}
-$A_k,\;x_k$ & 求积公式 $I_n(f)=\sum_{k=0}^n A_k f(x_k)$ 的求积系数（权重）与求积节点。 \\
-$C_k^{(n)}$ & Newton-Cotes 系数：$I_n(f)=(b-a)\sum_{k=0}^n C_k^{(n)} f(x_k)$，满足 $\sum_{k=0}^n C_k^{(n)}=1$。 \\
+$Q(f),\;A_k,\;x_k$ & 通用求积公式 $Q(f)=\sum_{k=0}^n A_k f(x_k)$、权重 $A_k$（题面亦常记 $C_k$ 或 $A,B$）与节点 $x_k$。 \\
+$I_n(f),\;C_k^{(n)}$ & $n$ 阶闭型 Newton-Cotes 公式 $I_n(f)=(b-a)\sum_{k=0}^n C_k^{(n)} f(x_k)$ 与无量纲系数 $C_k^{(n)}=A_k/(b-a)$。 \\
+$R(f),\;R_n(f)$ & 截断余项 $R(f)=I(f)-Q(f)=k\,f^{(m+1)}(\xi)$；等距特例记作 $R_n(f)=I(f)-I_n(f)$（课件亦记 $E_n(f)$）。 \\
 $T_n,\;M_n,\;S_n$ & 复化梯形、复化中点、复化 Simpson 公式（将 $[a,b]$ 等分为 $n$ 个子区间，$h=(b-a)/n$）。 \\
 $T_{j,k}$ & Romberg 求积表第 $j$ 行（$2^j$ 等分）第 $k$ 列（$k$ 次外推），误差阶 $O(h^{2k+2})$。 \\
 $M_r$ & 导数上界 $M_r=\max_{x\in[a,b]}|f^{(r)}(x)|$（如 $M_2=\max|f''|,\;M_4=\max|f^{(4)}|$）。 \\
@@ -3178,7 +3179,7 @@ $M_r$ & 导数上界 $M_r=\max_{x\in[a,b]}|f^{(r)}(x)|$（如 $M_2=\max|f''|,\;M
   I(f) = \int_a^b f(x)\,\mathrm{d}x \approx Q(f) = \sum_{k=0}^n A_k f(x_k),\qquad R(f) = I(f) - Q(f).
   \]
   \begin{itemize}[leftmargin=1.2em, itemsep=1pt, topsep=1pt]
-    \item $I(f)$：积分精确值；$Q(f)$：近似值；$R(f)$：截断余项；$x_0,\dots,x_n$：$n+1$ 个节点；$A_k$：节点权重（由 Lagrange 插值积分得 $A_k=\int_a^b \ell_k(x)\,\mathrm{d}x$ 称\textbf{插值型}；推广还可含导数项 $B_j f'(x_j)$ 或待定节点）。
+    \item $I(f)$：积分精确值；$Q(f)$：通用近似值；$R(f)$：截断余项；$x_0,\dots,x_n$：$n+1$ 个节点；$A_k$：一般权重（具体考题有时按题面记作 $C_0, C_1$ 或 $A, B$；由插值积分得 $A_k=\int_a^b \ell_k(x)\,\mathrm{d}x$ 称\textbf{插值型}；推广还可含导数项 $B_j f'(x_j)$ 或待定节点）。
     \item \textbf{代数精度 $m$ 与通用余项}：$Q(f)$ 具有 $m$ 次代数精度 $\iff R(1)=R(x)=\dots=R(x^m)=0$ 且 $R(x^{m+1})\neq 0$。此时余项统一形如：
     \[
     R(f) = k\,f^{(m+1)}(\xi)\;(\xi\in(a,b)),\qquad k = \frac{I(x^{m+1}) - Q(x^{m+1})}{(m+1)!}.
@@ -3194,7 +3195,7 @@ $M_r$ & 导数上界 $M_r=\max_{x\in[a,b]}|f^{(r)}(x)|$（如 $M_2=\max|f''|,\;M
   \]
   \begin{itemize}[leftmargin=1.2em, itemsep=1pt, topsep=1pt]
     \item $C_k^{(n)}$ 为与区间无关的 \textbf{Cotes 系数}（恒满足 $\sum_{k=0}^n C_k^{(n)}=1$ 且左右对称 $C_k^{(n)}=C_{n-k}^{(n)}$）；
-    \item \textbf{余项 $E_n(f)$ 与通用余项 $R(f)$ 的关系}：$E_n(f)=I(f)-I_n(f)$ 就是上面通用余项 $R(f)=k f^{(m+1)}(\xi)$ 在等距特例 $Q=I_n$ 下的记法——导数阶数一律仍是 $m+1$，前面系数 $k=c_n(b-a)^{m+2}$ 全由同一条 $k=\frac{R(x^{m+1})}{(m+1)!}$ 算出（$c_n$ 即在 $[0,1]$ 上算出的 $k$）；
+    \item \textbf{余项 $R_n(f)$（课件亦记 $E_n(f)$）与通用余项 $R(f)$ 的关系}：$R_n(f)=I(f)-I_n(f)$ 就是上面通用余项 $R(f)=k\,f^{(m+1)}(\xi)$ 在等距特例 $Q=I_n$ 下的记法，导数阶数一律为 $m+1$。前面系数 $k$ 全由同一条 $k=\frac{I(x^{m+1})-Q(x^{m+1})}{(m+1)!}$ 算出：具体数字区间直接算 $k$；一般字母区间 $[a,b]$ 先在 $[0,1]$ 上算出 $k_{[0,1]}$，再乘 $(b-a)^{m+2}$ 得 $k=k_{[0,1]}(b-a)^{m+2}$（例如 Simpson 在 $[0,1]$ 上算得 $k_{[0,1]}=\frac{1/5-5/24}{4!}=-\frac{1}{2880}$，乘 $(b-a)^5$ 即得 $-\frac{(b-a)^5}{2880}$）；
     \item \textbf{精度与稳定性规律}：$n$ 奇时 $m=n$，$n$ 偶时因对称抵消多赚 1 次达 $\mathbf{m=n+1}$；$n\le 7$ 全正权\textbf{稳定}，$n\ge 8$ 首现负权\textbf{不稳定}。
   \end{itemize}
 \end{enumerate}
@@ -3203,11 +3204,11 @@ $M_r$ & 导数上界 $M_r=\max_{x\in[a,b]}|f^{(r)}(x)|$（如 $M_2=\max|f''|,\;M
 \begin{center}\footnotesize\setlength{\tabcolsep}{3.5pt}
 \begin{tabular}{@{}c L{2.2cm} L{5.4cm} c L{3.3cm}@{}}
 \toprule
-\textbf{$n$} & \textbf{名称} & \textbf{特例公式 $I_n(f)$（Cotes 系数 $C_k^{(n)}$）} & \textbf{精度 $m$} & \textbf{余项 $E_n(f)=R(f)$} \\\midrule
-$1$ & 梯形公式 & $\frac{b-a}{2}\big[f(a)+f(b)\big]$（$\frac{1}{2},\frac{1}{2}$） & $1$ & $-\frac{(b-a)^3}{12}f''(\eta)$ \\[3pt]
-$2$ & Simpson 公式 & $\frac{b-a}{6}\big[f(a)+4f(\frac{a+b}{2})+f(b)\big]$（$\frac{1}{6},\frac{4}{6},\frac{1}{6}$） & $\mathbf{3}$ & $-\frac{(b-a)^5}{2880}f^{(4)}(\eta)$ \\[3pt]
-$3$ & Simpson $3/8$ & $\frac{b-a}{8}\big[f(x_0)+3f(x_1)+3f(x_2)+f(x_3)\big]$（$\frac{1}{8},\frac{3}{8},\frac{3}{8},\frac{1}{8}$） & $3$ & $-\frac{(b-a)^5}{6480}f^{(4)}(\eta)$ \\[3pt]
-$4$ & Cotes 公式 & $\frac{b-a}{90}\big[7f_0+32f_1+12f_2+32f_3+7f_4\big]$（$\frac{7,32,12,32,7}{90}$） & $\mathbf{5}$ & $-\frac{(b-a)^7}{1935360}f^{(6)}(\eta)$ \\
+\textbf{$n$} & \textbf{名称} & \textbf{特例公式 $I_n(f)$（Cotes 系数 $C_k^{(n)}$）} & \textbf{精度 $m$} & \textbf{余项 $R_n(f)$（亦记 $E_n$）} \\\midrule
+$1$ & 梯形公式 & $\frac{b-a}{2}\big[f(a)+f(b)\big]$（$\frac{1}{2},\frac{1}{2}$） & $1$ & $-\frac{(b-a)^3}{12}f''(\xi)$ \\[3pt]
+$2$ & Simpson 公式 & $\frac{b-a}{6}\big[f(a)+4f(\frac{a+b}{2})+f(b)\big]$（$\frac{1}{6},\frac{4}{6},\frac{1}{6}$） & $\mathbf{3}$ & $-\frac{(b-a)^5}{2880}f^{(4)}(\xi)$ \\[3pt]
+$3$ & Simpson $3/8$ & $\frac{b-a}{8}\big[f(x_0)+3f(x_1)+3f(x_2)+f(x_3)\big]$（$\frac{1}{8},\frac{3}{8},\frac{3}{8},\frac{1}{8}$） & $3$ & $-\frac{(b-a)^5}{6480}f^{(4)}(\xi)$ \\[3pt]
+$4$ & Cotes 公式 & $\frac{b-a}{90}\big[7f_0+32f_1+12f_2+32f_3+7f_4\big]$（$\frac{7,32,12,32,7}{90}$） & $\mathbf{5}$ & $-\frac{(b-a)^7}{1935360}f^{(6)}(\xi)$ \\
 \bottomrule
 \end{tabular}
 \end{center}
