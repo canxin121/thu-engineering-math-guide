@@ -693,33 +693,72 @@ T(j, q) = T(j, q-1) + \frac{T(j, q-1) - T(j-1, q-1)}{4^q - 1} \qquad (q = 1, 2, 
 \end{enumerate}
 
 \begin{center}
-\begin{tikzpicture}[>=Stealth, x=2.6cm, y=1.35cm]
-  % Number line [-1, 1]
-  \draw[->, SlateGray, thick] (-1.25, 0) -- (1.35, 0) node[right, font=\scriptsize] {$t$};
-  \draw[SlateGray] (-1, 0.06) -- (-1, -0.06) node[below, font=\scriptsize] {$-1$};
-  \draw[SlateGray] (0, 0.06) -- (0, -0.06) node[below, font=\scriptsize] {$0$};
-  \draw[SlateGray] (1, 0.06) -- (1, -0.06) node[below, font=\scriptsize] {$+1$};
+\begin{tikzpicture}[>=Stealth]
+  % Left panel (a): Why 2-point Gauss integrates y=x^2 exactly (error cancellation!)
+  \begin{scope}[xshift=0cm, yshift=0cm, x=2.1cm, y=1.85cm]
+    \node[font=\scriptsize\bfseries\sffamily, color=NavyBlue] at (0, 1.48) {(a) 为何 2 点 Gauss 能零误差算抛物线 $y=x^2$？};
+    % Axes
+    \draw[->, SlateGray, thick] (-1.22, 0) -- (1.25, 0) node[right, font=\scriptsize] {$t$};
+    \draw[->, SlateGray, thick] (0, -0.08) -- (0, 1.25) node[above, font=\scriptsize] {$y$};
+    % Negative/positive cancellation regions for GL2: line y = 1/3 vs y = t^2
+    % Inside [-0.577, 0.577]: line above curve (+ area)
+    \fill[SoftGreen, opacity=0.85] (-0.577, 0.333) -- (0.577, 0.333) -- plot[domain=0.577:-0.577, samples=30] (\x, {\x*\x}) -- cycle;
+    % Outside: curve above line (- area)
+    \fill[NOEXAMBG, opacity=0.9] (-1, 0.333) -- (-1, 1) -- plot[domain=-1:-0.577, samples=20] (\x, {\x*\x}) -- cycle;
+    \fill[NOEXAMBG, opacity=0.9] (0.577, 0.333) -- plot[domain=0.577:1, samples=20] (\x, {\x*\x}) -- (1, 0.333) -- cycle;
+    % Parabola y = t^2
+    \draw[SlateGray, very thick, domain=-1:1, samples=50] plot (\x, {\x*\x});
+    % Trapezoid line y = 1 (dashed gray)
+    \draw[SlateGray!75, dashed, thick] (-1, 1) -- (1, 1);
+    \node[font=\tiny\sffamily, color=SlateGray] at (0, 1.09) {梯形连端点（面积全偏大）};
+    % GL2 secant line y = 1/3 (solid green)
+    \draw[DeepGreen, very thick] (-1, 0.333) -- (1, 0.333);
+    % Nodes
+    \fill[DeepGreen] (-0.577, 0.333) circle (2.4pt);
+    \fill[DeepGreen] (0.577, 0.333) circle (2.4pt);
+    \draw[DeepGreen!70, dashed] (-0.577, 0) -- (-0.577, 0.333);
+    \draw[DeepGreen!70, dashed] (0.577, 0) -- (0.577, 0.333);
+    % Ticks
+    \draw[SlateGray] (-1, 0.04) -- (-1, -0.04) node[below, font=\tiny] {$-1$};
+    \draw[SlateGray] (1, 0.04) -- (1, -0.04) node[below, font=\tiny] {$+1$};
+    \node[below, font=\tiny, color=DeepGreen] at (-0.577, -0.03) {$-\frac{1}{\sqrt{3}}$};
+    \node[below, font=\tiny, color=DeepGreen] at (0.577, -0.03) {$+\frac{1}{\sqrt{3}}$};
+    % Plus/minus labels
+    \node[font=\tiny\bfseries, color=DeepGreen!85!black] at (0, 0.19) {多算 $(+)$};
+    \node[font=\tiny\bfseries, color=WarnRed] at (-0.84, 0.50) {少 $(-)$};
+    \node[font=\tiny\bfseries, color=WarnRed] at (0.84, 0.50) {少 $(-)$};
+    \node[font=\tiny\sffamily, color=NavyBlue] at (0, -0.34) {绿区 $(+)$ 与两侧红区 $(-)$ 面积精确抵消为 $0$！};
+  \end{scope}
 
-  % Equidistant Simpson 3 points (dashed gray stems)
-  \foreach \x/\w in {-1/0.333, 0/1.333, 1/0.333} {
-    \draw[SlateGray!60, dashed, thick] (\x, 0) -- (\x, \w);
-    \fill[SlateGray!70] (\x, \w) circle (1.8pt);
-  }
-  \node[above, font=\tiny\sffamily, color=SlateGray] at (-1, 0.36) {Simpson 端点};
-
-  % Gauss-Legendre 3 points: t = +/- sqrt(3/5) = +/- 0.7746, w = 5/9 = 0.556; t=0, w = 8/9 = 0.889
-  \draw[DeepGreen, very thick] (-0.775, 0) -- (-0.775, 0.556);
-  \draw[DeepGreen, very thick] (0, 0) -- (0, 0.889);
-  \draw[DeepGreen, very thick] (0.775, 0) -- (0.775, 0.556);
-  \fill[DeepGreen] (-0.775, 0.556) circle (2.6pt) node[above, font=\scriptsize, color=DeepGreen] {$-\sqrt{\frac{3}{5}}\;(\frac{5}{9})$};
-  \fill[DeepGreen] (0, 0.889) circle (2.6pt) node[above right, font=\scriptsize, color=DeepGreen] {$0\;(\frac{8}{9})$};
-  \fill[DeepGreen] (0.775, 0.556) circle (2.6pt) node[above, font=\scriptsize, color=DeepGreen] {$+\sqrt{\frac{3}{5}}\;(\frac{5}{9})$};
-  \node[right, font=\tiny\sffamily, color=NavyBlue] at (0.08, 1.30) {同样 3 个点：Simpson 精度 3 阶，Gauss 精度 5 阶！};
+  % Right panel (b): 3-point GL vs Simpson stems
+  \begin{scope}[xshift=6.8cm, yshift=0cm, x=2.2cm, y=1.85cm]
+    \node[font=\scriptsize\bfseries\sffamily, color=DeepGreen] at (0, 1.48) {(b) 3 点 Gauss-Legendre 节点内移与正权重};
+    \draw[->, SlateGray, thick] (-1.22, 0) -- (1.28, 0) node[right, font=\scriptsize] {$t$};
+    \draw[SlateGray] (-1, 0.04) -- (-1, -0.04) node[below, font=\tiny] {$-1$};
+    \draw[SlateGray] (0, 0.04) -- (0, -0.04) node[below, font=\tiny] {$0$};
+    \draw[SlateGray] (1, 0.04) -- (1, -0.04) node[below, font=\tiny] {$+1$};
+    % Equidistant Simpson 3 points
+    \foreach \x/\w in {-1/0.333, 0/1.12, 1/0.333} {
+      \draw[SlateGray!60, dashed, thick] (\x, 0) -- (\x, \w);
+      \fill[SlateGray!70] (\x, \w) circle (1.8pt);
+    }
+    \node[above, font=\tiny\sffamily, color=SlateGray] at (-1, 0.36) {Simpson};
+    % GL3 points
+    \draw[DeepGreen, very thick] (-0.775, 0) -- (-0.775, 0.556);
+    \draw[DeepGreen, very thick] (0, 0) -- (0, 0.889);
+    \draw[DeepGreen, very thick] (0.775, 0) -- (0.775, 0.556);
+    \fill[DeepGreen] (-0.775, 0.556) circle (2.4pt) node[above, font=\tiny, color=DeepGreen] {$-\sqrt{\frac{3}{5}}\;(\frac{5}{9})$};
+    \fill[DeepGreen] (0, 0.889) circle (2.4pt) node[above right, font=\tiny, color=DeepGreen] {$0\;(\frac{8}{9})$};
+    \fill[DeepGreen] (0.775, 0.556) circle (2.4pt) node[above, font=\tiny, color=DeepGreen] {$+\sqrt{\frac{3}{5}}\;(\frac{5}{9})$};
+    \node[font=\tiny\sffamily, color=NavyBlue] at (0, -0.34) {节点从端点内移至 $P_3$ 零点：精度由 $3$ 跃升至 $5$};
+  \end{scope}
 \end{tikzpicture}\\[-2pt]
-{\footnotesize\color{SlateGray}\sffamily 图 8.5：3 点 Gauss-Legendre 节点与正权重分布（节点从端点向内移到 Legendre 多项式零点，代数精度从 3 跃升至 5）}
+{\footnotesize\color{SlateGray}\sffamily 图 8.5：Gauss 求积数形结合原理——(a) 2 点内移使正负误差面积精确抵消；(b) 3 点 Gauss-Legendre 节点与正权重分布}
 \end{center}
 \begin{figguide}
-\textbf{怎么看这张图}：横轴是标准区间 $[-1,1]$，每根竖杆的位置代表采样节点、竖杆高度代表该点权重。(1) 灰色虚线杆是等距 3 点 Simpson（死守在 $-1, 0, +1$），精度只有 $3$ 次。(2) 绿色实心杆是 3 点 Gauss-Legendre：它把两端的节点往里挪到 $\pm\sqrt{3/5}\approx\pm 0.775$，同时把权重调成 $\frac{5}{9}, \frac{8}{9}, \frac{5}{9}$（全部为正数，永不放大舍入误差）。节点和权重一起优化后，同样只算 3 个点，代数精度从 $3$ 次直接飙升到 $5$ 次。
+\textbf{一图看懂 Gauss 求积为什么“少点数高阶数”}：
+(1) 看左图 (a)：以抛物线 $y=x^2$ 为例，等距 2 点梯形死守端点 $\pm 1$，连线全部悬在曲线上方，误差无法抵消；2 点 Gauss-Legendre 把两个节点往里挪到 $\pm\frac{1}{\sqrt{3}}$ 后，水平切线穿过曲线，中间多算的绿色面积与两端少算的红色面积\textbf{精确抵消为 $0$}，因此只用 2 点就能零误差算完所有 3 次多项式；
+(2) 看右图 (b)：3 点情形完全同理，节点内移到 Legendre 多项式 $P_3(t)$ 的零点 $\pm\sqrt{3/5},\,0$，权重为 $\frac{5}{9},\,\frac{8}{9},\,\frac{5}{9}$（全为正数，永不放大舍入误差），精度从 Simpson 的 3 次跃升至 5 次。
 \end{figguide}
 
 \subsubsection{第 2 步：四大标准 Gauss 求积族速查表与一般区间换元}
@@ -753,6 +792,76 @@ T_{n,m} = \frac{hk}{4}\left[
 \right].
 \]
 口诀：\textbf{四角权 1、四边内点权 2、纯内点权 4}，外乘 $\dfrac{hk}{4}$，误差 $O(h^2+k^2)$。
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth]
+  % Left panel (a): Linear mapping [a, b] <-> [-1, 1]
+  \begin{scope}[xshift=0cm, yshift=0cm]
+    \node[font=\scriptsize\bfseries\sffamily, color=NavyBlue] at (2.7, 3.05) {(a) 一般区间 $[a,b]$ 换元到 $[-1,1]$（必乘 $\frac{b-a}{2}$）};
+    % Top axis: standard t in [-1, 1]
+    \draw[SlateGray, very thick] (0.5, 2.2) -- (4.9, 2.2);
+    \node[left, font=\scriptsize, color=SlateGray] at (0.35, 2.2) {$t$ 轴};
+    \fill[SlateGray] (0.5, 2.2) circle (2pt) node[above=3pt, font=\scriptsize] {$-1$};
+    \fill[SlateGray] (2.7, 2.2) circle (1.8pt) node[above=3pt, font=\scriptsize] {$0$};
+    \fill[SlateGray] (4.9, 2.2) circle (2pt) node[above=3pt, font=\scriptsize] {$+1$};
+    \fill[DeepGreen] (1.43, 2.2) circle (2.6pt) node[above=3pt, font=\tiny, color=DeepGreen] {$-\frac{1}{\sqrt{3}}$};
+    \fill[DeepGreen] (3.97, 2.2) circle (2.6pt) node[above=3pt, font=\tiny, color=DeepGreen] {$+\frac{1}{\sqrt{3}}$};
+
+    % Bottom axis: physical x in [a, b]
+    \draw[NavyBlue, very thick] (0.5, 0.7) -- (4.9, 0.7);
+    \node[left, font=\scriptsize, color=NavyBlue] at (0.35, 0.7) {$x$ 轴};
+    \fill[NavyBlue] (0.5, 0.7) circle (2pt) node[below=3pt, font=\scriptsize] {$a$};
+    \fill[NavyBlue] (2.7, 0.7) circle (1.8pt) node[below=3pt, font=\scriptsize] {$\frac{a+b}{2}$};
+    \fill[NavyBlue] (4.9, 0.7) circle (2pt) node[below=3pt, font=\scriptsize] {$b$};
+    \fill[DeepGreen] (1.43, 0.7) circle (2.6pt) node[below=3pt, font=\tiny, color=DeepGreen] {$x_0$};
+    \fill[DeepGreen] (3.97, 0.7) circle (2.6pt) node[below=3pt, font=\tiny, color=DeepGreen] {$x_1$};
+
+    % Mapping arrows
+    \draw[->, DeepGreen, thick, dashed] (1.43, 2.08) -- (1.43, 0.82);
+    \draw[->, DeepGreen, thick, dashed] (3.97, 2.08) -- (3.97, 0.82);
+    \node[draw=NavyBlue!70, fill=SoftBlue, rounded corners=2pt, font=\tiny\sffamily, align=center] at (2.7, 1.45) {$x=\frac{a+b}{2}+\frac{b-a}{2}t$\\$\mathrm{d}x=\mathbf{\frac{b-a}{2}}\,\mathrm{d}t$};
+    \node[font=\tiny\sffamily, color=WarnRed!85!black] at (2.7, -0.05) {区间长度由 $2$ 变为 $b-a$，缩放比即外因子 $\frac{b-a}{2}$};
+  \end{scope}
+
+  % Right panel (b): 2D Composite Trapezoid Grid Weights (3x3 cells = 4x4 nodes)
+  \begin{scope}[xshift=7.0cm, yshift=0cm]
+    \node[font=\scriptsize\bfseries\sffamily, color=DeepGreen] at (2.1, 3.05) {(b) 二重积分复合梯形网格权重（外乘 $\frac{hk}{4}$）};
+    % Grid lines (3x3 cells, spacing 0.85cm, origin at (0.8, 0.25))
+    \foreach \i in {0,1,2,3} {
+      \draw[SlateGray!60, thick] (0.8 + 0.85*\i, 0.25) -- (0.8 + 0.85*\i, 2.80);
+      \draw[SlateGray!60, thick] (0.8, 0.25 + 0.85*\i) -- (3.35, 0.25 + 0.85*\i);
+    }
+    % x-weights on bottom, y-weights on left
+    \foreach \i/\w in {0/1, 1/2, 2/2, 3/1} {
+      \node[font=\tiny\sffamily, color=SlateGray] at (0.8 + 0.85*\i, -0.02) {$x$ 权 $\w$};
+      \node[font=\tiny\sffamily, color=SlateGray, anchor=east] at (0.58, 0.25 + 0.85*\i) {$y$ 权 $\w$};
+    }
+    % Nodes colored by weight: 1 (blue), 2 (green), 4 (red)
+    \foreach \i/\wx in {0/1, 1/2, 2/2, 3/1} {
+      \foreach \j/\wy in {0/1, 1/2, 2/2, 3/1} {
+        \pgfmathtruncatemacro{\wt}{\wx*\wy}
+        \ifnum\wt=1
+          \node[circle, draw=NavyBlue, fill=SoftBlue, inner sep=1.2pt, font=\tiny\bfseries, color=NavyBlue] at (0.8 + 0.85*\i, 0.25 + 0.85*\j) {1};
+        \else\ifnum\wt=2
+          \node[circle, draw=DeepGreen, fill=SoftGreen, inner sep=1.2pt, font=\tiny\bfseries, color=DeepGreen] at (0.8 + 0.85*\i, 0.25 + 0.85*\j) {2};
+        \else
+          \node[circle, draw=WarnRed, fill=NOEXAMBG, inner sep=1.2pt, font=\tiny\bfseries, color=WarnRed] at (0.8 + 0.85*\i, 0.25 + 0.85*\j) {4};
+        \fi\fi
+      }
+    }
+    % Step size bracket
+    \draw[<->, NavyBlue, thick] (3.55, 0.25) -- (3.55, 1.10) node[midway, right, font=\tiny, color=NavyBlue] {$k$};
+    \draw[<->, NavyBlue, thick] (2.50, 2.92) -- (3.35, 2.92);
+    \node[font=\tiny, color=NavyBlue] at (2.92, 2.66) {$h$};
+  \end{scope}
+\end{tikzpicture}\\[-2pt]
+{\footnotesize\color{SlateGray}\sffamily 图 8.6：(a) 一般区间 $[a,b]$ 到标准区间 $[-1,1]$ 的线性换元；(b) 矩形区域二重积分复合梯形网格权重分布（$x$ 权 $\times$ $y$ 权）}
+\end{center}
+\begin{figguide}
+\textbf{一图记牢两个高频易错点}：
+(1) 左图 (a)：标准区间 $[-1,1]$ 长度是 $2$，映射到 $[a,b]$ 后长度变为 $b-a$，伸缩比就是 $\frac{b-a}{2}$，因此查表算完 $\sum A_k f(x_k)$ 后必须乘外因子 $\frac{b-a}{2}$；
+(2) 右图 (b)：二重积分复合梯形中每个网格点的权重就是「$x$ 方向梯形权 $\times$ $y$ 方向梯形权」——四个蓝角 $1\times 1=1$，四条绿边内点 $1\times 2=2$，中间红点 $2\times 2=4$，总和乘 $\frac{hk}{4}$ 即得 $T_{n,m}$。
+\end{figguide}
 
 \begin{formula}[模板 D1：套用四大标准 Gauss 求积族，含一般区间换元（标准 3 步）]
 \textbf{适用题型}：题目要求用 2 点/3 点 Gauss-Legendre、Gauss-Chebyshev、Gauss-Laguerre 或 Gauss-Hermite 计算定积分（含一般区间 $[a,b]$）。\\
@@ -929,6 +1038,76 @@ f(x-h)=f(x)-hf'(x)+\frac{h^2}{2}f''(x)-\frac{h^3}{6}f'''(\xi_2).
   \]
 \end{itemize}
 
+\begin{center}
+\begin{tikzpicture}[>=Stealth]
+  % Left panel (a): Geometric secants (Forward, Backward, Central) vs True Tangent
+  \begin{scope}[xshift=0cm, yshift=0cm]
+    \node[font=\scriptsize\bfseries\sffamily, color=NavyBlue] at (2.7, 3.15) {(a) 前向 / 后向 / 中心差商的割线斜率对比};
+    % Axes
+    \draw[->, SlateGray, thick] (0.2, 0.35) -- (5.3, 0.35) node[right, font=\scriptsize] {$x$};
+    \draw[->, SlateGray, thick] (0.4, 0.2) -- (0.4, 2.95) node[above, font=\scriptsize] {$y$};
+    % Convex curve: y = 0.55 + 0.14*(x-0.6)^2 on [0.8, 4.8]
+    % At x-h=1.4: y=0.640; at x=2.8: y=1.228; at x+h=4.2: y=2.364
+    % True slope at x=2.8: 0.28*(2.2) = 0.616 -> tangent from 1.2 to 4.4: y = 1.228 + 0.616*(x-2.8)
+    \draw[SlateGray, very thick, domain=0.8:4.7, samples=40] plot (\x, {0.55 + 0.14*(\x-0.6)*(\x-0.6)});
+    % True tangent at x=2.8 (black solid)
+    \draw[black, very thick] (1.3, 0.304) -- (4.4, 2.214);
+    % Forward secant: (2.8, 1.228) to (4.2, 2.364) (red dashed)
+    \draw[WarnRed, thick, dashed] (2.8, 1.228) -- (4.2, 2.364);
+    % Backward secant: (1.4, 0.640) to (2.8, 1.228) (amber dashed)
+    \draw[OPTAMBER, thick, dashed] (1.4, 0.640) -- (2.8, 1.228);
+    % Central secant: (1.4, 0.640) to (4.2, 2.364) (green solid - parallel to tangent!)
+    \draw[DeepGreen, very thick] (1.4, 0.640) -- (4.2, 2.364);
+    % Vertical drop lines
+    \draw[SlateGray!60, dotted] (1.4, 0.35) -- (1.4, 0.640);
+    \draw[SlateGray!60, dotted] (2.8, 0.35) -- (2.8, 1.228);
+    \draw[SlateGray!60, dotted] (4.2, 0.35) -- (4.2, 2.364);
+    % Points
+    \fill[NavyBlue] (1.4, 0.640) circle (2.3pt);
+    \fill[black] (2.8, 1.228) circle (2.5pt);
+    \fill[NavyBlue] (4.2, 2.364) circle (2.3pt);
+    % Axis labels
+    \node[below, font=\tiny] at (1.4, 0.33) {$x-h$};
+    \node[below, font=\tiny\bfseries] at (2.8, 0.33) {$x$};
+    \node[below, font=\tiny] at (4.2, 0.33) {$x+h$};
+    % Legend / callouts
+    \node[font=\tiny\sffamily, color=WarnRed, anchor=west] at (3.25, 2.52) {前向割线（偏陡）};
+    \node[font=\tiny\sffamily, color=OPTAMBER, anchor=east] at (2.55, 1.18) {后向（偏缓）};
+    \node[font=\tiny\sffamily\bfseries, color=DeepGreen, anchor=east] at (2.95, 1.98) {中心割线（与切线几乎平行）};
+    \node[font=\tiny\sffamily\bfseries, color=black, anchor=west] at (3.55, 1.55) {真切线 $f'(x)$};
+  \end{scope}
+
+  % Right panel (b): U-shaped total error curve E(h) = eps/h + M*h^2/6 and optimal h*
+  \begin{scope}[xshift=6.5cm, yshift=0cm]
+    \node[font=\scriptsize\bfseries\sffamily, color=WarnRed!85!black] at (2.85, 3.15) {(b) 总误差 U 形曲线与最优步长 $h^*$};
+    % Axes
+    \draw[->, SlateGray, thick] (0.3, 0.35) -- (5.5, 0.35) node[right, font=\scriptsize] {步长 $h$};
+    \draw[->, SlateGray, thick] (0.5, 0.2) -- (0.5, 2.95) node[above, font=\scriptsize] {误差};
+    % Rounding error eps/h (red dashed): y = 0.35 + 0.55/(x-0.35) on [0.65, 5.1]
+    \draw[WarnRed, thick, dashed, domain=0.68:5.0, samples=40] plot (\x, {0.35 + 0.55/(\x-0.35)});
+    % Truncation error M/6 h^2 (blue dashed): y = 0.35 + 0.085*(x-0.35)^2 on [0.5, 5.0]
+    \draw[NavyBlue, thick, dashed, domain=0.5:4.9, samples=40] plot (\x, {0.35 + 0.085*(\x-0.35)*(\x-0.35)});
+    % Total error E(h) (black thick U-curve): min at x-0.35 = (0.55/0.17)^(1/3) = 1.48 -> x = 1.83, y = 0.35 + 0.37 + 0.19 = 0.91
+    \draw[black, very thick, domain=0.72:4.7, samples=50] plot (\x, {0.35 + 0.55/(\x-0.35) + 0.085*(\x-0.35)*(\x-0.35)});
+    % Optimal h* marker
+    \fill[DeepGreen] (1.83, 0.91) circle (2.8pt);
+    \draw[DeepGreen, dashed, thick] (1.83, 0.35) -- (1.83, 0.91);
+    \node[below, font=\scriptsize\bfseries, color=DeepGreen] at (1.83, 0.33) {$h^*=\sqrt[3]{\frac{3\varepsilon}{M}}$};
+    \node[font=\tiny\sffamily\bfseries, color=DeepGreen, anchor=west] at (1.98, 0.72) {总误差谷底};
+    % Curve labels
+    \node[font=\tiny\sffamily, color=WarnRed, anchor=west] at (0.85, 2.55) {舍入误差 $\frac{\varepsilon}{h}$};
+    \node[font=\tiny\sffamily, color=NavyBlue, anchor=east] at (4.95, 1.48) {截断误差 $\frac{M}{6}h^2$};
+    \node[font=\tiny\sffamily\bfseries, color=black, anchor=east] at (4.75, 2.65) {总误差 $E(h)$};
+  \end{scope}
+\end{tikzpicture}\\[-2pt]
+{\footnotesize\color{SlateGray}\sffamily 图 8.7：数值微分的几何直观——(a) 中心差商割线与真切线近乎平行（$O(h^2)$）；(b) 舍入误差与截断误差竞争形成 U 形最优步长 $h^*$}
+\end{center}
+\begin{figguide}
+\textbf{一图看懂数值微分的两大核心规律}：
+(1) 看左图 (a)：在弯曲曲线上，只看右边的前向割线偏陡、只看左边的后向割线偏缓（误差均为 $O(h)$）；而跨越 $x$ 的\textbf{中心割线}把左右偏差一正一负抵消，斜率几乎与黑色真切线平行（误差跃升为 $O(h^2)$）；
+(2) 看右图 (b)：步长 $h$ 并非越小越好——$h$ 减小时蓝色截断误差 $\frac{M}{6}h^2$ 下降，但红色舍入误差 $\frac{\varepsilon}{h}$ 会急剧飙升，两者相加形成黑色 U 形总误差曲线，最低点即最优步长 $h^*=(3\varepsilon/M)^{1/3}$。
+\end{figguide}
+
 \begin{formula}[模板 E1：直接套差商公式与 Richardson 外推提阶（标准 3 步）]
 \textbf{适用题型}：题目给定函数或离散数表与步长 $h$，要求估计 $f'(x)$ 或 $f''(x)$，或用 $h$ 与 $h/2$ 做 Richardson 外推提阶。\\
 \textbf{必背公式}：
@@ -1076,7 +1255,7 @@ I = \int_a^b f(x)\,\mathrm{d}x = (b-a)\,\mathbb{E}[f(X)].
   % Mean height line y = 0.3975
   \draw[WarnRed, dashed, very thick] (0, 0.3975) -- (1.05, 0.3975) node[right, font=\scriptsize, color=WarnRed] {平均高度 $0.3975$（真值 $0.333$）};
 \end{tikzpicture}\\[-2pt]
-{\footnotesize\color{SlateGray}\sffamily 图 8.6：蒙特卡罗积分示意图（随机抽样 4 个点的竖条高度求平均再乘区间宽度，误差阶 $O(1/\sqrt{N})$ 与维数无关）}
+{\footnotesize\color{SlateGray}\sffamily 图 8.8：蒙特卡罗积分示意图（随机抽样 4 个点的竖条高度求平均再乘区间宽度，误差阶 $O(1/\sqrt{N})$ 与维数无关）}
 \end{center}
 \begin{figguide}
 \textbf{怎么看这张图}：蓝色阴影是精确积分 $\int_0^1 x^2\,\mathrm{d}x = \frac{1}{3}\approx 0.333$。蒙特卡罗不按等距切分，而是在 $[0,1]$ 上随机抽 4 个点（$0.2, 0.5, 0.7, 0.9$），量出这 4 根绿色竖条的高度（$0.04, 0.25, 0.49, 0.81$）求平均，画出红色虚线「平均高度 $0.3975$」，用这个矩形面积 $1\times 0.3975$ 估算曲边面积。样本越多，红线越逼近真值 $0.333$。
