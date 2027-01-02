@@ -14,26 +14,45 @@
 % ==================== 8.1 ====================
 \subsection{代数精度、待定系数法与 Newton-Cotes 公式}
 
-\subsubsection{为什么需要数值积分？插值型求积从何而来？}
-实际工程中许多定积分 $I(f)=\int_a^b f(x)\,\mathrm{d}x$ 找不到初等原函数（如 $\int_0^1 e^{-x^2}\,\mathrm{d}x$），或被积函数仅以离散测量表 $(x_k, f(x_k))$ 给出。数值积分的核心做法是：用有限个节点上的函数值（或导数值）的线性组合
+\subsubsection{为什么需要数值积分？从最熟悉的梯形公式看起}
+实际工程中许多定积分 $I(f)=\int_a^b f(x)\,\mathrm{d}x$ 找不到初等原函数（如 $\int_0^1 e^{-x^2}\,\mathrm{d}x$），或被积函数仅以离散测量表 $(x_k, f(x_k))$ 给出。最直接的近似办法是用简单图形的面积代替曲边梯形面积，例如：
+\begin{itemize}
+  \item \textbf{梯形公式}：用直线连接端点 $(a,f(a))$ 与 $(b,f(b))$，算梯形面积得 $Q_{\text{梯形}}(f)=\frac{b-a}{2}\big[f(a)+f(b)\big]$；
+  \item \textbf{中点公式}：用中点高度画矩形，得 $Q_{\text{中点}}(f)=(b-a)\,f\!\left(\frac{a+b}{2}\right)$；
+  \item \textbf{Simpson 公式}：用过 $a,\,\frac{a+b}{2},\,b$ 三点的抛物线代替曲线再积分，得
+  \[
+  Q_{\text{Simpson}}(f)=\frac{b-a}{6}\left[f(a)+4f\!\left(\frac{a+b}{2}\right)+f(b)\right].
+  \]
+\end{itemize}
+把这些具体公式写成统一形式，就是用有限个节点 $x_0,\dots,x_n$ 上函数值的加权和来近似定积分：
 \[
-I(f) = \int_a^b f(x)\,\mathrm{d}x \approx Q(f) = \sum_{k=0}^n C_k f(x_k)
+I(f) = \int_a^b f(x)\,\mathrm{d}x \approx Q(f) = \sum_{k=0}^n C_k f(x_k), \qquad R(f) = I(f) - Q(f),
 \]
-来近似积分值，记截断余项为 $R(f) = I(f) - Q(f)$。若先在节点 $x_0,\dots,x_n$ 上构造 Lagrange 插值多项式 $L_n(x)=\sum_{k=0}^n f(x_k)\ell_k(x)$，再积分得 $C_k = \int_a^b \ell_k(x)\,\mathrm{d}x$，即称为\textbf{插值型求积公式}。
+其中 $C_k$ 称为\textbf{求积系数（权重）}，$R(f)$ 称为\textbf{截断余项}。一般地，若先用过 $x_0,\dots,x_n$ 的 Lagrange 插值多项式 $L_n(x)=\sum_{k=0}^n f(x_k)\ell_k(x)$ 代替 $f(x)$ 再积分，即得 $C_k = \int_a^b \ell_k(x)\,\mathrm{d}x$，称为\textbf{插值型求积公式}。
 
-\subsubsection{代数精度定义、检验充要条件与余项常数反解}
+\subsubsection{如何衡量公式准不准？——先试算梯形公式，再引出代数精度}
+有了梯形、中点、Simpson 等不同公式后，需要一个统一标准来比较它们的准确程度。由 Taylor 展开可知，光滑函数在区间上都可以用多项式 $a_0+a_1x+a_2x^2+\dots$ 逐次逼近；因此一个自然的判据是：\textbf{把最简单的多项式 $1, x, x^2, x^3, \dots$ 逐个代进求积公式，看它最高能把几次多项式算得零误差（精确成立）}。能精确算对的多项式次数越高，公式对一般函数的逼近能力通常越强。
+
+\textbf{先看一个具体试算}：在区间 $[0,1]$ 上检验梯形公式 $Q(f)=\frac{1}{2}\big[f(0)+f(1)\big]$：
+\begin{itemize}
+  \item 代入 $f(x)=1$（0 次）：精确值 $I(1)=\int_0^1 1\,\mathrm{d}x=1$，公式值 $Q(1)=\frac{1}{2}(1+1)=1$，余项 $R(1)=0$（精确）；
+  \item 代入 $f(x)=x$（1 次）：精确值 $I(x)=\int_0^1 x\,\mathrm{d}x=\frac{1}{2}$，公式值 $Q(x)=\frac{1}{2}(0+1)=\frac{1}{2}$，余项 $R(x)=0$（精确）；
+  \item 代入 $f(x)=x^2$（2 次）：精确值 $I(x^2)=\int_0^1 x^2\,\mathrm{d}x=\frac{1}{3}$，公式值 $Q(x^2)=\frac{1}{2}(0+1)=\frac{1}{2}$，余项 $R(x^2)=\frac{1}{3}-\frac{1}{2}=-\frac{1}{6}\neq 0$（不精确——因抛物线 $y=x^2$ 向下凸，用直线连端点得到的梯形面积偏大）。
+\end{itemize}
+可见，梯形公式对所有不超过 1 次的多项式（常数和直线）都精确成立，到了 2 次多项式（抛物线）开始出错——这就称为梯形公式具有 \textbf{1 次代数精度}。由此给出一般定义与两个实用结论：
 \begin{enumerate}
   \item \textbf{代数精度定义}：若求积公式 $Q(f)$ 对所有次数不超过 $m$ 的多项式都精确成立（$R(p)=0$），但至少存在一个 $m+1$ 次多项式使其不精确，则称 $Q(f)$ 具有 \textbf{$m$ 次代数精度}。
-  \item \textbf{为什么只需检验单项式 $1, x, x^2, \dots$？} 精确积分 $I(f)$ 与求积公式 $Q(f)$ 都是线性算子，故余项 $R(f)=I(f)-Q(f)$ 满足线性性。对任意 $p(x)=a_0+a_1x+\dots+a_m x^m$，有 $R(p)=a_0R(1)+a_1R(x)+\dots+a_mR(x^m)$，因此得到检验充要条件：
+  \item \textbf{为什么只需检验单项式 $1, x, x^2, \dots$（充要条件）？} 精确积分 $I(f)$ 与求积公式 $Q(f)$ 都是线性算子，故余项 $R(f)=I(f)-Q(f)$ 满足线性性。对任意 $p(x)=a_0+a_1x+\dots+a_m x^m$，有 $R(p)=a_0R(1)+a_1R(x)+\dots+a_mR(x^m)$，因此无需检验无穷多个多项式，只需逐次检验单项式：
   \[
   Q(f) \text{ 具有 } m \text{ 次代数精度} \iff
   R(1) = R(x) = \dots = R(x^m) = 0 \;\text{ 且 }\; R(x^{m+1}) \neq 0.
   \]
-  \item \textbf{如何反解余项常数 $k$？} 若已知 $m$ 次代数精度公式的余项形如 $R(f) = k\,f^{(m+1)}(\xi)\;(\xi\in(a,b))$，代入 $f(x)=x^{m+1}$。因 $(x^{m+1})^{(m+1)} \equiv (m+1)!$ 是常数（与 $\xi$ 无关），立刻解出：
+  \item \textbf{顺手反解余项常数 $k$}：若已知 $m$ 次代数精度公式的余项形如 $R(f) = k\,f^{(m+1)}(\xi)\;(\xi\in(a,b))$，代入 $f(x)=x^{m+1}$。因 $(x^{m+1})^{(m+1)} \equiv (m+1)!$ 是常数（与 $\xi$ 无关），立刻解出：
   \[
   R(x^{m+1}) = I(x^{m+1}) - Q(x^{m+1}) = k\cdot (m+1)! \implies
   k = \frac{I(x^{m+1}) - Q(x^{m+1})}{(m+1)!}.
   \]
+  例如对上面 $[0,1]$ 上的梯形公式：$m=1$，$R(x^2)=-\frac{1}{6}=k\cdot 2!\implies k=-\frac{1}{12}$，直接解出梯形余项 $R(f)=-\frac{1}{12}f''(\xi)$。
 \end{enumerate}
 
 \subsubsection{低阶 Newton-Cotes 公式与高阶不稳定原因}
@@ -367,7 +386,7 @@ T(j, q) = T(j, q-1) + \frac{T(j, q-1) - T(j-1, q-1)}{4^q - 1} \qquad (q = 1, 2, 
 中的\textbf{全部 $n+1$ 个节点 $x_0,\dots,x_n$ 和 $n+1$ 个权重 $A_0,\dots,A_n$（共 $2n+2$ 个自由度）一起优化}，就是 \textbf{Gauss 求积}。
 
 \subsubsection{第 1 步：核心定理（为什么最高精度恰好是 $2n+1$ 且节点必为正交多项式零点）}
-记节点首一多项式 $\omega_{n+1}(x) = \prod_{k=0}^n (x - x_k)$：
+先看最简单的 2 点情形（$n=1$，区间 $[-1,1]$，$w(x)\equiv 1$）：$Q(f)=A_0 f(x_0)+A_1 f(x_1)$ 有 4 个未知数，按模板 A 令 $1, x, x^2, x^3$ 精确成立，解得 $x_{0,1}=\pm\frac{1}{\sqrt{3}},\; A_0=A_1=1$，仅用 2 个点就达到 3 次代数精度（等距 2 点梯形只有 1 次）。下面给出任意 $n+1$ 个点的一般定理，记节点首一多项式 $\omega_{n+1}(x) = \prod_{k=0}^n (x - x_k)$：
 \begin{enumerate}
   \item \textbf{上限不超过 $2n+1$}：取 $2n+2$ 次多项式 $f(x)=[\omega_{n+1}(x)]^2$，精确积分 $\int_a^b w(x)[\omega_{n+1}(x)]^2\,\mathrm{d}x > 0$，但公式值 $\sum A_k[\omega_{n+1}(x_k)]^2=0$，二者永不相等，故代数精度最高只能为 $\mathbf{2n+1}$。
   \item \textbf{达到 $2n+1$ 的充要条件}：
