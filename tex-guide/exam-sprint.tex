@@ -3363,22 +3363,33 @@ $4$ & Cotes 公式 & $\frac{b-a}{90}\big[7f_0+32f_1+12f_2+32f_3+7f_4\big]$（$\f
 \subsection{题型 8.3：Romberg 外推积分}
 \noindent\slidetag{课件 8.2 p.14--20}\par
 
-\begin{procbox}[模板式解题流程（Romberg 填表 3 步模板）]
+\begin{procbox}[直接照着填表的 Romberg 迭代模板（先竖算第 0 列，再横推右侧各列）]
 \slidetag{课件 8.2 p.14--25}\par\smallskip
-\begin{enumerate}
-  \item \textbf{第 1 步（初始化第 0 行 $T_{0,0}$）}：用单段梯形算 $T_{0,0}=\dfrac{b-a}{2}[f(a)+f(b)]$。
-  \item \textbf{第 2 步（递推第 0 列 $T_{j,0}$）}：每加一行将区间等分为 $2^j$ 段，\textbf{本行步长 $h_j=\dfrac{b-a}{2^j}$}（即上一行步长的一半）。旧点 100\% 复用，直接按口诀算：\textbf{本行梯形值 $=$ 一半旧值 $+$ 本行步长 $h_j \times$（所有新插入中点的函数值之和）}：
+\textbf{一、直接照着填表的迭代示意表（每格怎么由上一格/左格算出，一目了然）}：
+\begin{center}\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}c c L{3.6cm} L{2.7cm} L{2.7cm} L{2.7cm}@{}}
+\toprule
+$j$ & 步长 $h_j$ & $T_{j,0}$（第 0 列：梯形） & $T_{j,1}$（$k=1$，$\div 3$） & $T_{j,2}$（$k=2$，$\div 15$） & $T_{j,3}$（$k=3$，$\div 63$） \\\midrule
+$0$ & $h_0=b-a$ & $T_{0,0}=\frac{h_0}{2}[f(a)+f(b)]$ & & & \\[4pt]
+$1$ & $h_1=\frac{b-a}{2}$ & $T_{1,0}=\frac{1}{2}T_{0,0}+h_1\sum f(\text{1中点})$ & $T_{1,1}=T_{1,0}+\frac{T_{1,0}-T_{0,0}}{3}$ & & \\[4pt]
+$2$ & $h_2=\frac{b-a}{4}$ & $T_{2,0}=\frac{1}{2}T_{1,0}+h_2\sum f(\text{2中点})$ & $T_{2,1}=T_{2,0}+\frac{T_{2,0}-T_{1,0}}{3}$ & $T_{2,2}=T_{2,1}+\frac{T_{2,1}-T_{1,1}}{15}$ & \\[4pt]
+$3$ & $h_3=\frac{b-a}{8}$ & $T_{3,0}=\frac{1}{2}T_{2,0}+h_3\sum f(\text{4中点})$ & $T_{3,1}=T_{3,0}+\frac{T_{3,0}-T_{2,0}}{3}$ & $T_{3,2}=T_{3,1}+\frac{T_{3,1}-T_{2,1}}{15}$ & $T_{3,3}=T_{3,2}+\frac{T_{3,2}-T_{2,2}}{63}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{二、3 步填表口诀与通式}：
+\begin{enumerate}[leftmargin=1.4em, itemsep=1.5pt, topsep=2pt]
+  \item \textbf{第 1 步（填左上角 $T_{0,0}$）}：单段梯形 $T_{0,0}=\dfrac{b-a}{2}[f(a)+f(b)]$。
+  \item \textbf{第 2 步（竖着填第 0 列 $T_{j,0}$）}：每下移一行，本行步长减半为 $h_j=\frac{b-a}{2^j}$，只把新插入的中点（奇数倍步长点 $a+(2k-1)h_j$）函数值相加乘 $h_j$，加到上一格的一半上（因外因子 $\frac{h_j}{2}\times$ 内点权 $2=h_j$）：
   \[
-  T_{j,0}=\frac{1}{2}T_{j-1,0}+h_j\sum_{\text{新中点}} f(x_{\text{新}})
-  =\frac{1}{2}T_{j-1,0}+h_j\sum_{k=1}^{2^{j-1}}f\!\big(a+(2k-1)h_j\big).
+  T_{j,0}=\frac{1}{2}T_{j-1,0}+h_j\sum_{k=1}^{2^{j-1}}f\!\big(a+(2k-1)h_j\big).
   \]
-  （为什么乘的是 $h_j$？因梯形公式外因子为 $\frac{h_j}{2}$、每个新中点为内点权为 $2$，相乘得 $\frac{h_j}{2}\times 2=h_j$；具体位置 $a+(2k-1)h_j$ 即第 $1,3,5,\dots$ 个奇数倍步长点。）
-  \item \textbf{第 3 步（逐列外推填 $T_{j,k}$ 并判停）}：对 $k=1,2,\dots,j$ 依次外推消去低阶误差：
+  \item \textbf{第 3 步（横着逐列右推 $T_{j,k}$ 并判停）}：任意右格 $=$ \textbf{左格 $+$ (左格 $-$ 左上格) $\div (4^k-1)$}（$k=1,2,3$ 除数依次为 $\mathbf{3,15,63}$）：
   \[
-  T_{j,k}=\frac{4^k T_{j,k-1}-T_{j-1,k-1}}{4^k-1}
-  =T_{j,k-1}+\frac{T_{j,k-1}-T_{j-1,k-1}}{4^k-1}.
+  T_{j,k}=T_{j,k-1}+\frac{T_{j,k-1}-T_{j-1,k-1}}{4^k-1}
+  =\frac{4^k T_{j,k-1}-T_{j-1,k-1}}{4^k-1}.
   \]
-  分母速记：$k=1$ 除以 $\mathbf{3}$（Simpson 阶）；$k=2$ 除以 $\mathbf{15}$（Cotes 阶）；$k=3$ 除以 $\mathbf{63}$。当 $|T_{j,j}-T_{j-1,j-1}|<\varepsilon$ 或达到指定行时停止。
+  当对角线差 $|T_{j,j}-T_{j-1,j-1}|<\varepsilon$ 或填到题目指定行时停止，取右下角 $T_{j,j}$ 作最终结果。
 \end{enumerate}
 \end{procbox}
 
